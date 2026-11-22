@@ -118,7 +118,7 @@ export const CompanyManagementView: React.FC = () => {
         role: 'platform_admin',
         is_civicduty_internal: true,
       } as any);
-      toast('CivicDuty CD-Ops Command Studio authenticated. Platform unlocked.', 'emerald');
+      toast('CivicDuty Operations Studio signed in. Platform unlocked.', 'emerald');
     } else {
       toast('Invalid Master Key. CD-Ops access restricted to authorized founders and command staff.', 'red');
     }
@@ -217,15 +217,15 @@ export const CompanyManagementView: React.FC = () => {
               <Lock size={20} strokeWidth={1.75} />
             </div>
             <h2 className="text-lg font-bold text-slate-900 dark:text-white tracking-tight">
-              CivicDuty CD-Ops Command Studio
+              CivicDuty Operations Studio (CD-Ops)
             </h2>
             <p className="text-xs text-slate-500 dark:text-slate-400 font-mono">
-              Launch Countdown · National Superadmin Bilateral Desk · *3030# Gateway
+              Launch Countdown · National Lead Admin Desk · *3030# Gateway
             </p>
           </div>
 
           <div className="bg-[#f8f9fa] dark:bg-[#0e1116] border border-[#e3e6ea] dark:border-[#262b36] p-3 rounded-lg text-[11px] text-slate-600 dark:text-slate-300 leading-relaxed">
-            <strong>Sovereign Protocol:</strong> CivicDuty Operatives (CD-Ops) interact exclusively with each country&apos;s <strong>National Superadmin / Node Head</strong> (e.g., Permanent Secretary / Ministerial Command). Local Accounting Officer modification requests are vetted by their country&apos;s National Node Head prior to CD-Ops execution.
+            <strong>Review Workflow:</strong> CivicDuty Team (CD-Ops) works directly with each country&apos;s <strong>National Office Head</strong> (e.g., Permanent Secretary / Ministerial Lead). Local Lead Officer update requests are reviewed by their country&apos;s National Office Head first.
           </div>
 
           <form onSubmit={handleUnlock} className="space-y-3 pt-1">
@@ -238,7 +238,7 @@ export const CompanyManagementView: React.FC = () => {
                   type="password"
                   value={inputKey}
                   onChange={(e) => setInputKey(e.target.value)}
-                  placeholder="Enter Sovereign Master Passkey..."
+                  placeholder="Enter Master Operator Code..."
                   className="w-full bg-[#f8f9fa] dark:bg-[#0e1116] border border-[#e3e6ea] dark:border-[#262b36] focus:border-emerald-500 rounded-lg px-3 py-2.5 text-xs text-slate-900 dark:text-white font-mono outline-none"
                 />
                 <KeyRound size={15} className="absolute right-3 top-2.5 text-slate-400" />
@@ -279,7 +279,7 @@ export const CompanyManagementView: React.FC = () => {
               CD-OPS INTERNAL STUDIO
             </span>
             <span aria-hidden="true">·</span>
-            <span>National Superadmin Clearinghouse Active</span>
+            <span>National Review Queue Active</span>
           </div>
           <h2 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white tracking-tight">
             CivicDuty Platform Operations (CD-Ops)
@@ -317,7 +317,7 @@ export const CompanyManagementView: React.FC = () => {
           >
             <span
               className={`w-2 h-2 rounded-full ${
-                showDemos ? 'bg-amber-500 animate-pulse' : 'bg-emerald-500'
+                showDemos ? 'bg-amber-500' : 'bg-emerald-500'
               }`}
             />
             <span>{showDemos ? 'ALL DEMOS: ON (SANDBOX)' : 'ALL DEMOS: OFF (LIVE ONLY)'}</span>
@@ -335,7 +335,7 @@ export const CompanyManagementView: React.FC = () => {
             />
             <div className="text-[10px] font-mono leading-tight">
               <span className="text-[8.5px] text-slate-400 block uppercase">Operator</span>
-              <span className="font-semibold text-slate-800 dark:text-slate-200 truncate max-w-[120px] block">
+              <span className="font-semibold text-slate-800 dark:text-slate-200 leading-snug break-words block">
                 {activeCdOpsOperator.name}
               </span>
             </div>
@@ -401,7 +401,7 @@ export const CompanyManagementView: React.FC = () => {
           }`}
         >
           <MessageSquare size={13} />
-          <span>National Superadmin Desk ({totalDirectives})</span>
+          <span>National Admin Desk ({totalDirectives})</span>
           {awaitingReplyCount > 0 && (
             <span className="text-[10px] font-bold text-amber-500">
               · {awaitingReplyCount} new
@@ -466,7 +466,7 @@ export const CompanyManagementView: React.FC = () => {
           }`}
         >
           <Handshake size={13} />
-          <span>Sovereign Accords ({SOVEREIGN_PARTNERSHIPS.length})</span>
+          <span>Government Partnerships ({SOVEREIGN_PARTNERSHIPS.length})</span>
         </button>
 
         <button
@@ -532,15 +532,15 @@ export const CompanyManagementView: React.FC = () => {
               <div className="space-y-1">
                 <div className="flex items-center gap-2 text-xs font-mono text-emerald-600 dark:text-emerald-400 font-semibold">
                   <Landmark size={14} strokeWidth={1.75} />
-                  <span>2-STAGE SOVEREIGN ESCALATION PROTOCOL</span>
+                  <span>2-STEP REVIEW WORKFLOW</span>
                   <span aria-hidden="true">·</span>
-                  <span>NATIONAL SUPERADMIN ONLY</span>
+                  <span>NATIONAL OFFICE HEAD ONLY</span>
                 </div>
                 <h3 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white">
-                  National Node Head Bilateral Desk (Direct Line: Country Superadmin ↔ CD-Ops)
+                  National Office Head Desk (Direct Line: Country Lead Admin ↔ CD-Ops)
                 </h3>
                 <p className="text-xs text-slate-500 dark:text-slate-400 max-w-3xl leading-relaxed">
-                  Local &amp; Regional Accounting Officers submit app modification requests to their country&apos;s <strong>National Node Head</strong> (Permanent Secretary / National Superadmin). The National Node Head either rejects the request locally or endorses it to <strong>CivicDuty Operatives (CD-Ops)</strong>. CD-Ops only interacts with vetted National Superadmin directives.
+                  Local &amp; Regional Lead Officers submit platform update requests to their country&apos;s <strong>National Office Head</strong> (Permanent Secretary / National Lead Admin). The National Office Head either declines the request locally or approves it for the <strong>CivicDuty Team (CD-Ops)</strong>. CD-Ops only handles requests approved by the National Office Head.
                 </p>
               </div>
 
@@ -551,7 +551,7 @@ export const CompanyManagementView: React.FC = () => {
                   className="px-3 py-2 rounded-lg bg-[#f8f9fa] dark:bg-[#0e1116] border border-[#e3e6ea] dark:border-[#262b36] hover:border-amber-500 text-xs font-mono font-semibold text-slate-700 dark:text-slate-200 flex items-center gap-1.5 cursor-pointer"
                 >
                   <span>
-                    Node Head Vetting Queue ({pendingNationalVettingList.length})
+                    Office Head Review Queue ({pendingNationalVettingList.length})
                   </span>
                 </button>
                 <button
@@ -559,29 +559,29 @@ export const CompanyManagementView: React.FC = () => {
                   className="px-3.5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-mono font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
                 >
                   <PlusCircle size={13} />
-                  <span>+ Dispatch Advisory to National Node Head</span>
+                  <span>+ Send Update to National Office Head</span>
                 </button>
               </div>
             </div>
 
-            {/* Optional Inspector for Pending National Node Head Queue (Before it reaches CD-Ops) */}
+            {/* Optional Inspector for Pending National Office Head Queue (Before it reaches CD-Ops) */}
             {showNodeHeadQueuePreview && (
               <div className="p-3.5 rounded-lg bg-[#f8f9fa] dark:bg-[#0e1116] border border-[#e3e6ea] dark:border-[#262b36] space-y-2.5 animate-fade-in">
                 <div className="flex items-center justify-between gap-2 flex-wrap">
                   <div className="text-xs font-mono font-bold text-amber-600 dark:text-amber-400">
-                    Stage 1 Queue · Held at National Node Head Desk (Not Yet in CD-Ops Inbox)
+                    Step 1 Queue · Held at National Office Head Desk (Not Yet in CD-Ops Inbox)
                   </div>
                   <button
                     type="button"
                     onClick={() => go('gov_partnership')}
                     className="text-[11px] font-mono text-emerald-600 dark:text-emerald-400 hover:underline cursor-pointer"
                   >
-                    Open Partnership &amp; Clearinghouse View →
+                    Open Partnership &amp; Review Queue →
                   </button>
                 </div>
                 {pendingNationalVettingList.length === 0 ? (
                   <p className="text-xs text-slate-500 font-mono">
-                    Zero modification requests currently waiting at National Node Head desks. All endorsed items are in the CD-Ops stream below.
+                    Zero update requests currently waiting at National Office Head desks. All approved items are in the CD-Ops stream below.
                   </p>
                 ) : (
                   <div className="space-y-2">
@@ -598,10 +598,10 @@ export const CompanyManagementView: React.FC = () => {
                             [{req.countryCode}] {req.subject}
                           </div>
                           <div className="text-[10.5px] font-mono text-slate-500">
-                            Requested by Accounting Officer: {req.senderOfficer} ({req.senderTitle} · {req.senderMinistry})
+                            Requested by Lead Officer: {req.senderOfficer} ({req.senderTitle} · {req.senderMinistry})
                           </div>
                           <div className="text-[10px] font-mono text-amber-600 dark:text-amber-400">
-                            Awaiting Vetting by: {req.nationalSuperadminTitle || `National Node Head (${fallbackSuperadmin})`}
+                            Awaiting Review by: {req.nationalSuperadminTitle || `National Office Head (${fallbackSuperadmin})`}
                           </div>
                         </div>
                         <div className="flex items-center gap-1.5 shrink-0">
@@ -610,28 +610,28 @@ export const CompanyManagementView: React.FC = () => {
                             onClick={() =>
                               rejectModificationBySuperadmin(
                                 req.id,
-                                req.nationalSuperadminTitle || `${fallbackSuperadmin} (National Superadmin)`,
-                                'Rejected at National Node Head level — covered by standard statutory template.'
+                                req.nationalSuperadminTitle || `${fallbackSuperadmin} (National Lead Admin)`,
+                                'Declined by National Office Head — covered by standard form fields.'
                               )
                             }
                             className="px-2.5 py-1.5 rounded-lg border border-rose-500/30 bg-rose-500/10 text-rose-600 dark:text-rose-400 text-[10.5px] font-mono font-semibold flex items-center gap-1 cursor-pointer"
                           >
                             <XCircle size={12} />
-                            <span>Simulate Node Reject</span>
+                            <span>Simulate Office Decline</span>
                           </button>
                           <button
                             type="button"
                             onClick={() =>
                               endorseModificationForCdOps(
                                 req.id,
-                                req.nationalSuperadminTitle || `${fallbackSuperadmin} (National Superadmin)`,
-                                'Approved by National Node Head and escalated to CivicDuty CD-Ops.'
+                                req.nationalSuperadminTitle || `${fallbackSuperadmin} (National Lead Admin)`,
+                                'Approved by National Office Head and sent to CivicDuty CD-Ops.'
                               )
                             }
                             className="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[10.5px] font-mono font-semibold flex items-center gap-1 cursor-pointer"
                           >
                             <CheckCircle2 size={12} />
-                            <span>Simulate Node Endorse → CD-Ops</span>
+                            <span>Simulate Office Approve → CD-Ops</span>
                           </button>
                         </div>
                       </div>
@@ -647,13 +647,13 @@ export const CompanyManagementView: React.FC = () => {
           <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
             <div className="p-3 rounded-xl bg-white dark:bg-[#161a22] border border-[#e3e6ea] dark:border-[#262b36]">
               <span className="text-[10px] font-mono text-slate-500 uppercase block">
-                Vetted Directives
+                Approved Requests
               </span>
               <span className="text-xl font-bold font-mono text-slate-900 dark:text-white">
                 {totalDirectives}
               </span>
               <span className="text-[10px] font-mono text-slate-500 block mt-0.5">
-                Endorsed by Node Heads
+                Approved by Office Heads
               </span>
             </div>
 
@@ -671,37 +671,37 @@ export const CompanyManagementView: React.FC = () => {
 
             <div className="p-3 rounded-xl bg-white dark:bg-[#161a22] border border-[#e3e6ea] dark:border-[#262b36]">
               <span className="text-[10px] font-mono text-slate-500 uppercase block">
-                Actioned &amp; Sealed
+                Completed &amp; Verified
               </span>
               <span className="text-xl font-bold font-mono text-emerald-600 dark:text-emerald-400">
                 {actionedCount}
               </span>
               <span className="text-[10px] font-mono text-slate-500 block mt-0.5">
-                SHA-256 Stamped
+                SHA-256 Verified
               </span>
             </div>
 
             <div className="p-3 rounded-xl bg-white dark:bg-[#161a22] border border-[#e3e6ea] dark:border-[#262b36]">
               <span className="text-[10px] font-mono text-slate-500 uppercase block">
-                At National Node Head
+                At National Office Head
               </span>
               <span className="text-xl font-bold font-mono text-slate-900 dark:text-white">
                 {pendingNationalVettingList.length}
               </span>
               <span className="text-[10px] font-mono text-slate-500 block mt-0.5">
-                Stage 1 Local Vetting
+                Step 1 Local Review
               </span>
             </div>
 
             <div className="p-3 rounded-xl bg-white dark:bg-[#161a22] border border-[#e3e6ea] dark:border-[#262b36]">
               <span className="text-[10px] font-mono text-slate-500 uppercase block">
-                Statutory Priority
+                High Priority
               </span>
               <span className="text-xl font-bold font-mono text-rose-600 dark:text-rose-400">
                 {statutoryDirectiveCount}
               </span>
               <span className="text-[10px] font-mono text-slate-500 block mt-0.5">
-                Statutory / Cabinet Level
+                Official / Cabinet Level
               </span>
             </div>
           </div>
@@ -715,7 +715,7 @@ export const CompanyManagementView: React.FC = () => {
                   type="text"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Search by National Node Head, Ministry, Subject, or Ref ID..."
+                  placeholder="Search by National Office Head, Ministry, Subject, or Ref ID..."
                   className="w-full pl-9 pr-3 py-2 bg-[#f8f9fa] dark:bg-[#0e1116] border border-[#e3e6ea] dark:border-[#262b36] rounded-lg text-xs text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:border-emerald-500"
                 />
               </div>
@@ -746,7 +746,7 @@ export const CompanyManagementView: React.FC = () => {
                   triggerClassName="bg-[#f8f9fa] dark:bg-[#0e1116] rounded-lg px-2.5 py-2 font-mono"
                   options={[
                     { value: 'ALL', label: 'All Priorities' },
-                    { value: 'statutory_directive', label: 'Statutory Directive' },
+                    { value: 'statutory_directive', label: 'Official Directive' },
                     { value: 'urgent', label: 'Urgent Escalation' },
                     { value: 'routine', label: 'Routine Sync' },
                   ]}
@@ -787,10 +787,10 @@ export const CompanyManagementView: React.FC = () => {
               <div className="p-8 rounded-xl bg-white dark:bg-[#161a22] border border-[#e3e6ea] dark:border-[#262b36] text-center space-y-2">
                 <MessageSquare size={24} className="mx-auto text-slate-400" />
                 <h4 className="text-sm font-bold text-slate-800 dark:text-slate-200">
-                  No Vetted National Directives Match Filters
+                  No Approved National Requests Match Filters
                 </h4>
                 <p className="text-xs text-slate-500 max-w-md mx-auto">
-                  Clear your search query or inspect the Stage 1 National Node Head Vetting Queue above.
+                  Clear your search query or inspect the Step 1 National Office Head Review Queue above.
                 </p>
               </div>
             ) : (
@@ -814,10 +814,10 @@ export const CompanyManagementView: React.FC = () => {
           <div className="p-4 rounded-xl bg-white dark:bg-[#161a22] border border-[#e3e6ea] dark:border-[#262b36] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
               <span className="text-xs font-mono text-emerald-600 dark:text-emerald-400 font-semibold uppercase tracking-wider flex items-center gap-1.5">
-                <Handshake size={14} /> Sovereign Government Accords &amp; State Inquiries
+                <Handshake size={14} /> Government Partnerships &amp; Country Inquiries
               </span>
               <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-                Active statutory MoUs signed with sovereign nations, data residency terms, and pending state accession inquiries.
+                Active official agreements signed with partner countries, data hosting terms, and pending onboarding inquiries.
               </p>
             </div>
             <button
@@ -829,19 +829,19 @@ export const CompanyManagementView: React.FC = () => {
             </button>
           </div>
 
-          {/* Signed Sovereign Accords Registry */}
+          {/* Signed Government Partnerships Registry */}
           <div className="p-4 rounded-xl space-y-3 bg-white dark:bg-[#161a22] border border-[#e3e6ea] dark:border-[#262b36]">
             <div className="flex items-center justify-between border-b border-[#e3e6ea] dark:border-[#262b36] pb-2.5">
               <div>
                 <span className="text-xs font-bold text-slate-900 dark:text-white uppercase font-mono block">
-                  Signed Sovereign Accords Registry ({SOVEREIGN_PARTNERSHIPS.length} Nations)
+                  Active Government Partnerships ({SOVEREIGN_PARTNERSHIPS.length} Nations)
                 </span>
                 <span className="text-[10px] font-mono text-slate-500">
-                  Official Bilateral Agreements with National Node Heads
+                  Official Agreements with National Office Heads
                 </span>
               </div>
               <span className="text-[10px] font-mono text-emerald-600 dark:text-emerald-400 font-semibold">
-                100% RATIFIED
+                100% ACTIVE
               </span>
             </div>
 
@@ -872,7 +872,7 @@ export const CompanyManagementView: React.FC = () => {
                     {acc.leadMinistry}
                   </p>
                   <div className="text-[10px] font-mono text-slate-500 pt-1.5 border-t border-[#e3e6ea] dark:border-[#262b36] flex items-center justify-between">
-                    <span>Node Head: {acc.focalOfficer}</span>
+                    <span>Office Head: {acc.focalOfficer}</span>
                     <span>Signed: {acc.signedDate}</span>
                   </div>
                 </div>
@@ -885,7 +885,7 @@ export const CompanyManagementView: React.FC = () => {
             <div className="flex items-center justify-between border-b border-[#e3e6ea] dark:border-[#262b36] pb-2.5">
               <div>
                 <span className="text-xs font-bold text-slate-900 dark:text-white uppercase font-mono block">
-                  Pending Sovereign Applications &amp; Inquiries ({PARTNERSHIP_APPLICATIONS.length})
+                  Pending Country Applications &amp; Inquiries ({PARTNERSHIP_APPLICATIONS.length})
                 </span>
               </div>
             </div>
@@ -915,13 +915,13 @@ export const CompanyManagementView: React.FC = () => {
                   <button
                     onClick={() =>
                       toast(
-                        `Acknowledged inquiry ${app.id} for ${app.countryName}. Protocol officer assigned.`,
+                        `Acknowledged inquiry ${app.id} for ${app.countryName}. Coordinator assigned.`,
                         'emerald'
                       )
                     }
                     className="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-[10.5px] font-mono font-semibold transition-colors shrink-0 self-start sm:self-auto cursor-pointer"
                   >
-                    Action Accord →
+                    Review Application →
                   </button>
                 </div>
               ))}
@@ -942,11 +942,11 @@ export const CompanyManagementView: React.FC = () => {
                   CivicDuty Internal Reliability Infrastructure
                 </span>
                 <p className="text-sm font-bold text-slate-900 dark:text-white">
-                  USSD Gateway (*3030#) &amp; National Identity Bridges
+                  USSD Gateway (*3030#) &amp; National ID Bridges
                 </p>
               </div>
               <span className="text-[10px] font-mono text-emerald-600 dark:text-emerald-400 font-semibold">
-                99.99% SLA
+                99.99% Uptime
               </span>
             </div>
 
@@ -959,18 +959,18 @@ export const CompanyManagementView: React.FC = () => {
                 <div className="text-[10.5px] text-slate-600 dark:text-slate-400 space-y-0.5 pt-1">
                   <div>· Session Capacity: 10,000 concurrent sessions</div>
                   <div>· Response latency: 120ms round-trip</div>
-                  <div>· Failover node: Multi-region Tier-3 Edge Clusters</div>
+                  <div>· Backup servers: Multi-region Edge Clusters</div>
                 </div>
               </div>
               <div className="bg-[#f8f9fa] dark:bg-[#0e1116] p-3.5 rounded-lg border border-[#e3e6ea] dark:border-[#262b36] space-y-1">
-                <span className="text-slate-500 block font-semibold">Sovereign National Identity Bridges</span>
+                <span className="text-slate-500 block font-semibold">National ID Verification Bridges</span>
                 <span className="text-emerald-600 dark:text-emerald-400 font-bold text-xs">
                   NIDA · NIRA · Huduma · NIN · eIDAS APIs
                 </span>
                 <div className="text-[10.5px] text-slate-600 dark:text-slate-400 space-y-0.5 pt-1">
-                  <div>· SHA-256 Zero-Knowledge Citizen Tokenization</div>
+                  <div>· SHA-256 Privacy-Preserving ID Hashing</div>
                   <div>· Fraud prevention score: 99.8% accurate</div>
-                  <div>· Per-country statutory registry isolation</div>
+                  <div>· Per-country registry separation</div>
                 </div>
               </div>
             </div>
@@ -987,7 +987,7 @@ export const CompanyManagementView: React.FC = () => {
                 </span>
               </div>
               <p className="text-slate-500 text-[11px]">
-                Simulates real-world Telco aggregation payloads sent from MTN, Airtel, Safaricom, and Vodacom directly into CivicDuty&apos;s sovereign dispatcher.
+                Simulates real-world Telco payloads sent from MTN, Airtel, Safaricom, and Vodacom directly into CivicDuty&apos;s intake dispatcher.
               </p>
               <div className="flex flex-wrap gap-2 pt-1">
                 <button

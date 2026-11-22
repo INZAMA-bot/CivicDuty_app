@@ -362,7 +362,7 @@ export const MediaCard: React.FC<MediaCardProps> = ({ media, postId, countryCode
                 <div className="absolute inset-0 flex flex-col items-center justify-center text-slate-400 dark:text-slate-600 pointer-events-none p-4 text-center">
                   <ImageIcon size={32} className="opacity-40 mb-1" />
                   <span className="text-[10px] font-mono font-medium text-slate-400">Citizen Evidence Photograph</span>
-                  <span className="text-[9px] font-mono text-slate-500 truncate max-w-xs">{currentStageImage.caption}</span>
+                  <span className="text-[9px] font-mono text-slate-500 max-w-xs leading-snug">{currentStageImage.caption}</span>
                 </div>
 
                 <img
@@ -427,14 +427,14 @@ export const MediaCard: React.FC<MediaCardProps> = ({ media, postId, countryCode
 
               {/* Caption & Counter Bar */}
               {(currentStageImage.caption || images.length > 1) && (
-                <div className="px-3.5 py-2 bg-[#f8f9fa] dark:bg-[#161a22] border-t border-[#e3e6ea] dark:border-[#262b36] flex items-center justify-between gap-2 text-[11px] text-slate-700 dark:text-slate-200">
-                  <div className="truncate font-medium flex items-center gap-1.5 min-w-0">
+                <div className="px-3.5 py-2 bg-[#f8f9fa] dark:bg-[#161a22] border-t border-[#e3e6ea] dark:border-[#262b36] flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-700 dark:text-slate-200">
+                  <div className="font-medium flex flex-wrap items-center gap-1.5 min-w-0">
                     {images.length > 1 && (
                       <span className="font-mono text-[10px] font-bold text-emerald-700 dark:text-emerald-300 bg-emerald-500/15 border border-emerald-500/30 px-1.5 py-0.5 rounded shrink-0">
                         Photo {activeStageImgIdx + 1} of {images.length}
                       </span>
                     )}
-                    <span className="truncate">
+                    <span className="leading-snug">
                       {currentStageImage.caption || `Field evidence photograph #${activeStageImgIdx + 1}`}
                     </span>
                   </div>
@@ -499,7 +499,7 @@ export const MediaCard: React.FC<MediaCardProps> = ({ media, postId, countryCode
                     className={`w-full h-56 sm:h-64 ${imageFit === 'contain' ? 'object-contain bg-slate-100 dark:bg-slate-950' : 'object-cover'}`}
                   />
                   {m.caption && (
-                    <div className="px-2.5 py-1.5 bg-[#f8f9fa] dark:bg-slate-900/95 border-t border-[#e3e6ea] dark:border-slate-800 text-[10.5px] text-slate-700 dark:text-slate-200 truncate">
+                    <div className="px-2.5 py-1.5 bg-[#f8f9fa] dark:bg-slate-900/95 border-t border-[#e3e6ea] dark:border-slate-800 text-[10.5px] text-slate-700 dark:text-slate-200 leading-snug">
                       {m.caption}
                     </div>
                   )}
@@ -964,7 +964,7 @@ export const MediaCard: React.FC<MediaCardProps> = ({ media, postId, countryCode
                         <div className="flex items-center justify-between flex-wrap gap-2">
                           <div className="flex items-center gap-2 min-w-0">
                             <FileText size={16} className="text-amber-600 dark:text-amber-400 shrink-0" />
-                            <span className="text-xs font-semibold text-slate-900 dark:text-white truncate">
+                            <span className="text-xs font-semibold text-slate-900 dark:text-white leading-snug break-words">
                               {humanDocTitle}
                             </span>
                           </div>
@@ -1221,7 +1221,7 @@ export const MediaCard: React.FC<MediaCardProps> = ({ media, postId, countryCode
                     <div className="flex items-center gap-2.5 min-w-0">
                       <ShieldCheck size={20} className="text-emerald-600 dark:text-emerald-400 shrink-0" />
                       <div className="min-w-0">
-                        <span className="text-sm font-bold text-slate-900 dark:text-white truncate block">
+                        <span className="text-sm font-bold text-slate-900 dark:text-white leading-snug block">
                           {(fullscreenDoc.name || 'Public Record')
                             .replace(/\.(pdf|docx?|xlsx?|csv|txt)$/i, '')
                             .replace(/[_-]+/g, ' ')

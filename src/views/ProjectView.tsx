@@ -697,14 +697,14 @@ export const ProjectView: React.FC = () => {
           onClick={() => go('gov_projects')}
           className="flex items-center gap-1 text-[11px] mono text-slate-500 hover:text-amber-700 dark:text-slate-400 dark:hover:text-amber-400 mb-3.5 transition-colors font-bold"
         >
-          <ChevronLeft size={14} /> Back to Works & Contracts
+          <ChevronLeft size={14} /> Back to Public Works
         </button>
         <div className="flex items-center gap-2 mb-1.5 flex-wrap">
           <span className="chip ch-invest flex items-center gap-1 text-[9.5px]">
             <HardHat size={12} /> {proj.status}
           </span>
           <span className="text-[9.5px] mono text-amber-800 dark:text-amber-300 font-bold bg-amber-600/10 dark:bg-amber-500/10 px-2 py-0.5 rounded border border-amber-600/20 dark:border-amber-500/20">
-            Tender: {proj.tender || 'PUBLIC-WORKS-2026'}
+            Ref: {proj.tender || 'PUBLIC-WORKS-2026'}
           </span>
         </div>
         <h2 className="text-2xl font-black text-slate-900 dark:text-slate-100 tracking-tight leading-tight">{proj.title}</h2>
@@ -719,11 +719,11 @@ export const ProjectView: React.FC = () => {
               <span className="text-[10px] uppercase tracking-wider text-emerald-600 dark:text-emerald-400 font-bold flex items-center gap-1.5">
                 <Compass size={12} />
                 {coverage.visibilityScope === 'private_facility'
-                  ? 'Private Facility Works · Restricted Scope'
-                  : 'Geotagged Public Works · Multi-Tier Gov Rollup'}
+                  ? 'Private Project · Internal Scope'
+                  : 'Area Covered & Oversight'}
               </span>
               <h3 className="text-sm font-bold text-slate-900 dark:text-white font-sans mt-0.5">
-                Jurisdiction Footprint &amp; Leadership Chain
+                Project Location &amp; Offices
               </h3>
             </div>
             <span className="text-[10px] px-2.5 py-1 rounded-lg bg-[#f8f9fa] dark:bg-[#0e1116] border border-[#e3e6ea] dark:border-[#262b36] text-slate-700 dark:text-slate-200 font-bold flex items-center gap-1">
@@ -735,7 +735,7 @@ export const ProjectView: React.FC = () => {
           {coverage.corridorEndLabel && (
             <div className="text-[10.5px] text-slate-600 dark:text-slate-300 flex items-center gap-1.5 bg-[#f8f9fa] dark:bg-[#0e1116] px-2.5 py-1.5 rounded-lg border border-[#e3e6ea] dark:border-[#262b36]">
               <MapPin size={11} className="text-amber-600 shrink-0" />
-              <span>Corridor End Coordinate: <strong>{coverage.corridorEndLabel}</strong></span>
+              <span>End Point: <strong>{coverage.corridorEndLabel}</strong></span>
             </div>
           )}
 
@@ -778,47 +778,45 @@ export const ProjectView: React.FC = () => {
 
           {coverage.visibilityScope === 'public_sovereign' ? (
             <div className="pt-2 border-t border-[#e3e6ea] dark:border-[#262b36] flex items-center justify-between gap-2 flex-wrap text-[10px]">
-              <span className="font-bold text-slate-700 dark:text-slate-300">Auto-Broadcast Oversight Chain:</span>
+              <span className="font-bold text-slate-700 dark:text-slate-300">Tracked By:</span>
               <div className="flex items-center gap-1.5 flex-wrap text-emerald-700 dark:text-emerald-400 font-bold">
-                <span>LC1 Village</span>
+                <span>Local Council</span>
                 <span>→</span>
-                <span>Parish Chief (T1)</span>
+                <span>Parish</span>
                 <span>→</span>
-                <span>Sub-County (T2)</span>
+                <span>Sub-County</span>
                 <span>→</span>
-                <span>District CAO (T3)</span>
+                <span>District</span>
                 <span>→</span>
-                <span>Agency (T4)</span>
-                <span>→</span>
-                <span>PS / OPM (T5)</span>
+                <span>Ministry</span>
               </div>
             </div>
           ) : (
             <div className="pt-2 border-t border-[#e3e6ea] dark:border-[#262b36] text-[10px] text-slate-500 dark:text-slate-400">
-              Owned &amp; signed internally by <strong>{proj.ownerOrgName || proj.dept.toUpperCase()}</strong> + appointed contractor <strong>{proj.contractor}</strong>.
+              Managed by <strong>{proj.ownerOrgName || proj.dept.toUpperCase()}</strong> and contractor <strong>{proj.contractor}</strong>.
             </div>
           )}
         </div>
       )}
 
-      {/* LC1 / Parish Chief Grassroots Ground Witness Attestations */}
+      {/* Local Leader Site Check Log */}
       <div className="p-4 rounded-xl bg-white dark:bg-[#161a22] border border-[#e3e6ea] dark:border-[#262b36] space-y-3 text-xs font-mono">
         <div className="flex items-center justify-between flex-wrap gap-2">
           <div>
             <span className="text-[10px] uppercase tracking-wider text-teal-600 dark:text-teal-400 font-bold flex items-center gap-1.5">
-              <Users size={12} /> Grassroots Ground Witness Verification (Anti-Ghost-Project Check)
+              <Users size={12} /> Local Leader Site Check
             </span>
-            <h3 className="text-sm font-bold text-slate-900 dark:text-white font-sans mt-0.5">
-              LC1 &amp; Parish Chief Physical Site Presence Log ({(proj.grassrootsAttestations || []).length})
+            <h3 className="text-sm font-bold text-slate-900 dark:text-white font-sans mt-0.5 tabular-nums">
+              On-Site Verification Log ({(proj.grassrootsAttestations || []).length})
             </h3>
           </div>
           {!effectiveCanAttestGrassroots ? (
             <span className="text-[10px] px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-[#0e1116] border border-[#e3e6ea] dark:border-[#262b36] text-slate-500 font-bold flex items-center gap-1">
-              <Lock size={11} /> Locked to LC1 / Parish / Sub-County Desk
+              <Lock size={11} /> Local Leaders Only
             </span>
           ) : (
             <span className="text-[10px] px-2.5 py-1 rounded-lg bg-teal-500/10 border border-teal-500/30 text-teal-700 dark:text-teal-300 font-bold">
-              Ground Witness Active
+              Site Check Active
             </span>
           )}
         </div>
@@ -866,7 +864,7 @@ export const ProjectView: React.FC = () => {
           </div>
         ) : (
           <div className="p-3 rounded-lg bg-[#f8f9fa] dark:bg-[#0e1116] border border-[#e3e6ea] dark:border-[#262b36] text-slate-500 dark:text-slate-400">
-            No LC1 or Parish Chief physical ground check logged yet. When filed, it escalates immediately to Sub-County, CAO &amp; PS OPM.
+            No local leader site check logged yet. Once confirmed, updates appear for district and ministry teams.
           </div>
         )}
 
@@ -924,7 +922,7 @@ export const ProjectView: React.FC = () => {
         )}
       </div>
 
-      {/* Collapsible Interactive 3-Role Preview Simulation Sandbox */}
+      {/* Collapsible Role Preview Demo */}
       <div className="p-3.5 rounded-xl bg-white dark:bg-[#161a22] border border-[#e3e6ea] dark:border-[#262b36] space-y-2.5">
         <div className="flex items-center justify-between flex-wrap gap-2">
           <button
@@ -933,10 +931,10 @@ export const ProjectView: React.FC = () => {
             className="flex items-center gap-2 text-left cursor-pointer"
           >
             <span className="text-[10px] font-mono uppercase tracking-wider text-emerald-600 dark:text-emerald-400 font-bold">
-              Preview Simulation Mode
+              Role Demo
             </span>
             <span className="text-xs font-bold text-slate-900 dark:text-white">
-              · {demoSimulationActive ? 'Sandbox Override ACTIVE' : `Locked to Real Account Role (${perspective.tierLabel})`}
+              · {demoSimulationActive ? 'Preview Mode Active' : `Viewing as ${perspective.tierLabel}`}
             </span>
             {showSandbox ? <ChevronUp size={14} className="text-slate-400" /> : <ChevronDown size={14} className="text-slate-400" />}
           </button>
@@ -948,11 +946,11 @@ export const ProjectView: React.FC = () => {
                 onClick={() => {
                   setDemoSimulationActive(false);
                   setSigningRole(perspective.canSignContractor ? 'contractor' : 'awarder');
-                  toast(`Returned to Strict Real Role Lock (${perspective.tierLabel})`, 'emerald');
+                  toast(`Returned to your account role (${perspective.tierLabel})`, 'emerald');
                 }}
                 className="text-[10px] font-mono px-2.5 py-1 rounded-lg bg-rose-500/10 text-rose-700 dark:text-rose-300 border border-rose-500/30 font-bold cursor-pointer"
               >
-                Exit Sandbox · Enforce Real Lock
+                Exit Demo
               </button>
             )}
             <button
@@ -960,7 +958,7 @@ export const ProjectView: React.FC = () => {
               onClick={() => setShowSandbox((v) => !v)}
               className="text-[10px] font-mono px-2.5 py-1 rounded-lg bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20 font-semibold cursor-pointer"
             >
-              {showSandbox ? 'Hide Sandbox' : 'Open 3-Role Sandbox'}
+              {showSandbox ? 'Hide Demo' : 'Preview Roles'}
             </button>
           </div>
         </div>
@@ -1082,9 +1080,9 @@ export const ProjectView: React.FC = () => {
 
       {/* Progress Completion Indicator */}
       <div className="card p-4 space-y-2.5 border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/90 shadow-sm rounded-2xl">
-        <div className="flex items-center justify-between text-[10px] mono">
+        <div className="flex items-center justify-between text-[10px] mono tabular-nums">
           <span className="text-slate-600 dark:text-slate-400 flex items-center gap-1.5 font-bold">
-            <Activity size={13} className="text-amber-600 dark:text-amber-400" /> Physical Execution Completion
+            <Activity size={13} className="text-amber-600 dark:text-amber-400" /> Work Progress
           </span>
           <span className="text-amber-800 dark:text-amber-300 font-bold text-xs">{progressPct}% Complete</span>
         </div>
@@ -1140,20 +1138,20 @@ export const ProjectView: React.FC = () => {
         </div>
       </div>
 
-      {/* Project Lifecycle Stage Switcher (Works in Progress vs 12-Month Defects Liability Period) */}
+      {/* Project Stage Switcher */}
       <div className="card p-3 sm:p-4 border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/90 shadow-sm rounded-2xl space-y-2.5 font-mono text-xs">
         <div className="flex items-center justify-between flex-wrap gap-2">
           <div className="flex items-center gap-2">
             <span className="font-bold text-slate-800 dark:text-slate-200 uppercase tracking-wider text-[11px] flex items-center gap-1.5">
               <Building2 size={14} className="text-amber-600" />
-              Contract Lifecycle Stage:
+              Project Stage:
             </span>
             <span className={`text-[9px] font-black px-2 py-0.5 rounded-full uppercase border ${
               lifecycleStage === 'defects'
                 ? 'bg-amber-100 text-amber-900 border-amber-300 dark:bg-amber-950 dark:border-amber-700 dark:text-amber-300'
                 : 'bg-teal-50 text-teal-800 border-teal-200 dark:bg-teal-950 dark:border-teal-700 dark:text-teal-300'
             }`}>
-              {lifecycleStage === 'defects' ? '12-Month Defects Liability Window' : 'Works In Progress'}
+              {lifecycleStage === 'defects' ? '12-Month Warranty Watch' : 'Active Construction'}
             </span>
           </div>
 
@@ -1162,7 +1160,7 @@ export const ProjectView: React.FC = () => {
               type="button"
               onClick={() => {
                 setLifecycleStage('active');
-                toast('Switched view to Contract Works in Progress', 'emerald');
+                toast('Showing Active Construction Phases', 'emerald');
               }}
               className={`px-3 py-1.5 rounded-lg text-[10px] font-bold transition-all cursor-pointer ${
                 lifecycleStage === 'active'
@@ -1170,13 +1168,13 @@ export const ProjectView: React.FC = () => {
                   : 'text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
               }`}
             >
-              Works in Progress (Phases)
+              Active Construction
             </button>
             <button
               type="button"
               onClick={() => {
                 setLifecycleStage('defects');
-                toast('Switched view to 12-Month Defects Liability Period & Citizen Warranty Watch', 'amber');
+                toast('Showing 12-Month Warranty Watch', 'amber');
               }}
               className={`px-3 py-1.5 rounded-lg text-[10px] font-bold transition-all cursor-pointer flex items-center gap-1 ${
                 lifecycleStage === 'defects'
@@ -1185,16 +1183,16 @@ export const ProjectView: React.FC = () => {
               }`}
             >
               <Clock size={11} />
-              <span>12-Month Defects (DLP)</span>
+              <span>12-Month Warranty</span>
             </button>
           </div>
         </div>
       </div>
 
-      {/* ITEM 3: SUBCONTRACTOR & SITE DEPOT CHILD BRANCHES ($0 Free Delegation) */}
+      {/* Subcontractor & Site Depot Branches */}
       <SiteDepotBranchesCard project={proj} toast={toast} />
 
-      {/* ITEM 2: CONTRACTOR CSR DIRECT CORRIDOR GRANTS SECTION */}
+      {/* Community Support Contributions */}
       <div className="card p-4 sm:p-5 border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/90 shadow-sm rounded-2xl space-y-3 font-mono text-xs">
         <div className="flex items-center justify-between flex-wrap gap-2">
           <div className="flex items-center gap-2">
@@ -1203,10 +1201,10 @@ export const ProjectView: React.FC = () => {
             </div>
             <div>
               <span className="font-black text-slate-900 dark:text-white uppercase tracking-wider text-xs block">
-                Contractor Corridor CSR &amp; Grassroots Vaults
+                Community Support Along This Project
               </span>
               <p className="text-[10.5px] text-slate-500 dark:text-slate-400">
-                Direct corporate social responsibility grants dedicated to transport &amp; community hubs along {proj.title}.
+                Contractor support given to transport stages and community groups near {proj.title}.
               </p>
             </div>
           </div>
@@ -1217,7 +1215,7 @@ export const ProjectView: React.FC = () => {
             className="px-3.5 py-1.5 rounded-xl bg-amber-700 hover:bg-amber-600 text-white font-bold text-[10.5px] flex items-center gap-1.5 shadow-xs cursor-pointer transition-all"
           >
             <Gift size={12} />
-            <span>Disburse Contractor CSR to Parishes →</span>
+            <span>Send Support to Parish →</span>
           </button>
         </div>
 
@@ -1298,26 +1296,26 @@ export const ProjectView: React.FC = () => {
         <div className="flex items-center justify-between flex-wrap gap-2">
           <div>
             <p className="text-[11px] mono text-slate-800 dark:text-slate-200 uppercase tracking-widest flex items-center gap-1.5 font-black">
-              <ListChecks size={15} className="text-amber-600 dark:text-amber-400" /> Dual-Verified Contract Milestones
+              <ListChecks size={15} className="text-amber-600 dark:text-amber-400" /> Project Phases &amp; Photo Proof
             </p>
             <p className="text-[10px] text-slate-600 dark:text-slate-400 mt-0.5">
-              Requires 2 independent signatures (Procuring Entity + Contractor Exec) to confirm phase completion.
+              Requires sign-off from both the Public Office Engineer and the Contractor.
             </p>
           </div>
           <span className="text-[9px] mono text-amber-800 dark:text-amber-300 bg-amber-600/10 dark:bg-amber-500/10 px-2.5 py-1 rounded-lg border border-amber-600/30 dark:border-amber-500/30 font-bold">
-            2-Party Cryptographic Lock
+            2-Sign-Off Check
           </span>
         </div>
 
-        {/* Signing Duty Authority Status & Strict Role Lock */}
+        {/* Signing Status Notice */}
         <div className="bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl p-3 space-y-2.5">
           <div className="flex items-center justify-between flex-wrap gap-2">
             <span className="text-[10px] font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider flex items-center gap-1.5 mono">
               <ShieldCheck size={14} className="text-amber-600 dark:text-amber-400" />
-              {demoSimulationActive ? 'Preview Simulation Authority:' : 'Real Account Authority Lock:'}
+              {demoSimulationActive ? 'Preview Mode:' : 'Your Access:'}
             </span>
             <span className="text-[9.5px] mono text-slate-500 dark:text-slate-400 font-semibold">
-              {demoSimulationActive ? 'Simulation Mode Active' : perspective.tierLabel}
+              {demoSimulationActive ? 'Preview Mode Active' : perspective.tierLabel}
             </span>
           </div>
 
@@ -1327,7 +1325,7 @@ export const ProjectView: React.FC = () => {
                 type="button"
                 onClick={() => {
                   setSigningRole('awarder');
-                  toast('Simulation Duty set: Procuring Entity (Gov Supervising Engineer)', 'emerald');
+                  toast('Preview Role: Public Office Engineer', 'emerald');
                 }}
                 className={`p-2.5 rounded-lg border font-bold flex items-center justify-between transition-all cursor-pointer ${
                   signingRole === 'awarder'
@@ -1337,7 +1335,7 @@ export const ProjectView: React.FC = () => {
               >
                 <span className="flex items-center gap-1.5">
                   <Landmark size={13} strokeWidth={1.75} />
-                  <span>Procuring Entity (Gov Authority)</span>
+                  <span>Public Office Engineer</span>
                 </span>
                 {signingRole === 'awarder' && (
                   <span className="text-[9px] bg-teal-600 text-white dark:bg-teal-400 dark:text-slate-950 px-1.5 py-0.5 rounded font-black">
@@ -1350,7 +1348,7 @@ export const ProjectView: React.FC = () => {
                 type="button"
                 onClick={() => {
                   setSigningRole('contractor');
-                  toast('Simulation Duty set: Contractor Executive / Site Engineer', 'amber');
+                  toast('Preview Role: Contractor Engineer', 'amber');
                 }}
                 className={`p-2.5 rounded-lg border font-bold flex items-center justify-between transition-all cursor-pointer ${
                   signingRole === 'contractor'
@@ -1360,7 +1358,7 @@ export const ProjectView: React.FC = () => {
               >
                 <span className="flex items-center gap-1.5">
                   <HardHat size={13} strokeWidth={1.75} />
-                  <span>Contractor Executive (Site Engineer)</span>
+                  <span>Contractor Engineer</span>
                 </span>
                 {signingRole === 'contractor' && (
                   <span className="text-[9px] bg-amber-700 text-white dark:bg-amber-400 dark:text-slate-950 px-1.5 py-0.5 rounded font-black">
@@ -1371,22 +1369,21 @@ export const ProjectView: React.FC = () => {
             </div>
           )}
 
-          {/* Strict Separation Notice */}
-          <div className="text-[9.5px] mono text-slate-700 dark:text-slate-300 bg-white dark:bg-slate-900/90 p-2.5 rounded-lg border border-slate-200 dark:border-slate-800 flex items-start gap-2">
-            <AlertTriangle size={14} strokeWidth={1.75} className="text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
+          {/* Role Summary Notice */}
+          <div className="text-[10px] mono text-slate-700 dark:text-slate-300 bg-white dark:bg-slate-900/90 p-2.5 rounded-lg border border-slate-200 dark:border-slate-800 flex items-start gap-2">
+            <ShieldCheck size={14} strokeWidth={1.75} className="text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
             <div>
-              <span className="font-bold text-amber-800 dark:text-amber-300 block mb-0.5">Strict Authority Isolation Enforced</span>
               {effectiveCanSignAwarder && !effectiveCanSignContractor ? (
                 <span className="text-slate-600 dark:text-slate-300">
-                  Signed in as <strong>{perspective.tierLabel}</strong>. You can <strong>ONLY</strong> sign the Procuring Entity / Awarder slot. The Contractor slot is strictly locked.
+                  Signed in as <strong>{perspective.tierLabel}</strong>. You can verify photos and sign the Public Office slot.
                 </span>
               ) : effectiveCanSignContractor && !effectiveCanSignAwarder ? (
                 <span className="text-slate-600 dark:text-slate-300">
-                  Signed in as <strong>Contractor Site Engineer</strong>. You can <strong>ONLY</strong> attach photo evidence &amp; sign the Contractor Exec slot. The Procuring Entity slot is locked.
+                  Signed in as <strong>Contractor Engineer</strong>. You can upload site photos and sign the Contractor slot.
                 </span>
               ) : (
                 <span className="text-slate-600 dark:text-slate-300">
-                  Your current role (<strong>{perspective.tierLabel}</strong>) has read-only milestone audit access{effectiveCanAttestGrassroots ? ' plus LC1/Parish Ground Witness signoff' : ' — citizens can log field eyewitness memos & defect alerts below'}. Use the <strong>Preview Simulation Mode</strong> card above to test signing roles.
+                  Viewing as <strong>{perspective.tierLabel}</strong> — you can review site photos{effectiveCanAttestGrassroots ? ', log local site checks,' : ''} and post comments below.
                 </span>
               )}
             </div>
@@ -1434,7 +1431,7 @@ export const ProjectView: React.FC = () => {
                 </div>
 
                 {/* Phase Title */}
-                <div className="border-l-4 border-amber-600 pl-3 py-1.5 bg-slate-50 dark:bg-slate-900/80 rounded-r-lg">
+                <div className="px-3 py-2 bg-slate-50 dark:bg-slate-900/80 border border-slate-200/80 dark:border-slate-800 rounded-lg">
                   <h3 className={`text-base font-bold tracking-tight leading-snug ${
                     dualVerified ? 'text-emerald-800 dark:text-emerald-200 line-through' : 'text-slate-900 dark:text-white'
                   }`}>
@@ -1442,24 +1439,24 @@ export const ProjectView: React.FC = () => {
                   </h3>
                 </div>
 
-                {/* MANDATORY PICTORIAL EVIDENCE SECTION */}
+                {/* SITE PHOTOS & NOTES SECTION */}
                 <div className="p-2.5 rounded-lg bg-slate-50 dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 space-y-2">
                   <div className="flex items-center justify-between gap-2 flex-wrap">
                     <div className="flex items-center gap-1.5 text-[10px] font-bold text-slate-700 dark:text-slate-300">
                       <Camera size={13} className="text-amber-600 dark:text-amber-400" />
-                      <span>On-Site Pictorial Evidence &amp; Engineering Dossier:</span>
+                      <span>Site Photos &amp; Notes:</span>
                     </div>
 
                     <div className="flex items-center gap-1.5">
                       {m.evidenceImages && m.evidenceImages.length > 0 ? (
-                        <span className="text-[9px] font-mono px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-800 dark:text-emerald-300 border border-emerald-500/30 font-bold flex items-center gap-1">
+                        <span className="text-[9px] font-mono px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-800 dark:text-emerald-300 border border-emerald-500/30 font-bold flex items-center gap-1 tabular-nums">
                           <CheckCircle2 size={10} />
-                          <span>{m.evidenceImages.length} On-Site Photos Attached</span>
+                          <span>{m.evidenceImages.length} Site Photos</span>
                         </span>
                       ) : (
                         <span className="text-[9px] font-mono px-2 py-0.5 rounded bg-amber-500/15 text-amber-800 dark:text-amber-300 border border-amber-500/30 font-bold flex items-center gap-1">
                           <AlertTriangle size={10} />
-                          <span>No Photos Attached (Sign-Off Blocked)</span>
+                          <span>Awaiting Photos</span>
                         </span>
                       )}
 
@@ -1501,9 +1498,9 @@ export const ProjectView: React.FC = () => {
                               alt={img.caption}
                               className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                             />
-                            <div className="absolute inset-0 bg-black/30 group-hover:bg-black/10 transition-colors flex items-end p-1">
-                              <span className="text-[8px] text-white truncate drop-shadow-sm font-sans font-medium">
-                                #{photoIdx + 1} {img.caption.slice(0, 14)}...
+                            <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-transparent flex items-end p-1">
+                              <span className="text-[8px] text-white drop-shadow-sm font-sans font-medium leading-tight">
+                                #{photoIdx + 1} {img.caption}
                               </span>
                             </div>
                           </div>
@@ -1572,9 +1569,9 @@ export const ProjectView: React.FC = () => {
                         </button>
                       )
                     ) : (
-                      <div className="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-900/60 text-slate-400 dark:text-slate-500 text-[10px] font-bold flex items-center gap-1.5 opacity-70">
+                      <div className="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-900/60 text-slate-500 dark:text-slate-400 text-[10px] font-bold flex items-center gap-1.5">
                         <Lock size={11} />
-                        <span>Gov Slot Locked {awarderSigned ? '(Signed)' : ''}</span>
+                        <span>Public Office {awarderSigned ? '(Signed)' : ''}</span>
                       </div>
                     )}
 
@@ -1590,12 +1587,12 @@ export const ProjectView: React.FC = () => {
                         }`}
                       >
                         <HardHat size={11} strokeWidth={1.75} />
-                        <span>Contractor Exec {contractorSigned ? 'Signed' : (m.evidenceImages && m.evidenceImages.length > 0 ? '+ Sign Milestone' : '+ Attach Photos & Sign')}</span>
+                        <span>Contractor {contractorSigned ? 'Signed' : (m.evidenceImages && m.evidenceImages.length > 0 ? '+ Sign Phase' : '+ Add Photos & Sign')}</span>
                       </button>
                     ) : (
-                      <div className="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-900/60 text-slate-400 dark:text-slate-500 text-[10px] font-bold flex items-center gap-1.5 opacity-70">
+                      <div className="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-900/60 text-slate-500 dark:text-slate-400 text-[10px] font-bold flex items-center gap-1.5">
                         <Lock size={11} />
-                        <span>Contractor Slot Locked {contractorSigned ? '(Signed)' : ''}</span>
+                        <span>Contractor {contractorSigned ? '(Signed)' : ''}</span>
                       </div>
                     )}
 
@@ -1648,7 +1645,7 @@ export const ProjectView: React.FC = () => {
                         className="px-2.5 py-1 rounded bg-emerald-600 hover:bg-emerald-500 text-white font-black text-[9.5px] transition-colors shadow-xs flex items-center gap-1"
                       >
                         <ShieldCheck size={11} />
-                        <span>{isMintingVoucher ? 'Minting...' : 'Mint Fiscal Warrant'}</span>
+                        <span>{isMintingVoucher ? 'Creating...' : 'Issue Payment Slip'}</span>
                       </button>
                     )}
                   </div>
@@ -1701,10 +1698,10 @@ export const ProjectView: React.FC = () => {
               </span>
               <div>
                 <strong className="text-xs text-amber-900 dark:text-amber-200 block font-bold">
-                  Reward Citizen Wall Engagement
+                  Thank Active Residents
                 </strong>
                 <p className="text-[10px] text-slate-600 dark:text-slate-400">
-                  <span className="text-teal-700 dark:text-teal-300 font-semibold">{user?.dept_label || 'Entity Authority'}</span> & Contractor <span className="text-amber-800 dark:text-amber-300 font-semibold">{proj.contractor}</span> can dispatch digital perk vouchers to active citizens.
+                  <span className="text-teal-700 dark:text-teal-300 font-semibold">{user?.dept_label || 'Public Office'}</span> &amp; <span className="text-amber-800 dark:text-amber-300 font-semibold">{proj.contractor}</span> can send perk vouchers to active community watchers.
                 </p>
               </div>
             </div>
@@ -1721,31 +1718,31 @@ export const ProjectView: React.FC = () => {
               className="bg-amber-700 hover:bg-amber-600 text-white font-bold px-3.5 py-2 rounded-xl text-[10px] uppercase tracking-wider mono flex items-center gap-1.5 shadow-sm active:scale-95 transition-all"
             >
               <Zap size={13} />
-              <span>Reward Wall Watchdog</span>
+              <span>Send Perk</span>
             </button>
           </div>
         </div>
 
         <div className="flex justify-between items-center">
-          <p className="text-[10px] mono text-slate-600 dark:text-slate-400 uppercase tracking-widest font-bold">Public & Field Inspection Wall</p>
-          <span className="text-[9px] mono text-slate-500">{projectPosts.length} reports</span>
+          <p className="text-[10px] mono text-slate-600 dark:text-slate-400 uppercase tracking-widest font-bold">Community Comments &amp; Updates</p>
+          <span className="text-[9px] mono text-slate-500 tabular-nums">{projectPosts.length} posts</span>
         </div>
 
         <div className="card p-4 space-y-3.5 border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/90 shadow-sm rounded-2xl">
           <div className="flex items-center justify-between">
             <label className="text-[10px] mono text-amber-800 dark:text-amber-400 font-bold uppercase tracking-widest block flex items-center gap-1.5">
-              <Edit3 size={14} /> Log On-Site Inspection Memo
+              <Edit3 size={14} /> Add Your Observation
             </label>
             <span className="text-[9px] mono text-slate-500 dark:text-slate-400 font-bold">
-              Public Ledger Audit
+              Public Update
             </span>
           </div>
 
-          {/* Provision for Title / Official Capacity Selection */}
+          {/* Role Selection */}
           <div className="space-y-2 bg-slate-50 dark:bg-slate-950 p-3 rounded-xl border border-slate-200 dark:border-slate-800">
             <div className="flex items-center justify-between text-[9.5px] mono font-bold text-slate-800 dark:text-slate-300">
-              <span className="uppercase tracking-wider">Identify Capacity / Title:</span>
-              <span className="text-amber-800 dark:text-amber-300 font-semibold">Specify capacity of statement</span>
+              <span className="uppercase tracking-wider">Your Role:</span>
+              <span className="text-amber-800 dark:text-amber-300 font-semibold">Pick one or type below</span>
             </div>
 
             {/* Quick Capacity Preset Chips */}
@@ -1766,28 +1763,28 @@ export const ProjectView: React.FC = () => {
               ))}
             </div>
 
-            {/* Custom Capacity Designation Text Provision */}
+            {/* Custom Capacity Input */}
             <div className="pt-1">
               <input
                 type="text"
                 value={inspectorCapacity}
                 onChange={(e) => setInspectorCapacity(e.target.value)}
-                placeholder="Or type custom capacity e.g. World Bank Auditor, RDC, Media Reporter, Site Engineer, Local Resident..."
+                placeholder="Or type your role (e.g. Local Resident, Engineer, Community Leader)..."
                 className="w-full text-xs bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-800 rounded-xl px-3 py-2"
               />
             </div>
           </div>
 
-          {/* Statement & Observations Textarea */}
+          {/* Observations Textarea */}
           <div className="space-y-1">
             <label className="text-[9.5px] mono text-slate-600 dark:text-slate-400 uppercase tracking-wider block font-bold">
-              Log Findings & Inspection Observations:
+              What did you see on site?
             </label>
             <textarea
               rows={3}
               value={commentText}
               onChange={(e) => setCommentText(e.target.value)}
-              placeholder="Log technical site findings, material quality audit, work progress observation, or local community feedback..."
+              placeholder="Share progress updates, work quality notes, or issues you spotted..."
               className="text-xs resize-none w-full bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-800 rounded-xl p-3"
             ></textarea>
           </div>
@@ -1796,7 +1793,7 @@ export const ProjectView: React.FC = () => {
             onClick={handlePostProjectFeedback}
             className="w-full bg-amber-700 hover:bg-amber-600 text-white font-bold rounded-xl py-2.5 text-[10px] uppercase tracking-widest mono transition-all active:scale-[.98] shadow-sm flex items-center justify-center gap-1.5"
           >
-            <span>Log Site Inspection Memo ({inspectorCapacity || 'Unspecified Role'})</span>
+            <span>Post Update ({inspectorCapacity || 'Resident'})</span>
           </button>
         </div>
 
@@ -2060,11 +2057,11 @@ export const ProjectView: React.FC = () => {
                     className="p-2 rounded-lg bg-[#f8f9fa] dark:bg-[#0e1116] hover:border-amber-500/60 border border-[#e3e6ea] dark:border-[#262b36] text-left flex items-center gap-2 transition-all cursor-pointer group"
                   >
                     <img src={preset.url} alt={preset.title} className="w-10 h-10 rounded object-cover shrink-0" />
-                    <div className="truncate text-left">
-                      <div className="text-[10px] font-bold text-slate-800 dark:text-slate-200 truncate group-hover:text-amber-600">
+                    <div className="min-w-0 text-left">
+                      <div className="text-[10px] font-bold text-slate-800 dark:text-slate-200 leading-snug group-hover:text-amber-600">
                         {preset.title}
                       </div>
-                      <div className="text-[8.5px] font-mono text-slate-400 truncate">
+                      <div className="text-[8.5px] font-mono text-slate-400 leading-snug">
                         + Add photo to milestone
                       </div>
                     </div>
@@ -2166,10 +2163,10 @@ export const ProjectView: React.FC = () => {
                     >
                       <img src={img.url} alt={img.caption} className="w-full h-24 object-cover" />
                       <div className="p-1.5 bg-white/95 dark:bg-[#161a22]/95 border-t border-slate-200 dark:border-slate-800">
-                        <div className="text-[9px] font-mono text-slate-800 dark:text-slate-200 truncate font-semibold" title={img.caption}>
+                        <div className="text-[9px] font-mono text-slate-800 dark:text-slate-200 leading-snug font-semibold" title={img.caption}>
                           {img.caption}
                         </div>
-                        <div className="text-[8px] font-mono text-slate-400 truncate">
+                        <div className="text-[8px] font-mono text-slate-400 leading-snug">
                           {img.gpsTag || 'GPS Geotagged'}
                         </div>
                       </div>

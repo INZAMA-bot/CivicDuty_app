@@ -245,7 +245,7 @@ export const PsMolgRolloutView: React.FC = () => {
       }
     } catch {
       setIsBroadcasting(false);
-      toast('Broadcast recorded to sovereign emergency buffer.', 'emerald');
+      toast('Broadcast saved to local backup queue.', 'emerald');
     }
   };
 
@@ -254,23 +254,23 @@ export const PsMolgRolloutView: React.FC = () => {
   };
 
   const handlePingNode = (district: any) => {
-    toast(`Node ping successful! ${district.id} responding in 38ms with 100% telemetry integrity.`, 'teal');
+    toast(`Office connection check passed! ${district.id} responded in 38ms with 100% health.`, 'teal');
   };
 
   const handleIssueSummons = (district: any) => {
-    toast(`Statutory Summons issued to ${district.cao}. 24-Hour Appearance Mandate registered with ${gov.superadminMinistryShort} Executive Registry.`, 'rose');
+    toast(`Formal Summons issued to ${district.cao}. 24-Hour Appearance Notice logged with ${gov.superadminMinistryShort} Executive Desk.`, 'rose');
   };
 
   const handleIssueSanction = (district: any) => {
-    toast(`Executive Sanction Warning logged for ${district.name}. ${gov.fiscalProgramName} grant clearance flagged.`, 'amber');
+    toast(`Executive Warning logged for ${district.name}. ${gov.fiscalProgramName} grant clearance flagged.`, 'amber');
   };
 
   const handleIssueCommendation = (district: any) => {
-    toast(`Ministerial SLA Commendation Seal awarded to ${district.cao} (${district.sla} performance).`, 'emerald');
+    toast(`Ministerial Service Award sent to ${district.cao} (${district.sla} performance).`, 'emerald');
   };
 
   const handleExportDossier = (district: any) => {
-    toast(`Official Audit Dossier & Compliance Seal exported for ${district.name}.`, 'teal');
+    toast(`Official Audit Report exported for ${district.name}.`, 'teal');
   };
 
   return (
@@ -295,11 +295,11 @@ export const PsMolgRolloutView: React.FC = () => {
 
         <div className="flex items-center gap-2 flex-wrap">
           <span className="inline-flex items-center gap-1.5 text-[10px] font-mono font-bold px-2.5 py-1 rounded-lg bg-[#f1f3f4] dark:bg-[#1e232d] text-slate-800 dark:text-slate-200 border border-[#e3e6ea] dark:border-[#262b36]">
-            <span>{currentCountry} · Jurisdiction Locked</span>
+            <span>{currentCountry} · Country Locked</span>
           </span>
           <span className="inline-flex items-center gap-1.5 text-[10px] mono font-black px-2.5 py-1 rounded-full bg-emerald-100 dark:bg-emerald-950 text-emerald-950 dark:text-emerald-200 border border-emerald-300 dark:border-emerald-700 shadow-2xs">
-            <Radio className="w-3 h-3 animate-pulse text-emerald-600" />
-            National Superadmin
+            <Radio className="w-3 h-3 text-emerald-600" />
+            National Lead Admin
           </span>
           <span className="text-[10.5px] mono text-slate-900 dark:text-slate-200 font-black">
             {rolloutArrangement.superadminRefCode}
@@ -307,7 +307,7 @@ export const PsMolgRolloutView: React.FC = () => {
         </div>
       </div>
 
-      {/* Sovereign Header Card — AI Studio Matte Panel */}
+      {/* National Header Card */}
       <div className="relative overflow-hidden bg-slate-900 text-white p-5 sm:p-6 rounded-xl border border-[#262b36]">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="space-y-2">
@@ -328,14 +328,14 @@ export const PsMolgRolloutView: React.FC = () => {
           </div>
         </div>
 
-        {/* Superadmin Macro KPI Bar */}
+        {/* National Macro KPI Bar */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mt-5 pt-4 border-t border-slate-700/80">
           <div className="bg-slate-900/80 backdrop-blur-md p-3 rounded-2xl border border-slate-700">
-            <div className="text-[11px] text-slate-300 font-bold">{rolloutArrangement.targets.l2l3Title.split('/')[0]} Nodes</div>
+            <div className="text-[11px] text-slate-300 font-bold">{rolloutArrangement.targets.l2l3Title.split('/')[0]} Offices</div>
             <div className="text-xl font-black text-emerald-400 mt-0.5">
               {districtsData.filter(d => d.status.includes('Active')).length} / {rolloutArrangement.targets.l2l3Target}
             </div>
-            <div className="text-[10px] text-slate-300 font-semibold">Active Sovereign Tiers</div>
+            <div className="text-[10px] text-slate-300 font-semibold">Active Local Offices</div>
           </div>
 
           <div className="bg-slate-900/80 backdrop-blur-md p-3 rounded-2xl border border-slate-700">
@@ -343,24 +343,24 @@ export const PsMolgRolloutView: React.FC = () => {
             <div className="text-xl font-black text-teal-400 mt-0.5">
               {Math.round(rolloutArrangement.targets.l4Target * 0.82).toLocaleString()} / {rolloutArrangement.targets.l4Target.toLocaleString()}
             </div>
-            <div className="text-[10px] text-slate-300 font-semibold">Grassroots Field Terminals</div>
+            <div className="text-[10px] text-slate-300 font-semibold">Local Field Desks</div>
           </div>
 
           <div className="bg-slate-900/80 backdrop-blur-md p-3 rounded-2xl border border-slate-700">
-            <div className="text-[11px] text-slate-300 font-bold">Avg SLA Response</div>
+            <div className="text-[11px] text-slate-300 font-bold">Avg Response Time</div>
             <div className="text-xl font-black text-amber-300 mt-0.5">21.4 Hrs</div>
             <div className="text-[10px] text-slate-300 font-semibold">Target: &lt;48.0 Hrs</div>
           </div>
 
           <div className="bg-slate-900/80 backdrop-blur-md p-3 rounded-2xl border border-slate-700">
-            <div className="text-[11px] text-slate-300 font-bold">Civic CSAT Score</div>
+            <div className="text-[11px] text-slate-300 font-bold">Resident Rating</div>
             <div className="text-xl font-black text-rose-300 mt-0.5">4.8 / 5.0</div>
             <div className="text-[10px] text-slate-300 font-semibold">Verified Citizen Rating</div>
           </div>
         </div>
       </div>
 
-      {/* Apex Ministerial Political Command & Anti-Corruption Oversight Desks (May 26, 2026 Reshuffle) */}
+      {/* Ministerial Political Command & Anti-Corruption Oversight Desks */}
       {currentCountry === 'UG' && (
         <div className="bg-white dark:bg-[#161a22] border-2 border-emerald-500/40 dark:border-emerald-500/30 rounded-2xl p-4 sm:p-5 shadow-sm space-y-5">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-200 dark:border-slate-800 pb-3">
@@ -371,11 +371,11 @@ export const PsMolgRolloutView: React.FC = () => {
                   Political Leadership · Constitution Articles 111 &amp; 117
                 </span>
                 <span className="text-[11px] font-mono text-slate-500 dark:text-slate-400">
-                  Separated from PS MoLG Statutory Accounting Officer (Vote 011 / PFMA S.45)
+                  Separated from PS MoLG Lead Officer (Vote 011 / PFMA S.45)
                 </span>
               </div>
               <h2 className="text-base sm:text-lg font-black text-slate-900 dark:text-white flex items-center gap-2">
-                <span>Ministry of Local Government (MoLG) Apex Political Desks</span>
+                <span>Ministry of Local Government (MoLG) Ministerial Leadership Desks</span>
               </h2>
             </div>
             <div className="flex items-center gap-2 shrink-0 flex-wrap">
@@ -419,7 +419,7 @@ export const PsMolgRolloutView: React.FC = () => {
                   Hon. Balaam Barugahara Ateenyi
                 </h3>
                 <p className="text-[11.5px] text-slate-600 dark:text-slate-300 leading-relaxed">
-                  <strong>Apex Political Command &amp; Anti-Graft Enforcement:</strong> Strategic policy, eradication of municipal extortion rings, market cartels, and unauthorized boda stage levies.
+                  <strong>Ministerial Oversight &amp; Anti-Corruption:</strong> Policy leadership to end municipal extortion rings, market cartels, and unauthorized boda stage levies.
                 </p>
               </div>
               <div className="pt-2 border-t border-emerald-200/60 dark:border-emerald-800/40 space-y-1.5">
@@ -429,11 +429,11 @@ export const PsMolgRolloutView: React.FC = () => {
                   }}
                   className="w-full text-center text-[11px] font-bold px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white transition-colors flex items-center justify-between"
                 >
-                  <span>Mount Cabinet Minister Desk</span>
+                  <span>Open Cabinet Minister Desk</span>
                   <ChevronRight className="w-3.5 h-3.5" />
                 </button>
                 <div className="text-[10px] font-mono text-emerald-800 dark:text-emerald-300 flex justify-between">
-                  <span>Credential:</span>
+                  <span>Access Code:</span>
                   <code className="font-bold">UG-MOLG-CABINET-MIN</code>
                 </div>
               </div>
@@ -464,11 +464,11 @@ export const PsMolgRolloutView: React.FC = () => {
                   }}
                   className="w-full text-center text-[11px] font-bold px-2.5 py-1.5 rounded-lg bg-purple-600 hover:bg-purple-700 text-white transition-colors flex items-center justify-between"
                 >
-                  <span>Mount State Minister Desk</span>
+                  <span>Open State Minister Desk</span>
                   <ChevronRight className="w-3.5 h-3.5" />
                 </button>
                 <div className="text-[10px] font-mono text-purple-800 dark:text-purple-300 flex justify-between">
-                  <span>Credential:</span>
+                  <span>Access Code:</span>
                   <code className="font-bold">UG-MOLG-STATE-MIN</code>
                 </div>
               </div>
@@ -489,7 +489,7 @@ export const PsMolgRolloutView: React.FC = () => {
                   Hon. Beti Kamya Turwomwe (IGG)
                 </h3>
                 <p className="text-[11.5px] text-slate-600 dark:text-slate-300 leading-relaxed">
-                  <strong>Constitutional Ombudsman &amp; Interdiction:</strong> Section 19 IGG Act powers to freeze accounts, issue warrants of arrest, and interdict corrupt CAOs who violate civic SLAs.
+                  <strong>Ombudsman &amp; Enforcement:</strong> Section 19 IGG Act powers to freeze accounts, order arrests, and suspend corrupt CAOs who miss service targets.
                 </p>
               </div>
               <div className="pt-2 border-t border-rose-200/60 dark:border-rose-800/40 space-y-1.5">
@@ -497,28 +497,28 @@ export const PsMolgRolloutView: React.FC = () => {
                   onClick={() => go('gov_audit')}
                   className="w-full text-center text-[11px] font-bold px-2.5 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white transition-colors flex items-center justify-between"
                 >
-                  <span>Open Constitutional IGG Portal</span>
+                  <span>Open IGG Ombudsman Portal</span>
                   <ChevronRight className="w-3.5 h-3.5" />
                 </button>
                 <div className="text-[10px] font-mono text-rose-800 dark:text-rose-300 flex justify-between">
-                  <span>Credential:</span>
+                  <span>Access Code:</span>
                   <code className="font-bold">UG-IGG-9999</code>
                 </div>
               </div>
             </div>
           </div>
 
-          {/* Incoming Ministerial Directives & Statutory Queries (PFMA Section 45 Execution Queue) */}
+          {/* Incoming Ministerial Directives & Official Queries (PFMA Section 45 Execution Queue) */}
           <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 space-y-3">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <Scale className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
                 <h3 className="text-xs font-black uppercase tracking-wider text-slate-900 dark:text-white">
-                  Incoming Ministerial Directives · PS MoLG Execution Queue ({ministerialDirectives.length})
+                  Incoming Ministerial Directives · PS MoLG Action Queue ({ministerialDirectives.length})
                 </h3>
               </div>
               <span className="text-[10px] font-mono text-slate-500">
-                Action Authority: Permanent Secretary / Vote 011 Accounting Officer
+                Action Authority: Permanent Secretary / Vote 011 Lead Officer
               </span>
             </div>
 
@@ -543,7 +543,7 @@ export const PsMolgRolloutView: React.FC = () => {
                     <div className="font-bold text-slate-900 dark:text-white">
                       {d.subject}
                     </div>
-                    <p className="text-[11px] text-slate-600 dark:text-slate-300 line-clamp-1">
+                    <p className="text-[11px] text-slate-600 dark:text-slate-300 leading-snug break-words">
                       <strong>PS Action Required:</strong> {d.psActionRequired}
                     </p>
                   </div>
@@ -564,12 +564,12 @@ export const PsMolgRolloutView: React.FC = () => {
                     {d.status !== 'in_execution' && (
                       <button
                         onClick={() => {
-                          acknowledgeMinisterialDirectiveByPs(d.id, 'PS Kumumanya instituted Vote 011 warrant hold and assigned statutory inspection.', true);
+                          acknowledgeMinisterialDirectiveByPs(d.id, 'PS Kumumanya placed a Vote 011 funding hold and assigned an official inspection.', true);
                         }}
                         className="px-2.5 py-1 rounded bg-amber-600 hover:bg-amber-700 text-white text-[10.5px] font-bold transition-colors"
-                        title="Institute administrative hold on local government account under PFMA S.45"
+                        title="Place an administrative hold on the local government account under PFMA S.45"
                       >
-                        Issue Financial Warrant Hold (PFMA S.45)
+                        Issue Funding Hold (PFMA S.45)
                       </button>
                     )}
 
@@ -589,16 +589,16 @@ export const PsMolgRolloutView: React.FC = () => {
             </div>
           </div>
 
-          {/* Inter-Ministerial Sector Minister Enrollment & Credentialing Console */}
+          {/* Inter-Ministerial Sector Minister Enrollment Console */}
           <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 space-y-3">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
               <div>
                 <h3 className="text-xs font-black uppercase tracking-wider text-slate-900 dark:text-white flex items-center gap-1.5">
                   <Building2 className="w-4 h-4 text-emerald-600" />
-                  <span>Inter-Ministerial Sector Minister Enrollment Console ({enrolledSectorMinisters.length})</span>
+                  <span>Sector Minister Enrollment Console ({enrolledSectorMinisters.length})</span>
                 </h3>
                 <p className="text-[11px] text-slate-500">
-                  Except for MoLG political leaders (Hon. Balaam &amp; Hon. Justine Nameere), ministers in other ministries are enrolled by the Permanent Secretary to preserve administrative sovereignty.
+                  Except for MoLG political leaders (Hon. Balaam &amp; Hon. Justine Nameere), ministers in other ministries are enrolled by the Permanent Secretary to preserve ministry independence.
                 </p>
               </div>
               <button
@@ -646,14 +646,14 @@ export const PsMolgRolloutView: React.FC = () => {
             </div>
           </div>
 
-          {/* Historical Reference Note for Outgoing Minister Raphael Magyezi */}
+          {/* Historical Reference Note */}
           <div className="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between text-xs text-slate-600 dark:text-slate-400 gap-2">
             <div className="flex items-center gap-2">
               <span className="px-2 py-0.5 rounded bg-slate-200 dark:bg-slate-800 text-[10px] font-mono font-bold uppercase text-slate-700 dark:text-slate-300">
                 Historical Archive
               </span>
               <span>
-                <strong>Ministerial Historical Succession:</strong> Former minister tenure concluded May 2026. Outgoing minister desk decommissioned in accordance with Constitution Art. 111. Active Ministerial Warrant: <code className="font-mono text-emerald-600 dark:text-emerald-400 font-bold">MIN-MOLG-UG-2026</code> (Hon. Balaam Barugahara) &amp; <code className="font-mono text-purple-600 dark:text-purple-400 font-bold">STM-MOLG-UG-2026</code> (Hon. Justine Nameere).
+                <strong>Ministerial Historical Succession:</strong> Former minister tenure concluded May 2026. Outgoing minister desk archived per Constitution Art. 111. Active Ministry Access Codes: <code className="font-mono text-emerald-600 dark:text-emerald-400 font-bold">MIN-MOLG-UG-2026</code> (Hon. Balaam Barugahara) &amp; <code className="font-mono text-purple-600 dark:text-purple-400 font-bold">STM-MOLG-UG-2026</code> (Hon. Justine Nameere).
               </span>
             </div>
             <div className="text-[11px] font-mono shrink-0">
@@ -671,7 +671,7 @@ export const PsMolgRolloutView: React.FC = () => {
               <div className="flex items-center gap-2">
                 <Building2 className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
                 <h3 className="text-base font-black text-slate-900 dark:text-white">
-                  Enroll Sector Minister (PS Accounting Officer Authority)
+                  Enroll Sector Minister (PS Lead Officer Authority)
                 </h3>
               </div>
               <button
@@ -683,7 +683,7 @@ export const PsMolgRolloutView: React.FC = () => {
             </div>
 
             <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-              Mint an apex ministerial access credential for a line ministry. As Permanent Secretary, you register their statutory portfolio while ringfencing Vote 011 accounting officer powers.
+              Create a ministerial access code for a line ministry. As Permanent Secretary, you set up their portfolio while keeping Vote 011 financial approval powers separate.
             </p>
 
             <div className="space-y-3 text-xs">
@@ -766,7 +766,7 @@ export const PsMolgRolloutView: React.FC = () => {
 
               <div>
                 <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">
-                  Policy Focus &amp; Statutory Oversight
+                  Policy Focus &amp; Official Oversight
                 </label>
                 <input
                   type="text"
@@ -823,7 +823,7 @@ export const PsMolgRolloutView: React.FC = () => {
         </div>
       )}
 
-      {/* National Superadmin Modification Clearinghouse (Accounting Officer Requests -> PS MoLG -> CD-Ops) */}
+      {/* National Review Queue (Local Office Requests -> PS MoLG -> CD-Ops) */}
       {(govFeedbackMessages || []).filter(
         (m) => m.countryCode === currentCountry && m.clearanceStage === 'pending_national_superadmin'
       ).length > 0 && (
@@ -832,14 +832,14 @@ export const PsMolgRolloutView: React.FC = () => {
             <div>
               <div className="flex items-center gap-2">
                 <span className="px-2 py-0.5 rounded bg-amber-500/15 text-amber-700 dark:text-amber-400 border border-amber-500/30 text-[10px] font-mono font-bold uppercase">
-                  National Node Head Clearinghouse
+                  National Review Queue
                 </span>
                 <span className="text-[11px] font-mono text-slate-500 dark:text-slate-400">
-                  Sub-National Accounting Officer Modification Requests → {rolloutArrangement.superadminShort || 'PS MoLG'} → CivicDuty CD-Ops
+                  Local Office Change Requests → {rolloutArrangement.superadminShort || 'PS MoLG'} → CivicDuty Operations
                 </span>
               </div>
               <h3 className="text-sm font-bold text-slate-900 dark:text-white mt-1">
-                Accounting Officer App Modification Requests Awaiting Your Endorsement
+                Local Office Change Requests Awaiting Review
               </h3>
             </div>
           </div>
@@ -871,8 +871,8 @@ export const PsMolgRolloutView: React.FC = () => {
                       onClick={() =>
                         rejectModificationBySuperadmin(
                           req.id,
-                          rolloutArrangement.superadminTitle || 'PS MoLG (National Superadmin)',
-                          'Rejected by National Node Head — covered by existing statutory template.'
+                          rolloutArrangement.superadminTitle || 'PS MoLG (National Lead Admin)',
+                          'Declined by National Office — already covered by standard setup.'
                         )
                       }
                       className="px-3 py-1.5 rounded-lg border border-rose-500/30 bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 dark:text-rose-400 text-xs font-mono font-semibold cursor-pointer"
@@ -884,13 +884,13 @@ export const PsMolgRolloutView: React.FC = () => {
                       onClick={() =>
                         endorseModificationForCdOps(
                           req.id,
-                          rolloutArrangement.superadminTitle || 'PS MoLG (National Superadmin)',
-                          'Vetted & endorsed by National Superadmin for CivicDuty Operatives deployment.'
+                          rolloutArrangement.superadminTitle || 'PS MoLG (National Lead Admin)',
+                          'Approved by National Office Head for CivicDuty Operations deployment.'
                         )
                       }
                       className="px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-mono font-semibold cursor-pointer"
                     >
-                      Approve &amp; Submit to CD-Ops →
+                      Approve &amp; Send to Operations →
                     </button>
                   </div>
                 </div>
@@ -899,7 +899,7 @@ export const PsMolgRolloutView: React.FC = () => {
         </div>
       )}
 
-      {/* Superadmin Tab Controls */}
+      {/* National Admin Tab Controls */}
       <div className="flex border-b border-slate-300 dark:border-slate-800 gap-2 overflow-x-auto pb-1 text-xs font-black">
         <button
           onClick={() => setActiveTab('cascade')}
@@ -910,7 +910,7 @@ export const PsMolgRolloutView: React.FC = () => {
           }`}
         >
           <ShieldAlert className="w-4 h-4 text-emerald-600" />
-          Statutory Supervisory Cascade &amp; Invites
+          Supervision Hierarchy &amp; Invites
         </button>
 
         <button
@@ -922,7 +922,7 @@ export const PsMolgRolloutView: React.FC = () => {
           }`}
         >
           <Zap className="w-4 h-4 text-emerald-600" />
-          Sovereign Batch Commissioning ({gov.tier3Plural} &amp; Sister Ministries)
+          Bulk Office Setup ({gov.tier3Plural} &amp; Sister Ministries)
         </button>
 
         <button
@@ -946,7 +946,7 @@ export const PsMolgRolloutView: React.FC = () => {
           }`}
         >
           <Users className="w-4 h-4" />
-          Executive Leadership Matrix ({ministriesData.length})
+          Ministry Leadership Matrix ({ministriesData.length})
         </button>
 
         <button
@@ -958,7 +958,7 @@ export const PsMolgRolloutView: React.FC = () => {
           }`}
         >
           <FileText className="w-4 h-4" />
-          Statutory Circulars Broadcast
+          Official Directives Broadcast
         </button>
 
         <button
@@ -1026,7 +1026,7 @@ export const PsMolgRolloutView: React.FC = () => {
           <div className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-300 dark:border-slate-800 divide-y divide-slate-200 dark:divide-slate-800 shadow-sm max-h-[500px] overflow-y-auto">
             {filteredDistricts.length === 0 ? (
               <div className="p-8 text-center text-slate-500 font-bold text-xs">
-                No local government nodes found matching your query.
+                No local government offices found matching your query.
               </div>
             ) : (
               filteredDistricts.map((d) => (
@@ -1047,13 +1047,13 @@ export const PsMolgRolloutView: React.FC = () => {
                     </div>
 
                     <div className="text-xs text-slate-800 dark:text-slate-200 font-medium flex flex-wrap gap-x-3.5 gap-y-1">
-                      <span><strong>Accounting Officer:</strong> <span className="font-bold text-slate-950 dark:text-white">{d.cao}</span></span>
+                      <span><strong>Lead Officer:</strong> <span className="font-bold text-slate-950 dark:text-white">{d.cao}</span></span>
                       <span>•</span>
                       <span><strong>Coverage:</strong> <span className="font-bold text-slate-950 dark:text-white">{d.activeNodes}</span></span>
                       <span>•</span>
-                      <span><strong>48h SLA Adherence:</strong> <span className="font-black text-emerald-700 dark:text-emerald-400">{d.sla}</span></span>
+                      <span><strong>48h On-Time Rate:</strong> <span className="font-black text-emerald-700 dark:text-emerald-400">{d.sla}</span></span>
                       <span>•</span>
-                      <span><strong>CSAT:</strong> <span className="font-bold text-amber-700 dark:text-amber-300">{d.csatScore}/5.0</span></span>
+                      <span><strong>Rating:</strong> <span className="font-bold text-amber-700 dark:text-amber-300">{d.csatScore}/5.0</span></span>
                     </div>
                   </div>
 
@@ -1063,7 +1063,7 @@ export const PsMolgRolloutView: React.FC = () => {
                       className="text-xs font-black px-3.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-900 dark:text-slate-100 border border-slate-300 dark:border-slate-700 transition-all flex items-center gap-1.5 shadow-2xs"
                     >
                       <Activity className="w-3.5 h-3.5 text-teal-600 dark:text-teal-400" />
-                      <span>Inspect Node</span>
+                      <span>Inspect Office</span>
                     </button>
                     <button
                       onClick={() => setAuditingDistrict(d)}
@@ -1090,8 +1090,8 @@ export const PsMolgRolloutView: React.FC = () => {
               </strong>
               <span>
                 {isUg
-                  ? 'The Permanent Secretary of Local Government acts as National Superadmin, connecting all sister ministries into a single unified statutory resolution mechanism.'
-                  : `${gov.superadminTitle} (${gov.superadminMinistryShort}) acts as National Superadmin, connecting sister ${gov.countryName} ministries into a unified statutory resolution mechanism.`}
+                  ? 'The Permanent Secretary of Local Government serves as National Lead Admin, connecting all ministries in one shared issue-resolution system.'
+                  : `${gov.superadminTitle} (${gov.superadminMinistryShort}) serves as National Lead Admin, connecting ${gov.countryName} ministries in one shared issue-resolution system.`}
               </span>
             </div>
             <button
@@ -1147,7 +1147,7 @@ export const PsMolgRolloutView: React.FC = () => {
                       <h4 className="text-sm font-black text-slate-950 dark:text-white leading-snug">{m.title}</h4>
                     </div>
                     <span className="text-xs font-black px-2.5 py-1 rounded-xl bg-emerald-100 dark:bg-emerald-950 text-emerald-900 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-700">
-                      SLA: {m.slaScore}
+                      On-Time: {m.slaScore}
                     </span>
                   </div>
 
@@ -1157,8 +1157,8 @@ export const PsMolgRolloutView: React.FC = () => {
 
                   <div className="p-2.5 bg-slate-50 dark:bg-slate-800/70 rounded-xl border border-slate-200 dark:border-slate-700 grid grid-cols-3 gap-2 text-center">
                     <div>
-                      <div className="text-[9.5px] font-bold text-slate-500 dark:text-slate-400">{isUg ? 'Perm Secretary' : 'Accounting Lead'}</div>
-                      <div className="text-[11px] font-black text-slate-900 dark:text-slate-100 truncate">{m.permSecretary}</div>
+                      <div className="text-[9.5px] font-bold text-slate-500 dark:text-slate-400">{isUg ? 'Perm Secretary' : 'Lead Officer'}</div>
+                      <div className="text-[11px] font-black text-slate-900 dark:text-slate-100 leading-snug break-words">{m.permSecretary}</div>
                     </div>
                     <div>
                       <div className="text-[9.5px] font-bold text-slate-500 dark:text-slate-400">Cabinet Index</div>
@@ -1184,10 +1184,10 @@ export const PsMolgRolloutView: React.FC = () => {
                       Inspect Desk
                     </button>
                     <button
-                      onClick={() => toast(`Direct executive SLA communiqué dispatched to ${m.title}.`, 'emerald')}
+                      onClick={() => toast(`Direct response-target notice sent to ${m.title}.`, 'emerald')}
                       className="text-[11px] font-black px-2.5 py-1 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white transition-colors"
                     >
-                      Audit SLA
+                      Check Timing
                     </button>
                   </div>
                 </div>
@@ -1203,33 +1203,33 @@ export const PsMolgRolloutView: React.FC = () => {
           <div className="space-y-1">
             <h3 className="text-base font-black text-slate-950 dark:text-white flex items-center gap-2">
               <Send className="w-4 h-4 text-emerald-600" />
-              Direct Statutory Circular Broadcast
+              Direct Official Directive Broadcast
             </h3>
             <p className="text-xs text-slate-700 dark:text-slate-300 font-medium">
               {isUg
-                ? 'Transmit legally binding executive directives to all 146 Chief Administrative Officers (CAOs), City Town Clerks, and Parish Chiefs with cryptographic read-receipt verification.'
-                : `Transmit legally binding executive directives across ${gov.countryName} to all ${rolloutArrangement.targets.l2l3Target.toLocaleString()} ${gov.tier3Plural} and ${rolloutArrangement.targets.l4Target.toLocaleString()} ${gov.tier1Plural} with cryptographic read-receipt verification.`}
+                ? 'Send official executive directives to all 146 Chief Administrative Officers (CAOs), City Town Clerks, and Parish Chiefs with verified delivery receipts.'
+                : `Send official executive directives across ${gov.countryName} to all ${rolloutArrangement.targets.l2l3Target.toLocaleString()} ${gov.tier3Plural} and ${rolloutArrangement.targets.l4Target.toLocaleString()} ${gov.tier1Plural} with verified delivery receipts.`}
             </p>
           </div>
 
           <div className="space-y-1.5">
-            <label className="text-xs font-black text-slate-900 dark:text-slate-100">Circular Reference & Subject</label>
+            <label className="text-xs font-black text-slate-900 dark:text-slate-100">Directive Reference & Subject</label>
             <input
               type="text"
               value={circularSubject}
               onChange={(e) => setCircularSubject(e.target.value)}
-              placeholder={`e.g. ${ministryCodeSlug}/ADM/104/2026: Mandatory 48-Hour Citizen Service SLA Enforcement`}
+              placeholder={`e.g. ${ministryCodeSlug}/ADM/104/2026: Mandatory 48-Hour Citizen Service Standard`}
               className="w-full text-xs p-3 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-950 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500 font-bold"
             />
           </div>
 
           <div className="space-y-1.5">
-            <label className="text-xs font-black text-slate-900 dark:text-slate-100">Statutory Directive Body</label>
+            <label className="text-xs font-black text-slate-900 dark:text-slate-100">Directive Message</label>
             <textarea
               rows={4}
               value={circularText}
               onChange={(e) => setCircularText(e.target.value)}
-              placeholder="Enter the official circular instructions, compliance deadlines, and sanctions for non-conforming local government accounting officers..."
+              placeholder="Enter official instructions, response deadlines, and next steps for local offices that miss targets..."
               className="w-full text-xs p-3 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-950 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500 font-medium leading-relaxed"
             />
           </div>
@@ -1280,7 +1280,7 @@ export const PsMolgRolloutView: React.FC = () => {
             >
               {isBroadcasting ? (
                 <>
-                  <Radio className="w-4 h-4 animate-pulse" />
+                  <Radio className="w-4 h-4" />
                   Broadcasting Nationwide...
                 </>
               ) : broadcastSuccess ? (
@@ -1342,14 +1342,14 @@ export const PsMolgRolloutView: React.FC = () => {
             <div className="space-y-1">
               <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300 text-[10.5px] font-black uppercase">
                 <ShieldCheck className="w-3.5 h-3.5" />
-                Grassroots Accounting Officer Tier
+                Local Field Officer Level
               </div>
               <h3 className="text-base font-black text-slate-950 dark:text-white flex items-center gap-2">
                 <Layers className="w-4 h-4 text-teal-600" />
                 {rolloutArrangement.lowestOfficerTitle} Staff Roster & Operational Hub ({rolloutArrangement.lowestOfficerUnit})
               </h3>
               <p className="text-xs text-slate-700 dark:text-slate-300 font-medium max-w-3xl">
-                Statutory grassroots management for {rolloutArrangement.superadminMinistry}: Authorizing, deploying, and tracking field staff reporting directly to the {rolloutArrangement.lowestOfficerTitle} across all {rolloutArrangement.lowestOfficerUnit}s.
+                Local field operations for {rolloutArrangement.superadminMinistry}: Authorizing, assigning, and tracking field staff reporting directly to the {rolloutArrangement.lowestOfficerTitle} across all {rolloutArrangement.lowestOfficerUnit}s.
               </p>
             </div>
 
@@ -1383,19 +1383,19 @@ export const PsMolgRolloutView: React.FC = () => {
             </div>
 
             <div className="p-3.5 bg-slate-50 dark:bg-slate-800/80 rounded-2xl border border-slate-300 dark:border-slate-700">
-              <div className="text-[11px] text-slate-700 dark:text-slate-300 font-bold">Offline USSD / Telemetry Rate</div>
+              <div className="text-[11px] text-slate-700 dark:text-slate-300 font-bold">Offline USSD / Sync Rate</div>
               <div className="text-lg font-black text-amber-700 dark:text-amber-400">81.4% Direct Uplink</div>
-              <div className="text-[10px] text-slate-600 dark:text-slate-400 font-semibold">Real-time sync to Superadmin hub</div>
+              <div className="text-[10px] text-slate-600 dark:text-slate-400 font-semibold">Live sync to National Hub</div>
             </div>
           </div>
 
-          {/* Statutory Grassroots Roles Grid */}
+          {/* Local Field Roles Grid */}
           {rolloutArrangement.lowestOfficerTeamRoles && rolloutArrangement.lowestOfficerTeamRoles.length > 0 && (
             <div className="space-y-3 pt-2">
               <div className="flex items-center justify-between">
                 <h4 className="text-xs font-black uppercase tracking-wider text-slate-800 dark:text-slate-200 flex items-center gap-1.5">
                   <Users className="w-3.5 h-3.5 text-emerald-600" />
-                  Statutory Staff Roles Under {rolloutArrangement.lowestOfficerTitle}
+                  Field Staff Roles Under {rolloutArrangement.lowestOfficerTitle}
                 </h4>
                 <span className="text-[11px] font-bold text-slate-500">
                   {rolloutArrangement.lowestOfficerTeamRoles.length} Role Profiles Defined
@@ -1438,9 +1438,9 @@ export const PsMolgRolloutView: React.FC = () => {
           {/* Active Field Personnel Ledger */}
           <div className="space-y-2 pt-2">
             <h4 className="text-xs font-black uppercase tracking-wider text-slate-800 dark:text-slate-200 flex items-center justify-between">
-              <span>Live {rolloutArrangement.lowestOfficerTitle} Roster & Telemetry Nodes</span>
+              <span>Live {rolloutArrangement.lowestOfficerTitle} Roster & Live Offices</span>
               <span className="text-[11px] text-emerald-700 dark:text-emerald-400 lowercase font-mono">
-                sync active · 100% telemetry online
+                sync active · all stations online
               </span>
             </h4>
 
@@ -1465,10 +1465,10 @@ export const PsMolgRolloutView: React.FC = () => {
 
                     <div className="flex items-center gap-1.5">
                       <button
-                        onClick={() => toast(`Pinged telemetry uplink for ${chief.name} (${chief.ward})`, 'emerald')}
+                        onClick={() => toast(`Checked live connection for ${chief.name} (${chief.ward})`, 'emerald')}
                         className="px-2.5 py-1 rounded-lg bg-slate-200 dark:bg-slate-700 hover:bg-slate-300 text-[10.5px] font-black text-slate-800 dark:text-slate-200"
                       >
-                        Ping Node
+                        Check Status
                       </button>
                       <button
                         onClick={() => {
@@ -1490,14 +1490,14 @@ export const PsMolgRolloutView: React.FC = () => {
           <div className="p-4 bg-slate-100 dark:bg-slate-800 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="space-y-0.5">
               <div className="text-xs font-black text-slate-950 dark:text-white">
-                Download Sovereign {rolloutArrangement.lowestOfficerTitle} Deployment Ledger
+                Download Official {rolloutArrangement.lowestOfficerTitle} Staff Report
               </div>
               <div className="text-[11px] text-slate-700 dark:text-slate-300 font-medium">
-                Comprehensive statutory export with officer names, operational node coordinates, and administrative signoffs.
+                Complete export with officer names, office locations, and administrative signoffs.
               </div>
             </div>
             <button
-              onClick={() => toast(`Sovereign ${rolloutArrangement.lowestOfficerTitle} Ledger exported successfully.`, 'emerald')}
+              onClick={() => toast(`Official ${rolloutArrangement.lowestOfficerTitle} staff report exported successfully.`, 'emerald')}
               className="px-4 py-2 bg-teal-700 hover:bg-teal-600 text-white text-xs font-black rounded-xl transition-colors flex items-center gap-1.5 shrink-0 shadow-xs cursor-pointer"
             >
               <Download className="w-4 h-4" />
@@ -1519,11 +1519,11 @@ export const PsMolgRolloutView: React.FC = () => {
                   <span className="text-[10px] font-black px-2 py-0.5 rounded bg-emerald-100 dark:bg-emerald-950 text-emerald-900 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-700 uppercase">
                     {inspectingDistrict.region} REGION
                   </span>
-                  <span className="text-xs mono font-black text-slate-600 dark:text-slate-400">Node ID: {inspectingDistrict.id}</span>
+                  <span className="text-xs mono font-black text-slate-600 dark:text-slate-400">Office ID: {inspectingDistrict.id}</span>
                 </div>
                 <h3 className="text-lg sm:text-xl font-black text-slate-950 dark:text-white">{inspectingDistrict.name}</h3>
                 <p className="text-xs font-bold text-slate-700 dark:text-slate-300">
-                  Accounting Officer: <strong className="text-slate-950 dark:text-white">{inspectingDistrict.cao}</strong>
+                  Lead Officer: <strong className="text-slate-950 dark:text-white">{inspectingDistrict.cao}</strong>
                 </p>
               </div>
 
@@ -1535,7 +1535,7 @@ export const PsMolgRolloutView: React.FC = () => {
               </button>
             </div>
 
-            {/* 3-Signal Telemetry Bar */}
+            {/* 3-Signal Bar */}
             <div className="grid grid-cols-3 gap-2.5">
               <div className="p-3 bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 rounded-2xl text-center">
                 <div className="text-[10px] font-bold text-emerald-800 dark:text-emerald-300">Resolved Green Signals</div>
@@ -1543,7 +1543,7 @@ export const PsMolgRolloutView: React.FC = () => {
                 <div className="text-[9px] text-emerald-600 dark:text-emerald-400">Citizen Verified</div>
               </div>
               <div className="p-3 bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 rounded-2xl text-center">
-                <div className="text-[10px] font-bold text-amber-800 dark:text-amber-300">Active Amber (SLA)</div>
+                <div className="text-[10px] font-bold text-amber-800 dark:text-amber-300">Active (In Progress)</div>
                 <div className="text-lg font-black text-amber-700 dark:text-amber-400 mt-0.5">{inspectingDistrict.amberSignals}</div>
                 <div className="text-[9px] text-amber-600 dark:text-amber-400">Within 48h Window</div>
               </div>
@@ -1573,7 +1573,7 @@ export const PsMolgRolloutView: React.FC = () => {
             <div className="space-y-2">
               <div className="flex items-center justify-between">
                 <h4 className="text-xs font-black uppercase tracking-wider text-slate-800 dark:text-slate-200">
-                  {rolloutArrangement.lowestOfficerTitle} Telemetry & Field Staff Roster
+                  {rolloutArrangement.lowestOfficerTitle} Live Status & Field Staff
                 </h4>
                 <button
                   onClick={() => {
@@ -1611,7 +1611,7 @@ export const PsMolgRolloutView: React.FC = () => {
                   className="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-black text-slate-900 dark:text-slate-100 flex items-center gap-1.5 transition-colors"
                 >
                   <Server className="w-3.5 h-3.5 text-teal-600" />
-                  <span>Ping Node</span>
+                  <span>Check Connection</span>
                 </button>
                 <button
                   onClick={() => handleDispatchInspection(inspectingDistrict)}
@@ -1630,7 +1630,7 @@ export const PsMolgRolloutView: React.FC = () => {
                 className="px-4 py-1.5 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-xs font-black text-white flex items-center gap-1.5 transition-colors"
               >
                 <ShieldCheck className="w-3.5 h-3.5" />
-                <span>Open {gov.tier3Short} Audit Dossier →</span>
+                <span>Open {gov.tier3Short} Audit Report →</span>
               </button>
             </div>
           </div>
@@ -1647,15 +1647,15 @@ export const PsMolgRolloutView: React.FC = () => {
               <div className="space-y-1">
                 <div className="flex items-center gap-2">
                   <span className="text-[10px] font-black px-2.5 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950 text-emerald-950 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-700 uppercase">
-                    STATUTORY AUDIT DOSSIER
+                    OFFICIAL AUDIT REPORT
                   </span>
                   <span className="text-xs mono font-black text-slate-600 dark:text-slate-400">{auditingDistrict.id}</span>
                 </div>
                 <h3 className="text-lg sm:text-xl font-black text-slate-950 dark:text-white">
-                  Accounting Officer Compliance Audit: {auditingDistrict.cao}
+                  Lead Officer Compliance Audit: {auditingDistrict.cao}
                 </h3>
                 <p className="text-xs font-bold text-slate-700 dark:text-slate-300">
-                  Jurisdiction: <strong className="text-slate-950 dark:text-white">{auditingDistrict.name}</strong>
+                  Area: <strong className="text-slate-950 dark:text-white">{auditingDistrict.name}</strong>
                 </p>
               </div>
 
@@ -1667,22 +1667,22 @@ export const PsMolgRolloutView: React.FC = () => {
               </button>
             </div>
 
-            {/* 4 Pillars Statutory Adherence Matrix */}
+            {/* 4 Pillars Adherence Matrix */}
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
               <div className="p-3 bg-slate-50 dark:bg-slate-800/80 rounded-2xl border border-slate-200 dark:border-slate-700 text-center">
-                <div className="text-[10px] font-bold text-slate-600 dark:text-slate-400">48h SLA Benchmark</div>
+                <div className="text-[10px] font-bold text-slate-600 dark:text-slate-400">48h Response Target</div>
                 <div className="text-lg font-black text-emerald-700 dark:text-emerald-400 mt-0.5">{auditingDistrict.sla}</div>
                 <div className="text-[9px] text-emerald-600 dark:text-emerald-400">Target &gt;90%</div>
               </div>
               <div className="p-3 bg-slate-50 dark:bg-slate-800/80 rounded-2xl border border-slate-200 dark:border-slate-700 text-center">
-                <div className="text-[10px] font-bold text-slate-600 dark:text-slate-400">{isUg ? 'PDM Clearance' : `${gov.tier1Short} SLA`}</div>
+                <div className="text-[10px] font-bold text-slate-600 dark:text-slate-400">{isUg ? 'PDM Target' : `${gov.tier1Short} Target`}</div>
                 <div className="text-lg font-black text-teal-700 dark:text-teal-400 mt-0.5">{auditingDistrict.pdmSaccoClearance}</div>
-                <div className="text-[9px] text-teal-600 dark:text-teal-400">{isUg ? 'Parish SACCO SLA' : `${gov.tier1UnitLabel} Service SLA`}</div>
+                <div className="text-[9px] text-teal-600 dark:text-teal-400">{isUg ? 'Parish SACCO Target' : `${gov.tier1UnitLabel} Service Target`}</div>
               </div>
               <div className="p-3 bg-slate-50 dark:bg-slate-800/80 rounded-2xl border border-slate-200 dark:border-slate-700 text-center">
-                <div className="text-[10px] font-bold text-slate-600 dark:text-slate-400">Citizen CSAT</div>
+                <div className="text-[10px] font-bold text-slate-600 dark:text-slate-400">Citizen Rating</div>
                 <div className="text-lg font-black text-amber-700 dark:text-amber-300 mt-0.5">{auditingDistrict.csatScore}/5.0</div>
-                <div className="text-[9px] text-amber-600 dark:text-amber-400">Audited Feedback</div>
+                <div className="text-[9px] text-amber-600 dark:text-amber-400">Verified Feedback</div>
               </div>
               <div className="p-3 bg-slate-50 dark:bg-slate-800/80 rounded-2xl border border-slate-200 dark:border-slate-700 text-center">
                 <div className="text-[10px] font-bold text-slate-600 dark:text-slate-400">{isUg ? 'DDEG Grant Audit' : 'Fiscal Grant Audit'}</div>
@@ -1695,17 +1695,17 @@ export const PsMolgRolloutView: React.FC = () => {
             <div className="p-3.5 bg-slate-50 dark:bg-slate-800/60 rounded-2xl border border-slate-200 dark:border-slate-700 space-y-2 text-xs">
               <div className="font-black text-slate-950 dark:text-white flex items-center gap-1.5">
                 <FileCheck className="w-4 h-4 text-emerald-600" />
-                <span>Statutory Auditor Note to {gov.superadminTitle}</span>
+                <span>Auditor Note to {gov.superadminTitle}</span>
               </div>
               <p className="text-slate-700 dark:text-slate-300 leading-relaxed font-medium">
-                The Accounting Officer for <strong>{auditingDistrict.name}</strong> maintains an operational resolution speed of <strong>{auditingDistrict.avgResponseHours} hours</strong>, successfully closing {auditingDistrict.casesResolved} out of {auditingDistrict.casesLogged} registered public issues. Total {gov.tier1UnitLabel.toLowerCase()} node coverage is verified at {auditingDistrict.activeNodes}.
+                The Lead Officer for <strong>{auditingDistrict.name}</strong> maintains an average response speed of <strong>{auditingDistrict.avgResponseHours} hours</strong>, closing {auditingDistrict.casesResolved} out of {auditingDistrict.casesLogged} reported public issues. Total {gov.tier1UnitLabel.toLowerCase()} office coverage is verified at {auditingDistrict.activeNodes}.
               </p>
             </div>
 
-            {/* Official Superadmin Statutory Actions */}
+            {/* Official Lead Admin Actions */}
             <div className="space-y-2 pt-1">
               <h4 className="text-xs font-black uppercase tracking-wider text-slate-800 dark:text-slate-200">
-                Execute {gov.superadminTitle} Statutory Powers
+                Execute {gov.superadminTitle} Official Actions
               </h4>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                 <button
@@ -1713,7 +1713,7 @@ export const PsMolgRolloutView: React.FC = () => {
                   className="p-2.5 bg-rose-50 dark:bg-rose-950/50 hover:bg-rose-100 dark:hover:bg-rose-900/60 border border-rose-300 dark:border-rose-800 rounded-xl text-rose-900 dark:text-rose-200 text-xs font-black flex items-center justify-center gap-1.5 transition-colors"
                 >
                   <ShieldAlert className="w-3.5 h-3.5 text-rose-600" />
-                  <span>Issue Statutory Summons</span>
+                  <span>Issue Formal Summons</span>
                 </button>
                 <button
                   onClick={() => handleIssueSanction(auditingDistrict)}
@@ -1727,20 +1727,20 @@ export const PsMolgRolloutView: React.FC = () => {
                   className="p-2.5 bg-emerald-50 dark:bg-emerald-950/50 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 border border-emerald-300 dark:border-emerald-800 rounded-xl text-emerald-900 dark:text-emerald-200 text-xs font-black flex items-center justify-center gap-1.5 transition-colors"
                 >
                   <Award className="w-3.5 h-3.5 text-emerald-600" />
-                  <span>Award SLA Commendation</span>
+                  <span>Award Service Praise</span>
                 </button>
               </div>
             </div>
 
             {/* Footer / Export */}
             <div className="pt-3 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between">
-              <span className="text-[10px] mono text-slate-500">Official {gov.superadminMinistryShort} Regulatory Desk</span>
+              <span className="text-[10px] mono text-slate-500">Official {gov.superadminMinistryShort} Oversight Desk</span>
               <button
                 onClick={() => handleExportDossier(auditingDistrict)}
                 className="px-4 py-2 bg-slate-900 hover:bg-slate-800 dark:bg-slate-100 dark:hover:bg-white text-white dark:text-slate-900 text-xs font-black rounded-xl transition-colors flex items-center gap-1.5 shadow-xs"
               >
                 <Download className="w-3.5 h-3.5" />
-                <span>Export Audit Dossier (PDF)</span>
+                <span>Export Audit Report (PDF)</span>
               </button>
             </div>
           </div>
@@ -1760,7 +1760,7 @@ export const PsMolgRolloutView: React.FC = () => {
                 </span>
                 <h3 className="text-lg font-black text-slate-950 dark:text-white">{inspectingMinistry.title}</h3>
                 <p className="text-xs font-bold text-slate-700 dark:text-slate-300">
-                  {isUg ? 'Permanent Secretary' : 'Accounting Lead'}: <strong className="text-slate-950 dark:text-white">{inspectingMinistry.permSecretary}</strong>
+                  {isUg ? 'Permanent Secretary' : 'Lead Officer'}: <strong className="text-slate-950 dark:text-white">{inspectingMinistry.permSecretary}</strong>
                 </p>
               </div>
 
@@ -1778,7 +1778,7 @@ export const PsMolgRolloutView: React.FC = () => {
                 <div className="text-base font-black text-emerald-700 dark:text-emerald-400 mt-0.5">{inspectingMinistry.cabinetDeliveryIndex}%</div>
               </div>
               <div className="p-3 bg-slate-50 dark:bg-slate-800/80 rounded-2xl border border-slate-200 dark:border-slate-700">
-                <div className="text-[10px] text-slate-500 font-bold">Macro SLA</div>
+                <div className="text-[10px] text-slate-500 font-bold">On-Time Rate</div>
                 <div className="text-base font-black text-teal-700 dark:text-teal-400 mt-0.5">{inspectingMinistry.slaScore}</div>
               </div>
               <div className="p-3 bg-slate-50 dark:bg-slate-800/80 rounded-2xl border border-slate-200 dark:border-slate-700">
@@ -1788,7 +1788,7 @@ export const PsMolgRolloutView: React.FC = () => {
             </div>
 
             <div className="p-3 bg-slate-50 dark:bg-slate-800/60 rounded-2xl border border-slate-200 dark:border-slate-700 text-xs space-y-1">
-              <div className="font-bold text-slate-900 dark:text-white">Statutory Mandate Scope:</div>
+              <div className="font-bold text-slate-900 dark:text-white">Ministry Responsibilities:</div>
               <p className="text-slate-700 dark:text-slate-300 leading-relaxed font-medium">
                 {inspectingMinistry.mandate}
               </p>
@@ -1801,7 +1801,7 @@ export const PsMolgRolloutView: React.FC = () => {
                   setInspectingMinistry(null);
                   setUser(null);
                   toast(
-                    `Strict Warrant Lock: Enter ${targetLabel}'s official access code to sign in to its desk.`,
+                    `Account Access Lock: Enter ${targetLabel}'s official access code to sign in to its desk.`,
                     'amber'
                   );
                   go('ob2');
@@ -1833,11 +1833,11 @@ export const PsMolgRolloutView: React.FC = () => {
             <div className="flex items-start justify-between border-b border-slate-200 dark:border-slate-800 pb-3 gap-2">
               <div className="space-y-1">
                 <span className="text-[10px] font-black px-2.5 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950 text-emerald-900 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-700 uppercase">
-                  SOVEREIGN CABINET LINK
+                  INTER-MINISTRY LINK
                 </span>
                 <h3 className="text-lg font-black text-slate-950 dark:text-white">Convene Inter-Ministerial Taskforce</h3>
                 <p className="text-xs font-bold text-slate-700 dark:text-slate-300">
-                  Emergency statutory alignment across all {ministriesData.length} Sister Ministries ({gov.countryName}).
+                  Urgent coordination across all {ministriesData.length} Sister Ministries ({gov.countryName}).
                 </p>
               </div>
 
@@ -1868,8 +1868,8 @@ export const PsMolgRolloutView: React.FC = () => {
                     label: `${gov.fiscalProgramName} Fund & Escrow Clearance`,
                   },
                   {
-                    value: `${gov.tier3UnitLabel} Road Machinery Maintenance & Fuel Telemetry`,
-                    label: `${gov.tier3UnitLabel} Road Machinery Maintenance & Fuel Telemetry`,
+                    value: `${gov.tier3UnitLabel} Road Machinery Maintenance & Fuel Tracking`,
+                    label: `${gov.tier3UnitLabel} Road Machinery Maintenance & Fuel Tracking`,
                   },
                   {
                     value: 'Primary Public Health Facility Essential Medicine Stock Emergency',
@@ -1880,7 +1880,7 @@ export const PsMolgRolloutView: React.FC = () => {
             </div>
 
             <div className="p-3 bg-emerald-50 dark:bg-emerald-950/40 rounded-2xl border border-emerald-200 dark:border-emerald-800 text-xs text-emerald-950 dark:text-emerald-200 font-semibold">
-              Broadcast will dispatch immediate executive calendar invites and real-time telemetry links to all {ministriesData.length} Sister Ministries with cryptographic confirmation.
+              Broadcast will send immediate calendar invites and live meeting links to all {ministriesData.length} Sister Ministries with verified delivery receipts.
             </div>
 
             <div className="pt-2 flex items-center justify-end gap-2">
@@ -1924,7 +1924,7 @@ export const PsMolgRolloutView: React.FC = () => {
                   Appoint Field Staff Under {rolloutArrangement.lowestOfficerTitle}
                 </h3>
                 <p className="text-xs text-slate-600 dark:text-slate-400 font-medium">
-                  {staffTargetDistrict ? `${staffTargetDistrict.name}` : `National Sovereign Infrastructure`}
+                  {staffTargetDistrict ? `${staffTargetDistrict.name}` : `National Public Infrastructure`}
                 </p>
               </div>
 
@@ -1945,10 +1945,10 @@ export const PsMolgRolloutView: React.FC = () => {
               <div className="p-4 bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-300 dark:border-emerald-800 rounded-2xl space-y-3">
                 <div className="flex items-center gap-2 text-emerald-800 dark:text-emerald-300">
                   <CheckCircle2 className="w-5 h-5 text-emerald-600" />
-                  <span className="font-black text-sm">Credential Minted & Field Access Granted!</span>
+                  <span className="font-black text-sm">Access Code Created & Field Access Granted!</span>
                 </div>
                 <p className="text-xs text-slate-700 dark:text-slate-300">
-                  Provide this one-time cryptographic enrollment code to the appointed officer for login or offline USSD synchronization:
+                  Provide this one-time enrollment code to the appointed officer for login or offline USSD sync:
                 </p>
                 <div className="p-3 bg-white dark:bg-slate-900 rounded-xl border border-emerald-300 dark:border-emerald-800 flex items-center justify-between">
                   <span className="text-sm font-mono font-black text-emerald-700 dark:text-emerald-400 tracking-wider">
@@ -1994,11 +1994,11 @@ export const PsMolgRolloutView: React.FC = () => {
 
                 <div className="space-y-1">
                   <label className="text-xs font-black text-slate-800 dark:text-slate-200">
-                    Statutory Field Role *
+                    Field Role *
                   </label>
                   <SearchableSelect
-                    ariaLabel="Statutory Field Role"
-                    searchPlaceholder="Search statutory field role..."
+                    ariaLabel="Field Role"
+                    searchPlaceholder="Search field role..."
                     allowCustom
                     value={staffRole}
                     onChange={setStaffRole}
@@ -2016,7 +2016,7 @@ export const PsMolgRolloutView: React.FC = () => {
 
                 <div className="space-y-1">
                   <label className="text-xs font-black text-slate-800 dark:text-slate-200">
-                    Assigned {rolloutArrangement.lowestOfficerUnit} / Node Area
+                    Assigned {rolloutArrangement.lowestOfficerUnit} / Office Area
                   </label>
                   <input
                     type="text"
@@ -2052,7 +2052,7 @@ export const PsMolgRolloutView: React.FC = () => {
                     type="submit"
                     className="px-4 py-2 bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-black rounded-xl shadow-xs transition-colors cursor-pointer"
                   >
-                    Mint Field Credential
+                    Create Staff Access Code
                   </button>
                 </div>
               </form>

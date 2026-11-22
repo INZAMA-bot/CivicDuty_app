@@ -446,13 +446,13 @@ ${gov.superadminHolder} · ${gov.superadminTitle} (${gov.superadminMinistry})`;
                       {isSelected ? <CheckSquare size={16} /> : <Square size={16} />}
                     </div>
                     <div className="space-y-0.5 flex-1 min-w-0">
-                      <div className="flex items-center justify-between gap-1">
-                        <span className="text-xs font-black text-slate-900 dark:text-white truncate">
+                      <div className="flex flex-wrap items-center justify-between gap-1">
+                        <span className="text-xs font-black text-slate-900 dark:text-white leading-snug break-words">
                           {d.name}
                         </span>
                         <span className="text-[9px] mono text-slate-400 shrink-0">{d.region}</span>
                       </div>
-                      <div className="text-[11px] font-semibold text-emerald-800 dark:text-emerald-300 truncate">
+                      <div className="text-[11px] font-semibold text-emerald-800 dark:text-emerald-300 leading-snug break-words">
                         {d.cao}
                       </div>
                       <div className="text-[10px] text-slate-500 font-mono">
@@ -506,15 +506,15 @@ ${gov.superadminHolder} · ${gov.superadminTitle} (${gov.superadminMinistry})`;
                       {isSelected ? <CheckSquare size={16} /> : <Square size={16} />}
                     </div>
                     <div className="space-y-0.5 flex-1 min-w-0">
-                      <div className="flex items-center justify-between gap-1">
-                        <span className="text-xs font-black text-slate-900 dark:text-white truncate">
+                      <div className="flex flex-wrap items-center justify-between gap-1">
+                        <span className="text-xs font-black text-slate-900 dark:text-white leading-snug break-words">
                           {m.title.replace('PS Ministry of ', '').replace('PS State Dept for ', '')}
                         </span>
                         <span className="text-[9px] mono px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-700 text-slate-800 dark:text-slate-200 font-bold shrink-0">
                           {m.sector}
                         </span>
                       </div>
-                      <div className="text-[11px] font-semibold text-teal-800 dark:text-teal-300 truncate">
+                      <div className="text-[11px] font-semibold text-teal-800 dark:text-teal-300 leading-snug break-words">
                         {m.permSecretary}
                       </div>
                       <div className="text-[10px] text-slate-500 font-mono">
@@ -604,7 +604,7 @@ ${gov.superadminHolder} · ${gov.superadminTitle} (${gov.superadminMinistry})`;
                     <td className="p-3 font-bold text-slate-900 dark:text-white">
                       {item.name}
                     </td>
-                    <td className="p-3 text-slate-600 dark:text-slate-400 truncate max-w-xs">
+                    <td className="p-3 text-slate-600 dark:text-slate-400 leading-snug break-words">
                       {item.title} ({item.station})
                     </td>
                     <td className="p-3 font-mono font-black text-emerald-700 dark:text-emerald-400">

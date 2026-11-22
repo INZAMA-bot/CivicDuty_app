@@ -682,8 +682,8 @@ export const ProviderClaimModal: React.FC<ProviderClaimModalProps> = ({
                                   <DeptIcon dept={d} size={13} />
                                 </span>
                                 <div className="min-w-0 flex-1">
-                                  <div className="text-xs font-bold truncate">{d.name}</div>
-                                  <div className="text-[10px] text-slate-500 dark:text-slate-400 truncate">
+                                  <div className="text-xs font-bold leading-snug">{d.name}</div>
+                                  <div className="text-[10px] text-slate-500 dark:text-slate-400 leading-snug">
                                     {d.category?.toUpperCase()} {d.location ? `· ${d.location}` : ''}
                                   </div>
                                 </div>

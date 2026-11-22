@@ -824,7 +824,7 @@ Civic Duty Sovereign Digital Infrastructure`;
                       </div>
                     </div>
 
-                    <p className="text-xs text-slate-600 dark:text-slate-400 font-medium line-clamp-2">
+                    <p className="text-xs text-slate-600 dark:text-slate-400 font-medium leading-relaxed">
                       {q.grounds}
                     </p>
                   </div>

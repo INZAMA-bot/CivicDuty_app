@@ -222,8 +222,8 @@ export const CdOpsAccessCodesVault: React.FC = () => {
                 1-Click URL
               </span>
             </div>
-            <div className="flex items-center justify-between p-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
-              <code className="text-[10px] mono text-slate-700 dark:text-slate-300 truncate max-w-[170px]">
+            <div className="flex items-center justify-between gap-2 p-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
+              <code className="text-[10px] mono text-slate-700 dark:text-slate-300 break-all min-w-0 flex-1">
                 {typeof window !== 'undefined' ? `${window.location.origin}/?gov_code=PS-MOLG-2026` : '?gov_code=PS-MOLG-2026'}
               </code>
               <button
@@ -433,7 +433,7 @@ CivicDuty Platform Operations (CD-Ops)`;
                     <h5 className="text-xs font-bold text-slate-900 dark:text-white mt-1.5">
                       {data.officer_name || data.real_title_short || data.role_label}
                     </h5>
-                    <p className="text-[11px] text-slate-500 dark:text-slate-400 line-clamp-1">
+                    <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-snug break-words">
                       {data.role_label}
                     </p>
                   </div>

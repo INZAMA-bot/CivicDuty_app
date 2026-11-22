@@ -27,7 +27,7 @@ export const GovBulkView: React.FC = () => {
   if (!user || !['node_admin', 'platform_admin'].includes(user.role)) {
     return (
       <div className="p-6 max-w-md mx-auto mt-10 rounded-2xl bg-white dark:bg-[#161a22] border border-[#e3e6ea] dark:border-[#262b36] text-center space-y-3 shadow-xs">
-        <p className="text-xs font-mono text-slate-600 dark:text-slate-300">Official Node Admin Access Required</p>
+        <p className="text-xs font-mono text-slate-600 dark:text-slate-300">Official Team Admin Access Required</p>
         <button
           type="button"
           onClick={() => go('ob2')}
@@ -134,10 +134,10 @@ Peter Wasswa,${presets[4]?.title || 'Area Utility Manager'},East Substation,Divi
           <ChevronLeft size={14} /> Back to Team
         </button>
         <div className="text-[10px] font-mono uppercase tracking-wider text-emerald-600 dark:text-emerald-400 font-semibold">
-          Bulk Provisioning Studio
+          Bulk Code Upload
         </div>
         <h2 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white tracking-tight leading-snug">
-          Onboard a whole node at once
+          Invite a whole team at once
         </h2>
         <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
           Upload your officer list. Nothing is created until you have read the preview.
@@ -267,8 +267,8 @@ Peter Wasswa,${presets[4]?.title || 'Area Utility Manager'},East Substation,Divi
             {issued.map((i, idx) => (
               <div key={idx} className="flex items-center justify-between gap-3 border-b border-[#e3e6ea] dark:border-[#262b36] pb-2 last:border-0">
                 <div className="min-w-0">
-                  <div className="text-xs font-bold text-slate-900 dark:text-white truncate">{i.title}</div>
-                  <div className="text-[10px] font-mono text-slate-500 dark:text-slate-400 truncate">{i.email}</div>
+                  <div className="text-xs font-bold text-slate-900 dark:text-white leading-snug break-words">{i.title}</div>
+                  <div className="text-[10px] font-mono text-slate-500 dark:text-slate-400 break-all">{i.email}</div>
                 </div>
                 <span className="text-xs font-mono font-bold text-emerald-600 dark:text-emerald-400 tracking-wider flex-shrink-0">{i.code}</span>
               </div>
@@ -287,7 +287,7 @@ Peter Wasswa,${presets[4]?.title || 'Area Utility Manager'},East Substation,Divi
       <NoteBox
         tone="emerald"
         title="Authorization Integrity"
-        text="Every authorization check the single invite form makes is repeated per row. Platform Admin cannot be issued in bulk, rows outside your own node fail individually, and batches cap at 500."
+        text="Every permission check the single invite form makes is repeated per row. System Admin access cannot be issued in bulk, rows outside your assigned office fail individually, and batches cap at 500."
       />
     </div>
   );

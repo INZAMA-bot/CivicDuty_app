@@ -243,11 +243,11 @@ export const FrontlineStageExplorer: React.FC<FrontlineStageExplorerProps> = ({
             </div>
             <div className="space-y-1">
               <h3 className="text-sm sm:text-base font-bold tracking-tight text-slate-950 dark:text-white">
-                Public Frontline Workstations &amp; Certified Stages
+                Local Work Groups &amp; Stages
               </h3>
               <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-                Public rosters are open to everyone. Tag your workstation when filing a report to join —{' '}
-                <strong className="text-slate-900 dark:text-slate-200">15 active scouts</strong> on the same stage certify it as an official workstation. Exit anytime; Top 3 performers by score points earn all rewards.
+                Public member lists are open to everyone. Type your stage, market, or clinic name when filing a report to join —{' '}
+                <strong className="text-slate-900 dark:text-slate-200">15 active members</strong> unlock official rewards. Leave anytime; Top 3 earners by points win all rewards.
               </p>
             </div>
           </div>
@@ -259,17 +259,17 @@ export const FrontlineStageExplorer: React.FC<FrontlineStageExplorerProps> = ({
               className="min-h-[44px] px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer shrink-0 whitespace-nowrap"
             >
               <PlusCircle size={14} />
-              <span>Join / Report for a Stage</span>
+              <span>Report &amp; Join a Group</span>
             </button>
           )}
         </div>
 
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1 pt-2 border-t border-[#e3e6ea] dark:border-[#262b36] text-[11px] text-slate-500 dark:text-slate-400">
-          <span>Top 3 Reward Split: <strong className="text-slate-800 dark:text-slate-200">50% · 30% · 20%</strong></span>
+          <span>Top 3 Winners: <strong className="text-slate-800 dark:text-slate-200">#1 Half (50%) · #2 30% · #3 20%</strong></span>
           <span aria-hidden="true">·</span>
-          <span>15 Active Members to Certify</span>
+          <span>15 active members unlock stage rewards</span>
           <span aria-hidden="true">·</span>
-          <span>Dormant accounts (&gt;30d inactive) hidden automatically</span>
+          <span>Inactive members (&gt;30 days) hidden until they report again</span>
         </div>
       </div>
 
@@ -285,7 +285,7 @@ export const FrontlineStageExplorer: React.FC<FrontlineStageExplorerProps> = ({
                 : 'bg-white dark:bg-[#161a22] border border-[#e3e6ea] dark:border-[#262b36] text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
             }`}
           >
-            <span>All Workstations ({countryStages.length})</span>
+            <span>All Groups ({countryStages.length})</span>
           </button>
 
           {FRONTLINE_CATEGORIES.map((cat) => {
@@ -312,7 +312,7 @@ export const FrontlineStageExplorer: React.FC<FrontlineStageExplorerProps> = ({
         </div>
 
         {/* Search & Parish Filter */}
-        <div className="flex items-center gap-2 w-full lg:w-auto">
+        <div className="flex flex-col sm:flex-row sm:items-center gap-2 w-full lg:w-auto">
           <div className="relative flex-1 sm:w-56">
             <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
             <input
@@ -336,7 +336,7 @@ export const FrontlineStageExplorer: React.FC<FrontlineStageExplorerProps> = ({
               })),
             ]}
             onChange={(val) => setParishFilter(val || 'all')}
-            className="w-40 sm:w-48 shrink-0"
+            className="w-full sm:w-48 shrink-0"
             triggerClassName="px-3 py-2 bg-white dark:bg-[#161a22] rounded-xl"
           />
         </div>
@@ -382,15 +382,15 @@ export const FrontlineStageExplorer: React.FC<FrontlineStageExplorerProps> = ({
                     {getCategoryIcon(stage.category, 17)}
                   </div>
                   <div className="min-w-0 space-y-0.5">
-                    <h4 className="text-sm font-bold text-slate-950 dark:text-white tracking-tight truncate">
+                    <h4 className="text-sm font-bold text-slate-950 dark:text-white tracking-tight leading-snug">
                       {stage.name}
                     </h4>
                     <div className="flex items-center gap-1.5 flex-wrap text-[11px] text-slate-500 dark:text-slate-400">
                       <span className={isCertified ? 'text-emerald-700 dark:text-emerald-400 font-semibold' : 'text-amber-700 dark:text-amber-400 font-semibold'}>
-                        {isCertified ? 'Certified Stage' : `Incubating (${activeCount}/${stage.thresholdRequired})`}
+                        {isCertified ? 'Verified Stage' : `${activeCount} of ${stage.thresholdRequired} active`}
                       </span>
                       <span aria-hidden="true">·</span>
-                      <span className="truncate">{stage.parish}, {stage.district}</span>
+                      <span className="leading-snug">{stage.parish}, {stage.district}</span>
                       {myActiveRecord && (
                         <>
                           <span aria-hidden="true">·</span>
@@ -403,28 +403,28 @@ export const FrontlineStageExplorer: React.FC<FrontlineStageExplorerProps> = ({
                   </div>
                 </div>
 
-                {/* Exit button shown ONLY when current user is a member of this workstation */}
+                {/* Leave button shown ONLY when current user is a member of this group */}
                 {userIsMember && (
                   <button
                     type="button"
                     onClick={() => handleExitWorkstationGroup(stage.id, stage.name)}
-                    title="Voluntarily exit this workstation group anytime"
-                    className="min-h-[36px] px-2.5 py-1 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 text-rose-700 dark:text-rose-300 border border-rose-500/25 text-xs font-semibold flex items-center gap-1 cursor-pointer transition-colors shrink-0 whitespace-nowrap"
+                    title="Leave this work group anytime"
+                    className="min-h-[38px] px-2.5 py-1 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 text-rose-700 dark:text-rose-300 border border-rose-500/25 text-xs font-semibold flex items-center gap-1 cursor-pointer transition-colors shrink-0 whitespace-nowrap"
                   >
                     <LogOut size={12} />
-                    <span>Exit Group</span>
+                    <span>Leave Group</span>
                   </button>
                 )}
               </div>
 
-              {/* Active Scouts Consensus Meter */}
+              {/* Active Members Progress Meter */}
               <div className="space-y-1.5">
                 <div className="flex items-center justify-between text-xs">
                   <span className="text-slate-600 dark:text-slate-400">
-                    Active Group Consensus
+                    Active Members (Last 30 Days)
                   </span>
                   <span className="font-mono font-bold tabular-nums text-slate-900 dark:text-white">
-                    {activeCount} / {stage.thresholdRequired} Active Scouts ({progressPct}%)
+                    {activeCount} of {stage.thresholdRequired} ({progressPct}%)
                   </span>
                 </div>
                 <div className="w-full h-2 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
@@ -437,15 +437,15 @@ export const FrontlineStageExplorer: React.FC<FrontlineStageExplorerProps> = ({
                 </div>
                 {!isCertified && (
                   <p className="text-[11px] text-amber-700 dark:text-amber-400">
-                    {Math.max(0, stage.thresholdRequired - activeCount)} more active scout{stage.thresholdRequired - activeCount === 1 ? '' : 's'} needed within 2 km to certify this workstation.
+                    Needs {Math.max(0, stage.thresholdRequired - activeCount)} more active {stage.thresholdRequired - activeCount === 1 ? 'person' : 'people'} nearby to unlock full stage rewards.
                   </p>
                 )}
               </div>
 
-              {/* Station Vault Balance & Patron Funding */}
+              {/* Group Prize Pool */}
               <div className="pt-2.5 border-t border-[#e3e6ea] dark:border-[#262b36] flex items-center justify-between gap-2 flex-wrap">
                 <div>
-                  <div className="text-[11px] text-slate-500">Station Reward Pool</div>
+                  <div className="text-[11px] text-slate-500 dark:text-slate-400">Group Prize Pool</div>
                   <div className="text-sm font-bold font-mono tabular-nums text-emerald-700 dark:text-emerald-400">
                     {stage.patronSponsorPoolUgx.toLocaleString()} {activeCurrency}
                   </div>
@@ -458,36 +458,36 @@ export const FrontlineStageExplorer: React.FC<FrontlineStageExplorerProps> = ({
                     className="min-h-[40px] px-3 py-1.5 rounded-xl bg-[#f8f9fa] dark:bg-[#0e1116] hover:bg-slate-100 dark:hover:bg-[#1e232d] border border-[#e3e6ea] dark:border-[#262b36] text-xs font-semibold text-slate-800 dark:text-slate-200 flex items-center gap-1.5 cursor-pointer transition-colors whitespace-nowrap"
                   >
                     <Eye size={13} className="text-emerald-600" />
-                    <span>Members ({activeCount})</span>
+                    <span>View Members ({activeCount})</span>
                   </button>
 
                   <button
                     type="button"
                     onClick={() => setSponsorModalStage(stage)}
-                    className="min-h-[40px] px-3 py-1.5 rounded-xl bg-amber-500/10 hover:bg-amber-500/20 text-amber-800 dark:text-amber-300 border border-amber-500/30 text-xs font-semibold flex items-center gap-1 cursor-pointer transition-colors whitespace-nowrap"
+                    className="min-h-[40px] px-3 py-1.5 rounded-xl text-xs font-semibold text-amber-700 dark:text-amber-300 hover:bg-amber-500/10 flex items-center gap-1 cursor-pointer transition-colors whitespace-nowrap"
                   >
                     <DollarSign size={13} />
-                    <span>Sponsor Pool</span>
+                    <span>Sponsor</span>
                   </button>
                 </div>
               </div>
 
-              {/* Top 3 Performers Ranked Strictly by Score Points (50% / 30% / 20%) */}
+              {/* Top 3 Monthly Winners Ranked by Points */}
               <div className="space-y-1.5">
                 <div className="flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400">
                   <span className="font-semibold text-slate-700 dark:text-slate-300 flex items-center gap-1">
                     <Trophy size={12} className="text-amber-500" />
-                    <span>Top 3 Performers (Score Ranking)</span>
+                    <span>Top 3 Monthly Winners</span>
                   </span>
                   <span className="font-mono">50% · 30% · 20%</span>
                 </div>
 
                 {stage.topScouts && stage.topScouts.length > 0 ? (
-                  <div className="grid grid-cols-3 gap-2">
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                     {stage.topScouts.slice(0, 3).map((scout, idx) => (
                       <div
                         key={scout.id || idx}
-                        className="p-2 rounded-xl bg-[#f8f9fa] dark:bg-[#0e1116] border border-[#e3e6ea] dark:border-[#262b36] space-y-0.5"
+                        className="p-2.5 rounded-xl bg-[#f8f9fa] dark:bg-[#0e1116] border border-[#e3e6ea] dark:border-[#262b36] space-y-0.5"
                       >
                         <div className="flex items-center justify-between text-[11px] font-mono">
                           <span className="font-bold text-emerald-700 dark:text-emerald-400">
@@ -495,28 +495,28 @@ export const FrontlineStageExplorer: React.FC<FrontlineStageExplorerProps> = ({
                           </span>
                           <span className="tabular-nums text-slate-500">{scout.points} pts</span>
                         </div>
-                        <div className="text-xs font-bold truncate text-slate-900 dark:text-slate-100" title={scout.name}>
-                          {scout.name.split(' ')[0]}
+                        <div className="text-xs font-bold leading-snug text-slate-900 dark:text-slate-100">
+                          {scout.name}
                         </div>
-                        <div className="text-[11px] font-mono font-semibold tabular-nums text-emerald-700 dark:text-emerald-400 truncate">
+                        <div className="text-[11px] font-mono font-semibold tabular-nums text-emerald-700 dark:text-emerald-400 leading-snug">
                           {scout.bountyShareUgx.toLocaleString()} {activeCurrency}
                         </div>
                       </div>
                     ))}
                   </div>
                 ) : (
-                  <p className="text-xs text-slate-500">No active reporters recorded in the last 30 days.</p>
+                  <p className="text-xs text-slate-500">No active members recorded in the last 30 days.</p>
                 )}
               </div>
 
-              {/* Scarce Physical Perks (Top-3 Only) */}
+              {/* Extra Gear Rewards (Top-3 Only) */}
               {stage.scarcePerks && stage.scarcePerks.length > 0 && (
                 <div className="pt-2 border-t border-[#e3e6ea] dark:border-[#262b36] text-[11px] text-slate-600 dark:text-slate-400 flex items-center justify-between gap-2 flex-wrap">
                   <span className="flex items-center gap-1 font-semibold text-amber-700 dark:text-amber-300">
                     <Award size={12} />
-                    <span>Top-3 Physical Gear:</span>
+                    <span>Top-3 Gear Bonus:</span>
                   </span>
-                  <span className="truncate">
+                  <span className="leading-snug">
                     {stage.scarcePerks.map((p) => `${p.quantity}× ${p.title.split('(')[0].trim()}`).join(' · ')}
                   </span>
                 </div>
@@ -535,7 +535,7 @@ export const FrontlineStageExplorer: React.FC<FrontlineStageExplorerProps> = ({
                 >
                   <MapPin size={13} />
                   <span>
-                    {userIsMember ? 'File Report for This Workstation' : 'Report & Join This Workstation'}
+                    {userIsMember ? 'File Report for This Group' : 'Join via Report'}
                   </span>
                 </button>
               )}
@@ -569,9 +569,9 @@ export const FrontlineStageExplorer: React.FC<FrontlineStageExplorerProps> = ({
             <div className="flex items-start justify-between gap-3 pb-3 border-b border-[#e3e6ea] dark:border-[#262b36]">
               <div className="space-y-0.5 min-w-0">
                 <div className="text-xs font-semibold text-emerald-700 dark:text-emerald-400">
-                  Public Workstation Roster · {rosterMembers.length}/{rosterModalStage.thresholdRequired} Active
+                  Group Members · {rosterMembers.length} of {rosterModalStage.thresholdRequired} Active
                 </div>
-                <h3 className="text-base font-bold text-slate-950 dark:text-white truncate">
+                <h3 className="text-base font-bold text-slate-950 dark:text-white leading-snug">
                   {rosterModalStage.name}
                 </h3>
                 <p className="text-xs text-slate-500">
@@ -627,7 +627,7 @@ export const FrontlineStageExplorer: React.FC<FrontlineStageExplorerProps> = ({
                           #{idx + 1}
                         </div>
                         <div className="min-w-0">
-                          <div className="text-sm font-bold text-slate-950 dark:text-white truncate">
+                          <div className="text-sm font-bold text-slate-950 dark:text-white leading-snug">
                             {member.name} {isCurrentUser ? '(You)' : ''}
                           </div>
                           <div className="text-[11px] text-slate-500 dark:text-slate-400">
@@ -656,36 +656,49 @@ export const FrontlineStageExplorer: React.FC<FrontlineStageExplorerProps> = ({
 
             <div className="pt-3 border-t border-[#e3e6ea] dark:border-[#262b36] flex items-center justify-between gap-2 flex-wrap">
               <p className="text-[11px] text-slate-500">
-                Ranked strictly by score points. Dormant accounts (&gt;30d inactive) are hidden until they report again.
+                Ranked by Civic Points. Members inactive for 30+ days are hidden until they report again.
               </p>
-              {isUserMemberOfStage(rosterModalStage, currentScoutId, currentScoutName) ? (
+              <div className="flex items-center gap-2">
                 <button
                   type="button"
                   onClick={() => {
-                    handleExitWorkstationGroup(rosterModalStage.id, rosterModalStage.name);
+                    const target = rosterModalStage;
                     setRosterModalStage(null);
+                    setSponsorModalStage(target);
                   }}
-                  className="min-h-[40px] px-3 py-1.5 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-700 dark:text-rose-300 text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
+                  className="min-h-[40px] px-3 py-1.5 rounded-xl bg-amber-500/10 hover:bg-amber-500/20 text-amber-800 dark:text-amber-300 border border-amber-500/30 text-xs font-semibold cursor-pointer"
                 >
-                  <LogOut size={13} />
-                  <span>Exit Group</span>
+                  Sponsor Group
                 </button>
-              ) : (
-                onSelectStageForCompose && (
+                {isUserMemberOfStage(rosterModalStage, currentScoutId, currentScoutName) ? (
                   <button
                     type="button"
                     onClick={() => {
-                      const target = rosterModalStage;
+                      handleExitWorkstationGroup(rosterModalStage.id, rosterModalStage.name);
                       setRosterModalStage(null);
-                      onSelectStageForCompose(target);
                     }}
-                    className="min-h-[40px] px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
+                    className="min-h-[40px] px-3 py-1.5 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-700 dark:text-rose-300 text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
                   >
-                    <PlusCircle size={13} />
-                    <span>Join via Report</span>
+                    <LogOut size={13} />
+                    <span>Leave Group</span>
                   </button>
-                )
-              )}
+                ) : (
+                  onSelectStageForCompose && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const target = rosterModalStage;
+                        setRosterModalStage(null);
+                        onSelectStageForCompose(target);
+                      }}
+                      className="min-h-[40px] px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
+                    >
+                      <PlusCircle size={13} />
+                      <span>Join via Report</span>
+                    </button>
+                  )
+                )}
+              </div>
             </div>
           </div>
         </div>
@@ -708,7 +721,7 @@ export const FrontlineStageExplorer: React.FC<FrontlineStageExplorerProps> = ({
                 </div>
                 <div>
                   <span className="text-xs font-semibold text-amber-700 dark:text-amber-400">
-                    Patron / Community Sponsoring
+                    Gift or Sponsor a Work Group
                   </span>
                   <h3 className="text-sm font-bold text-slate-900 dark:text-white">
                     {sponsorModalStage.name}
@@ -734,10 +747,10 @@ export const FrontlineStageExplorer: React.FC<FrontlineStageExplorerProps> = ({
                 <div className="p-3 rounded-xl bg-[#f8f9fa] dark:bg-[#0e1116] border border-[#e3e6ea] dark:border-[#262b36] text-xs text-slate-600 dark:text-slate-400 space-y-1">
                   <div className="flex items-center gap-1.5 text-slate-900 dark:text-white font-bold">
                     <Lock size={12} className="text-emerald-600" />
-                    <span>Home Parish Lock: {sponsorModalStage.parish}</span>
+                    <span>Locked to {sponsorModalStage.parish}</span>
                   </div>
                   <p>
-                    100% of your sponsorship goes to this workstation's <strong>Top 3 active performers</strong> ranked by score points: <strong>#1 gets 50%</strong>, <strong>#2 gets 30%</strong>, and <strong>#3 gets 20%</strong>.
+                    100% goes to this group&apos;s <strong>Top 3 active members</strong> by points: <strong>#1 gets half (50%)</strong>, <strong>#2 gets 30%</strong>, and <strong>#3 gets 20%</strong>.
                   </p>
                 </div>
 

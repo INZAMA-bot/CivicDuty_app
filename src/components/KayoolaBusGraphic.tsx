@@ -1424,7 +1424,7 @@ export const KayoolaBusGraphic: React.FC<KayoolaBusGraphicProps> = ({
 
       {/* Design Specifications Sub-Panel */}
       {showSpecs && (
-        <div className="p-3.5 bg-white dark:bg-[#12161f] border-t border-[#e3e6ea] dark:border-[#262b36] text-[10px] font-mono text-slate-600 dark:text-slate-300 grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <div className="p-3.5 bg-white dark:bg-[#12161f] border-t border-[#e3e6ea] dark:border-[#262b36] text-[10px] font-mono text-slate-600 dark:text-slate-300 grid grid-cols-1 sm:grid-cols-4 gap-3">
           <div className="space-y-0.5">
             <span className="text-slate-400 block font-bold text-[9px]">AESTHETIC SYSTEM</span>
             <div className="font-semibold text-slate-900 dark:text-white">aistudio.google Matte</div>
@@ -1439,8 +1439,8 @@ export const KayoolaBusGraphic: React.FC<KayoolaBusGraphicProps> = ({
 
           <div className="space-y-0.5">
             <span className="text-slate-400 block font-bold text-[9px]">FLEET &amp; CORRIDOR</span>
-            <div className="font-semibold text-slate-900 dark:text-white truncate">{transitSpec.busPartnerName}</div>
-            <span className="text-slate-500 text-[9px] truncate block">{transitSpec.trainOperatorName}</span>
+            <div className="font-semibold text-slate-900 dark:text-white leading-snug">{transitSpec.busPartnerName}</div>
+            <span className="text-slate-500 text-[9px] leading-snug block">{transitSpec.trainOperatorName}</span>
           </div>
 
           <div className="space-y-0.5">

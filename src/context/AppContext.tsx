@@ -28,6 +28,7 @@ import {
   MinisterialDirective,
   EnrolledSectorMinister,
   CountryLaunchStatus,
+  CountrySectorMode,
 } from '../types';
 import { INITIAL_ENROLLED_SECTOR_MINISTERS, INITIAL_MINISTERIAL_DIRECTIVES } from '../data/initialMinisterialData';
 import { INITIAL_PROMOTIONAL_ADS, getCountryPromotionalAds, CAMPAIGN_ASSET_VERSION } from '../data/promotionalAds';
@@ -76,8 +77,15 @@ import { getRankedDossierSubmissions } from '../utils/dossierEngine';
 import {
   trackVisitorInteraction,
   saveCloudCountryLaunchStatus,
+  saveCloudCountrySectorMode,
   fetchCloudAnalyticsBundle,
+  subscribeCloudAnalyticsBundle,
 } from '../services/analyticsService';
+import {
+  GeoCoordinates,
+  detectVisitorCountryCode,
+  acquireBrowserCoordinates,
+} from '../utils/geolocation';
 import {
   GovFeedbackMessage,
   INITIAL_FEEDBACK_MESSAGES,
@@ -416,6 +424,14 @@ interface AppContextType {
   getCountryStatus: (c: CountryCode) => CountryLaunchStatus;
   setCountryGoLive: (c: CountryCode) => Promise<number>;
   resetCountryToBeta: (c: CountryCode) => Promise<void>;
+  // Per-Country B2B / B2G Sector Switching & Geolocation
+  countrySectorModes: Record<string, CountrySectorMode>;
+  getCountrySectorMode: (c?: CountryCode) => CountrySectorMode;
+  isGovEnabled: (c?: CountryCode) => boolean;
+  setCountrySectorMode: (c: CountryCode, mode: CountrySectorMode) => Promise<void>;
+  userGeo: GeoCoordinates | null;
+  geoLoading: boolean;
+  requestUserGeo: () => Promise<GeoCoordinates | null>;
 }
 
 const AppContext = createContext<AppContextType | null>(null);
@@ -540,7 +556,13 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [user, setUser] = useState<UserSession | null>(() => {
     try {
       const savedCountry = localStorage.getItem('cd_selected_country') as CountryCode | null;
-      const validSavedCountry = savedCountry && COUNTRIES[savedCountry] ? savedCountry : 'UG';
+      const detected = detectVisitorCountryCode();
+      const validSavedCountry =
+        savedCountry && COUNTRIES[savedCountry]
+          ? savedCountry
+          : COUNTRIES[detected]
+          ? detected
+          : 'UG';
       const saved = localStorage.getItem('cd_user');
       if (saved) {
         const parsed = JSON.parse(saved);
@@ -1186,7 +1208,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     try {
       const saved = localStorage.getItem('cd_selected_country') as CountryCode | null;
       if (saved && COUNTRIES[saved]) return saved;
-      return user?.country || 'UG';
+      if (user?.country && COUNTRIES[user.country]) return user.country;
+      const detected = detectVisitorCountryCode();
+      return COUNTRIES[detected] ? detected : 'UG';
     } catch {
       return user?.country || 'UG';
     }
@@ -1201,20 +1225,62 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     }
   });
 
-  useEffect(() => {
-    fetchCloudAnalyticsBundle()
-      .then((bundle) => {
-        if (bundle.launchStatuses && Object.keys(bundle.launchStatuses).length > 0) {
-          setCountryLaunchStatus((prev) => {
-            const merged = { ...prev, ...bundle.launchStatuses };
-            try {
-              localStorage.setItem('cd_country_launch_status', JSON.stringify(merged));
-            } catch {}
-            return merged;
-          });
+  const [countrySectorModes, setCountrySectorModes] = useState<Record<string, CountrySectorMode>>(() => {
+    try {
+      const saved = localStorage.getItem('cd_country_sector_modes');
+      return saved ? JSON.parse(saved) : {};
+    } catch {
+      return {};
+    }
+  });
+
+  const [userGeo, setUserGeo] = useState<GeoCoordinates | null>(() => {
+    try {
+      const raw = sessionStorage.getItem('cd_user_geo');
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (typeof parsed?.lat === 'number' && typeof parsed?.lng === 'number') {
+          return parsed as GeoCoordinates;
         }
-      })
+      }
+    } catch {}
+    return null;
+  });
+  const [geoLoading, setGeoLoading] = useState<boolean>(false);
+
+  useEffect(() => {
+    const applyBundle = (bundle: {
+      launchStatuses?: Record<string, CountryLaunchStatus>;
+      sectorModes?: Record<string, CountrySectorMode>;
+    }) => {
+      if (bundle.launchStatuses && Object.keys(bundle.launchStatuses).length > 0) {
+        setCountryLaunchStatus((prev) => {
+          const merged = { ...prev, ...bundle.launchStatuses };
+          try {
+            localStorage.setItem('cd_country_launch_status', JSON.stringify(merged));
+          } catch {}
+          return merged;
+        });
+      }
+      if (bundle.sectorModes && Object.keys(bundle.sectorModes).length > 0) {
+        setCountrySectorModes((prev) => {
+          const merged = { ...prev, ...bundle.sectorModes };
+          try {
+            localStorage.setItem('cd_country_sector_modes', JSON.stringify(merged));
+          } catch {}
+          return merged;
+        });
+      }
+    };
+
+    fetchCloudAnalyticsBundle()
+      .then(applyBundle)
       .catch(() => {});
+
+    const unsub = subscribeCloudAnalyticsBundle(applyBundle);
+    return () => {
+      unsub();
+    };
   }, []);
 
   const getCountryStatus = (c: CountryCode): CountryLaunchStatus => {
@@ -1271,6 +1337,61 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     });
     await saveCloudCountryLaunchStatus(c, 'public_beta');
     toast(`${COUNTRIES[c]?.name || c} returned to Public Beta (Test Post mode active)`, 'amber');
+  };
+
+  const getCountrySectorMode = (c?: CountryCode): CountrySectorMode => {
+    const code = ((c || selectedCountry || 'UG') as string).toUpperCase();
+    if (countrySectorModes[code]) return countrySectorModes[code];
+    return code === 'UG' || code === 'RW' ? 'full_sovereign' : 'private_sector_only';
+  };
+
+  const isGovEnabled = (c?: CountryCode): boolean => {
+    return getCountrySectorMode(c) === 'full_sovereign';
+  };
+
+  const setCountrySectorMode = async (c: CountryCode, mode: CountrySectorMode): Promise<void> => {
+    const code = (c || 'UG').toUpperCase() as CountryCode;
+    setCountrySectorModes((prev) => {
+      const next: Record<string, CountrySectorMode> = { ...prev, [code]: mode };
+      try {
+        localStorage.setItem('cd_country_sector_modes', JSON.stringify(next));
+      } catch {}
+      return next;
+    });
+    await saveCloudCountrySectorMode(code, mode);
+    const countryName = COUNTRIES[code]?.name || code;
+    logAudit(
+      'country_sector_mode',
+      `SECTOR-${code}`,
+      `Jurisdiction ${countryName} switched to ${mode}.`,
+      code
+    );
+    if (mode === 'full_sovereign') {
+      toast(`${countryName}: Government (B2G) + Private Sector (B2B) ACTIVE`, 'emerald');
+    } else if (mode === 'private_sector_only') {
+      toast(`${countryName}: Switched to Private Sector Only (B2B)`, 'amber');
+    } else {
+      toast(`${countryName}: Government Marked Lapsed · Private Sector Active`, 'amber');
+    }
+  };
+
+  const requestUserGeo = async (): Promise<GeoCoordinates | null> => {
+    setGeoLoading(true);
+    try {
+      const coords = await acquireBrowserCoordinates();
+      if (coords) {
+        setUserGeo(coords);
+        try {
+          sessionStorage.setItem('cd_user_geo', JSON.stringify(coords));
+        } catch {}
+        toast('Location locked · Showing nearest verified services', 'emerald');
+        return coords;
+      }
+      toast('Location permission declined or unavailable — showing regional hubs', 'amber');
+      return null;
+    } finally {
+      setGeoLoading(false);
+    }
   };
 
   const setSelectedCountry = (c: CountryCode) => {
@@ -4864,6 +4985,13 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         getCountryStatus,
         setCountryGoLive,
         resetCountryToBeta,
+        countrySectorModes,
+        getCountrySectorMode,
+        isGovEnabled,
+        setCountrySectorMode,
+        userGeo,
+        geoLoading,
+        requestUserGeo,
       }}
     >
       {children}

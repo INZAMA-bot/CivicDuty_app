@@ -625,15 +625,15 @@ export const CdOpsCampaignStudio: React.FC = () => {
                 }}
               />
               <div className="absolute inset-0 bg-black/55 flex flex-col justify-end p-2.5">
-                <span className="text-[10px] font-bold uppercase text-amber-400 mono tracking-tight line-clamp-1">
+                <span className="text-[10px] font-bold uppercase text-amber-400 mono tracking-tight leading-snug break-words">
                   {tagline}
                 </span>
               </div>
             </div>
 
             <div>
-              <h5 className="text-sm font-black text-white leading-tight">{title}</h5>
-              <p className="text-[11px] text-slate-300 mt-1 line-clamp-2 leading-relaxed">
+              <h5 className="text-sm font-black text-white leading-tight break-words">{title}</h5>
+              <p className="text-[11px] text-slate-300 mt-1 leading-relaxed break-words">
                 {summary}
               </p>
             </div>
@@ -758,11 +758,11 @@ export const CdOpsCampaignStudio: React.FC = () => {
                       </span>
                     </div>
 
-                    <h5 className="text-xs sm:text-sm font-black text-slate-900 dark:text-white truncate">
+                    <h5 className="text-xs sm:text-sm font-black text-slate-900 dark:text-white leading-snug break-words">
                       {ad.title}
                     </h5>
 
-                    <p className="text-[11px] text-slate-600 dark:text-slate-300 line-clamp-1">
+                    <p className="text-[11px] text-slate-600 dark:text-slate-300 leading-snug break-words">
                       {ad.tagline}
                     </p>
 

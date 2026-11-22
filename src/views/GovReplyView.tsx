@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useApp } from '../context/AppContext';
 import { getDept, pathStr, timeAgo } from '../utils/helpers';
-import { ChevronLeft, Lock, Upload, FileText, SlidersHorizontal, Image as ImageIcon, Gift, Ticket, Copy, Check, MapPin, Store, CheckCircle2, Building2, HardHat, Link2, ExternalLink } from 'lucide-react';
+import { ChevronLeft, Lock, Upload, FileText, SlidersHorizontal, Image as ImageIcon, Gift, Ticket, Copy, Check, MapPin, Store, CheckCircle2, Building2, HardHat, Link2, ExternalLink, Truck, Search } from 'lucide-react';
 import { MediaCard } from '../components/MediaCard';
 import { NoteBox } from '../components/NoteBox';
 import { BeforeAfterSlider } from '../components/BeforeAfterSlider';
@@ -73,13 +73,13 @@ export const GovReplyView: React.FC = () => {
   if (!activePost || !user || user.role === 'read_only') {
     return (
       <div className="p-6 max-w-md mx-auto mt-10 rounded-2xl bg-white dark:bg-[#161a22] border border-[#e3e6ea] dark:border-[#262b36] text-center space-y-3 shadow-xs">
-        <p className="text-xs font-mono text-slate-600 dark:text-slate-300">Select a dispatch from your Official Inbox to reply.</p>
+        <p className="text-xs font-mono text-slate-600 dark:text-slate-300">Select a post from your Inbox to reply.</p>
         <button
           type="button"
           onClick={() => go('gov_inbox')}
           className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-mono font-semibold cursor-pointer"
         >
-          Back to Official Inbox
+          Back to Inbox
         </button>
       </div>
     );
@@ -278,12 +278,12 @@ export const GovReplyView: React.FC = () => {
           onClick={() => go('gov_inbox')}
           className="flex items-center gap-1 text-xs font-mono font-semibold text-slate-600 dark:text-slate-400 hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors cursor-pointer"
         >
-          <ChevronLeft size={14} /> Official Inbox
+          <ChevronLeft size={14} /> Inbox
         </button>
         <div className="text-[10px] font-mono uppercase tracking-wider text-emerald-600 dark:text-emerald-400 font-semibold flex items-center justify-between">
-          <span>Official Response Desk</span>
+          <span>Reply to Citizen Post</span>
           <span className="text-[9px] font-mono px-2 py-0.5 rounded bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300">
-            SERVE Active Mode
+            Official Reply Mode
           </span>
         </div>
         <div className="flex items-center gap-2 flex-wrap">
@@ -303,7 +303,7 @@ export const GovReplyView: React.FC = () => {
         </p>
       </div>
 
-      <div className="p-4 rounded-xl bg-white dark:bg-[#161a22] border border-[#e3e6ea] dark:border-[#262b36] space-y-1.5" style={{ borderLeft: `3px solid ${isCorrupt ? '#f43f5e' : '#10b981'}` }}>
+      <div className={`p-4 rounded-xl bg-white dark:bg-[#161a22] border space-y-1.5 ${isCorrupt ? 'border-rose-500/40' : 'border-emerald-500/35'}`}>
         <p className="text-[10px] font-mono text-slate-500 dark:text-slate-400 uppercase tracking-wider font-semibold">Responding to</p>
         <h4 className={`text-sm font-bold ${isCorrupt ? 'text-rose-700 dark:text-rose-200' : 'text-slate-900 dark:text-slate-100'}`}>{p.title}</h4>
         <p className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed pt-1">{p.body}</p>
@@ -315,7 +315,7 @@ export const GovReplyView: React.FC = () => {
 
       {p.media && p.media.length > 0 && (
         <div className="p-4 rounded-xl bg-white dark:bg-[#161a22] border border-[#e3e6ea] dark:border-[#262b36] space-y-2">
-          <p className="text-[10px] font-mono text-slate-500 dark:text-slate-400 uppercase tracking-wider font-semibold">Citizen Evidence (Auto-Tagged as &ldquo;BEFORE&rdquo; Reference)</p>
+          <p className="text-[10px] font-mono text-slate-500 dark:text-slate-400 uppercase tracking-wider font-semibold">Citizen Photos &amp; Files (&ldquo;Before&rdquo; Reference)</p>
           <MediaCard media={p.media} postId={p.id + '-ref'} onToast={(msg) => toast(msg)} />
         </div>
       )}
@@ -335,9 +335,9 @@ export const GovReplyView: React.FC = () => {
         <div className="p-3 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/20 border border-emerald-300/70 dark:border-emerald-800/60 space-y-2">
           <div className="flex items-center justify-between">
             <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-emerald-900 dark:text-emerald-200 flex items-center gap-1.5">
-              <span>SERVE · Rapid Responder Action Bar</span>
+              <span>Quick Reply Presets</span>
             </span>
-            <span className="text-[9px] font-mono text-emerald-700 dark:text-emerald-300">1-Tap Field Presets</span>
+            <span className="text-[9px] font-mono text-emerald-700 dark:text-emerald-300">1-Tap Templates</span>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
@@ -350,7 +350,7 @@ export const GovReplyView: React.FC = () => {
               }}
               className="px-2.5 py-2 rounded-lg bg-white dark:bg-slate-900 border border-emerald-300 dark:border-emerald-700 text-slate-800 dark:text-slate-200 hover:bg-emerald-50 dark:hover:bg-slate-800 font-mono font-bold text-[10px] flex items-center justify-center gap-1.5 cursor-pointer shadow-2xs"
             >
-              <span>🛵 Dispatch Crew</span>
+              <Truck size={12} /><span>Dispatch Crew</span>
             </button>
 
             <button
@@ -362,7 +362,7 @@ export const GovReplyView: React.FC = () => {
               }}
               className="px-2.5 py-2 rounded-lg bg-white dark:bg-slate-900 border border-emerald-300 dark:border-emerald-700 text-slate-800 dark:text-slate-200 hover:bg-emerald-50 dark:hover:bg-slate-800 font-mono font-bold text-[10px] flex items-center justify-center gap-1.5 cursor-pointer shadow-2xs"
             >
-              <span>🔍 Field Review</span>
+              <Search size={12} /><span>Field Review</span>
             </button>
 
             <button
@@ -373,7 +373,7 @@ export const GovReplyView: React.FC = () => {
               }}
               className="px-2.5 py-2 rounded-lg bg-white dark:bg-slate-900 border border-amber-300 dark:border-amber-700 text-amber-900 dark:text-amber-300 hover:bg-amber-50 dark:hover:bg-slate-800 font-mono font-bold text-[10px] flex items-center justify-center gap-1.5 cursor-pointer shadow-2xs"
             >
-              <span>🎁 Issue Token</span>
+              <Gift size={12} /><span>Attach Thank-You Voucher</span>
             </button>
           </div>
         </div>
@@ -397,7 +397,7 @@ export const GovReplyView: React.FC = () => {
             ))}
           </div>
           <p className="text-[10px] font-mono text-slate-500 leading-relaxed">
-            Resolved is not a status you pick — it is the second button below, and it requires proof.
+            Only the &ldquo;Post + Mark Resolved&rdquo; button closes a post, and it requires proof.
           </p>
         </div>
 
@@ -416,7 +416,7 @@ export const GovReplyView: React.FC = () => {
         {/* Proof Evidence Upload */}
         <div className="space-y-2">
           <label className="text-[10px] font-mono text-slate-500 dark:text-slate-400 uppercase tracking-wider block font-semibold">
-            Evidence / Proof <span className={isCorrupt ? 'text-rose-600 dark:text-rose-400 font-semibold' : 'text-slate-500'}>({isCorrupt ? 'Required' : 'Required to Resolve'})</span>
+            Proof of Action or Repair <span className={isCorrupt ? 'text-rose-600 dark:text-rose-400 font-semibold' : 'text-slate-500'}>({isCorrupt ? 'Required' : 'Required to Resolve'})</span>
           </label>
 
           <label className="drop-zone block cursor-pointer">
@@ -463,7 +463,7 @@ export const GovReplyView: React.FC = () => {
                     <FileText size={16} />
                   </div>
                   <div className="flex-1 min-w-0">
-                    <div className="text-xs font-bold text-slate-900 dark:text-slate-100 truncate">{m.name}</div>
+                    <div className="text-xs font-bold text-slate-900 dark:text-slate-100 leading-snug break-words">{m.name}</div>
                     <div className="text-[9.5px] font-mono text-slate-500 dark:text-slate-400">{m.type} · {m.size}</div>
                   </div>
                   <button onClick={() => removeProof(idx)} className="text-[10px] font-mono text-rose-600 dark:text-rose-400 hover:underline px-2 font-semibold cursor-pointer">
@@ -480,7 +480,7 @@ export const GovReplyView: React.FC = () => {
               <div className="flex items-center justify-between gap-2 flex-wrap">
                 <span className="text-[10px] font-mono font-bold uppercase text-emerald-700 dark:text-emerald-400 flex items-center gap-1.5">
                   <SlidersHorizontal size={12} />
-                  <span>Auto-Paired Before &amp; After Resolution Proof Preview</span>
+                  <span>Before &amp; After Proof Preview</span>
                 </span>
                 <span className="text-[9px] font-mono text-slate-500">
                   Turnaround: {turnaroundStr}
@@ -541,10 +541,10 @@ export const GovReplyView: React.FC = () => {
               </div>
               <div>
                 <span className="text-xs font-bold font-mono text-slate-900 dark:text-white block">
-                  Link to Capital Works Project / Tender Docket
+                  Link to a Public Works Project
                 </span>
                 <span className="text-[10px] text-slate-500 font-mono">
-                  District Infrastructure &amp; Procurement Accountability
+                  Optional · Connects this reply to a tracked project
                 </span>
               </div>
             </div>
@@ -565,7 +565,7 @@ export const GovReplyView: React.FC = () => {
 
           <div className="space-y-2">
             <label className="text-[10px] font-mono text-slate-500 dark:text-slate-400 uppercase tracking-wider block font-semibold">
-              Select Tender Contract / Project Docket
+              Select Public Works Project (Optional)
             </label>
             <SearchableSelect
               ariaLabel="Select Tender Contract or Project Docket"
@@ -608,7 +608,7 @@ export const GovReplyView: React.FC = () => {
                       <strong className="text-teal-700 dark:text-teal-400">{prj.value}</strong>
                     </div>
                     <div>
-                      <span className="text-slate-400 block uppercase">Docket Ref:</span>
+                      <span className="text-slate-400 block uppercase">Project Code:</span>
                       <strong className="text-slate-900 dark:text-white">{prj.code}</strong>
                     </div>
                   </div>
@@ -631,12 +631,12 @@ export const GovReplyView: React.FC = () => {
               <div className="flex items-center gap-1.5">
                 <Gift size={15} className="text-amber-500" />
                 <span className="text-xs font-bold font-mono text-slate-900 dark:text-white">
-                  Attach an Optional Courtesy Voucher / Resolution Token
+                  Attach a Thank-You Voucher (Optional)
                 </span>
               </div>
             </label>
             <span className="text-[9.5px] font-mono px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-800 dark:text-amber-300 border border-amber-500/25 font-bold">
-              Optional Care Loop
+              Optional Reward
             </span>
           </div>
 
@@ -688,7 +688,7 @@ export const GovReplyView: React.FC = () => {
                           : 'border-[#e3e6ea] dark:border-[#262b36] bg-white dark:bg-[#0e1116] text-slate-700 dark:text-slate-300 hover:border-slate-300'
                       }`}
                     >
-                      <div className="font-bold text-xs truncate">{pkg.title}</div>
+                      <div className="font-bold text-xs leading-snug break-words">{pkg.title}</div>
                       <div className="text-[10px] font-mono text-slate-500 flex items-center justify-between mt-0.5">
                         <span>{pkg.brand}</span>
                         <strong className="text-emerald-700 dark:text-emerald-400">
@@ -755,7 +755,7 @@ export const GovReplyView: React.FC = () => {
                   </div>
                 </div>
                 <span className="px-2 py-0.5 rounded font-mono font-bold text-[10px] bg-emerald-600 text-white">
-                  98% Escrow Settle Guarantee
+                  Redeemed at shop counter
                 </span>
               </div>
             </div>
@@ -786,8 +786,8 @@ export const GovReplyView: React.FC = () => {
 
       <NoteBox
         tone="red"
-        title="Why Proof Gates Resolution"
-        text="Proof files reference the comment, so they must exist alongside it. Resolving without proof would leave a ticket marked resolved with no evidence behind it whenever an upload failed — the exact fake closure this rule exists to prevent."
+        title="Why Proof Is Required to Mark Fixed"
+        text="Uploading a photo, video, or work order confirms the fix happened so residents can review and verify it."
       />
     </div>
   );

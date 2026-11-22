@@ -1390,6 +1390,7 @@ export interface TownHallHandRaise {
 }
 
 export type CountryLaunchStatus = 'public_beta' | 'live';
+export type CountrySectorMode = 'full_sovereign' | 'private_sector_only' | 'gov_lapsed';
 
 export interface CountryAnalyticsMetrics {
   countryCode: CountryCode;

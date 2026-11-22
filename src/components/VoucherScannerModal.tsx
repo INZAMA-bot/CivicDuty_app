@@ -208,10 +208,10 @@ export const VoucherScannerModal: React.FC<VoucherScannerModalProps> = ({
         <div className="p-4 sm:p-5 overflow-y-auto space-y-4">
           {/* Active Branch Context Pill */}
           {(activeBranchName || activeDeptName) && (
-            <div className="p-2.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-300 dark:border-emerald-800 flex items-center justify-between text-xs font-mono">
-              <div className="flex items-center gap-1.5 text-emerald-950 dark:text-emerald-200 font-bold truncate">
+            <div className="p-2.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-300 dark:border-emerald-800 flex flex-wrap items-center justify-between gap-2 text-xs font-mono">
+              <div className="flex flex-wrap items-center gap-1.5 text-emerald-950 dark:text-emerald-200 font-bold min-w-0">
                 <Store size={13} className="text-emerald-600 dark:text-emerald-400 shrink-0" />
-                <span className="truncate">{activeBranchName || activeDeptName}</span>
+                <span className="leading-snug">{activeBranchName || activeDeptName}</span>
                 {activeBranchParish && (
                   <span className="text-[10px] font-normal text-emerald-700 dark:text-emerald-400">
                     ({activeBranchParish})

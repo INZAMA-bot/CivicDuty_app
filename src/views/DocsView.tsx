@@ -50,6 +50,8 @@ import {
   HelpCircle,
   Radio,
   KeyRound,
+  ShoppingBag,
+  Droplets,
 } from 'lucide-react';
 import { InteractiveRoleSandboxGrid } from '../components/InteractiveRoleSandboxGrid';
 import { trackVisitorInteraction } from '../services/analyticsService';
@@ -119,7 +121,7 @@ export const DocsView: React.FC = () => {
   const pitchPerks = getCountryPerks(pitchCountry);
   const isPitchUg = pitchCountry.toUpperCase() === 'UG';
   const ussdCode = isPitchUg ? '*3030#' : `*3030*${gov.phonePrefix.replace('+', '')}#`;
-  const privacyLaw = isPitchUg ? 'Data Protection & Privacy Act 2019' : `${countryData.name} statutory Data Protection & Privacy laws`;
+  const privacyLaw = isPitchUg ? 'Data Protection & Privacy Act 2019' : `${countryData.name} Data Protection & Privacy laws`;
 
   // Map icons and visuals dynamically for slides
   const baseSlides = countryData.slides.map((s) => {
@@ -140,7 +142,7 @@ export const DocsView: React.FC = () => {
             </div>
             <div className="bg-white dark:bg-[#161a22] border border-[#e3e6ea] dark:border-[#262b36] p-3 rounded-lg space-y-1">
               <span className="text-emerald-600 dark:text-emerald-400 font-bold block text-[10px]">CIVICDUTY</span>
-              <p className="text-slate-700 dark:text-slate-300 text-[10.5px]">Geotagged proof, auto-routed to {countryData.level3Title.split('&')[0]}, live SLA timer.</p>
+              <p className="text-slate-700 dark:text-slate-300 text-[10.5px]">Location-tagged proof, auto-routed to {countryData.level3Title.split('&')[0]}, live response timer.</p>
             </div>
           </div>
         </div>
@@ -200,7 +202,7 @@ export const DocsView: React.FC = () => {
           <div className="grid grid-cols-3 gap-2.5 text-center">
             <div className="bg-white dark:bg-[#161a22] border border-[#e3e6ea] dark:border-[#262b36] p-2.5 rounded-lg">
               <span className="text-base sm:text-lg font-bold font-mono tabular-nums text-emerald-600 dark:text-emerald-400 block">24h–48h</span>
-              <span className="text-[9px] font-mono text-slate-500 dark:text-slate-400 uppercase">Target SLA</span>
+              <span className="text-[9px] font-mono text-slate-500 dark:text-slate-400 uppercase">Response Target</span>
             </div>
             <div className="bg-white dark:bg-[#161a22] border border-[#e3e6ea] dark:border-[#262b36] p-2.5 rounded-lg">
               <span className="text-base sm:text-lg font-bold font-mono tabular-nums text-slate-900 dark:text-white block">{countryData.statUnits}</span>
@@ -226,21 +228,21 @@ export const DocsView: React.FC = () => {
   const businessSlide = {
     id: 'business',
     tag: '05 · GLOBAL BUSINESS MODEL & TAX REVENUE IMPACT',
-    title: `Sovereign SaaS Model: Exporting Civic Tech for Foreign Tax Revenues`,
-    subtitle: `CivicDuty is 100% free for citizens. B2G & B2B enterprise subscription licensing across foreign nations creates significant foreign currency inflows & domestic tax revenues for the home country.`,
+    title: `National Software Model: Exporting Civic Tech for Domestic Tax Revenue`,
+    subtitle: `CivicDuty is 100% free for residents. Government and business enterprise licensing across partner nations brings in foreign currency & domestic tax revenue.`,
     color: '',
     borderColor: 'border-[#e3e6ea] dark:border-[#262b36]',
     icon: <BarChart3 className="text-amber-600 dark:text-amber-400" size={24} />,
     visual: (
       <div className="bg-[#f8f9fa] dark:bg-[#0e1116] border border-[#e3e6ea] dark:border-[#262b36] rounded-xl p-4 space-y-3">
         <div className="flex items-center justify-between text-[10px] font-mono text-slate-800 dark:text-slate-200 font-semibold">
-          <span className="flex items-center gap-1.5"><TrendingUp size={13} className="text-emerald-600 dark:text-emerald-400" /> B2G / B2B Revenue &amp; Tax Engine</span>
+          <span className="flex items-center gap-1.5"><TrendingUp size={13} className="text-emerald-600 dark:text-emerald-400" /> Government &amp; Business Revenue &amp; Tax Engine</span>
           <span className="text-amber-600 dark:text-amber-400">Foreign Currency Inflow</span>
         </div>
         <div className="grid grid-cols-3 gap-2 text-center text-[10px] font-mono">
           <div className="bg-white dark:bg-[#161a22] border border-[#e3e6ea] dark:border-[#262b36] p-2.5 rounded-lg">
             <span className="text-emerald-600 dark:text-emerald-400 font-bold tabular-nums block text-xs sm:text-sm">$50k–$150k/yr</span>
-            <span className="text-[8.5px] text-slate-500 dark:text-slate-400">Foreign Country License</span>
+            <span className="text-[8.5px] text-slate-500 dark:text-slate-400">Country License</span>
           </div>
           <div className="bg-white dark:bg-[#161a22] border border-[#e3e6ea] dark:border-[#262b36] p-2.5 rounded-lg">
             <span className="text-slate-900 dark:text-white font-bold tabular-nums block text-xs sm:text-sm">$15k–$40k/yr</span>
@@ -254,9 +256,9 @@ export const DocsView: React.FC = () => {
       </div>
     ),
     points: [
-      { label: '100% Free Universal Citizen Access', text: 'Free access on Web and USSD *3030# ensures zero financial barrier for citizens, while corporate CSR perks reward active community engagement.' },
-      { label: 'Sovereign Tech Export Asset', text: 'When scaled to 10–50+ African & global governments (Kenya, Nigeria, Ghana, Rwanda, South Africa), annual enterprise SaaS fees flow back to headquarters in Uganda.' },
-      { label: 'Substantial Tax Inflow for Ministry & Treasury', text: 'Generates direct foreign exchange earnings, Corporate Income Tax (CIT), B2B VAT, and high-tech engineering PAYE taxes remitted to the National Treasury & URA.' },
+      { label: '100% Free Universal Citizen Access', text: 'Free access on Web and USSD *3030# removes cost barriers for residents, while sponsored perks reward active community participation.' },
+      { label: 'National Tech Export Asset', text: 'When adopted across 10–50+ African & global governments (Kenya, Nigeria, Ghana, Rwanda, South Africa), annual enterprise licensing fees flow back to headquarters in Uganda.' },
+      { label: 'Substantial Tax Inflow for Ministry & Treasury', text: 'Generates foreign exchange earnings, Corporate Income Tax (CIT), business VAT, and engineering payroll taxes remitted to the National Treasury & URA.' },
     ],
   };
 
@@ -296,7 +298,7 @@ export const DocsView: React.FC = () => {
     ),
     points: [
       { label: 'Direct Ministerial Alignment', text: `Tailored integration with ${countryData.leadMinistry}.` },
-      { label: 'Zero Infrastructure Footprint', text: 'Turnkey cloud or sovereign on-premise container deployment within 48 hours.' },
+      { label: 'Zero Infrastructure Footprint', text: 'Ready-to-run cloud or dedicated local server setup within 48 hours.' },
       { label: 'Custom Hierarchy Pre-configured', text: `Pre-mapped to ${countryData.name}'s exact administrative tiers down to local field officers.` },
     ],
   };
@@ -347,7 +349,7 @@ export const DocsView: React.FC = () => {
       setDocsAuthError(null);
       toast('Master Key Verified. Technical architecture & documentation unlocked.', 'emerald');
     } else {
-      setDocsAuthError('Invalid Master Access Code. Please enter your authorized sovereign key or contact administrator.');
+      setDocsAuthError('Invalid Master Access Code. Please enter your authorized access key or contact your administrator.');
     }
   };
 
@@ -368,7 +370,7 @@ export const DocsView: React.FC = () => {
                   Restricted Technical Documentation
                 </h3>
                 <p className="text-[11px] text-slate-500 font-mono">
-                  Confidential Architecture &amp; Statutory Repository
+                  Restricted System Architecture &amp; Docs
                 </p>
               </div>
             </div>
@@ -381,10 +383,10 @@ export const DocsView: React.FC = () => {
             <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-[#0e1116] border border-[#e3e6ea] dark:border-[#262b36] text-[11px] text-slate-600 dark:text-slate-300 leading-relaxed space-y-1.5">
               <div className="flex items-center gap-1.5 font-semibold text-slate-900 dark:text-slate-100">
                 <ShieldAlert size={14} className="text-amber-500 shrink-0" />
-                <span>Master Authorization Perimeter</span>
+                <span>Master Key Access Required</span>
               </div>
               <p>
-                Access to the Sovereign CivicDuty Architecture, statutory SLA escalation matrices, USSD gateway routing rules, and inter-ministerial data contracts is strictly restricted.
+                Access to CivicDuty system architecture, response escalation rules, USSD gateway routing rules, and inter-ministry data guides is restricted to authorized staff.
               </p>
             </div>
 
@@ -526,10 +528,10 @@ export const DocsView: React.FC = () => {
                 {countryData.code}
               </span>
               <div className="min-w-0">
-                <div className="text-xs font-bold text-slate-900 dark:text-white truncate">
+                <div className="text-xs font-bold text-slate-900 dark:text-white leading-snug">
                   Government of {countryData.name} Presentation
                 </div>
-                <p className="text-[10px] font-mono text-slate-500 dark:text-slate-400 mt-0.5 truncate">
+                <p className="text-[10px] font-mono text-slate-500 dark:text-slate-400 mt-0.5 leading-snug">
                   {countryData.motto}
                 </p>
               </div>
@@ -546,10 +548,10 @@ export const DocsView: React.FC = () => {
                 <Bus size={15} />
               </div>
               <div className="text-left min-w-0">
-                <div className="text-xs font-bold text-slate-900 dark:text-white truncate">
+                <div className="text-xs font-bold text-slate-900 dark:text-white leading-snug">
                   Brand Advertising &amp; Fleet Sensitization
                 </div>
-                <div className="text-[10px] font-mono text-slate-500 dark:text-slate-400 truncate">
+                <div className="text-[10px] font-mono text-slate-500 dark:text-slate-400 leading-snug">
                   Kayoola EVS Buses, Passenger Train &amp; Transit Billboards
                 </div>
               </div>
@@ -573,7 +575,7 @@ export const DocsView: React.FC = () => {
           }`}
         >
           <Layers size={13} />
-          <span>Architecture &amp; SLAs</span>
+          <span>Architecture &amp; Timelines</span>
         </button>
         <button
           onClick={() => setActiveTab('journeys')}
@@ -642,10 +644,10 @@ export const DocsView: React.FC = () => {
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[#e3e6ea] dark:border-[#262b36] pb-3">
               <div>
                 <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400 flex items-center gap-1.5">
-                  <Award size={13} /> Citizen Incentives &amp; Sovereign Reward Standard
+                  <Award size={13} /> Citizen Incentives &amp; Reward Standard
                 </span>
                 <h3 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white mt-0.5">
-                  How the Citizen XP Store &amp; 5-Vault Architecture Operates
+                  How the Citizen XP Store &amp; 5-Vault Economy Works
                 </h3>
               </div>
               <button
@@ -657,7 +659,7 @@ export const DocsView: React.FC = () => {
               </button>
             </div>
             <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed max-w-3xl">
-              CivicDuty monetizes civic diligence without government subsidies or inflationary tokens. Citizens earn verified XP for legitimate community interventions, which redeem directly for merchant discounts, electric transit passes, airtime, and utility offsets.
+              CivicDuty rewards active participation without using government subsidies. Residents earn verified XP for helpful community reports and confirmations, and redeem points for merchant discounts, electric transit passes, airtime, and utility credits.
             </p>
           </div>
 
@@ -668,9 +670,9 @@ export const DocsView: React.FC = () => {
                 <span className="text-lg font-black font-mono text-emerald-600 dark:text-emerald-400">+25 XP</span>
                 <MapPin size={16} className="text-slate-400" />
               </div>
-              <h4 className="text-xs font-bold text-slate-900 dark:text-white">1. Verified Hazard Report</h4>
+              <h4 className="text-xs font-bold text-slate-900 dark:text-white">1. Verified Issue Report</h4>
               <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
-                Geotagged photo or USSD audio report submitted to local authorities (e.g., burst pipes, potholes, power outages).
+                Location-tagged photo or USSD report sent to local offices (such as burst pipes, potholes, or power outages).
               </p>
             </div>
 
@@ -681,7 +683,7 @@ export const DocsView: React.FC = () => {
               </div>
               <h4 className="text-xs font-bold text-slate-900 dark:text-white">2. 3-Signal Confirmation</h4>
               <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
-                When an agency claims work is complete, nearby citizens inspect on-site and ratify quality with photographic evidence.
+                When an office marks work complete, nearby residents check on-site and confirm the fix with photo proof.
               </p>
             </div>
 
@@ -692,7 +694,7 @@ export const DocsView: React.FC = () => {
               </div>
               <h4 className="text-xs font-bold text-slate-900 dark:text-white">3. Anti-Graft Whistleblow</h4>
               <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
-                Exposing illegal extortion, ghost projects, or bribe demands with cryptographic forensic corroboration.
+                Exposing illegal extortion, ghost projects, or bribe demands with tamper-proof verified evidence.
               </p>
             </div>
 
@@ -722,47 +724,56 @@ export const DocsView: React.FC = () => {
                 </span>
               </div>
               <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-                Any verified citizen can redeem earned XP instantly for live commercial and municipal perks:
+                Any verified resident can redeem earned XP instantly for live commercial and municipal perks:
               </p>
               <div className="space-y-2 text-xs font-mono">
                 <div className="p-2.5 rounded-lg bg-[#f8f9fa] dark:bg-[#0e1116] border border-[#e3e6ea] dark:border-[#262b36] flex items-center justify-between">
-                  <span className="text-slate-800 dark:text-slate-200">🛒 Supermarket &amp; Retail Vouchers</span>
+                  <span className="text-slate-800 dark:text-slate-200 flex items-center gap-1.5">
+                    <ShoppingBag size={13} className="text-emerald-600 dark:text-emerald-400 shrink-0" />
+                    <span>Supermarket &amp; Retail Vouchers</span>
+                  </span>
                   <span className="font-bold text-emerald-600 dark:text-emerald-400">10% – 30% Off</span>
                 </div>
                 <div className="p-2.5 rounded-lg bg-[#f8f9fa] dark:bg-[#0e1116] border border-[#e3e6ea] dark:border-[#262b36] flex items-center justify-between">
-                  <span className="text-slate-800 dark:text-slate-200">
-                    🚌 {isPitchUg ? 'Kiira Motors Kayoola EVS Bus Pass' : `${pitchPerks.digitalPerks[3]?.brand || 'Public Transit'} Pass`}
+                  <span className="text-slate-800 dark:text-slate-200 flex items-center gap-1.5">
+                    <Bus size={13} className="text-emerald-600 dark:text-emerald-400 shrink-0" />
+                    <span>{isPitchUg ? 'Kiira Motors Kayoola EVS Bus Pass' : `${pitchPerks.digitalPerks[3]?.brand || 'Public Transit'} Pass`}</span>
                   </span>
                   <span className="font-bold text-emerald-600 dark:text-emerald-400">Free 1-Day Pass</span>
                 </div>
                 <div className="p-2.5 rounded-lg bg-[#f8f9fa] dark:bg-[#0e1116] border border-[#e3e6ea] dark:border-[#262b36] flex items-center justify-between">
-                  <span className="text-slate-800 dark:text-slate-200">
-                    💧 {pitchPerks.digitalPerks[1]?.brand || 'Water Utility'} &amp; ⚡ {pitchPerks.digitalPerks[2]?.brand || 'Power Utility'}
+                  <span className="text-slate-800 dark:text-slate-200 flex items-center gap-1.5 flex-wrap">
+                    <Droplets size={13} className="text-sky-600 dark:text-sky-400 shrink-0" />
+                    <span>{pitchPerks.digitalPerks[1]?.brand || 'Water Utility'}</span>
+                    <span className="text-slate-400">&amp;</span>
+                    <Zap size={13} className="text-amber-500 shrink-0" />
+                    <span>{pitchPerks.digitalPerks[2]?.brand || 'Power Utility'}</span>
                   </span>
                   <span className="font-bold text-emerald-600 dark:text-emerald-400">15,000 {gov.currency} Credit</span>
                 </div>
                 <div className="p-2.5 rounded-lg bg-[#f8f9fa] dark:bg-[#0e1116] border border-[#e3e6ea] dark:border-[#262b36] flex items-center justify-between">
-                  <span className="text-slate-800 dark:text-slate-200">
-                    📱 {pitchPerks.digitalPerks[0]?.brand || 'Mobile Carrier'} Airtime &amp; Data
+                  <span className="text-slate-800 dark:text-slate-200 flex items-center gap-1.5">
+                    <Smartphone size={13} className="text-emerald-600 dark:text-emerald-400 shrink-0" />
+                    <span>{pitchPerks.digitalPerks[0]?.brand || 'Mobile Carrier'} Airtime &amp; Data</span>
                   </span>
                   <span className="font-bold text-emerald-600 dark:text-emerald-400">5,000 {gov.currency} Bundle</span>
                 </div>
               </div>
             </div>
 
-            {/* Right: The 5 Sovereign Operational Vaults */}
+            {/* Right: The 5 Community Reward Vaults */}
             <div className="p-4 sm:p-5 rounded-xl bg-white dark:bg-[#161a22] border border-[#e3e6ea] dark:border-[#262b36] space-y-3">
               <div className="flex items-center justify-between border-b border-[#e3e6ea] dark:border-[#262b36] pb-2">
                 <span className="font-mono text-xs font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
                   <Lock size={14} className="text-amber-500" />
-                  <span>The 5 Sovereign Operational Vaults</span>
+                  <span>The 5 Community Reward Vaults</span>
                 </span>
                 <span className="text-[10px] font-mono text-emerald-600 dark:text-emerald-400 font-semibold">
-                  CSR Profit-Sharing Standard
+                  Sponsor Profit-Sharing Standard
                 </span>
               </div>
               <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-                CivicDuty shares platform SaaS subscription revenue (like X/Twitter Creator Monetization) directly into community escrows:
+                CivicDuty shares platform partner revenue directly into local community reward funds:
               </p>
               <div className="space-y-1.5 text-xs font-mono">
                 <div className="p-2 rounded-lg bg-[#f8f9fa] dark:bg-[#0e1116] border border-[#e3e6ea] dark:border-[#262b36] flex items-center justify-between">
@@ -771,15 +782,15 @@ export const DocsView: React.FC = () => {
                 </div>
                 <div className="p-2 rounded-lg bg-[#f8f9fa] dark:bg-[#0e1116] border border-[#e3e6ea] dark:border-[#262b36] flex items-center justify-between">
                   <span className="text-slate-800 dark:text-slate-200">2. Workstation / Hub Vault</span>
-                  <span className="text-[11px] text-slate-500">15-Peer Auto-Spawn &amp; Tips</span>
+                  <span className="text-[11px] text-slate-500">15-Peer Group Fund &amp; Tips</span>
                 </div>
                 <div className="p-2 rounded-lg bg-[#f8f9fa] dark:bg-[#0e1116] border border-[#e3e6ea] dark:border-[#262b36] flex items-center justify-between">
                   <span className="text-slate-800 dark:text-slate-200">3. Individual Citizen Vault</span>
-                  <span className="text-[11px] text-slate-500">{gov.tier1UnitLabel}-Locked XP Wallet</span>
+                  <span className="text-[11px] text-slate-500">{gov.tier1UnitLabel}-Linked XP Wallet</span>
                 </div>
                 <div className="p-2 rounded-lg bg-[#f8f9fa] dark:bg-[#0e1116] border border-[#e3e6ea] dark:border-[#262b36] flex items-center justify-between">
                   <span className="text-slate-800 dark:text-slate-200">4. Private Provider Vault</span>
-                  <span className="text-[11px] text-slate-500">Merchant CSAT &amp; CSR Clearing</span>
+                  <span className="text-[11px] text-slate-500">Customer Rating &amp; Sponsor Clearing</span>
                 </div>
                 <div className="p-2 rounded-lg bg-[#f8f9fa] dark:bg-[#0e1116] border border-[#e3e6ea] dark:border-[#262b36] flex items-center justify-between">
                   <span className="text-slate-800 dark:text-slate-200">5. Contractor / Utility Vault</span>
@@ -805,7 +816,7 @@ export const DocsView: React.FC = () => {
               Public Citizen Handbook &amp; USSD {ussdCode} Offline Guide
             </h3>
             <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed max-w-3xl">
-              CivicDuty guarantees that every citizen—whether carrying a modern smartphone or a basic 2G feature phone—has equal, sovereign access to report public hazards, track statutory response times, and confirm resolutions in {countryData.name}.
+              CivicDuty guarantees that every citizen—whether carrying a modern smartphone or a basic 2G feature phone—has equal, direct access to report local issues, track official response times, and confirm real fixes in {countryData.name}.
             </p>
           </div>
 
@@ -817,7 +828,7 @@ export const DocsView: React.FC = () => {
               </div>
               <h4 className="text-xs font-bold text-slate-900 dark:text-white">Zero Plain-Text {countryData.idLabel} Storage</h4>
               <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
-                Under {privacyLaw}, your raw {countryData.idLabel} or Passport is never stored in plain text. A cryptographic SHA-256 digest is generated with an anonymized fragment (e.g. <code>#9028</code>).
+                Under {privacyLaw}, your raw {countryData.idLabel} or Passport is never stored in plain text. A tamper-proof encrypted digest is generated with an anonymized fragment (e.g. <code>#9028</code>).
               </p>
             </div>
 
@@ -827,7 +838,7 @@ export const DocsView: React.FC = () => {
               </div>
               <h4 className="text-xs font-bold text-slate-900 dark:text-white">1 Verified ID = 1 Authentic Voice</h4>
               <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
-                Bots, fake accounts, coordinated smear campaigns, and troll networks are mathematically impossible on CivicDuty. Every verified voice has genuine weight before statutory committees.
+                Bots, fake accounts, coordinated smear campaigns, and troll networks are prevented by ID verification. Every verified voice carries real weight with official review teams.
               </p>
             </div>
 
@@ -847,10 +858,10 @@ export const DocsView: React.FC = () => {
             <div className="flex items-center justify-between border-b border-[#e3e6ea] dark:border-[#262b36] pb-3">
               <div>
                 <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400 flex items-center gap-1.5">
-                  <Smartphone size={13} /> Universal Telecom Ingress
+                  <Smartphone size={13} /> Universal Telecom Access
                 </span>
                 <h4 className="text-sm font-bold text-slate-900 dark:text-white mt-0.5">
-                  Offline USSD {ussdCode} Feature Phone Protocol
+                  Offline USSD {ussdCode} Feature Phone Guide
                 </h4>
               </div>
               <span className="px-2.5 py-1 rounded-md bg-emerald-500/10 border border-emerald-500/25 text-emerald-700 dark:text-emerald-300 text-[10px] font-mono font-bold">
@@ -874,13 +885,13 @@ export const DocsView: React.FC = () => {
               <div className="p-3 rounded-lg bg-[#f8f9fa] dark:bg-[#0e1116] border border-[#e3e6ea] dark:border-[#262b36] space-y-1">
                 <span className="text-[10px] text-emerald-600 dark:text-emerald-400 font-bold block">STEP 3: {gov.tier1UnitLabel.toUpperCase()} DISPATCH</span>
                 <p className="text-slate-900 dark:text-white font-bold">Auto-Routed</p>
-                <p className="text-[10px] text-slate-500">Telecom cell tower pings closest {gov.tier1Short}.</p>
+                <p className="text-[10px] text-slate-500">Mobile cell tower routes to closest {gov.tier1Short}.</p>
               </div>
 
               <div className="p-3 rounded-lg bg-[#f8f9fa] dark:bg-[#0e1116] border border-[#e3e6ea] dark:border-[#262b36] space-y-1">
                 <span className="text-[10px] text-emerald-600 dark:text-emerald-400 font-bold block">STEP 4: SMS TICKET</span>
-                <p className="text-slate-900 dark:text-white font-bold">SHA-256 Receipt</p>
-                <p className="text-[10px] text-slate-500">Receive tracking code &amp; 48-hour SLA deadline.</p>
+                <p className="text-slate-900 dark:text-white font-bold">Verified Receipt</p>
+                <p className="text-[10px] text-slate-500">Receive tracking code &amp; 48-hour response deadline.</p>
               </div>
             </div>
           </div>
@@ -994,16 +1005,16 @@ export const DocsView: React.FC = () => {
             </div>
 
             <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-              Empower {countryData.name}’s public administration with a data-sovereign, turnkey civic engagement engine. Aligned directly with {countryData.leadMinistry}.
+              Empower {countryData.name}’s public administration with a locally hosted, ready-to-use civic feedback platform. Aligned directly with {countryData.leadMinistry}.
             </p>
 
             {/* 4 Core Partnership Pillars */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-[10px] font-mono pt-1">
               <div className="bg-[#f8f9fa] dark:bg-[#0e1116] border border-[#e3e6ea] dark:border-[#262b36] p-3 rounded-xl space-y-1">
                 <span className="text-slate-900 dark:text-white font-bold block flex items-center gap-1.5">
-                  <ShieldCheck size={13} className="text-emerald-600 dark:text-emerald-400" /> Data Sovereignty
+                  <ShieldCheck size={13} className="text-emerald-600 dark:text-emerald-400" /> Local Data Control
                 </span>
-                <span className="text-slate-500 dark:text-slate-400 text-[10px] block">Localized node binding &amp; ISO-compliant encrypted audit trails</span>
+                <span className="text-slate-500 dark:text-slate-400 text-[10px] block">In-country data storage &amp; ISO-compliant encrypted audit trails</span>
               </div>
               <div className="bg-[#f8f9fa] dark:bg-[#0e1116] border border-[#e3e6ea] dark:border-[#262b36] p-3 rounded-xl space-y-1">
                 <span className="text-slate-900 dark:text-white font-bold block flex items-center gap-1.5">
@@ -1013,7 +1024,7 @@ export const DocsView: React.FC = () => {
               </div>
               <div className="bg-[#f8f9fa] dark:bg-[#0e1116] border border-[#e3e6ea] dark:border-[#262b36] p-3 rounded-xl space-y-1">
                 <span className="text-slate-900 dark:text-white font-bold block flex items-center gap-1.5">
-                  <Clock size={13} className="text-amber-600 dark:text-amber-400" /> Enforceable SLAs
+                  <Clock size={13} className="text-amber-600 dark:text-amber-400" /> Clear Response Deadlines
                 </span>
                 <span className="text-slate-500 dark:text-slate-400 text-[10px] block">24h–72h ticket countdown with automatic escalation rules</span>
               </div>
@@ -1255,7 +1266,7 @@ export const DocsView: React.FC = () => {
                   rows={2}
                   value={partnerNotes}
                   onChange={(e) => setPartnerNotes(e.target.value)}
-                  placeholder={`Mention specific policy goals, data sovereignty guidelines, or special USSD code requests for ${countryData.name}...`}
+                  placeholder={`Mention specific policy goals, local data rules, or special USSD code requests for ${countryData.name}...`}
                   className="w-full bg-[#f8f9fa] dark:bg-[#0e1116] border border-[#e3e6ea] dark:border-[#262b36] text-slate-900 dark:text-white text-xs rounded-lg p-2.5 font-mono focus:outline-none focus:border-emerald-500"
                 />
               </div>
@@ -1388,9 +1399,9 @@ export const DocsView: React.FC = () => {
                   },
                   {
                     num: '03',
-                    title: 'Track Live Provider SLA Countdown',
-                    desc: 'Watch the published SLA response timer count down. See which provider officer or desk is actively handling the ticket.',
-                    detail: 'If unattended, auto-escalates to executive regulators and public index.',
+                    title: 'Track Live Response Countdown',
+                    desc: 'Watch the published response timer count down. See which provider officer or desk is actively handling the ticket.',
+                    detail: 'If unattended, auto-escalates to senior supervisors and public rankings.',
                     icon: <Clock size={15} className="text-emerald-600 dark:text-emerald-400" />,
                   },
                   {
@@ -1438,7 +1449,7 @@ export const DocsView: React.FC = () => {
                   </div>
                   <div>
                     <h3 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white uppercase tracking-tight">Government &amp; Regulator Journey</h3>
-                    <p className="text-[10.5px] font-mono text-slate-500 dark:text-slate-400">Public Service Delivery &amp; Statutory Supervision in {countryData.name}</p>
+                    <p className="text-[10.5px] font-mono text-slate-500 dark:text-slate-400">Public Service Delivery &amp; Official Oversight in {countryData.name}</p>
                   </div>
                 </div>
                 <span className="text-[10px] font-mono text-emerald-600 dark:text-emerald-400 font-semibold">
@@ -1450,15 +1461,15 @@ export const DocsView: React.FC = () => {
                 {[
                   {
                     num: '01',
-                    title: 'Mount Desk via Single-Use Security Code',
+                    title: 'Open Desk via One-Time Access Code',
                     desc: `Government officer or regulator logs in using official credentials (e.g. ${countryData.code}-DESK-ADMIN).`,
-                    detail: 'Loads jurisdictional queues, supervisory dashboards, and audit logs.',
+                    detail: 'Loads office queues, supervisor dashboards, and audit logs.',
                     icon: <Lock size={15} className="text-emerald-600 dark:text-emerald-400" />,
                   },
                   {
                     num: '02',
-                    title: 'Auto-Routed Geotagged Inbox & Supervision',
-                    desc: 'Citizen reports land on specific jurisdiction desks with urgency indicators, GPS pins, and regulatory compliance flags.',
+                    title: 'Auto-Routed Location Inbox & Supervision',
+                    desc: 'Citizen reports land on specific local office desks with urgency indicators, GPS pins, and regulatory compliance flags.',
                     detail: 'Zero lost paperwork. 100% transparent public audit trail.',
                     icon: <Layers size={15} className="text-emerald-600 dark:text-emerald-400" />,
                   },
@@ -1466,7 +1477,7 @@ export const DocsView: React.FC = () => {
                     num: '03',
                     title: 'Dispatch Field Officers & Enforce Standards',
                     desc: 'Assign field engineers, health inspectors, or parish caseworkers to resolve civic defects or audit non-compliant entities.',
-                    detail: 'Monitors resolution percentage against statutory SLA standards.',
+                    detail: 'Monitors resolution percentage against official response targets.',
                     icon: <Users size={15} className="text-emerald-600 dark:text-emerald-400" />,
                   },
                   {
@@ -1499,7 +1510,7 @@ export const DocsView: React.FC = () => {
                 onClick={() => go('ob2')}
                 className="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-lg py-2.5 text-xs uppercase tracking-wider font-mono flex items-center justify-center gap-2 transition-colors cursor-pointer"
               >
-                <span>Mount Government Desk</span>
+                <span>Open Government Desk</span>
                 <ArrowRight size={14} />
               </button>
             </div>
@@ -1533,8 +1544,8 @@ export const DocsView: React.FC = () => {
                   },
                   {
                     num: '02',
-                    title: 'Create Custom Roles & Mint Staff Access Passes',
-                    desc: 'Define custom operational roles with granular permissions (review replies, ticket resolutions, bulletins, billing) and mint single-use staff passes with 1-click WhatsApp/SMS dispatch.',
+                    title: 'Create Custom Roles & Issue Staff Access Codes',
+                    desc: 'Define custom operational roles with granular permissions (review replies, ticket resolutions, bulletins, billing) and create one-time staff access codes with 1-click WhatsApp/SMS dispatch.',
                     detail: 'Dedicated non-geographic team layout allows assigning staff to specific duty stations, shifts, and custom permissions.',
                     icon: <Users size={15} className="text-amber-600 dark:text-amber-400" />,
                   },
@@ -1548,10 +1559,10 @@ export const DocsView: React.FC = () => {
                   {
                     num: '04',
                     title: 'Broadcast Service Advisories & Build Public Trust Score',
-                    desc: 'Post verified operational advisories to patrons and maintain SLA resolution speeds to elevate your public institutional trust score.',
+                    desc: 'Post verified operational advisories to patrons and maintain on-time resolution speeds to elevate your public institutional trust score.',
                     detail: isPitchUg
-                      ? 'Complies with statutory supervisory authorities (UNBS, NDA, UCC, BoU, MoES).'
-                      : `Complies with ${countryData.name} statutory sector regulators and ministries.`,
+                      ? 'Complies with official sector regulators (UNBS, NDA, UCC, BoU, MoES).'
+                      : `Complies with ${countryData.name} official sector regulators and ministries.`,
                     icon: <ShieldCheck size={15} className="text-amber-600 dark:text-amber-400" />,
                   },
                 ].map((s, idx) => (
@@ -1590,7 +1601,7 @@ export const DocsView: React.FC = () => {
       {/* ========================================================= */}
       {activeTab === 'architecture' && (
         <div className="space-y-4">
-          {/* Statutory 5-Stage Pipeline · Sovereign Dual Track */}
+          {/* 5-Stage Issue & Praise Pipeline */}
           <StatutoryPipelineCard variant="full" />
 
           <div className="p-4 sm:p-5 space-y-3.5 border border-[#e3e6ea] dark:border-[#262b36] bg-white dark:bg-[#161a22] rounded-xl">

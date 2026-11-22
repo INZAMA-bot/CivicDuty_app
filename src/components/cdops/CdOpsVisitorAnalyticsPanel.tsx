@@ -33,7 +33,7 @@ import {
 } from '../../services/analyticsService';
 import { useApp } from '../../context/AppContext';
 import { COUNTRIES } from '../../data/countries';
-import { CountryAnalyticsMetrics, CountryCode, TesterFeedbackCategory } from '../../types';
+import { CountryAnalyticsMetrics, CountryCode, CountrySectorMode, TesterFeedbackCategory } from '../../types';
 import { SearchableSelect } from '../SearchableSelect';
 
 const FEEDBACK_CATEGORIES: Array<'ALL' | TesterFeedbackCategory> = [
@@ -46,7 +46,15 @@ const FEEDBACK_CATEGORIES: Array<'ALL' | TesterFeedbackCategory> = [
 ];
 
 export const CdOpsVisitorAnalyticsPanel: React.FC = () => {
-  const { toast, posts, getCountryStatus, setCountryGoLive, resetCountryToBeta } = useApp();
+  const {
+    toast,
+    posts,
+    getCountryStatus,
+    setCountryGoLive,
+    resetCountryToBeta,
+    getCountrySectorMode,
+    setCountrySectorMode,
+  } = useApp();
   const [localAnalytics, setLocalAnalytics] = useState<AnalyticsSummary>(loadLocalAnalytics);
   const [cloudBundle, setCloudBundle] = useState<CloudAnalyticsBundle | null>(null);
   const [countrySearch, setCountrySearch] = useState('');
@@ -145,18 +153,21 @@ export const CdOpsVisitorAnalyticsPanel: React.FC = () => {
         const metric = mergedCountryMetrics[code];
         const liveTestCount = liveTestPostsByCountry[code] || 0;
         const launchStatus = getCountryStatus(code);
+        const sectorMode = getCountrySectorMode(code);
         const activityWeight =
           (metric?.entries || 0) +
           (metric?.portalClicks || 0) * 2 +
           (metric?.testPostsCreated || 0) * 3 +
           (metric?.feedbackCount || 0) * 3 +
           liveTestCount * 3 +
-          (launchStatus === 'live' ? 10 : 0);
+          (launchStatus === 'live' ? 10 : 0) +
+          (sectorMode === 'full_sovereign' ? 5 : 0);
 
         return {
           code,
           name: info?.name || code,
           status: launchStatus,
+          sectorMode,
           entries: metric?.entries || 0,
           uniqueVisitors: metric?.uniqueVisitors || 0,
           portalClicks: metric?.portalClicks || 0,
@@ -182,7 +193,21 @@ export const CdOpsVisitorAnalyticsPanel: React.FC = () => {
       .sort((a, b) => b.activityWeight - a.activityWeight || a.name.localeCompare(b.name));
 
     return rows;
-  }, [countrySearch, mergedCountryMetrics, liveTestPostsByCountry, getCountryStatus]);
+  }, [countrySearch, mergedCountryMetrics, liveTestPostsByCountry, getCountryStatus, getCountrySectorMode]);
+
+  const sectorStats = useMemo(() => {
+    const allCodes = Object.keys(COUNTRIES) as CountryCode[];
+    let fullSovereign = 0;
+    let privateOnly = 0;
+    let govLapsed = 0;
+    allCodes.forEach((c) => {
+      const m = getCountrySectorMode(c);
+      if (m === 'full_sovereign') fullSovereign += 1;
+      else if (m === 'gov_lapsed') govLapsed += 1;
+      else privateOnly += 1;
+    });
+    return { fullSovereign, privateOnly, govLapsed };
+  }, [getCountrySectorMode]);
 
   const activeNationsCount = (Object.values(mergedCountryMetrics) as CountryAnalyticsMetrics[]).filter(
     (m) => m.entries > 0 || m.portalClicks > 0 || m.testPostsCreated > 0 || m.feedbackCount > 0
@@ -421,11 +446,22 @@ export const CdOpsVisitorAnalyticsPanel: React.FC = () => {
           <div>
             <h3 className="text-xs font-mono font-bold uppercase tracking-wider text-slate-900 dark:text-white flex items-center gap-1.5">
               <Globe size={14} className="text-emerald-500" />
-              <span>Per-Country Demand Matrix &amp; Test Post Purge Control</span>
+              <span>Per-Country Demand Matrix, B2G / B2B Sector Switch &amp; Launch Control</span>
             </h3>
             <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
-              Promoting a nation to <strong>LIVE</strong> immediately deletes all <code className="text-[10px]">TEST POST</code> dispatches in that jurisdiction across client and Firestore.
+              Toggle Government (B2G) ON or switch unsubscribed nations to <strong>B2B Only</strong> / <strong>Gov Lapsed</strong>. Promoting a nation to <strong>LIVE</strong> purges all test posts.
             </p>
+            <div className="flex items-center gap-2 flex-wrap mt-2 text-[10.5px] font-mono">
+              <span className="px-2 py-0.5 rounded bg-emerald-500/10 border border-emerald-500/25 text-emerald-700 dark:text-emerald-300 font-semibold tabular-nums">
+                B2G + B2B Live: {sectorStats.fullSovereign}
+              </span>
+              <span className="px-2 py-0.5 rounded bg-indigo-500/10 border border-indigo-500/25 text-indigo-700 dark:text-indigo-300 font-semibold tabular-nums">
+                Private Only (B2B): {sectorStats.privateOnly}
+              </span>
+              <span className="px-2 py-0.5 rounded bg-amber-500/10 border border-amber-500/25 text-amber-700 dark:text-amber-300 font-semibold tabular-nums">
+                Gov Lapsed: {sectorStats.govLapsed}
+              </span>
+            </div>
           </div>
           <div className="relative w-full sm:w-56">
             <Search size={13} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400" />
@@ -445,6 +481,7 @@ export const CdOpsVisitorAnalyticsPanel: React.FC = () => {
               <tr className="border-b border-[#e3e6ea] dark:border-[#262b36] text-[10px] uppercase tracking-wider text-slate-500 dark:text-slate-400">
                 <th className="py-2 pr-3">Country</th>
                 <th className="py-2 px-2">State</th>
+                <th className="py-2 px-2">Sector Mode (B2G / B2B)</th>
                 <th className="py-2 px-2 text-right">Entries</th>
                 <th className="py-2 px-2 text-right">Onboarded</th>
                 <th className="py-2 px-2 text-right">Test Posts</th>
@@ -478,6 +515,33 @@ export const CdOpsVisitorAnalyticsPanel: React.FC = () => {
                         <span>BETA</span>
                       </span>
                     )}
+                  </td>
+                  <td className="py-2.5 px-2 whitespace-nowrap">
+                    <div className="inline-flex items-center rounded-lg border border-[#e3e6ea] dark:border-[#262b36] bg-[#f8f9fa] dark:bg-[#0e1116] p-0.5 gap-0.5">
+                      {(
+                        [
+                          { id: 'full_sovereign', label: 'B2G+B2B', activeCls: 'bg-emerald-600 text-white' },
+                          { id: 'private_sector_only', label: 'B2B Only', activeCls: 'bg-indigo-600 text-white' },
+                          { id: 'gov_lapsed', label: 'Lapsed', activeCls: 'bg-amber-600 text-white' },
+                        ] as Array<{ id: CountrySectorMode; label: string; activeCls: string }>
+                      ).map((opt) => {
+                        const isActive = row.sectorMode === opt.id;
+                        return (
+                          <button
+                            key={opt.id}
+                            type="button"
+                            onClick={() => setCountrySectorMode(row.code, opt.id)}
+                            className={`px-1.5 py-0.5 rounded text-[9.5px] font-bold transition-colors cursor-pointer ${
+                              isActive
+                                ? opt.activeCls
+                                : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                            }`}
+                          >
+                            {opt.label}
+                          </button>
+                        );
+                      })}
+                    </div>
                   </td>
                   <td className="py-2.5 px-2 text-right tabular-nums">
                     <span className="font-bold text-slate-900 dark:text-white">{row.entries}</span>

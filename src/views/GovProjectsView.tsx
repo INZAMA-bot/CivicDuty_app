@@ -569,12 +569,12 @@ export const GovProjectsView: React.FC = () => {
             {perspective.isPrivateProvider ? <Briefcase size={13} /> : <Landmark size={13} />}
             <span>
               {perspective.isCitizen
-                ? 'Citizen Works Radar · Geotagged Public Contracts'
+                ? 'Public Works Near You'
                 : perspective.isPrivateProvider
-                ? 'Private Facility Upgrades & Vendor Ledger'
+                ? 'Facility Upgrades & Contracts'
                 : perspective.isContractor
-                ? 'Contractor Execution & BoQ Ledger'
-                : 'Geotagged Public Works · Multi-Tier Gov Coverage'}
+                ? 'Contractor Projects'
+                : 'Public Works'}
             </span>
             <span className="px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/25 text-[9.5px] font-bold">
               {perspective.tierLabel}
@@ -584,15 +584,15 @@ export const GovProjectsView: React.FC = () => {
             {perspective.isCitizen
               ? 'Public Works Near Me'
               : perspective.isPrivateProvider
-              ? 'Facility Upgrades & Contracts'
-              : 'Project Walls & Contracts'}
+              ? 'Facility Upgrades'
+              : 'Public Projects'}
           </h2>
           <p className="text-[12px] text-slate-600 dark:text-slate-400 mt-1 leading-relaxed">
             {perspective.isPrivateProvider
-              ? 'Track your organization’s construction, solar, water, and fit-out contracts privately without clutter from unrelated public tenders.'
+              ? 'Track your organization’s construction, solar, water, and fit-out projects privately.'
               : perspective.isCitizen
-              ? 'Filter taxpayer-funded roads, drainage, power, and water works by District, Sub-County, or Parish. Inspect verified site photos and flag premature defects.'
-              : 'Every geotagged contract automatically cascades from LC1 Villages & Parish Chiefs up through Sub-County Chiefs, District CAOs, and the Permanent Secretary for zero blind-spot monitoring.'}
+              ? 'See public roads, drainage, water, and power works in your area. Check photos, follow progress, and report problems.'
+              : 'Track public projects from local villages and parishes up to district and ministry desks.'}
           </p>
         </div>
 
@@ -602,17 +602,17 @@ export const GovProjectsView: React.FC = () => {
             onClick={() => go('depts')}
             className="px-3 py-1.5 rounded-xl bg-white dark:bg-[#161a22] border border-[#e3e6ea] dark:border-[#262b36] text-[11px] font-mono font-semibold text-slate-700 dark:text-slate-200 hover:border-emerald-500 shrink-0 cursor-pointer"
           >
-            ← Back to Service Desks
+            ← Back to Services
           </button>
         )}
       </div>
 
-      {/* Geotagged Administrative Hierarchy Filter Bar */}
+      {/* Location Filter Bar */}
       <div className="p-3.5 rounded-2xl bg-white dark:bg-[#161a22] border border-[#e3e6ea] dark:border-[#262b36] space-y-2.5 shadow-2xs">
         <div className="flex items-center justify-between flex-wrap gap-2">
           <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300 flex items-center gap-1.5">
             <Compass size={13} className="text-emerald-600 dark:text-emerald-400" />
-            <span>Filter by Geotagged Jurisdiction ({COUNTRIES[country]?.name || country})</span>
+            <span>Filter by Area ({COUNTRIES[country]?.name || country})</span>
           </span>
           {(filterDistrict || filterSubcounty || filterParish || textFilter) && (
             <button
@@ -630,7 +630,7 @@ export const GovProjectsView: React.FC = () => {
           )}
         </div>
 
-        {/* Quick Scope, Status & Radar Map Bar */}
+        {/* Quick Scope, Status & Map View Bar */}
         <div className="flex items-center justify-between flex-wrap gap-2">
           <div className="flex items-center gap-1.5 flex-wrap">
             {perspective.isCitizen && citizenMatchedDistrict && (
@@ -642,20 +642,21 @@ export const GovProjectsView: React.FC = () => {
                   setFilterSubcounty('');
                   setFilterParish('');
                 }}
-                className={`px-2.5 py-1 rounded-lg text-[10.5px] font-mono font-bold border cursor-pointer transition-colors ${
+                className={`px-2.5 py-1 rounded-lg text-[10.5px] font-mono font-bold border cursor-pointer transition-colors inline-flex items-center gap-1 ${
                   filterDistrict === citizenMatchedDistrict.id
                     ? 'bg-emerald-600 text-white border-emerald-600'
                     : 'bg-[#f8f9fa] dark:bg-[#0e1116] text-slate-700 dark:text-slate-300 border-[#e3e6ea] dark:border-[#262b36]'
                 }`}
               >
-                📍 Near Me ({user?.parish || citizenMatchedDistrict.name})
+                <MapPin size={11} />
+                <span>Near Me ({user?.parish || citizenMatchedDistrict.name})</span>
               </button>
             )}
             {[
               { id: 'all' as const, label: 'All Works' },
               { id: 'active' as const, label: 'In Progress' },
-              { id: 'defects' as const, label: '12-Mo Defects Window' },
-              { id: 'completed' as const, label: 'Handed Over' },
+              { id: 'defects' as const, label: 'Warranty Watch' },
+              { id: 'completed' as const, label: 'Completed' },
             ].map((st) => (
               <button
                 key={st.id}
@@ -676,24 +677,25 @@ export const GovProjectsView: React.FC = () => {
             <button
               type="button"
               onClick={() => setWorksViewMode('list')}
-              className={`px-2.5 py-1 rounded-lg text-[10.5px] font-mono font-bold cursor-pointer transition-colors ${
+              className={`px-2.5 py-1 rounded-lg text-[10.5px] font-mono font-bold cursor-pointer transition-colors tabular-nums ${
                 worksViewMode === 'list'
                   ? 'bg-emerald-600 text-white shadow-2xs'
                   : 'text-slate-600 dark:text-slate-400'
               }`}
             >
-              Contracts List ({visibleProjects.length})
+              List View ({visibleProjects.length})
             </button>
             <button
               type="button"
               onClick={() => setWorksViewMode('map')}
-              className={`px-2.5 py-1 rounded-lg text-[10.5px] font-mono font-bold cursor-pointer transition-colors ${
+              className={`px-2.5 py-1 rounded-lg text-[10.5px] font-mono font-bold cursor-pointer transition-colors inline-flex items-center gap-1 ${
                 worksViewMode === 'map'
                   ? 'bg-emerald-600 text-white shadow-2xs'
                   : 'text-slate-600 dark:text-slate-400'
               }`}
             >
-              🗺️ Works Radar Map
+              <Compass size={11} />
+              <span>Map View</span>
             </button>
           </div>
         </div>
@@ -1303,12 +1305,12 @@ export const GovProjectsView: React.FC = () => {
         <div className="flex items-center justify-between">
           <p className="text-[10px] mono text-slate-600 dark:text-slate-400 uppercase tracking-widest font-bold">
             {perspective.isPrivateProvider
-              ? 'Registered Organization Upgrades'
+              ? 'Organization Upgrades'
               : perspective.isCitizen
-              ? 'Geotagged Public Contracts & Tenders'
-              : 'Monitored Geotagged Contracts & Project Walls'}
+              ? 'Public Projects Near You'
+              : 'Public Projects'}
           </p>
-          <span className="text-[10px] mono font-bold text-slate-500">{visibleProjects.length} visible in scope</span>
+          <span className="text-[10px] mono font-bold text-slate-500 tabular-nums">{visibleProjects.length} shown</span>
         </div>
 
         {visibleProjects.length === 0 ? (
@@ -1358,7 +1360,7 @@ export const GovProjectsView: React.FC = () => {
                               : 'bg-emerald-50 text-emerald-800 border-emerald-300 dark:bg-emerald-950 dark:border-emerald-700 dark:text-emerald-300 font-bold'
                           }`}
                         >
-                          {cov.visibilityScope === 'private_facility' ? 'Private Facility Upgrade' : 'Public Sovereign Work'}
+                          {cov.visibilityScope === 'private_facility' ? 'Private Project' : 'Public Project'}
                         </span>
                         <span
                           className={`chip ${
@@ -1369,7 +1371,7 @@ export const GovProjectsView: React.FC = () => {
                               : 'ch-resolved'
                           }`}
                         >
-                          {p.status === 'defects' ? '12-Mo Defects Liability (DLP)' : PROJECT_STATUS_LABELS[p.status] || p.status}
+                          {p.status === 'defects' ? '12-Mo Warranty Watch' : PROJECT_STATUS_LABELS[p.status] || p.status}
                         </span>
                         {cov.hasGps && (
                           <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9.5px] font-mono font-bold bg-sky-500/10 text-sky-700 dark:text-sky-300 border border-sky-500/25">
@@ -1437,50 +1439,56 @@ export const GovProjectsView: React.FC = () => {
                     {cov.visibilityScope === 'public_sovereign' && (
                       <div className="flex items-center justify-between flex-wrap gap-1.5 pt-1 border-t border-slate-200/60 dark:border-slate-800/80 text-[9px] text-slate-500 dark:text-slate-400">
                         <div className="flex items-center gap-1 flex-wrap">
-                          <span className="text-emerald-700 dark:text-emerald-400 font-bold">Gov Coverage:</span>
-                          <span>LC1 ({cov.villages.length || cov.parishNames.length || 1})</span>
-                          <span>•</span>
-                          <span>Parish Chief ({cov.parishNames.length || 1})</span>
-                          <span>•</span>
-                          <span>Sub-County ({cov.subcountyNames.length || 1})</span>
-                          <span>•</span>
-                          <span>CAO ({cov.districtNames.length || 1})</span>
-                          <span>•</span>
-                          <span>PS OPM ✓</span>
+                          <span className="text-emerald-700 dark:text-emerald-400 font-bold">Oversight:</span>
+                          {perspective.isCitizen ? (
+                            <span>Local Leaders → District → Ministry</span>
+                          ) : (
+                            <>
+                              <span>LC1 ({cov.villages.length || cov.parishNames.length || 1})</span>
+                              <span>•</span>
+                              <span>Parish ({cov.parishNames.length || 1})</span>
+                              <span>•</span>
+                              <span>Sub-County ({cov.subcountyNames.length || 1})</span>
+                              <span>•</span>
+                              <span>District ({cov.districtNames.length || 1})</span>
+                              <span>•</span>
+                              <span>Ministry ✓</span>
+                            </>
+                          )}
                         </div>
                         {attestationsCount > 0 && (
-                          <span className="text-emerald-700 dark:text-emerald-400 font-bold flex items-center gap-0.5">
-                            <CheckCircle2 size={10} /> {attestationsCount} Ground Check{attestationsCount > 1 ? 's' : ''}
+                          <span className="text-emerald-700 dark:text-emerald-400 font-bold flex items-center gap-0.5 tabular-nums">
+                            <CheckCircle2 size={10} /> {attestationsCount} Site Check{attestationsCount > 1 ? 's' : ''}
                           </span>
                         )}
                       </div>
                     )}
                   </div>
 
-                  <div className="grid grid-cols-3 gap-2 pt-1 text-[9.5px] mono">
+                  <div className="grid grid-cols-3 gap-2 pt-1 text-[9.5px] mono tabular-nums">
                     <div>
-                      <span className="text-slate-500 block">{p.status === 'defects' ? '5% Retention Escrow' : 'Value'}</span>
+                      <span className="text-slate-500 block">{p.status === 'defects' ? 'Warranty Hold' : 'Budget'}</span>
                       <span className="text-amber-700 dark:text-amber-400 font-bold">
-                        {p.status === 'defects' ? '5% Held in Escrow' : p.value}
+                        {p.status === 'defects' ? '5% Held Back' : p.value}
                       </span>
                     </div>
                     <div>
-                      <span className="text-slate-500 block">Milestones / Completion</span>
+                      <span className="text-slate-500 block">Progress / Finish</span>
                       <span className="text-slate-700 dark:text-slate-300 font-medium">
                         {milestonesArr.length > 0 ? `${dualVerifiedCount}/${milestonesArr.length} · ` : ''}
                         {p.completes}
                       </span>
                     </div>
                     <div>
-                      <span className="text-slate-500 block">{p.status === 'defects' ? 'Defects Radar' : 'Reports'}</span>
-                      <span className="text-teal-700 dark:text-teal-400 font-bold">{projectReports.length} {p.status === 'defects' ? 'flagged' : 'filed'}</span>
+                      <span className="text-slate-500 block">{p.status === 'defects' ? 'Issues Flagged' : 'Posts'}</span>
+                      <span className="text-teal-700 dark:text-teal-400 font-bold">{projectReports.length} {p.status === 'defects' ? 'flagged' : 'posted'}</span>
                     </div>
                   </div>
 
                   <div className="flex items-center justify-between pt-1 border-t border-slate-100 dark:border-slate-800/70 text-[8.5px] mono text-slate-500">
-                    <span>Code: {p.code}</span>
+                    <span>Project Code: {p.code}</span>
                     <span className="text-teal-700 dark:text-teal-400 font-bold flex items-center gap-0.5">
-                      Inspect Geotagged Wall <ChevronRight size={12} />
+                      View Details <ChevronRight size={12} />
                     </span>
                   </div>
                 </div>
@@ -1494,10 +1502,10 @@ export const GovProjectsView: React.FC = () => {
       {/* Explainer note */}
       <div className="p-3.5 space-y-1 bg-teal-50/70 dark:bg-teal-500/10 rounded-2xl border border-teal-500/20 text-slate-600 dark:text-slate-400">
         <p className="text-[10px] mono text-teal-800 dark:text-teal-300 font-bold uppercase tracking-widest flex items-center gap-1">
-          <Info size={13} /> Transparent Public Works &amp; Geotagged Chain of Custody
+          <Info size={13} /> How Public Works Tracking Works
         </p>
         <p className="text-[11px] leading-relaxed">
-          The contractor pays nothing — geotagged contract walls sync automatically from LC1 Villages &amp; Parish Chiefs up to Sub-County Chiefs, District CAOs, and the Permanent Secretary.
+          Contractors post site progress for free — updates sync directly from local villages and parishes up to district and ministry offices.
         </p>
       </div>
     </div>

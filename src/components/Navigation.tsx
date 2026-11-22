@@ -26,6 +26,8 @@ import {
   SlidersHorizontal,
   Briefcase,
   HardHat,
+  ChevronDown,
+  ChevronRight,
 } from 'lucide-react';
 import { TrafficLightLogo } from './TrafficLightLogo';
 
@@ -34,8 +36,9 @@ interface NavigationProps {
 }
 
 export const Navigation: React.FC<NavigationProps> = () => {
-  const { user, ensureCitizenSession, view, go, setUser, t, setSelectedMinistryId, openGuide, openLegalCenter, activeDeskSection, openDeskPerksVaults } = useApp();
+  const { user, ensureCitizenSession, view, go, setUser, t, setSelectedMinistryId, openGuide, openLegalCenter, activeDeskSection, openDeskPerksVaults, isGovEnabled, selectedCountry } = useApp();
   const [collapsed, setCollapsed] = useState(false);
+  const [showOtherPortals, setShowOtherPortals] = useState(false);
 
   const isPortalEntryView = [
     'splash',
@@ -55,6 +58,8 @@ export const Navigation: React.FC<NavigationProps> = () => {
 
   const activeUser = user || ensureCitizenSession();
   const psInfo = getPsMinistryInfo(activeUser);
+  const navCountry = (activeUser.country || selectedCountry || 'UG') as any;
+  const govEnabled = isGovEnabled(navCountry);
 
   const isPrivateProvider = Boolean(
     activeUser.entity_type === 'non_government_entity' ||
@@ -120,11 +125,13 @@ export const Navigation: React.FC<NavigationProps> = () => {
   };
 
   const citizenWorkspaceItems: { id: ViewType; label: string; icon: React.ElementType; onClick?: () => void; active?: boolean }[] = [
-    { id: 'feed', label: t('feed') || 'Public Feed', icon: Layers },
-    { id: 'gov_projects', label: 'Works Near Me', icon: HardHat, active: view === 'gov_projects' || view === 'project' },
-    { id: 'depts', label: t('depts') || 'Service Desks', icon: Building2 },
-    { id: 'perk_vault', label: 'Honours & Perks', icon: Award },
-    { id: 'profile', label: t('profile') || 'My Dossier', icon: User },
+    { id: 'feed', label: 'Home Feed', icon: Layers, active: view === 'feed' || view === 'post_detail' },
+    ...(govEnabled
+      ? [{ id: 'gov_projects' as ViewType, label: 'Works Near Me', icon: HardHat, active: view === 'gov_projects' || view === 'project' }]
+      : []),
+    { id: 'depts', label: govEnabled ? 'Offices & Desks' : 'Services Near Me', icon: Building2, active: view === 'depts' || view === 'dept_wall' },
+    { id: 'perk_vault', label: 'Perks & Rewards', icon: Award },
+    { id: 'profile', label: 'My Profile', icon: User },
   ];
 
   // Dedicated Workspace Navigation for Private Providers (Schools, Hospitals, Restaurants, Banks, SACCOs)
@@ -132,7 +139,7 @@ export const Navigation: React.FC<NavigationProps> = () => {
     {
       id: 'gov_inbox',
       label: activeUser.organization_name
-        ? `${activeUser.organization_name.split('(')[0].trim().slice(0, 16)} Desk`
+        ? `${activeUser.organization_name.split('(')[0].trim()} Desk`
         : 'Provider Desk',
       icon: Building2,
       onClick: () => openDeskPerksVaults('inbox'),
@@ -225,13 +232,14 @@ export const Navigation: React.FC<NavigationProps> = () => {
     { id: 'feed', label: isGrassrootsChief ? 'Grassroots Feed' : 'Public Feed', icon: Eye },
   ];
 
-  const studioConsoles: { id: ViewType; label: string; icon: React.ElementType }[] = [
-    { id: 'ministerial_desk', label: 'Ministerial Desk', icon: Scale },
-    { id: 'entity', label: 'Entity Gateway', icon: ShieldCheck },
-    { id: 'ob2', label: 'Gov Desk Login', icon: Landmark },
-    { id: 'ussd', label: 'USSD *3030#', icon: Terminal },
-    { id: 'verify', label: 'Verify SHA-256', icon: FileCheck2 },
-    { id: 'docs', label: 'Architecture', icon: BookOpen },
+  const otherPortalsAndTools: { id: ViewType; label: string; icon: React.ElementType }[] = [
+    ...(govEnabled
+      ? [{ id: 'ob2' as ViewType, label: 'Government Login', icon: Landmark }]
+      : [{ id: 'gov_partnership' as ViewType, label: 'Gov Partnership', icon: Landmark }]),
+    { id: 'entity', label: 'Provider Login', icon: ShieldCheck },
+    { id: 'ussd', label: 'Offline USSD (*3030#)', icon: Terminal },
+    { id: 'verify', label: 'Check Receipt Code', icon: FileCheck2 },
+    { id: 'docs', label: 'How CivicDuty Works', icon: BookOpen },
   ];
 
   return (
@@ -254,10 +262,10 @@ export const Navigation: React.FC<NavigationProps> = () => {
               <TrafficLightLogo size="sm" variant="green-only" className="shrink-0" />
               {!collapsed && (
                 <div className="min-w-0 flex flex-col leading-none">
-                  <span className="text-[13px] font-black tracking-tight text-slate-900 dark:text-slate-100 truncate">
+                  <span className="text-[13px] font-black tracking-tight text-slate-900 dark:text-slate-100">
                     CIVICDUTY
                   </span>
-                  <span className="text-[8.5px] font-mono font-bold uppercase tracking-tight text-emerald-700 dark:text-emerald-400 mt-0.5 truncate">
+                  <span className="text-[8.5px] font-mono font-bold uppercase tracking-tight text-emerald-700 dark:text-emerald-400 mt-0.5 leading-tight">
                     Speak · Serve · Be Heard
                   </span>
                 </div>
@@ -285,13 +293,13 @@ export const Navigation: React.FC<NavigationProps> = () => {
                 type="button"
                 onClick={() => (isMinister ? go('ps_executive_desk') : openDeskPerksVaults('inbox'))}
                 title={isGrassrootsChief ? 'Grassroots Inbox' : isMinister ? 'Ministerial Portfolio Desk' : 'Official Jurisdiction Inbox'}
-                className={`w-full h-9 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-medium text-xs flex items-center ${
+                className={`w-full min-h-9 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-medium text-xs flex items-center ${
                   collapsed ? 'justify-center px-0' : 'justify-start px-3 gap-2'
-                } transition-colors cursor-pointer`}
+                } transition-colors cursor-pointer text-left`}
               >
                 <Inbox size={16} strokeWidth={2} className="shrink-0" />
                 {!collapsed && (
-                  <span className="truncate">
+                  <span className="leading-tight">
                     {isGrassrootsChief ? 'Grassroots Inbox' : isMinister ? 'Ministerial Desk' : 'Official Inbox'}
                   </span>
                 )}
@@ -301,15 +309,15 @@ export const Navigation: React.FC<NavigationProps> = () => {
                 type="button"
                 onClick={() => openDeskPerksVaults('inbox')}
                 title="Provider Operations Desk"
-                className={`w-full h-9 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-medium text-xs flex items-center ${
+                className={`w-full min-h-9 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-medium text-xs flex items-center ${
                   collapsed ? 'justify-center px-0' : 'justify-start px-3 gap-2'
-                } transition-colors cursor-pointer`}
+                } transition-colors cursor-pointer text-left`}
               >
                 <Building2 size={16} strokeWidth={2} className="shrink-0" />
                 {!collapsed && (
-                  <span className="truncate">
+                  <span className="leading-tight">
                     {activeUser.organization_name
-                      ? `${activeUser.organization_name.split('(')[0].trim().slice(0, 16)} Desk`
+                      ? `${activeUser.organization_name.split('(')[0].trim()} Desk`
                       : 'Provider Desk'}
                   </span>
                 )}
@@ -318,13 +326,13 @@ export const Navigation: React.FC<NavigationProps> = () => {
               <button
                 type="button"
                 onClick={handleComposeDispatch}
-                title="File New Civic Dispatch"
-                className={`w-full h-9 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-medium text-xs flex items-center ${
+                title="Speak: Report an Issue or Praise Good Service"
+                className={`w-full min-h-9 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-medium text-xs flex items-center ${
                   collapsed ? 'justify-center px-0' : 'justify-start px-3 gap-2'
-                } transition-colors cursor-pointer`}
+                } transition-colors cursor-pointer text-left`}
               >
                 <Plus size={16} strokeWidth={2} className="shrink-0" />
-                {!collapsed && <span className="truncate">+ New Civic Dispatch</span>}
+                {!collapsed && <span className="leading-tight">Speak · Report / Praise</span>}
               </button>
             )}
           </div>
@@ -341,7 +349,7 @@ export const Navigation: React.FC<NavigationProps> = () => {
                     : isMinister
                     ? 'Ministerial Desk (RO)'
                     : 'Official Desk'
-                  : 'Workspace'}
+                  : 'Menu'}
               </div>
             )}
 
@@ -354,7 +362,7 @@ export const Navigation: React.FC<NavigationProps> = () => {
                   type="button"
                   onClick={item.onClick || (() => go(item.id))}
                   title={item.label}
-                  className={`w-full h-8.5 rounded-lg flex items-center ${
+                  className={`w-full min-h-8.5 py-1.5 rounded-lg flex items-center text-left ${
                     collapsed ? 'justify-center px-0' : 'px-2.5 gap-2.5'
                   } text-[12.5px] transition-colors cursor-pointer ${
                     isActive
@@ -369,76 +377,82 @@ export const Navigation: React.FC<NavigationProps> = () => {
                       isActive ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-500 dark:text-slate-400'
                     }`}
                   />
-                  {!collapsed && <span className="truncate">{item.label}</span>}
+                  {!collapsed && <span className="leading-tight">{item.label}</span>}
                 </button>
               );
             })}
           </div>
 
-          {/* Studio Consoles & Tools - Exclusively for citizen/visitor portal exploration */}
+          {/* Other Portals & Tools — Collapsible so everyday citizen navigation stays clean */}
           {!isGov && !isPrivateProvider && (
             <div className="px-2 py-2 mt-1 border-t border-[#e3e6ea] dark:border-[#262b36] space-y-0.5">
-              {!collapsed && (
-                <div className="px-2.5 pb-1 text-[10px] font-mono font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">
-                  Portals &amp; Consoles
-                </div>
-              )}
-              {studioConsoles.map((tool) => {
-                const Icon = tool.icon;
-                const isActive = view === tool.id;
-                return (
-                  <button
-                    key={tool.id}
-                    type="button"
-                    onClick={() => go(tool.id)}
-                    title={tool.label}
-                    className={`w-full h-8 rounded-lg flex items-center ${
-                      collapsed ? 'justify-center px-0' : 'px-2.5 gap-2.5'
-                    } text-[12px] transition-colors cursor-pointer ${
-                      isActive
-                        ? 'bg-slate-200/80 dark:bg-[#1e232d] text-slate-900 dark:text-white font-semibold'
-                        : 'text-slate-600 dark:text-slate-400 hover:bg-slate-200/40 dark:hover:bg-[#161a22] hover:text-slate-900 dark:hover:text-slate-200 font-medium'
-                    }`}
-                  >
-                    <Icon
-                      size={15}
-                      strokeWidth={1.75}
-                      className={`shrink-0 ${
-                        isActive ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-500 dark:text-slate-400'
+              {!collapsed ? (
+                <button
+                  type="button"
+                  onClick={() => setShowOtherPortals((prev) => !prev)}
+                  className="w-full px-2.5 py-1.5 rounded-lg flex items-center justify-between text-[10px] font-mono font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 hover:bg-slate-200/40 dark:hover:bg-[#161a22] transition-colors cursor-pointer"
+                >
+                  <span>Other Portals &amp; Tools</span>
+                  {showOtherPortals ? <ChevronDown size={13} /> : <ChevronRight size={13} />}
+                </button>
+              ) : null}
+              {(collapsed || showOtherPortals) &&
+                otherPortalsAndTools.map((tool) => {
+                  const Icon = tool.icon;
+                  const isActive = view === tool.id;
+                  return (
+                    <button
+                      key={tool.id}
+                      type="button"
+                      onClick={() => go(tool.id)}
+                      title={tool.label}
+                      className={`w-full min-h-8 py-1.5 rounded-lg flex items-center text-left ${
+                        collapsed ? 'justify-center px-0' : 'px-2.5 gap-2.5'
+                      } text-[12px] transition-colors cursor-pointer ${
+                        isActive
+                          ? 'bg-slate-200/80 dark:bg-[#1e232d] text-slate-900 dark:text-white font-semibold'
+                          : 'text-slate-600 dark:text-slate-400 hover:bg-slate-200/40 dark:hover:bg-[#161a22] hover:text-slate-900 dark:hover:text-slate-200 font-medium'
                       }`}
-                    />
-                    {!collapsed && <span className="truncate">{tool.label}</span>}
-                  </button>
-                );
-              })}
+                    >
+                      <Icon
+                        size={15}
+                        strokeWidth={1.75}
+                        className={`shrink-0 ${
+                          isActive ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-500 dark:text-slate-400'
+                        }`}
+                      />
+                      {!collapsed && <span className="leading-tight">{tool.label}</span>}
+                    </button>
+                  );
+                })}
             </div>
           )}
         </div>
 
-        {/* Bottom Studio Footer */}
+        {/* Bottom Footer */}
         <div className="p-2 border-t border-[#e3e6ea] dark:border-[#262b36] bg-white dark:bg-[#161a22] space-y-0.5 shrink-0">
           <button
             type="button"
             onClick={() => openGuide('quickstart')}
-            title="Field Manual & Quickstart"
-            className={`w-full h-8 rounded-lg flex items-center ${
+            title="User Guide & Quickstart"
+            className={`w-full min-h-8 py-1.5 rounded-lg flex items-center text-left ${
               collapsed ? 'justify-center px-0' : 'px-2.5 gap-2.5'
             } text-[12px] font-medium text-slate-600 dark:text-slate-400 hover:bg-[#f1f3f4] dark:hover:bg-[#1e232d] hover:text-slate-900 dark:hover:text-slate-200 transition-colors cursor-pointer`}
           >
             <HelpCircle size={15} strokeWidth={1.75} className="shrink-0 text-emerald-600 dark:text-emerald-400" />
-            {!collapsed && <span className="truncate">Field Manual</span>}
+            {!collapsed && <span className="leading-tight">User Guide</span>}
           </button>
 
           <button
             type="button"
             onClick={() => openLegalCenter('about')}
-            title="Legal & Ethics Charter"
-            className={`w-full h-8 rounded-lg flex items-center ${
+            title="About, Privacy & Terms"
+            className={`w-full min-h-8 py-1.5 rounded-lg flex items-center text-left ${
               collapsed ? 'justify-center px-0' : 'px-2.5 gap-2.5'
             } text-[12px] font-medium text-slate-600 dark:text-slate-400 hover:bg-[#f1f3f4] dark:hover:bg-[#1e232d] hover:text-slate-900 dark:hover:text-slate-200 transition-colors cursor-pointer`}
           >
             <FileText size={15} strokeWidth={1.75} className="shrink-0 text-slate-500 dark:text-slate-400" />
-            {!collapsed && <span className="truncate">Legal Charter</span>}
+            {!collapsed && <span className="leading-tight">Privacy &amp; Terms</span>}
           </button>
 
           <button
@@ -448,7 +462,7 @@ export const Navigation: React.FC<NavigationProps> = () => {
               go('splash');
             }}
             title={isGov ? 'Exit Official Desk' : isPrivateProvider ? 'Exit Provider Desk' : 'Switch Portal'}
-            className={`w-full h-8 rounded-lg flex items-center ${
+            className={`w-full min-h-8 py-1.5 rounded-lg flex items-center text-left ${
               collapsed ? 'justify-center px-0' : 'px-2.5 gap-2.5'
             } text-[12px] font-medium text-slate-600 dark:text-slate-400 hover:bg-rose-500/10 hover:text-rose-600 dark:hover:text-rose-400 transition-colors cursor-pointer`}
           >
@@ -457,7 +471,7 @@ export const Navigation: React.FC<NavigationProps> = () => {
             ) : (
               <Shield size={15} strokeWidth={1.75} className="shrink-0" />
             )}
-            {!collapsed && <span className="truncate">{isGov ? 'Exit Official Desk' : isPrivateProvider ? 'Exit Provider Desk' : 'Switch Portal'}</span>}
+            {!collapsed && <span className="leading-tight">{isGov ? 'Exit Official Desk' : isPrivateProvider ? 'Exit Provider Desk' : 'Switch Portal'}</span>}
           </button>
         </div>
       </aside>

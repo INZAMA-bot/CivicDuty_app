@@ -209,7 +209,7 @@ export const PostCardComponent: React.FC<PostCardComponentProps> = ({
   // Red: Issue / Whistleblower / Pending / Overdue
   // Green: Resolved / Commended / Praise
   // Amber: Investigating / Budget Allocated / In Progress
-  const isRed = isCorrupt || post.status === 'pending' || post.status === 'overdue' || post.escalated;
+  const isRed = (isCorrupt || post.status === 'pending' || post.status === 'overdue' || post.escalated) && !isPraise;
   const isGreen = post.status === 'resolved' || post.citizen_satisfied === true || isPraise;
   const isAmber = !isRed && !isGreen;
 
@@ -383,23 +383,23 @@ export const PostCardComponent: React.FC<PostCardComponentProps> = ({
       }`}
     >
       {/* 1. TOP DEPARTMENT WALL BANNER (Department Page / Section Aesthetic) */}
-      <div className="px-4 py-2.5 sm:px-5 sm:py-3 bg-[#f8f9fa] dark:bg-[#0e1116] border-b border-[#e3e6ea] dark:border-[#262b36] rounded-t-xl flex items-start sm:items-center justify-between gap-2">
+      <div className="px-4 py-2.5 sm:px-5 sm:py-3 bg-[#f8f9fa] dark:bg-[#0e1116] border-b border-[#e3e6ea] dark:border-[#262b36] rounded-t-xl flex flex-wrap items-start sm:items-center justify-between gap-2">
         {/* Left: Department Icon & Identity */}
-        <div className="flex items-center gap-2.5 min-w-0 flex-1">
-          <div className="w-8 h-8 rounded-lg bg-white dark:bg-[#161a22] border border-[#e3e6ea] dark:border-[#262b36] flex items-center justify-center shrink-0 shadow-2xs">
+        <div className="flex items-start sm:items-center gap-2.5 min-w-0 flex-1">
+          <div className="w-8 h-8 rounded-lg bg-white dark:bg-[#161a22] border border-[#e3e6ea] dark:border-[#262b36] flex items-center justify-center shrink-0 shadow-2xs mt-0.5 sm:mt-0">
             <DeptIcon dept={d} size={15} className="text-slate-800 dark:text-slate-200" />
           </div>
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-1.5 flex-wrap">
-              <span className="font-bold text-xs sm:text-sm text-slate-900 dark:text-slate-100 truncate">
+              <span className="font-bold text-xs sm:text-sm text-slate-900 dark:text-slate-100 leading-snug">
                 {d.name}
               </span>
               <span className="text-[10px] font-mono font-semibold px-1.5 py-0.2 rounded bg-slate-200/70 dark:bg-slate-800 text-slate-600 dark:text-slate-400">
                 @{d.id.toLowerCase()}
               </span>
             </div>
-            <div className="text-[10.5px] font-mono text-slate-500 dark:text-slate-400 truncate">
-              {d.lane === 'consumer' ? `${d.sla || 24}h Customer SLA` : `${d.sla || 48}h Statutory SLA`} · {d.location || `${post.country} District`}
+            <div className="text-[10.5px] font-mono text-slate-500 dark:text-slate-400 leading-snug">
+              {d.lane === 'consumer' ? `${d.sla || 24}h Target` : `${d.sla || 48}h Response Target`} · {d.location || `${post.country} District`}
             </div>
           </div>
         </div>
@@ -409,7 +409,7 @@ export const PostCardComponent: React.FC<PostCardComponentProps> = ({
           {post.is_test_post && !post.is_demo && (
             <span
               className="hidden xs:inline-block px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 border border-[#e3e6ea] dark:border-[#262b36] text-[9.5px] font-mono font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300"
-              title="Created during Public Beta — automatically removed when this country goes Live"
+              title="Sample post during beta — removed when live"
             >
               TEST POST
             </span>
@@ -429,7 +429,7 @@ export const PostCardComponent: React.FC<PostCardComponentProps> = ({
               <SignalGlyphGreen active={isGreen} className="w-3 h-3" />
             </div>
             <span className="uppercase text-[10px] tracking-wider font-mono">
-              {isPraise ? 'Commended' : post.status === 'resolved' ? 'Resolved' : isAmber ? 'Investigating' : 'Urgent'}
+              {isPraise ? 'Praised' : post.status === 'resolved' ? 'Fixed' : isAmber ? 'In Progress' : 'Needs Action'}
             </span>
           </div>
 
@@ -464,7 +464,7 @@ export const PostCardComponent: React.FC<PostCardComponentProps> = ({
                 >
                   <div className="px-3.5 py-1.5 flex items-center justify-between border-b border-slate-100 dark:border-slate-800/70 sm:hidden">
                     <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                      Docket Tools &amp; Audits
+                      Post Options
                     </span>
                     <button
                       type="button"
@@ -476,7 +476,7 @@ export const PostCardComponent: React.FC<PostCardComponentProps> = ({
                   </div>
 
                   <div className="px-3.5 pt-2 pb-1 text-[10px] font-mono font-bold text-slate-400 uppercase tracking-wider">
-                    Audits &amp; Escalation
+                    Progress &amp; Witnesses
                   </div>
                   <button
                     type="button"
@@ -487,7 +487,7 @@ export const PostCardComponent: React.FC<PostCardComponentProps> = ({
                     className="w-full text-left px-3.5 py-2 flex items-center gap-3 hover:bg-slate-50 dark:hover:bg-[#1e232d] text-slate-800 dark:text-slate-200 cursor-pointer"
                   >
                     <ShieldCheck size={15} className="text-emerald-600 dark:text-emerald-400 shrink-0" />
-                    <span className="font-medium">3-Signal Sovereign Stepper</span>
+                    <span className="font-medium">Progress Timeline</span>
                   </button>
                   <button
                     type="button"
@@ -498,7 +498,7 @@ export const PostCardComponent: React.FC<PostCardComponentProps> = ({
                     className="w-full text-left px-3.5 py-2 flex items-center gap-3 hover:bg-slate-50 dark:hover:bg-[#1e232d] text-slate-800 dark:text-slate-200 cursor-pointer"
                   >
                     <Clock size={15} className="text-amber-500 shrink-0" />
-                    <span className="font-medium">Statutory 4-Tier SLA Ladder</span>
+                    <span className="font-medium">Who Handles This</span>
                   </button>
                   <button
                     type="button"
@@ -509,13 +509,13 @@ export const PostCardComponent: React.FC<PostCardComponentProps> = ({
                     className="w-full text-left px-3.5 py-2 flex items-center gap-3 hover:bg-slate-50 dark:hover:bg-[#1e232d] text-slate-800 dark:text-slate-200 cursor-pointer"
                   >
                     <Layers size={15} className="text-indigo-600 dark:text-indigo-400 shrink-0" />
-                    <span className="font-medium">Master Dossier ({compiledCount})</span>
+                    <span className="font-medium">Witness Reports ({compiledCount})</span>
                   </button>
 
                   <div className="my-1.5 border-t border-slate-100 dark:border-slate-800" />
 
                   <div className="px-3.5 pt-1 pb-1 text-[10px] font-mono font-bold text-slate-400 uppercase tracking-wider">
-                    Community &amp; Verification
+                    Share &amp; Actions
                   </div>
                   <button
                     type="button"
@@ -527,7 +527,7 @@ export const PostCardComponent: React.FC<PostCardComponentProps> = ({
                     className="w-full text-left px-3.5 py-2 flex items-center gap-3 hover:bg-slate-50 dark:hover:bg-[#1e232d] text-slate-800 dark:text-slate-200 cursor-pointer"
                   >
                     <Repeat2 size={15} className="text-emerald-600 dark:text-emerald-400 shrink-0" />
-                    <span className="font-medium">Quote-Dispatch</span>
+                    <span className="font-medium">Quote Post</span>
                   </button>
                   <button
                     type="button"
@@ -539,7 +539,7 @@ export const PostCardComponent: React.FC<PostCardComponentProps> = ({
                     className="w-full text-left px-3.5 py-2 flex items-center gap-3 hover:bg-slate-50 dark:hover:bg-[#1e232d] text-slate-800 dark:text-slate-200 cursor-pointer"
                   >
                     <FileCheck2 size={15} className="text-amber-500 shrink-0" />
-                    <span className="font-medium">Add Community Note</span>
+                    <span className="font-medium">Add Context Note</span>
                   </button>
                   <button
                     type="button"
@@ -550,7 +550,7 @@ export const PostCardComponent: React.FC<PostCardComponentProps> = ({
                     className="w-full text-left px-3.5 py-2 flex items-center gap-3 hover:bg-slate-50 dark:hover:bg-[#1e232d] text-slate-800 dark:text-slate-200 cursor-pointer"
                   >
                     <QrCode size={15} className="text-slate-500 dark:text-slate-400 shrink-0" />
-                    <span className="font-medium">Docket QR Verification</span>
+                    <span className="font-medium">QR Code</span>
                   </button>
                   <button
                     type="button"
@@ -561,7 +561,7 @@ export const PostCardComponent: React.FC<PostCardComponentProps> = ({
                     className="w-full text-left px-3.5 py-2 flex items-center gap-3 hover:bg-slate-50 dark:hover:bg-[#1e232d] text-slate-800 dark:text-slate-200 cursor-pointer"
                   >
                     <Bookmark size={15} className={`shrink-0 ${isBookmarked ? 'fill-amber-500 text-amber-500' : 'text-slate-500 dark:text-slate-400'}`} />
-                    <span className="font-medium">{isBookmarked ? 'Remove Bookmark' : 'Save to Bookmarks'}</span>
+                    <span className="font-medium">{isBookmarked ? 'Remove Saved' : 'Save Post'}</span>
                   </button>
 
                   <div className="my-1.5 border-t border-slate-100 dark:border-slate-800" />
@@ -673,71 +673,40 @@ export const PostCardComponent: React.FC<PostCardComponentProps> = ({
               setFeedTab('near_me');
               toast(`Filtering to Parish: ${grassroots.parish}`, 'emerald');
             }}
-            className="inline-flex items-center gap-1 text-[10px] font-mono text-slate-500 dark:text-slate-400 hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors cursor-pointer shrink-0"
+            className="inline-flex flex-wrap items-center gap-x-1 gap-y-0.5 text-left text-[10px] font-mono text-slate-500 dark:text-slate-400 hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors cursor-pointer"
             title="Click to view all dispatches in this locality"
           >
             <MapPin size={10} className="text-emerald-600 dark:text-emerald-400 shrink-0" />
-            <span className="font-semibold text-slate-800 dark:text-slate-200 truncate max-w-[115px] sm:max-w-none">
+            <span className="font-semibold text-slate-800 dark:text-slate-200">
               {grassroots.parish}
             </span>
             <span className="text-slate-400">·</span>
-            <span className="truncate max-w-[85px] sm:max-w-none hidden xs:inline sm:inline">
+            <span>
               {grassroots.subcounty}
             </span>
-            <span className="text-slate-400 hidden sm:inline">·</span>
-            <span className="truncate max-w-[80px] sm:max-w-none hidden sm:inline">
+            <span className="text-slate-400">·</span>
+            <span>
               {grassroots.district}
             </span>
           </button>
         </div>
 
-        {/* Compact Statutory Audit Status Chips (Slim non-intrusive strip) */}
-        <div className="flex items-center gap-1.5 flex-wrap pt-0.5 text-[9.5px] font-mono">
-          <button
-            type="button"
-            onClick={(e) => {
-              e.stopPropagation();
-              setShowStepperModal(true);
-            }}
-            className="px-2 py-0.5 rounded-md bg-slate-100 hover:bg-emerald-50 dark:bg-slate-800/80 dark:hover:bg-emerald-950/40 border border-slate-200/80 dark:border-slate-700/60 text-slate-700 dark:text-slate-300 flex items-center gap-1 transition cursor-pointer"
-            title="Open 3-Signal Sovereign Audit Stepper"
-          >
-            <ShieldCheck size={11} className={isGreen ? 'text-emerald-500' : isAmber ? 'text-amber-500' : 'text-rose-500'} />
-            <span className="font-semibold">{isGreen ? 'Signal 3 · Verified' : isAmber ? 'Signal 2 · Triaged' : 'Signal 1 · Filed'}</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={(e) => {
-              e.stopPropagation();
-              setShowLadderModal(true);
-            }}
-            className={`px-2 py-0.5 rounded-md border flex items-center gap-1 transition cursor-pointer ${
-              hoursLeft <= 0
-                ? 'bg-rose-500/10 border-rose-500/30 text-rose-700 dark:text-rose-300 font-semibold'
-                : 'bg-slate-100 dark:bg-slate-800/80 border-slate-200/80 dark:border-slate-700/60 text-slate-700 dark:text-slate-300'
-            }`}
-            title="Open Statutory Escalation Ladder"
-          >
-            <Clock size={11} className={hoursLeft <= 0 ? 'text-rose-500' : 'text-amber-500'} />
-            <span>{hoursLeft > 0 ? `${Math.round(hoursLeft)}h SLA Clock` : 'SLA Breached · Escalated'}</span>
-          </button>
-
-          {compiledCount > 0 && (
+        {/* Slim Contextual Info Link only when multi-witness reports exist */}
+        {compiledCount > 1 && (
+          <div className="flex items-center gap-3 text-[11px] font-medium text-slate-500 dark:text-slate-400">
             <button
               type="button"
               onClick={(e) => {
                 e.stopPropagation();
                 setShowDossierModal(true);
               }}
-              className="px-2 py-0.5 rounded-md bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-800/60 text-indigo-700 dark:text-indigo-300 flex items-center gap-1 transition font-bold cursor-pointer"
-              title="Open Multi-Witness Evidence Locker & Master Dossier"
+              className="inline-flex items-center gap-1 text-indigo-600 dark:text-indigo-400 hover:underline cursor-pointer font-semibold"
             >
-              <Layers size={11} />
-              <span>{compiledCount} Witnesses Dossier</span>
+              <Layers size={12} />
+              <span>{compiledCount} Witness Reports combined · View</span>
             </button>
-          )}
-        </div>
+          </div>
+        )}
 
         {/* Title */}
         {post.title && (
@@ -760,16 +729,16 @@ export const PostCardComponent: React.FC<PostCardComponentProps> = ({
               e.stopPropagation();
               setShowDossierModal(true);
             }}
-            className="w-full text-left px-3 py-2 rounded-xl bg-emerald-500/8 dark:bg-emerald-500/12 border border-emerald-500/25 hover:border-emerald-500/50 transition-colors flex items-center justify-between gap-2 cursor-pointer"
+            className="w-full text-left px-3 py-2 rounded-xl bg-emerald-500/8 dark:bg-emerald-500/12 border border-emerald-500/25 hover:border-emerald-500/50 transition-colors flex flex-wrap items-center justify-between gap-2 cursor-pointer"
           >
-            <div className="min-w-0 flex items-center gap-2 text-xs">
-              <Heart size={13} className="text-rose-500 fill-current shrink-0" />
-              <span className="font-semibold text-slate-900 dark:text-white truncate">
+            <div className="min-w-0 flex items-start sm:items-center gap-2 text-xs flex-1">
+              <Heart size={13} className="text-rose-500 fill-current shrink-0 mt-0.5 sm:mt-0" />
+              <span className="font-semibold text-slate-900 dark:text-white leading-snug">
                 Top-Liked Angle ({topRankedSubmission.likes}): {topRankedSubmission.title}
               </span>
             </div>
             <span className="text-[11px] font-semibold text-emerald-700 dark:text-emerald-400 shrink-0">
-              View Dossier
+              View Witnesses
             </span>
           </button>
         )}
@@ -816,12 +785,12 @@ export const PostCardComponent: React.FC<PostCardComponentProps> = ({
               text={stripDecorativeEmojis(post.body)}
               onHashtagClick={(tag) => {
                 setActiveHashtagFilter(tag);
-                toast(`Filtering dispatches by ${tag}`, 'emerald');
+                toast(`Filtering posts by ${tag}`, 'emerald');
               }}
               onMentionClick={(mention) => {
                 setPublicProfileCitizen({
                   name: mention,
-                  profession: 'Mentioned Civic Actor / Desk',
+                  profession: 'Mentioned Community Member / Office',
                   country: post.country,
                 });
               }}
@@ -846,21 +815,21 @@ export const PostCardComponent: React.FC<PostCardComponentProps> = ({
           )}
         </div>
 
-        {/* Quoted Dispatch */}
+        {/* Quoted Post */}
         {post.quote_of && (
           <div
             onClick={(e) => {
               e.stopPropagation();
-              toast(`Quoted Dispatch #${post.quote_of?.id.slice(-6).toUpperCase()}`, 'emerald');
+              toast(`Quoted Post #${post.quote_of?.id.slice(-6).toUpperCase()}`, 'emerald');
             }}
             className="p-3 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-1 hover:border-slate-400 transition cursor-pointer"
           >
             <div className="flex items-center gap-1.5 text-[10px] font-mono text-emerald-700 dark:text-emerald-400 font-bold">
               <Repeat2 size={12} />
-              <span>Quoted Dispatch · {post.quote_of.dept_name} · {post.quote_of.citizen_name}</span>
+              <span>Quoted Post · {post.quote_of.dept_name} · {post.quote_of.citizen_name}</span>
             </div>
-            <div className="text-xs font-bold text-slate-900 dark:text-white">{post.quote_of.title}</div>
-            <p className="text-[11px] text-slate-600 dark:text-slate-400 line-clamp-2">{post.quote_of.snippet}</p>
+            <div className="text-xs font-bold text-slate-900 dark:text-white leading-snug">{post.quote_of.title}</div>
+            <p className="text-[11px] text-slate-600 dark:text-slate-400 leading-relaxed break-words">{post.quote_of.snippet}</p>
           </div>
         )}
 
@@ -957,11 +926,11 @@ export const PostCardComponent: React.FC<PostCardComponentProps> = ({
           </div>
         )}
 
-        {/* 2.5 BE HEARD · 72-HOUR CITIZEN RATIFICATION LOOP BANNER */}
+        {/* 2.5 BE HEARD · CONFIRM THIS FIX (72H WINDOW) */}
         {post.status === 'resolved' && (
           <div
             onClick={(e) => e.stopPropagation()}
-            className="p-3.5 rounded-2xl bg-emerald-50/90 dark:bg-[#11191f] border-2 border-emerald-500/40 space-y-2.5 shadow-xs animate-fade-in"
+            className="p-3.5 rounded-2xl bg-emerald-50/90 dark:bg-[#11191f] border border-emerald-500/40 space-y-2.5 shadow-xs animate-fade-in"
           >
             <div className="flex items-center justify-between gap-2 flex-wrap">
               <div className="flex items-center gap-2">
@@ -970,32 +939,32 @@ export const PostCardComponent: React.FC<PostCardComponentProps> = ({
                 </div>
                 <div>
                   <div className="text-[11px] font-mono font-black uppercase text-emerald-950 dark:text-emerald-300 flex items-center gap-1.5">
-                    <span>BE HEARD · 72-Hour Citizen Ratification Loop</span>
+                    <span>BE HEARD · Confirm This Fix</span>
                   </div>
-                  <div className="text-[9.5px] text-slate-600 dark:text-slate-300">
-                    Frontline service desk marked this issue as resolved. Citizen on-ground confirmation required.
+                  <div className="text-[10.5px] text-slate-600 dark:text-slate-300">
+                    The office marked this as fixed. Please confirm if it&apos;s done on the ground.
                   </div>
                 </div>
               </div>
-              <span className="text-[8px] font-mono font-bold px-2 py-0.5 rounded-full bg-emerald-200 dark:bg-emerald-950 text-emerald-900 dark:text-emerald-300 border border-emerald-400 shrink-0">
-                72H REVIEW WINDOW
+              <span className="text-[9px] font-mono font-bold px-2 py-0.5 rounded-full bg-emerald-200 dark:bg-emerald-950 text-emerald-900 dark:text-emerald-300 border border-emerald-400 shrink-0">
+                72H WINDOW
               </span>
             </div>
 
             {ratifyTimeRemaining && (
               <div className="flex items-center justify-between p-2 rounded-xl bg-amber-500/10 dark:bg-amber-950/40 border border-amber-500/30 font-mono text-[10px] text-amber-900 dark:text-amber-300">
                 <span className="flex items-center gap-1.5 font-bold">
-                  <span className="w-2 h-2 rounded-full bg-amber-500 shrink-0" />
-                  <span>72h Ratification: <strong>{ratifyTimeRemaining} remaining</strong></span>
+                  <Clock size={12} className="text-amber-600 shrink-0" />
+                  <span><strong>{ratifyTimeRemaining}</strong> left to confirm or re-open</span>
                 </span>
                 <button
                   type="button"
                   onClick={handleShareWhatsApp}
                   className="px-2 py-0.5 rounded bg-emerald-600 text-white font-sans font-bold text-[9.5px] hover:bg-emerald-500 flex items-center gap-1 cursor-pointer transition shadow-2xs"
-                  title="Rally neighbors on WhatsApp to verify or dispute"
+                  title="Ask neighbors on WhatsApp to check this fix"
                 >
                   <MessageCircle size={10} />
-                  <span>Rally Neighbors</span>
+                  <span>Ask Neighbors</span>
                 </button>
               </div>
             )}
@@ -1003,18 +972,18 @@ export const PostCardComponent: React.FC<PostCardComponentProps> = ({
             {post.citizen_dispute_status === 'confirmed_by_community' ? (
               <div className="p-2.5 rounded-xl bg-emerald-100/90 dark:bg-emerald-950/70 border border-emerald-300 dark:border-emerald-700 text-emerald-950 dark:text-emerald-200 text-xs font-bold flex items-center gap-2">
                 <CheckCircle2 size={14} className="text-emerald-700 dark:text-emerald-400 shrink-0" />
-                <span>Community Confirmed: Resolution verified on ground by citizens &amp; sealed on sovereign ledger.</span>
+                <span>Confirmed by Residents: Fix verified on the ground.</span>
               </div>
             ) : post.citizen_dispute_status === 'disputed_with_counter_evidence' ? (
               <div className="p-2.5 rounded-xl bg-rose-100/90 dark:bg-rose-950/70 border border-rose-300 dark:border-rose-700 text-rose-950 dark:text-rose-200 text-xs font-bold flex items-center gap-2">
                 <AlertTriangle size={14} className="text-rose-700 dark:text-rose-400 shrink-0" />
-                <span>Disputed by Community: Issue re-opened and escalated directly to CAO Desk.</span>
+                <span>Re-opened by Residents: Escalated to higher supervisors.</span>
               </div>
             ) : (
               <div className="space-y-2">
                 {user && ['node_admin', 'spokesperson', 'read_only', 'platform_admin'].includes(user.role) ? (
                   <div className="p-2 rounded-lg bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-[10px] font-mono text-slate-600 dark:text-slate-400">
-                    ℹ️ <strong>Officer Notice:</strong> Awaiting citizen eyewitness ratification. Frontline desk officers cannot self-ratify resolutions.
+                    <strong>Office Notice:</strong> Waiting for local residents to confirm this fix.
                   </div>
                 ) : (
                   <div className="flex items-center gap-2 flex-wrap">
@@ -1024,7 +993,7 @@ export const PostCardComponent: React.FC<PostCardComponentProps> = ({
                       className="flex-1 py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-mono font-bold text-xs flex items-center justify-center gap-1.5 transition shadow-xs cursor-pointer"
                     >
                       <CheckCircle2 size={13} />
-                      <span>Confirm Fix &amp; Ratify (+25 XP)</span>
+                      <span>Yes, It&apos;s Fixed (+25 pts)</span>
                     </button>
                     <button
                       type="button"
@@ -1032,22 +1001,22 @@ export const PostCardComponent: React.FC<PostCardComponentProps> = ({
                       className="py-2 px-3 rounded-xl bg-rose-100 dark:bg-rose-950/60 hover:bg-rose-200 border border-rose-300 dark:border-rose-800 text-rose-900 dark:text-rose-200 font-mono font-bold text-xs flex items-center justify-center gap-1.5 transition cursor-pointer"
                     >
                       <AlertTriangle size={13} />
-                      <span>Dispute / Re-open</span>
+                      <span>Not Fixed — Re-open</span>
                     </button>
                   </div>
                 )}
 
-                {/* Inline Ratify Form */}
+                {/* Inline Confirm Fix Form */}
                 {showRatifyInline && (
                   <div className="p-3 rounded-xl bg-white dark:bg-slate-950 border border-emerald-300 dark:border-emerald-800 space-y-2 animate-fade-in text-xs">
                     <div className="font-bold text-slate-900 dark:text-white text-[11px]">
-                      Attest that the physical repair is complete &amp; satisfactory:
+                      Confirm the work was completed properly:
                     </div>
                     <input
                       type="text"
                       value={ratifyNotes}
                       onChange={(e) => setRatifyNotes(e.target.value)}
-                      placeholder="e.g. 'Inspected on ground: culvert cleared and water flowing'..."
+                      placeholder="e.g. 'Checked in person: road repaired / water running'..."
                       className="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-xs text-slate-900 dark:text-white"
                     />
                     <div className="flex justify-end gap-2">
@@ -1061,28 +1030,28 @@ export const PostCardComponent: React.FC<PostCardComponentProps> = ({
                       <button
                         type="button"
                         onClick={() => {
-                          ratifyResolution(post.id, ratifyNotes || 'Confirmed satisfactorily fixed on-ground by local citizen.');
+                          ratifyResolution(post.id, ratifyNotes || 'Confirmed fixed on the ground by resident.');
                           setShowRatifyInline(false);
                         }}
                         className="px-3 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-mono font-bold text-xs cursor-pointer shadow-xs"
                       >
-                        Seal Ratification (+25 XP)
+                        Confirm Fix (+25 pts)
                       </button>
                     </div>
                   </div>
                 )}
 
-                {/* Inline Dispute Form */}
+                {/* Inline Re-open Form */}
                 {showDisputeInline && (
                   <div className="p-3 rounded-xl bg-white dark:bg-slate-950 border border-rose-300 dark:border-rose-800 space-y-2 animate-fade-in text-xs">
                     <div className="font-bold text-rose-950 dark:text-rose-200 text-[11px]">
-                      Why is this resolution defective or incomplete?
+                      What is still broken or incomplete?
                     </div>
                     <textarea
                       rows={2}
                       value={disputeNotes}
                       onChange={(e) => setDisputeNotes(e.target.value)}
-                      placeholder="Describe defects (e.g. 'Only dumped gravel, already washed out by rain')..."
+                      placeholder="Describe what is still wrong (e.g. 'Only filled with loose gravel, already washed out')..."
                       className="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-xs text-slate-900 dark:text-white"
                     />
                     <div className="flex justify-end gap-2">
@@ -1097,7 +1066,7 @@ export const PostCardComponent: React.FC<PostCardComponentProps> = ({
                         type="button"
                         onClick={() => {
                           if (!disputeNotes.trim()) {
-                            toast('Provide counter-evidence or reason for dispute', 'amber');
+                            toast('Please tell us what is still wrong', 'amber');
                             return;
                           }
                           disputeResolution(post.id, disputeNotes);
@@ -1105,7 +1074,7 @@ export const PostCardComponent: React.FC<PostCardComponentProps> = ({
                         }}
                         className="px-3 py-1 rounded-lg bg-rose-600 hover:bg-rose-500 text-white font-mono font-bold text-xs cursor-pointer shadow-xs"
                       >
-                        Submit Dispute &amp; Re-Open
+                        Submit &amp; Re-open
                       </button>
                     </div>
                   </div>
@@ -1116,10 +1085,10 @@ export const PostCardComponent: React.FC<PostCardComponentProps> = ({
         )}
       </div>
 
-      {/* 3. HIGH-ERGONOMICS REACTION BAR ("EASY TO REACT TO") */}
+      {/* 3. REACTION BAR */}
       <div className="px-4 py-3 sm:px-5 bg-[#f8f9fa] dark:bg-[#0e1116] border-t border-[#e3e6ea] dark:border-[#262b36] rounded-b-xl flex items-center justify-between gap-1.5 sm:gap-2 flex-wrap">
         <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap flex-1">
-          {/* Corroborate / Upvote Button (Green Affirmation Arrow Up) */}
+          {/* Support / Confirm Button */}
           <button
             type="button"
             onClick={(e) => {
@@ -1131,18 +1100,18 @@ export const PostCardComponent: React.FC<PostCardComponentProps> = ({
                 ? 'bg-emerald-600 text-white shadow-emerald-600/30 ring-1 ring-emerald-500 active:scale-95'
                 : 'bg-white dark:bg-[#161a22] border border-[#e3e6ea] dark:border-[#262b36] text-slate-700 dark:text-slate-200 hover:border-emerald-500 hover:text-emerald-600'
             }`}
-            title="Corroborate this citizen dispatch (Confirm incident)"
+            title="Support or confirm this post"
           >
             <ArrowUp size={14} className={isUserSupported ? 'stroke-[3]' : ''} />
-            <span>Corroborate</span>
-            <span className={`px-1.5 py-0.2 rounded text-[11px] font-mono ${
+            <span>Support</span>
+            <span className={`px-1.5 py-0.2 rounded text-[11px] font-mono tabular-nums ${
               isUserSupported ? 'bg-black/20 text-white' : 'bg-slate-100 dark:bg-[#0e1116] text-slate-600 dark:text-slate-400 border border-[#e3e6ea] dark:border-[#262b36]'
             }`}>
               {post.upvotes || 0}
             </span>
           </button>
 
-          {/* Dispute / Refute Button (Red Downward Arrow - Opposite of Corroboration) */}
+          {/* Dispute Button */}
           <button
             type="button"
             onClick={(e) => {
@@ -1154,18 +1123,18 @@ export const PostCardComponent: React.FC<PostCardComponentProps> = ({
                 ? 'bg-rose-600 text-white shadow-rose-600/30 ring-1 ring-rose-500 active:scale-95'
                 : 'bg-white dark:bg-[#161a22] border border-[#e3e6ea] dark:border-[#262b36] text-slate-700 dark:text-slate-200 hover:border-rose-500 hover:text-rose-600'
             }`}
-            title="Dispute / Refute unverified claim or false report"
+            title="Flag or disagree with this post"
           >
             <ArrowDown size={14} className={isUserDownvoted ? 'stroke-[3]' : ''} />
             <span>Dispute</span>
-            <span className={`px-1.5 py-0.2 rounded text-[11px] font-mono ${
+            <span className={`px-1.5 py-0.2 rounded text-[11px] font-mono tabular-nums ${
               isUserDownvoted ? 'bg-black/20 text-white' : 'bg-slate-100 dark:bg-[#0e1116] text-slate-600 dark:text-slate-400 border border-[#e3e6ea] dark:border-[#262b36]'
             }`}>
               {post.downvotes || 0}
             </span>
           </button>
 
-          {/* 1. Public Discussion & Official Response */}
+          {/* Comments */}
           <button
             type="button"
             onClick={(e) => {
@@ -1174,16 +1143,16 @@ export const PostCardComponent: React.FC<PostCardComponentProps> = ({
               go('post_detail');
             }}
             className="px-2.5 py-1.5 sm:px-3 sm:py-2 rounded-lg text-xs font-sans font-medium bg-white dark:bg-[#161a22] border border-[#e3e6ea] dark:border-[#262b36] text-slate-700 dark:text-slate-200 hover:border-emerald-500 hover:text-emerald-600 flex items-center gap-1.5 transition cursor-pointer"
-            title="Public Discussion & Official Response"
+            title="View comments and office response"
           >
             <MessageSquare size={14} className="text-emerald-600 dark:text-emerald-400" />
-            <span className="hidden sm:inline">Discussion</span>
-            <span className="px-1.5 py-0.2 rounded bg-slate-100 dark:bg-[#0e1116] text-slate-600 dark:text-slate-400 border border-[#e3e6ea] dark:border-[#262b36] text-[11px] font-mono">
+            <span className="hidden sm:inline">Comments</span>
+            <span className="px-1.5 py-0.2 rounded bg-slate-100 dark:bg-[#0e1116] text-slate-600 dark:text-slate-400 border border-[#e3e6ea] dark:border-[#262b36] text-[11px] font-mono tabular-nums">
               {post.comments?.length || 0}
             </span>
           </button>
 
-          {/* Visible Peer Gratitude Reward (Tip) Action Button beneath the post */}
+          {/* Send Gratitude Reward */}
           <button
             type="button"
             onClick={(e) => {
@@ -1191,7 +1160,7 @@ export const PostCardComponent: React.FC<PostCardComponentProps> = ({
               setRewardOpen(true);
             }}
             className="px-2.5 py-1.5 sm:px-3 sm:py-2 rounded-lg text-xs font-sans font-semibold bg-amber-50 dark:bg-amber-950/35 border border-amber-300/80 dark:border-amber-700/60 text-amber-800 dark:text-amber-300 hover:bg-amber-100 dark:hover:bg-amber-900/50 flex items-center gap-1.5 transition cursor-pointer shadow-2xs"
-            title="Send peer gratitude reward / tip to this citizen reporter"
+            title="Send a thank-you reward to this reporter"
           >
             <Gift size={14} className="text-amber-600 dark:text-amber-400 shrink-0" />
             <span>Reward</span>
@@ -1256,7 +1225,7 @@ export const PostCardComponent: React.FC<PostCardComponentProps> = ({
         )}
       </div>
 
-      {/* 3-SIGNAL SOVEREIGN AUDIT STEPPER MODAL */}
+      {/* PROGRESS TIMELINE MODAL */}
       {showStepperModal && (
         <div
           className="fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-xs flex items-center justify-center p-4 animate-fade-in"
@@ -1270,7 +1239,7 @@ export const PostCardComponent: React.FC<PostCardComponentProps> = ({
               <div className="flex items-center gap-2">
                 <ShieldCheck size={18} className="text-emerald-600 dark:text-emerald-400" />
                 <h3 className="text-sm font-bold text-slate-900 dark:text-white font-mono">
-                  3-Signal Sovereign Audit Stepper
+                  Progress Timeline
                 </h3>
               </div>
               <button
@@ -1286,7 +1255,7 @@ export const PostCardComponent: React.FC<PostCardComponentProps> = ({
         </div>
       )}
 
-      {/* STATUTORY 4-TIER ESCALATION LADDER MODAL */}
+      {/* WHO HANDLES THIS MODAL */}
       {showLadderModal && (
         <div
           className="fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-xs flex items-center justify-center p-4 animate-fade-in"
@@ -1300,7 +1269,7 @@ export const PostCardComponent: React.FC<PostCardComponentProps> = ({
               <div className="flex items-center gap-2">
                 <Clock size={18} className="text-amber-500" />
                 <h3 className="text-sm font-bold text-slate-900 dark:text-white font-mono">
-                  Statutory 4-Tier Escalation Ladder
+                  Who Handles This (Escalation Steps)
                 </h3>
               </div>
               <button
@@ -1312,12 +1281,12 @@ export const PostCardComponent: React.FC<PostCardComponentProps> = ({
               </button>
             </div>
 
-            {/* SLA Timer */}
+            {/* Response Target Timer */}
             <div className="p-3 rounded-xl bg-[#f8f9fa] dark:bg-[#0e1116] border border-[#e3e6ea] dark:border-[#262b36] space-y-2">
               <div className="flex items-center justify-between text-xs font-mono font-bold">
-                <span>Statutory {slaLimit}h SLA Window</span>
+                <span>{slaLimit}h Response Target</span>
                 <span className={hoursLeft <= 0 ? 'text-rose-600' : 'text-emerald-600'}>
-                  {hoursLeft > 0 ? `${hoursLeft.toFixed(1)}h Remaining` : 'Statutory SLA Breached'}
+                  {hoursLeft > 0 ? `${hoursLeft.toFixed(1)}h Remaining` : 'Overdue'}
                 </span>
               </div>
               <div className="w-full h-2 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden">
@@ -1328,11 +1297,11 @@ export const PostCardComponent: React.FC<PostCardComponentProps> = ({
               </div>
               <div className="flex items-center justify-between text-[10px] font-mono text-slate-500">
                 <span>Elapsed: {hrsElapsed.toFixed(1)} hrs</span>
-                <span>Responsible: <strong className="text-emerald-600 dark:text-emerald-400">{statutoryTiers.find(t => t.id === currentTier)?.title}</strong></span>
+                <span>Current office: <strong className="text-emerald-600 dark:text-emerald-400">{statutoryTiers.find(t => t.id === currentTier)?.title}</strong></span>
               </div>
             </div>
 
-            {/* 4 Tiers List */}
+            {/* 4 Escalation Tiers */}
             <div className="space-y-2">
               {statutoryTiers.map((t) => {
                 const isCurrent = t.id === currentTier;
@@ -1360,7 +1329,7 @@ export const PostCardComponent: React.FC<PostCardComponentProps> = ({
                       </div>
                     </div>
                     <span className="text-[9px] font-mono font-bold uppercase px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
-                      {isCurrent ? 'Active Jurisdiction' : isPassed ? 'Breached / Promoted' : 'Upcoming'}
+                      {isCurrent ? 'Handling Now' : isPassed ? 'Escalated' : 'Next in Line'}
                     </span>
                   </div>
                 );
@@ -1377,14 +1346,14 @@ export const PostCardComponent: React.FC<PostCardComponentProps> = ({
                 className="w-full py-2 bg-rose-600 hover:bg-rose-700 text-white rounded-lg text-xs font-mono font-bold flex items-center justify-center gap-1.5 cursor-pointer"
               >
                 <Zap size={13} />
-                <span>Trigger Statutory Escalation to Next Authority</span>
+                <span>Escalate to Next Office</span>
               </button>
             )}
           </div>
         </div>
       )}
 
-      {/* MASTER DOSSIER & MULTI-WITNESS EVIDENCE LOCKER MODAL */}
+      {/* WITNESS REPORTS MODAL */}
       {showDossierModal && (
         <div
           className="fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-xs flex items-center justify-center p-4 animate-fade-in"
@@ -1398,11 +1367,11 @@ export const PostCardComponent: React.FC<PostCardComponentProps> = ({
               <div className="flex items-center gap-2 min-w-0">
                 <Layers size={18} className="text-emerald-600 dark:text-emerald-400 shrink-0" />
                 <div className="min-w-0">
-                  <h3 className="text-sm font-bold text-slate-900 dark:text-white truncate">
-                    Master Dossier &amp; Witness Locker
+                  <h3 className="text-sm font-bold text-slate-900 dark:text-white leading-snug">
+                    Witness Reports ({compiledCount})
                   </h3>
-                  <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
-                    Like any submission below to promote it to #1 Featured Story
+                  <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-snug">
+                    Like the most helpful report to feature it first
                   </p>
                 </div>
               </div>
@@ -1414,14 +1383,14 @@ export const PostCardComponent: React.FC<PostCardComponentProps> = ({
                     const digest = buildDossierDigestText(post, postGov.tier3Short);
                     navigator.clipboard?.writeText(digest);
                     setCopiedDossierDigest(true);
-                    toast('Copied complete Master Dossier briefing & cryptographic digest!', 'emerald');
+                    toast('Copied full witness summary!', 'emerald');
                     setTimeout(() => setCopiedDossierDigest(false), 2000);
                   }}
                   className="min-h-[36px] px-2.5 py-1 rounded-lg bg-[#f8f9fa] dark:bg-[#0e1116] border border-[#e3e6ea] dark:border-[#262b36] hover:border-emerald-500 text-xs font-semibold text-slate-700 dark:text-slate-200 flex items-center gap-1 cursor-pointer"
-                  title="Copy full timestamped dossier digest"
+                  title="Copy full witness summary"
                 >
                   {copiedDossierDigest ? <Check size={13} className="text-emerald-600" /> : <Copy size={13} />}
-                  <span>{copiedDossierDigest ? 'Copied' : 'Digest'}</span>
+                  <span>{copiedDossierDigest ? 'Copied' : 'Copy Summary'}</span>
                 </button>
 
                 <button
@@ -1434,15 +1403,15 @@ export const PostCardComponent: React.FC<PostCardComponentProps> = ({
               </div>
             </div>
 
-            {/* Localized Critical Mass Progress Bar */}
+            {/* 5-Witness Auto-Escalation Bar */}
             <div className="p-3 rounded-xl bg-[#f8f9fa] dark:bg-[#0e1116] border border-[#e3e6ea] dark:border-[#262b36] space-y-1.5">
               <div className="flex items-center justify-between gap-2 text-xs font-semibold tabular-nums flex-wrap">
                 <span className="text-slate-800 dark:text-slate-200">
-                  Critical Mass Auto-Escalation ({Math.min(5, compiledCount)} / 5 Witnesses)
+                  Auto-Escalates at 5 Witnesses ({Math.min(5, compiledCount)} / 5)
                 </span>
                 <span className={compiledCount >= 5 ? 'text-rose-600 dark:text-rose-400 font-bold' : 'text-emerald-700 dark:text-emerald-400 font-bold'}>
                   {compiledCount >= 5
-                    ? `Threshold Reached — Auto-Escalated to ${postGov.tier3Short}`
+                    ? `Escalated to ${postGov.tier3Short}`
                     : `${5 - compiledCount} more to auto-escalate`}
                 </span>
               </div>
@@ -1454,12 +1423,12 @@ export const PostCardComponent: React.FC<PostCardComponentProps> = ({
               </div>
             </div>
 
-            {/* Ranked Compiled Reports List (Most-liked leads #1) */}
+            {/* All Witness Reports List */}
             <div className="space-y-2.5">
               <div className="flex items-center justify-between text-xs font-bold text-slate-700 dark:text-slate-300">
-                <span>Ranked Submissions ({rankedDossierSubmissions.length})</span>
+                <span>All Witness Reports ({rankedDossierSubmissions.length})</span>
                 <span className="text-[11px] font-normal text-slate-500 dark:text-slate-400">
-                  #1 stays featured on Frontpage
+                  #1 stays featured on Feed
                 </span>
               </div>
 
@@ -1578,10 +1547,10 @@ export const PostCardComponent: React.FC<PostCardComponentProps> = ({
               })()}
             </div>
 
-            {/* Quick Co-Sign Testimony Box */}
+            {/* Quick Add Witness Report Box */}
             <div className="pt-3 border-t border-[#e3e6ea] dark:border-[#262b36] space-y-2.5">
               <div className="text-xs font-bold text-slate-900 dark:text-white">
-                + Co-Sign &amp; Add My Witness Testimony (+20 pts)
+                + Add Your Witness Report (+20 pts)
               </div>
 
               <input
@@ -1589,7 +1558,7 @@ export const PostCardComponent: React.FC<PostCardComponentProps> = ({
                 value={witnessTitle}
                 onChange={(e) => setWitnessTitle(e.target.value)}
                 maxLength={140}
-                placeholder="Optional headline for your angle..."
+                placeholder="Optional short headline..."
                 className="w-full px-3 py-2 rounded-lg bg-[#f8f9fa] dark:bg-[#0e1116] border border-[#e3e6ea] dark:border-[#262b36] text-xs focus:outline-none focus:border-emerald-500"
               />
 
@@ -1597,7 +1566,7 @@ export const PostCardComponent: React.FC<PostCardComponentProps> = ({
                 rows={3}
                 value={witnessObservation}
                 onChange={(e) => setWitnessObservation(e.target.value)}
-                placeholder="Describe what you observed on the ground at this site..."
+                placeholder="Describe what you saw at this location..."
                 className="w-full p-2.5 rounded-lg bg-[#f8f9fa] dark:bg-[#0e1116] border border-[#e3e6ea] dark:border-[#262b36] text-xs focus:outline-none focus:border-emerald-500"
               />
 
@@ -1605,8 +1574,8 @@ export const PostCardComponent: React.FC<PostCardComponentProps> = ({
                 <SearchableSelect
                   value={witnessRole}
                   onChange={(val) => setWitnessRole(val)}
-                  ariaLabel="Witness Role"
-                  placeholder="Select witness role..."
+                  ariaLabel="Your Role"
+                  placeholder="Select your role..."
                   searchPlaceholder="Search role..."
                   allowCustom
                   customLabelPrefix="Use role:"
@@ -1629,7 +1598,7 @@ export const PostCardComponent: React.FC<PostCardComponentProps> = ({
                     checked={witnessAnon}
                     onChange={(e) => setWitnessAnon(e.target.checked)}
                   />
-                  <span>Mask identity</span>
+                  <span>Hide my name</span>
                 </label>
               </div>
 
@@ -1644,7 +1613,7 @@ export const PostCardComponent: React.FC<PostCardComponentProps> = ({
                 type="button"
                 onClick={() => {
                   if (!witnessObservation.trim() && witnessMedia.length === 0) {
-                    toast('Enter your witness observation or attach evidence media', 'amber');
+                    toast('Please write what you saw or attach a photo/file', 'amber');
                     return;
                   }
                   const actor = user || ensureCitizenSession();
@@ -1657,7 +1626,7 @@ export const PostCardComponent: React.FC<PostCardComponentProps> = ({
                     body:
                       witnessObservation.trim() ||
                       witnessTitle.trim() ||
-                      `Attached ${witnessMedia.length} multimedia evidence file(s) from the site.`,
+                      `Attached ${witnessMedia.length} evidence file(s) from the site.`,
                     gps: post.gps || null,
                     media: witnessMedia.length > 0 ? witnessMedia : undefined,
                     source: 'web',
@@ -1668,7 +1637,7 @@ export const PostCardComponent: React.FC<PostCardComponentProps> = ({
                 }}
                 className="w-full min-h-[44px] py-2 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs cursor-pointer transition-colors"
               >
-                Compile Testimony into Dossier
+                Add Witness Report
               </button>
             </div>
           </div>

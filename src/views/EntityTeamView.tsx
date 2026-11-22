@@ -599,7 +599,7 @@ export const EntityTeamView: React.FC = () => {
                 <ShieldCheck size={12} className="text-emerald-600 dark:text-emerald-400" />
                 {isBranchManager
                   ? `Branch Manager Desk · ${currentBranch.parish}`
-                  : 'Master Corporate HQ Superadmin Desk'}
+                  : 'HQ Admin'}
               </span>
               <span className="text-[10px] font-mono text-slate-500 dark:text-slate-400">
                 {isBranchManager
@@ -702,7 +702,7 @@ export const EntityTeamView: React.FC = () => {
             }`}
           >
             <Store size={15} />
-            My Branch &amp; Squads ({currentBranch.teams?.length || 0})
+            My Branch &amp; Teams ({currentBranch.teams?.length || 0})
           </button>
         ) : (
           <button
@@ -714,7 +714,7 @@ export const EntityTeamView: React.FC = () => {
             }`}
           >
             <Store size={15} />
-            Nationwide Branches ({myBranches.length})
+            All Branches ({myBranches.length})
           </button>
         )}
 
@@ -727,7 +727,7 @@ export const EntityTeamView: React.FC = () => {
           }`}
         >
           <UserCheck size={15} />
-          {isBranchManager ? 'Branch Shift Roster' : 'Active Team'} ({myTeam.length})
+          {isBranchManager ? 'Staff Roster' : 'Active Team'} ({myTeam.length})
         </button>
 
         <button
@@ -739,7 +739,7 @@ export const EntityTeamView: React.FC = () => {
           }`}
         >
           <UserPlus size={15} />
-          {isBranchManager ? 'Issue Branch Pass' : 'Invite Staff Member'}
+          Invite Staff
         </button>
 
         {isSuperadmin && (
@@ -752,7 +752,7 @@ export const EntityTeamView: React.FC = () => {
             }`}
           >
             <Sliders size={15} />
-            Role Definitions &amp; Perms ({entityRoles.length})
+            Roles &amp; Permissions ({entityRoles.length})
           </button>
         )}
 
@@ -777,7 +777,7 @@ export const EntityTeamView: React.FC = () => {
           }`}
         >
           <ShieldCheck size={15} />
-          Duty Activity Log
+          Activity Log
         </button>
       </div>
 
@@ -826,7 +826,7 @@ export const EntityTeamView: React.FC = () => {
                   className="py-2 px-3 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-mono text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
                 >
                   <Plus size={14} />
-                  <span>Deploy New Squad</span>
+                  <span>Add Team</span>
                 </button>
               </div>
             </div>
@@ -835,10 +835,10 @@ export const EntityTeamView: React.FC = () => {
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs">
               <div className="p-3 rounded-xl bg-[#f8f9fa] dark:bg-[#0e1116] border border-[#e3e6ea] dark:border-[#262b36]">
                 <span className="text-[10px] font-mono text-slate-500 uppercase block font-semibold">Parish Jurisdiction</span>
-                <span className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white font-mono block truncate">
+                <span className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white font-mono block leading-snug break-words">
                   {currentBranch.parish}
                 </span>
-                <span className="text-[9.5px] font-mono text-slate-400 block truncate">
+                <span className="text-[9.5px] font-mono text-slate-400 block leading-snug break-words">
                   {currentBranch.subcounty}, {currentBranch.district}
                 </span>
               </div>
@@ -864,7 +864,7 @@ export const EntityTeamView: React.FC = () => {
               <div className="p-3 rounded-xl bg-[#f8f9fa] dark:bg-[#0e1116] border border-[#e3e6ea] dark:border-[#262b36]">
                 <span className="text-[10px] font-mono text-slate-500 uppercase block font-semibold">Branch Rating Score</span>
                 <span className="text-xs sm:text-sm font-bold text-amber-600 dark:text-amber-400 font-mono block">
-                  {currentBranch.ratingScore}% CSAT
+                  {currentBranch.ratingScore}% Customer Rating
                 </span>
                 <span className="text-[9.5px] font-mono text-slate-400 block">
                   {currentBranch.resolvedTicketsCount} Verified Fixes
@@ -877,11 +877,11 @@ export const EntityTeamView: React.FC = () => {
               <div className="flex items-center gap-2">
                 <ShieldCheck size={16} className="text-emerald-600 dark:text-emerald-400 shrink-0" />
                 <span className="text-[11px] text-slate-700 dark:text-slate-300">
-                  <strong>Branch Manager Boundary:</strong> Your administrative authority is locked to this branch&apos;s local parish jurisdiction. Creation and deletion of nationwide branches is exclusively managed by the Central Superadmin at corporate headquarters.
+                  <strong>Branch Manager Scope:</strong> Your authority is limited to this branch&apos;s local area. Creating or removing branches nationwide is managed by your HQ Admin.
                 </span>
               </div>
               <span className="px-2 py-0.5 rounded bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 font-mono text-[9px] font-bold uppercase shrink-0">
-                Superadmin Restricted
+                HQ Admin Only
               </span>
             </div>
           </div>
@@ -992,19 +992,19 @@ export const EntityTeamView: React.FC = () => {
                     type="submit"
                     className="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-mono text-xs font-semibold rounded-lg transition-colors cursor-pointer"
                   >
-                    Deploy Squad
+                    Save Team
                   </button>
                 </div>
               </form>
             </div>
           )}
 
-          {/* List of Internal Squads in this Branch */}
+          {/* List of Internal Teams in this Branch */}
           <div className="p-5 rounded-2xl bg-white dark:bg-[#161a22] border border-[#e3e6ea] dark:border-[#262b36] shadow-sm space-y-4">
             <div className="flex items-center justify-between border-b border-[#e3e6ea] dark:border-[#262b36] pb-3">
               <div>
                 <h4 className="text-sm font-bold text-slate-900 dark:text-white">
-                  Active Frontline Squads in this Branch
+                  Active Teams in This Branch
                 </h4>
                 <p className="text-xs text-slate-500 dark:text-slate-400">
                   Teams handling daily ticket resolutions, food safety prep, customer inquiries, and counter deliveries.
@@ -1089,7 +1089,7 @@ export const EntityTeamView: React.FC = () => {
                   className="py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs mono uppercase flex items-center gap-2 transition-all shadow-md shrink-0 cursor-pointer self-start sm:self-auto"
                 >
                   <Plus size={15} />
-                  <span>Provision New Branch</span>
+                  <span>Add New Branch</span>
                 </button>
               ) : (
                 <button
@@ -1099,10 +1099,10 @@ export const EntityTeamView: React.FC = () => {
                     go('entity_register');
                   }}
                   className="py-2.5 px-4 rounded-xl bg-slate-200 dark:bg-slate-800 text-slate-500 font-bold text-xs mono uppercase flex items-center gap-2 transition-all shrink-0 cursor-pointer self-start sm:self-auto"
-                  title="Parish Tier ($0) covers strictly 1 Parish. Upgrade to provision child branches."
+                  title="Parish Tier ($0) covers strictly 1 Parish. Upgrade to add more branches."
                 >
                   <Lock size={14} />
-                  <span>Branch Provisioning Locked ($0 Parish Tier)</span>
+                  <span>Add Branches (Upgrade Required)</span>
                 </button>
               )}
             </div>
@@ -1379,7 +1379,7 @@ export const EntityTeamView: React.FC = () => {
                       type="submit"
                       className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-mono font-black text-xs uppercase transition-all shadow-md cursor-pointer"
                     >
-                      Provision &amp; Issue Master Code
+                      Save Branch &amp; Create Code
                     </button>
                   </div>
                 </div>
@@ -1413,7 +1413,7 @@ export const EntityTeamView: React.FC = () => {
                       </div>
 
                       {/* Grassroots Location Dateline */}
-                      <div className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[8.5px] font-mono bg-slate-100 dark:bg-slate-800/80 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
+                      <div className="flex flex-wrap items-center gap-1 px-2 py-1 rounded text-[8.5px] font-mono bg-slate-100 dark:bg-slate-800/80 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
                         <MapPin size={9} className="text-emerald-600 dark:text-emerald-400 shrink-0" />
                         <strong className="text-[9.5px] font-bold text-slate-900 dark:text-white">
                           {branch.parish}
@@ -1425,7 +1425,7 @@ export const EntityTeamView: React.FC = () => {
                         {branch.landmark && (
                           <>
                             <span className="text-[7px] text-slate-400">·</span>
-                            <span className="text-slate-400 italic truncate max-w-[150px]">
+                            <span className="text-slate-400 italic break-words">
                               {branch.landmark}
                             </span>
                           </>
@@ -1459,7 +1459,7 @@ export const EntityTeamView: React.FC = () => {
                         onClick={() => handleMountBranch(branch)}
                         className="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-mono font-black uppercase flex items-center gap-1.5 shadow-xs cursor-pointer transition-colors"
                       >
-                        <span>Mount Desk</span>
+                        <span>Open Desk</span>
                         <ChevronRight size={14} />
                       </button>
                     </div>
@@ -1489,7 +1489,7 @@ export const EntityTeamView: React.FC = () => {
                         Resolved: <strong className="text-emerald-600 dark:text-emerald-400">{branch.resolvedTicketsCount || 0}</strong>
                       </span>
                       <span className="text-slate-600 dark:text-slate-300">
-                        CSAT: <strong className="text-emerald-600 dark:text-emerald-400">{branch.ratingScore || 96}%</strong>
+                        Rating: <strong className="text-emerald-600 dark:text-emerald-400">{branch.ratingScore || 96}%</strong>
                       </span>
                     </div>
                   </div>
@@ -1572,10 +1572,10 @@ export const EntityTeamView: React.FC = () => {
                           className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950/50 border border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2"
                         >
                           <div className="min-w-0">
-                            <span className="font-bold text-xs text-slate-900 dark:text-white block truncate">
+                            <span className="font-bold text-xs text-slate-900 dark:text-white block leading-snug break-words">
                               {team.name}
                             </span>
-                            <span className="text-[10px] font-mono text-slate-500 dark:text-slate-400 truncate block">
+                            <span className="text-[10px] font-mono text-slate-500 dark:text-slate-400 leading-snug break-words block">
                               Lead: {team.lead} · {team.memberCount} members
                             </span>
                           </div>
@@ -1606,10 +1606,10 @@ export const EntityTeamView: React.FC = () => {
             <div className="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
               <div className="border-b border-slate-100 dark:border-slate-800 pb-3">
                 <span className="text-[10px] font-black uppercase mono text-emerald-600 dark:text-emerald-400">
-                  Staff Onboarding Dispatch
+                  Invite Staff
                 </span>
                 <h3 className="text-lg font-black text-slate-900 dark:text-white">
-                  Issue Verified Staff Access Pass
+                  Create Staff Access Code
                 </h3>
                 <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                   Generate a single-use staff code. Staff members will use this code to log into the Service Provider Desk with their assigned role and permission level.
@@ -1671,7 +1671,7 @@ export const EntityTeamView: React.FC = () => {
                             </span>
                             {isSelected && <Check size={14} className="text-emerald-600 dark:text-emerald-400" />}
                           </div>
-                          <p className="text-[10px] text-slate-500 dark:text-slate-400 mt-1 line-clamp-2">
+                          <p className="text-[10px] text-slate-500 dark:text-slate-400 mt-1 leading-snug break-words">
                             {role.description}
                           </p>
                           <div className="flex items-center gap-1 mt-2 flex-wrap text-[9px] mono text-slate-400">
@@ -1736,7 +1736,7 @@ export const EntityTeamView: React.FC = () => {
               <div className="p-5 rounded-2xl bg-emerald-500/10 border-2 border-emerald-500/40 shadow-xl space-y-4 animate-scale-up">
                 <div className="flex items-center justify-between">
                   <span className="text-[10px] font-black uppercase mono text-emerald-700 dark:text-emerald-300 bg-emerald-100 dark:bg-emerald-950/80 px-2.5 py-0.5 rounded-full border border-emerald-300 dark:border-emerald-800">
-                    Pass Generated
+                    Access Code Ready
                   </span>
                   <button
                     onClick={() => setIssuedCodeData(null)}
@@ -1891,7 +1891,7 @@ export const EntityTeamView: React.FC = () => {
                           : 'bg-rose-100 dark:bg-rose-950/80 text-rose-800 dark:text-rose-300 border border-rose-300 dark:border-rose-800'
                       }`}
                     >
-                      {member.active ? 'Active' : 'Stood Down'}
+                      {member.active ? 'Active' : 'Deactivated'}
                     </span>
                   </div>
 
@@ -1941,7 +1941,7 @@ export const EntityTeamView: React.FC = () => {
                           }
                           className="text-[10px] font-bold text-rose-600 dark:text-rose-400 hover:underline flex items-center gap-1"
                         >
-                          <ShieldAlert size={12} /> Stand Down
+                          <ShieldAlert size={12} /> Deactivate
                         </button>
                       ) : (
                         <button
@@ -2058,7 +2058,7 @@ export const EntityTeamView: React.FC = () => {
                             }`}
                           >
                             {isGranted ? <CheckCircle2 size={12} className="text-emerald-600 shrink-0" /> : <X size={12} className="text-slate-400 shrink-0" />}
-                            <span className="truncate">{p.label}</span>
+                            <span className="leading-snug break-words">{p.label}</span>
                           </div>
                         );
                       })}
@@ -2100,7 +2100,7 @@ export const EntityTeamView: React.FC = () => {
               onClick={() => setActiveTab('invite')}
               className="py-2 px-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs mono uppercase flex items-center gap-1.5 transition-colors cursor-pointer shadow-md"
             >
-              <UserPlus size={14} /> Mint New Invite
+              <UserPlus size={14} /> Create Invite
             </button>
           </div>
 
@@ -2231,7 +2231,7 @@ export const EntityTeamView: React.FC = () => {
               >
                 <div>
                   <strong className="text-emerald-600 dark:text-emerald-400 block font-mono">
-                    Staff Code Minted: [{inv.code}]
+                    Staff Code Created: [{inv.code}]
                   </strong>
                   <span className="text-slate-600 dark:text-slate-300">
                     Recipient: {inv.name} · Role: {inv.assigned_role_title || inv.title} · Station: {inv.duty_station || 'Main Desk'}
@@ -2390,23 +2390,23 @@ export const EntityTeamView: React.FC = () => {
               </span>
               <div>
                 <h3 className="text-base font-black text-slate-900 dark:text-white">
-                  Stand Down Staff Member
+                  Deactivate Staff Member
                 </h3>
                 <span className="text-xs text-slate-500">{standDownTarget.name}</span>
               </div>
             </div>
 
             <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-              Standing down this staff member will immediately revoke their access to this provider desk. Their previous activity will remain recorded in the immutable audit log.
+              Deactivating this staff member will immediately revoke their access to this service desk. Their previous activity will remain recorded in the audit log.
             </p>
 
             <div>
               <label className="text-[11px] font-bold text-slate-700 dark:text-slate-300 block mb-1">
-                Reason for Standing Down
+                Reason for Deactivation
               </label>
               <SearchableSelect
-                ariaLabel="Reason for Standing Down"
-                searchPlaceholder="Search stand-down reason..."
+                ariaLabel="Reason for Deactivation"
+                searchPlaceholder="Search reason..."
                 value={standDownTarget.reason}
                 onChange={(val) =>
                   setStandDownTarget((prev) => (prev ? { ...prev, reason: val } : null))
@@ -2433,7 +2433,7 @@ export const EntityTeamView: React.FC = () => {
                 onClick={handleConfirmStandDown}
                 className="py-2.5 px-5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-black mono uppercase tracking-wider shadow-md"
               >
-                Confirm Stand Down
+                Confirm Deactivation
               </button>
             </div>
           </div>

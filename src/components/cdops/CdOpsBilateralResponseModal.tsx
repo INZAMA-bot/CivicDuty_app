@@ -203,9 +203,9 @@ export const CdOpsBilateralResponseModal: React.FC<CdOpsBilateralResponseModalPr
                 <span className="text-[9px] mono text-slate-500">({message.senderTitle})</span>
               </div>
               {message.senderEmail && (
-                <div className="flex items-center gap-1.5 text-slate-600 dark:text-slate-400 truncate">
-                  <Mail size={13} className="text-slate-400 shrink-0" />
-                  <span className="font-mono text-[9.5px] truncate">{message.senderEmail}</span>
+                <div className="flex items-start gap-1.5 text-slate-600 dark:text-slate-400 min-w-0">
+                  <Mail size={13} className="text-slate-400 shrink-0 mt-0.5" />
+                  <span className="font-mono text-[9.5px] break-all">{message.senderEmail}</span>
                 </div>
               )}
               {message.senderPhone && (

@@ -40,6 +40,7 @@ import {
   Building2,
   SlidersHorizontal,
   HardHat,
+  LocateFixed,
 } from 'lucide-react';
 import { PostCardComponent } from '../components/PostCardComponent';
 import { MasterDossierDisplayer } from '../components/MasterDossierDisplayer';
@@ -55,6 +56,7 @@ import { getCountryPromotionalAds } from '../data/promotionalAds';
 import { getCountryGovernanceSchema } from '../data/countryGovernance';
 import { catByID, getDept, getPostGrassroots, slaStatus } from '../utils/helpers';
 import { filterProjectsForUser, getProjectCoverageSummary } from '../utils/projectCoverage';
+import { distanceKm, getEntityCoordinates, isGovernmentDept } from '../utils/geolocation';
 import { CountryCode, TicketCategory } from '../types';
 
 export const FeedView: React.FC = () => {
@@ -93,12 +95,17 @@ export const FeedView: React.FC = () => {
     openGuide,
     isCitizenSpeaking,
     setIsCitizenSpeaking,
+    isGovEnabled,
+    getCountrySectorMode,
+    userGeo,
+    geoLoading,
+    requestUserGeo,
   } = useApp();
 
   const [gisViewMode, setGisViewMode] = useState<'LIST' | 'MAP'>('LIST');
   const [selectedCategory, setSelectedCategory] = useState<TicketCategory | 'all'>('all');
   const [selectedDeptFilter, setSelectedDeptFilter] = useState<string | null>(null);
-  const [filtersExpanded, setFiltersExpanded] = useState<boolean>(true);
+  const [filtersExpanded, setFiltersExpanded] = useState<boolean>(false);
   const [showBookmarksOnly, setShowBookmarksOnly] = useState<boolean>(false);
   const [focusedCardId, setFocusedCardId] = useState<string | null>(null);
   const [showBarazaDeck, setShowBarazaDeck] = useState<boolean>(false);
@@ -169,6 +176,8 @@ export const FeedView: React.FC = () => {
   const activeCountryName = COUNTRIES[activeJurisdiction]?.name || activeJurisdiction;
   const gov = getCountryGovernanceSchema(activeJurisdiction);
   const isUgFeed = activeJurisdiction === 'UG';
+  const sectorMode = getCountrySectorMode(activeJurisdiction);
+  const govEnabled = isGovEnabled(activeJurisdiction);
 
   useEffect(() => {
     if (activeJurisdiction === 'UG') {
@@ -208,7 +217,13 @@ export const FeedView: React.FC = () => {
 
   const followed = activeUser.followed || [];
   const normFollowed = followed.map((f) => f.replace(/^[a-z]{2}-/i, ''));
-  const rawCountryPosts = posts.filter((p) => p.country === activeJurisdiction);
+  const rawCountryPosts = posts
+    .filter((p) => p.country === activeJurisdiction)
+    .filter((p) => {
+      if (govEnabled) return true;
+      const d = getDept(p.country, p.dept);
+      return (p.lane === 'consumer' || !isGovernmentDept(d)) && p.category !== 'corruption' && p.category !== 'police';
+    });
   const liveCount = rawCountryPosts.filter((p) => !p.is_demo).length;
   const demoCount = rawCountryPosts.filter((p) => p.is_demo).length;
 
@@ -236,7 +251,7 @@ export const FeedView: React.FC = () => {
       const current = prev.followed || [];
       const isF = current.includes(deptId);
       const updated = isF ? current.filter((x) => x !== deptId) : [...current, deptId];
-      toast(isF ? `Unfollowed @${deptId}` : `Following @${deptId} dispatches!`, 'emerald');
+      toast(isF ? `Unfollowed @${deptId}` : `Following @${deptId} updates`, 'emerald');
       return { ...prev, followed: updated };
     });
   };
@@ -248,43 +263,46 @@ export const FeedView: React.FC = () => {
     return scoreB - scoreA;
   });
 
-  // Near Me grassroots hierarchy filtering (Parish, Ward, Grassroot)
-  const nearMePosts = allC.filter((p) => {
-    const g = getPostGrassroots(p.country, p);
-    const parishClean = activeParish.replace(/ Parish/i, '').toLowerCase();
-    const wardClean = activeWard.replace(/ Ward/i, '').toLowerCase();
-    const grassrootClean = activeGrassroot.toLowerCase();
+  // Near Me grassroots hierarchy filtering (Parish, Ward, Grassroot) + GPS proximity override
+  const nearMePosts =
+    userGeo && nearMeLevel === 'all'
+      ? allC
+      : allC.filter((p) => {
+          const g = getPostGrassroots(p.country, p);
+          const parishClean = activeParish.replace(/ Parish/i, '').toLowerCase();
+          const wardClean = activeWard.replace(/ Ward/i, '').toLowerCase();
+          const grassrootClean = activeGrassroot.toLowerCase();
 
-    if (nearMeLevel === 'parish') {
-      return (
-        g.parish.toLowerCase().includes(parishClean) ||
-        p.body.toLowerCase().includes(parishClean) ||
-        p.location.toLowerCase().includes(parishClean)
-      );
-    }
-    if (nearMeLevel === 'ward') {
-      return (
-        g.ward.toLowerCase().includes(wardClean) ||
-        p.body.toLowerCase().includes(wardClean) ||
-        p.location.toLowerCase().includes(wardClean)
-      );
-    }
-    if (nearMeLevel === 'grassroot') {
-      return (
-        g.grassroot.toLowerCase().includes(grassrootClean) ||
-        p.body.toLowerCase().includes(grassrootClean) ||
-        p.location.toLowerCase().includes(grassrootClean)
-      );
-    }
-    // 'all' level: matches parish, ward, subcounty or district
-    return (
-      g.parish.toLowerCase().includes(parishClean) ||
-      g.ward.toLowerCase().includes(wardClean) ||
-      p.location.toLowerCase().includes(parishClean) ||
-      p.location.toLowerCase().includes(wardClean) ||
-      (activeUser.district && p.territory?.district?.toLowerCase().includes(activeUser.district.toLowerCase()))
-    );
-  });
+          if (nearMeLevel === 'parish') {
+            return (
+              g.parish.toLowerCase().includes(parishClean) ||
+              p.body.toLowerCase().includes(parishClean) ||
+              p.location.toLowerCase().includes(parishClean)
+            );
+          }
+          if (nearMeLevel === 'ward') {
+            return (
+              g.ward.toLowerCase().includes(wardClean) ||
+              p.body.toLowerCase().includes(wardClean) ||
+              p.location.toLowerCase().includes(wardClean)
+            );
+          }
+          if (nearMeLevel === 'grassroot') {
+            return (
+              g.grassroot.toLowerCase().includes(grassrootClean) ||
+              p.body.toLowerCase().includes(grassrootClean) ||
+              p.location.toLowerCase().includes(grassrootClean)
+            );
+          }
+          // 'all' level: matches parish, ward, subcounty or district
+          return (
+            g.parish.toLowerCase().includes(parishClean) ||
+            g.ward.toLowerCase().includes(wardClean) ||
+            p.location.toLowerCase().includes(parishClean) ||
+            p.location.toLowerCase().includes(wardClean) ||
+            (activeUser.district && p.territory?.district?.toLowerCase().includes(activeUser.district.toLowerCase()))
+          );
+        });
 
   // Geotagged Public Works matching citizen Near Me parish/ward/district (or active country public ledger)
   const countryPublicProjects = filterProjectsForUser(projects, user, {
@@ -322,10 +340,16 @@ export const FeedView: React.FC = () => {
       .some((v) => String(v).toLowerCase().includes(term));
   };
 
+  const isRedTicket = (p: any) =>
+    (p.category === 'corruption' || p.status === 'pending' || p.status === 'overdue' || p.escalated) &&
+    p.category !== 'praise';
+  const isGreenTicket = (p: any) =>
+    p.status === 'resolved' || p.citizen_satisfied === true || p.category === 'praise';
+
   const matchesTrafficSignal = (p: any, sig: 'all' | 'red' | 'amber' | 'green') => {
     if (sig === 'all') return true;
-    const isRed = p.category === 'corruption' || p.status === 'pending' || p.status === 'overdue' || p.escalated;
-    const isGreen = p.status === 'resolved' || p.citizen_satisfied === true || p.category === 'praise';
+    const isRed = isRedTicket(p);
+    const isGreen = isGreenTicket(p);
     const isAmber = !isRed && !isGreen;
 
     if (sig === 'red') return isRed;
@@ -356,19 +380,18 @@ export const FeedView: React.FC = () => {
       const aDemo = a.is_demo ? 1 : 0;
       const bDemo = b.is_demo ? 1 : 0;
       if (aDemo !== bDemo) return aDemo - bDemo;
+      if (feedTab === 'near_me' && userGeo) {
+        const da = getEntityCoordinates(getDept(a.country, a.dept), a.country);
+        const db = getEntityCoordinates(getDept(b.country, b.dept), b.country);
+        return distanceKm(userGeo.lat, userGeo.lng, da.lat, da.lng) - distanceKm(userGeo.lat, userGeo.lng, db.lat, db.lng);
+      }
       return 0;
     });
 
   const total = allC.length;
-  const redCount = allC.filter(
-    (p) => p.category === 'corruption' || p.status === 'pending' || p.status === 'overdue' || p.escalated
-  ).length;
-  const amberCount = allC.filter(
-    (p) => (p.status === 'investigating' || p.status === 'budget' || p.status === 'received') && p.category !== 'corruption'
-  ).length;
-  const greenCount = allC.filter(
-    (p) => p.status === 'resolved' || p.citizen_satisfied === true || p.category === 'praise'
-  ).length;
+  const redCount = allC.filter(isRedTicket).length;
+  const greenCount = allC.filter(isGreenTicket).length;
+  const amberCount = allC.filter((p) => !isRedTicket(p) && !isGreenTicket(p)).length;
 
   const praiseCount = allC.filter((p) => p.category === 'praise').length;
   const healthCount = allC.filter((p) => p.category === 'health' || p.category === 'emergency').length;
@@ -397,7 +420,7 @@ export const FeedView: React.FC = () => {
   const getBarazaCategoryMeta = (cat?: 'following' | 'trending' | 'near_me' | string) => {
     if (cat === 'following') {
       return {
-        label: 'Following Desk Baraza',
+        label: 'Offices You Follow',
         shortLabel: 'Following',
         badgeBg: 'bg-indigo-600 text-white',
         chipClass: 'bg-indigo-50 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-300 border-indigo-300 dark:border-indigo-800',
@@ -410,7 +433,7 @@ export const FeedView: React.FC = () => {
     }
     if (cat === 'trending') {
       return {
-        label: 'Trending National Baraza',
+        label: 'Trending National Town Hall',
         shortLabel: 'Trending',
         badgeBg: 'bg-amber-600 text-white',
         chipClass: 'bg-amber-50 dark:bg-amber-950/50 text-amber-700 dark:text-amber-300 border-amber-300 dark:border-amber-800',
@@ -423,7 +446,7 @@ export const FeedView: React.FC = () => {
     }
     // near_me
     return {
-      label: 'Near Me · Parish Baraza',
+      label: 'Near Me · Neighborhood Hall',
       shortLabel: 'Near Me',
       badgeBg: 'bg-emerald-600 text-white',
       chipClass: 'bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border-emerald-300 dark:border-emerald-800',
@@ -561,7 +584,7 @@ export const FeedView: React.FC = () => {
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search reports, departments, categories..."
+              placeholder={govEnabled ? 'Search issues, praise, offices, or areas...' : 'Search clinics, schools, banks, shops, or areas...'}
               className="w-full text-xs text-slate-900 dark:text-white placeholder:text-slate-400 bg-transparent focus:outline-none font-sans"
             />
             {searchQuery && (
@@ -575,7 +598,7 @@ export const FeedView: React.FC = () => {
             )}
           </div>
 
-          {/* Toggle Sovereign Filter Card to give maximum viewport to posts */}
+          {/* Toggle Filter Drawer to give maximum viewport to posts */}
           <button
             type="button"
             onClick={() => setFiltersExpanded(!filtersExpanded)}
@@ -584,16 +607,16 @@ export const FeedView: React.FC = () => {
                 ? 'bg-[#f8f9fa] dark:bg-[#0e1116] text-slate-700 dark:text-slate-300 border-[#e3e6ea] dark:border-[#262b36] hover:border-slate-400'
                 : 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border-emerald-300 dark:border-emerald-800'
             }`}
-            title={filtersExpanded ? 'Collapse filters to maximize post viewing area' : 'Expand Sovereign Signal Filters'}
+            title={filtersExpanded ? 'Hide stage & office filters' : 'Filter by stage, office, or sample posts'}
           >
             <SlidersHorizontal size={13} className={filtersExpanded ? 'text-emerald-500' : 'text-slate-400'} />
-            <span className="hidden sm:inline">Filters</span>
+            <span className="hidden sm:inline">Filter</span>
             {(trafficSignalFilter !== 'all' || selectedDeptFilter) && (
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
             )}
           </button>
 
-          {/* GIS Map Button */}
+          {/* Map View Button */}
           <button
             type="button"
             onClick={() => setGisViewMode(gisViewMode === 'MAP' ? 'LIST' : 'MAP')}
@@ -602,10 +625,10 @@ export const FeedView: React.FC = () => {
                 ? 'bg-emerald-600 text-white border-emerald-500'
                 : 'bg-white dark:bg-[#161a22] border border-[#e3e6ea] dark:border-[#262b36] text-slate-800 dark:text-slate-200 hover:border-emerald-500'
             }`}
-            title="Toggle Geospatial Signal Radar Map"
+            title="Switch between feed list and map view"
           >
-            <Layers size={14} className="text-emerald-500" />
-            <span>GIS Map</span>
+            <Layers size={14} className={gisViewMode === 'MAP' ? 'text-white' : 'text-emerald-500'} />
+            <span>{gisViewMode === 'MAP' ? 'List View' : 'Map View'}</span>
           </button>
         </div>
 
@@ -678,22 +701,24 @@ export const FeedView: React.FC = () => {
             <span>Water ({waterCount})</span>
           </button>
 
-          {/* Roads */}
-          <button
-            type="button"
-            onClick={() => {
-              setSelectedCategory(selectedCategory === 'roads' ? 'all' : 'roads');
-              setShowBookmarksOnly(false);
-            }}
-            className={`flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-sans font-medium shrink-0 transition cursor-pointer ${
-              selectedCategory === 'roads'
-                ? 'bg-amber-600 text-white shadow-xs font-bold'
-                : 'bg-[#f8f9fa] dark:bg-[#0e1116] text-slate-700 dark:text-slate-300 border border-[#e3e6ea] dark:border-[#262b36] hover:border-amber-500'
-            }`}
-          >
-            <MapPin size={12} className="text-amber-500" />
-            <span>Roads ({roadsCount})</span>
-          </button>
+          {/* Roads (Gov / Infrastructure mode only) */}
+          {govEnabled && (
+            <button
+              type="button"
+              onClick={() => {
+                setSelectedCategory(selectedCategory === 'roads' ? 'all' : 'roads');
+                setShowBookmarksOnly(false);
+              }}
+              className={`flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-sans font-medium shrink-0 transition cursor-pointer ${
+                selectedCategory === 'roads'
+                  ? 'bg-amber-600 text-white shadow-xs font-bold'
+                  : 'bg-[#f8f9fa] dark:bg-[#0e1116] text-slate-700 dark:text-slate-300 border border-[#e3e6ea] dark:border-[#262b36] hover:border-amber-500'
+              }`}
+            >
+              <MapPin size={12} className="text-amber-500" />
+              <span>Roads ({roadsCount})</span>
+            </button>
+          )}
 
           {/* Power */}
           <button
@@ -726,56 +751,95 @@ export const FeedView: React.FC = () => {
             <span>Saved ({(bookmarks || []).length})</span>
           </button>
 
-          {/* Works Near Me */}
-          <button
-            type="button"
-            onClick={() => go('gov_projects')}
-            className="flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-sans font-semibold shrink-0 transition cursor-pointer bg-amber-500/10 text-amber-800 dark:text-amber-300 border border-amber-500/30 hover:bg-amber-500/20"
-            title="View geotagged public contracts and civil works near your parish"
-          >
-            <HardHat size={12} className="text-amber-600 dark:text-amber-400" />
-            <span>Works Near Me</span>
-          </button>
-
-          {/* Demos Toggle */}
-          <button
-            type="button"
-            onClick={() => setShowDemos(!showDemos)}
-            className={`text-[11px] font-mono font-medium px-2 py-0.5 rounded-md shrink-0 transition cursor-pointer ml-auto ${
-              showDemos ? 'text-amber-600 bg-amber-50 dark:bg-amber-950/50' : 'text-slate-400 hover:text-slate-600'
-            }`}
-            title="Toggle showcase demonstration tickets"
-          >
-            {showDemos ? 'Demos: On' : 'Live Only'}
-          </button>
+          {/* Works Near Me (Gov mode only) */}
+          {govEnabled && (
+            <button
+              type="button"
+              onClick={() => go('gov_projects')}
+              className="flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-sans font-semibold shrink-0 transition cursor-pointer bg-amber-500/10 text-amber-800 dark:text-amber-300 border border-amber-500/30 hover:bg-amber-500/20"
+              title="View public projects and roadworks near you"
+            >
+              <HardHat size={12} className="text-amber-600 dark:text-amber-400" />
+              <span>Works Near Me</span>
+            </button>
+          )}
         </div>
 
-        {/* Expandable Sovereign Signal Filter & Department Quick Pills */}
+        {/* Private Sector Only / Gov Renewal Pending Compact Strip + GPS Nearby */}
+        {!govEnabled && (
+          <div className="px-3 sm:px-4 py-2 border-t border-[#e3e6ea] dark:border-[#262b36] bg-emerald-50/70 dark:bg-emerald-950/20 flex items-center justify-between gap-2 flex-wrap">
+            <div className="flex items-center gap-2 min-w-0">
+              <Building2 size={13} className="text-emerald-600 dark:text-emerald-400 shrink-0" />
+              <span className="text-[11px] font-sans font-semibold text-slate-800 dark:text-slate-200 leading-snug">
+                {sectorMode === 'gov_lapsed'
+                  ? `Gov Renewal Pending · ${activeCountryName} Private Sector Active`
+                  : `Private Sector Only Mode · ${activeCountryName}`}
+              </span>
+            </div>
+            <div className="flex items-center gap-1.5 shrink-0">
+              <button
+                type="button"
+                onClick={async () => {
+                  const coords = await requestUserGeo();
+                  if (coords) {
+                    setFeedTab('near_me');
+                    toast('GPS locked · Feed & services sorted closest to you', 'emerald');
+                  } else {
+                    toast('Allow location permission in browser to sort closest services', 'amber');
+                  }
+                }}
+                disabled={geoLoading}
+                className={`px-2.5 py-1 rounded-lg text-[11px] font-sans font-bold flex items-center gap-1.5 border transition cursor-pointer ${
+                  userGeo
+                    ? 'bg-emerald-600 text-white border-emerald-600'
+                    : 'bg-white dark:bg-[#161a22] text-emerald-700 dark:text-emerald-300 border-emerald-300 dark:border-emerald-700 hover:bg-emerald-50'
+                }`}
+              >
+                <LocateFixed size={12} className={geoLoading ? 'animate-spin' : ''} />
+                <span>{geoLoading ? 'Locating...' : userGeo ? 'GPS Active (Sorted Closest)' : 'Enable GPS Nearby'}</span>
+              </button>
+            </div>
+          </div>
+        )}
+
+        {/* Expandable Stage & Office Filters */}
         {filtersExpanded && (
           <div className="border-t border-[#e3e6ea] dark:border-[#262b36] pt-2.5 animate-fade-in">
-            {/* Sovereign Signal Filter Card (1. Speak · 2. Serve · 3. Be Heard) */}
+            {/* Speak · Serve · Be Heard Filter Card */}
             <div className="px-3 sm:px-4 pb-3">
               <div className="p-3 sm:p-3.5 rounded-xl bg-[#f8f9fa] dark:bg-[#0e1116] border border-[#e3e6ea] dark:border-[#262b36] shadow-2xs">
-                {/* Card Header: Title, Subtitle, and Guide Button */}
-                <div className="flex items-center justify-between gap-2 border-b border-[#e3e6ea] dark:border-[#262b36] pb-2 mb-2.5">
+                {/* Card Header: Title, Subtitle, Demo Toggle, and Guide Button */}
+                <div className="flex items-center justify-between gap-2 border-b border-[#e3e6ea] dark:border-[#262b36] pb-2 mb-2.5 flex-wrap">
                   <div className="flex items-center gap-2 min-w-0">
                     <CheckCircle2 size={16} className="text-emerald-500 shrink-0" />
                     <div className="min-w-0">
                       <div className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white leading-tight">
-                        Sovereign Signal Filter
+                        Speak · Serve · Be Heard Filter
                       </div>
-                      <p className="text-[10px] text-slate-500 dark:text-slate-400 font-sans truncate">
-                        Tap a signal stage to filter live dispatches...
+                      <p className="text-[10px] text-slate-500 dark:text-slate-400 font-sans leading-snug">
+                        Tap a stage below to filter posts
                       </p>
                     </div>
                   </div>
 
                   <div className="flex items-center gap-1.5 shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => setShowDemos(!showDemos)}
+                      className={`px-2 py-1 rounded-lg text-[10.5px] font-sans font-semibold border transition cursor-pointer ${
+                        showDemos
+                          ? 'bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border-amber-300 dark:border-amber-800'
+                          : 'bg-white dark:bg-[#161a22] text-slate-600 dark:text-slate-400 border-[#e3e6ea] dark:border-[#262b36]'
+                      }`}
+                      title="Show or hide sample demo posts"
+                    >
+                      {showDemos ? 'Samples: On' : 'Live Only'}
+                    </button>
                     {trafficSignalFilter !== 'all' && (
                       <button
                         type="button"
                         onClick={() => setTrafficSignalFilter('all')}
-                        className="text-[10px] font-sans font-semibold text-emerald-600 dark:text-emerald-400 px-2 py-0.5 rounded-md bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-300 dark:border-emerald-800 transition cursor-pointer"
+                        className="text-[10px] font-sans font-semibold text-emerald-600 dark:text-emerald-400 px-2 py-1 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-300 dark:border-emerald-800 transition cursor-pointer"
                       >
                         Reset
                       </button>
@@ -784,21 +848,21 @@ export const FeedView: React.FC = () => {
                       type="button"
                       onClick={() => openGuide('signals')}
                       className="px-2.5 py-1 rounded-lg text-xs font-sans font-medium bg-white dark:bg-[#161a22] text-slate-700 dark:text-slate-300 border border-[#e3e6ea] dark:border-[#262b36] hover:border-emerald-500 transition flex items-center gap-1 cursor-pointer"
-                      title="Field Manual: 3-Signal Protocol (Speak, Serve, Be Heard)"
+                      title="How Speak · Serve · Be Heard works"
                     >
                       <HelpCircle size={12} className="text-slate-400" />
-                      <span>Guide</span>
+                      <span>How It Works</span>
                     </button>
                   </div>
                 </div>
 
-                {/* 3 Interactive Signal Boxes (1. Speak · 2. Serve · 3. Be Heard) */}
-                <div className="grid grid-cols-3 gap-2">
-                  {/* Card 1: 1. Speak (Red Beacon / Open / Graft) */}
+                {/* 3 Interactive Stage Boxes (1. Citizen Speaks · 2. Office Serves · 3. Be Heard) */}
+                <div className="grid grid-cols-3 gap-1.5 sm:gap-2">
+                  {/* Card 1: Needs Action */}
                   <button
                     type="button"
                     onClick={() => setTrafficSignalFilter(trafficSignalFilter === 'red' ? 'all' : 'red')}
-                    className={`p-2.5 rounded-xl border text-left transition-all cursor-pointer flex flex-col justify-between ${
+                    className={`p-2 sm:p-2.5 rounded-xl border text-left transition-all cursor-pointer flex flex-col justify-between ${
                       trafficSignalFilter === 'red'
                         ? 'bg-rose-500/10 border-rose-500/60 ring-2 ring-rose-500/20'
                         : 'bg-white dark:bg-[#161a22] border-[#e3e6ea] dark:border-[#262b36] hover:border-rose-400'
@@ -806,23 +870,23 @@ export const FeedView: React.FC = () => {
                   >
                     <div className="flex items-center justify-between mb-1.5">
                       <SignalGlyphRed active={trafficSignalFilter === 'red' || trafficSignalFilter === 'all'} className="w-4 h-4" />
-                      <span className="text-xs sm:text-sm font-bold font-mono text-rose-600 dark:text-rose-400">{redCount}</span>
+                      <span className="text-xs sm:text-sm font-bold font-mono text-rose-600 dark:text-rose-400 tabular-nums">{redCount}</span>
                     </div>
                     <div>
-                      <div className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white leading-tight">
-                        1. Speak
+                      <div className="text-[11px] sm:text-sm font-bold text-slate-900 dark:text-white leading-tight">
+                        1. Citizen Speaks
                       </div>
-                      <div className="text-[9.5px] font-sans text-slate-500 dark:text-slate-400 mt-0.5 truncate">
-                        Open / Graft
+                      <div className="text-[9.5px] font-sans text-slate-500 dark:text-slate-400 mt-0.5 leading-snug">
+                        Needs Action
                       </div>
                     </div>
                   </button>
 
-                  {/* Card 2: 2. Serve (Amber Beacon / In Progress) */}
+                  {/* Card 2: In Progress */}
                   <button
                     type="button"
                     onClick={() => setTrafficSignalFilter(trafficSignalFilter === 'amber' ? 'all' : 'amber')}
-                    className={`p-2.5 rounded-xl border text-left transition-all cursor-pointer flex flex-col justify-between ${
+                    className={`p-2 sm:p-2.5 rounded-xl border text-left transition-all cursor-pointer flex flex-col justify-between ${
                       trafficSignalFilter === 'amber'
                         ? 'bg-amber-500/10 border-amber-500/60 ring-2 ring-amber-500/20'
                         : 'bg-white dark:bg-[#161a22] border-[#e3e6ea] dark:border-[#262b36] hover:border-amber-400'
@@ -830,23 +894,23 @@ export const FeedView: React.FC = () => {
                   >
                     <div className="flex items-center justify-between mb-1.5">
                       <SignalGlyphAmber active={trafficSignalFilter === 'amber' || trafficSignalFilter === 'all'} className="w-4 h-4" />
-                      <span className="text-xs sm:text-sm font-bold font-mono text-amber-600 dark:text-amber-400">{amberCount}</span>
+                      <span className="text-xs sm:text-sm font-bold font-mono text-amber-600 dark:text-amber-400 tabular-nums">{amberCount}</span>
                     </div>
                     <div>
-                      <div className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white leading-tight">
-                        2. Serve
+                      <div className="text-[11px] sm:text-sm font-bold text-slate-900 dark:text-white leading-tight">
+                        2. Office Serves
                       </div>
-                      <div className="text-[9.5px] font-sans text-slate-500 dark:text-slate-400 mt-0.5 truncate">
+                      <div className="text-[9.5px] font-sans text-slate-500 dark:text-slate-400 mt-0.5 leading-snug">
                         In Progress
                       </div>
                     </div>
                   </button>
 
-                  {/* Card 3: 3. Be Heard (Green Beacon / Proof Sealed) */}
+                  {/* Card 3: Fixed or Praised */}
                   <button
                     type="button"
                     onClick={() => setTrafficSignalFilter(trafficSignalFilter === 'green' ? 'all' : 'green')}
-                    className={`p-2.5 rounded-xl border text-left transition-all cursor-pointer flex flex-col justify-between ${
+                    className={`p-2 sm:p-2.5 rounded-xl border text-left transition-all cursor-pointer flex flex-col justify-between ${
                       trafficSignalFilter === 'green'
                         ? 'bg-emerald-500/10 border-emerald-500/60 ring-2 ring-emerald-500/20'
                         : 'bg-white dark:bg-[#161a22] border-[#e3e6ea] dark:border-[#262b36] hover:border-emerald-400'
@@ -854,14 +918,14 @@ export const FeedView: React.FC = () => {
                   >
                     <div className="flex items-center justify-between mb-1.5">
                       <SignalGlyphGreen active={trafficSignalFilter === 'green' || trafficSignalFilter === 'all'} className="w-4 h-4" />
-                      <span className="text-xs sm:text-sm font-bold font-mono text-emerald-600 dark:text-emerald-400">{greenCount}</span>
+                      <span className="text-xs sm:text-sm font-bold font-mono text-emerald-600 dark:text-emerald-400 tabular-nums">{greenCount}</span>
                     </div>
                     <div>
-                      <div className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white leading-tight">
+                      <div className="text-[11px] sm:text-sm font-bold text-slate-900 dark:text-white leading-tight">
                         3. Be Heard
                       </div>
-                      <div className="text-[9.5px] font-sans text-slate-500 dark:text-slate-400 mt-0.5 truncate">
-                        Proof Sealed
+                      <div className="text-[9.5px] font-sans text-slate-500 dark:text-slate-400 mt-0.5 leading-snug">
+                        Fixed or Praised
                       </div>
                     </div>
                   </button>
@@ -869,9 +933,12 @@ export const FeedView: React.FC = () => {
               </div>
             </div>
 
-            {/* Department Quick Pills Row (Finance · Local Gov · KCCA · NWSC · Umeme) */}
+            {/* Department Quick Pills Row */}
             <div className="px-3 sm:px-4 pb-2.5 flex items-center gap-1.5 overflow-x-auto scrollbar-none border-t border-[#e3e6ea] dark:border-[#262b36] pt-2">
-              {allDepts(activeUser.country || 'UG').slice(0, 6).map((d) => {
+              {allDepts(activeJurisdiction)
+                .filter((d) => govEnabled || !isGovernmentDept(d))
+                .slice(0, 6)
+                .map((d) => {
                 const count = allC.filter((p) => p.dept === d.id || p.dept?.toLowerCase().includes(d.id.toLowerCase())).length;
                 const isSelected = selectedDeptFilter === d.id;
                 return (
@@ -907,7 +974,7 @@ export const FeedView: React.FC = () => {
           <div className="flex items-center justify-between gap-2 flex-wrap">
             <div className="flex items-center gap-1.5 text-xs text-slate-800 dark:text-slate-200 flex-wrap">
               <MapPin size={14} className="text-emerald-600 dark:text-emerald-400 shrink-0" />
-              <span className="font-bold text-[11px] uppercase tracking-wider text-slate-400">Grassroots:</span>
+              <span className="font-bold text-[11px] uppercase tracking-wider text-slate-400">Your Area:</span>
               <span className="font-bold text-slate-950 dark:text-white">
                 {activeUser.district || (isUgFeed ? 'Kampala' : (gov.sampleJurisdictions[0] || activeCountryName))} › {activeWard} › {activeParish}
               </span>
@@ -920,9 +987,10 @@ export const FeedView: React.FC = () => {
                 type="button"
                 onClick={() => setShowGrassrootsModal(true)}
                 className="px-2.5 py-1 rounded-lg text-xs font-semibold bg-white dark:bg-[#0e1116] border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:border-emerald-500 transition flex items-center gap-1 cursor-pointer shadow-2xs"
-                title="Change active grassroots parish or ward"
+                title="Change your neighborhood or area"
               >
-                <span>Change Grassroot 📍</span>
+                <MapPin size={12} className="text-emerald-600 dark:text-emerald-400" />
+                <span>Change Area</span>
               </button>
 
               {/* Map View Toggle */}
@@ -934,9 +1002,10 @@ export const FeedView: React.FC = () => {
                     ? 'bg-emerald-600 text-white'
                     : 'bg-white dark:bg-[#0e1116] border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:border-emerald-500'
                 }`}
-                title="Toggle between List Feed and Geospatial Radar Map"
+                title="Switch between list view and map view"
               >
-                <span>{gisViewMode === 'MAP' ? '📄 Stream List' : '🗺️ Radar Map'}</span>
+                <Layers size={12} />
+                <span>{gisViewMode === 'MAP' ? 'List View' : 'Map View'}</span>
               </button>
             </div>
           </div>
@@ -944,7 +1013,7 @@ export const FeedView: React.FC = () => {
           {/* Granularity Filter Level Tabs */}
           <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-none pt-0.5">
             <span className="text-[10px] font-mono uppercase tracking-wider text-slate-400 font-bold mr-1 shrink-0">
-              Filter By:
+              Show:
             </span>
 
             {/* Level: All Near Me */}
@@ -957,7 +1026,7 @@ export const FeedView: React.FC = () => {
                   : 'bg-white dark:bg-[#0e1116] text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-slate-800 hover:bg-slate-100'
               }`}
             >
-              All Grassroots ({nearMePosts.length})
+              All Local ({nearMePosts.length})
             </button>
 
             {/* Level: Tier 1 Unit */}
@@ -1000,8 +1069,8 @@ export const FeedView: React.FC = () => {
             </button>
           </div>
 
-          {/* Nearby Geotagged Public Works Strip */}
-          {nearMeProjects.length > 0 && (
+          {/* Nearby Geotagged Public Works Strip (Gov mode only) */}
+          {govEnabled && nearMeProjects.length > 0 && (
             <div className="pt-2 border-t border-slate-200/80 dark:border-[#1e2536] space-y-2">
               <div className="flex items-center justify-between gap-2 flex-wrap">
                 <div className="flex items-center gap-1.5 text-xs font-bold text-slate-900 dark:text-white">
@@ -1032,17 +1101,17 @@ export const FeedView: React.FC = () => {
                     className="p-2.5 rounded-xl bg-white dark:bg-[#161a22] border border-[#e3e6ea] dark:border-[#262b36] hover:border-amber-500/60 text-left transition-colors cursor-pointer space-y-1"
                   >
                     <div className="flex items-center justify-between gap-2 text-[10px] font-mono">
-                      <span className="font-bold text-amber-700 dark:text-amber-400 truncate">
+                      <span className="font-bold text-amber-700 dark:text-amber-400 leading-snug">
                         {prj.status === 'defects' ? '12-Mo Defects Window' : prj.status.toUpperCase()}
                       </span>
                       <span className="font-bold text-slate-700 dark:text-slate-300 shrink-0 tabular-nums">
                         {prj.value}
                       </span>
                     </div>
-                    <div className="text-xs font-bold text-slate-900 dark:text-white line-clamp-1">
+                    <div className="text-xs font-bold text-slate-900 dark:text-white leading-snug">
                       {prj.title}
                     </div>
-                    <div className="text-[10.5px] text-slate-500 dark:text-slate-400 truncate">
+                    <div className="text-[10.5px] text-slate-500 dark:text-slate-400 leading-snug">
                       {prj.loc} · {prj.contractor}
                     </div>
                   </button>
@@ -1058,24 +1127,24 @@ export const FeedView: React.FC = () => {
         <div className="bg-[#f8f9fa] dark:bg-[#0d101a] border-b border-slate-200/90 dark:border-[#1e2536] px-3.5 sm:px-4 py-2">
           <div className="flex items-center gap-2 overflow-x-auto scrollbar-none">
             <span className="text-[10.5px] font-mono uppercase tracking-wider text-slate-500 font-bold shrink-0 flex items-center gap-1">
-              <span>🔥 Trending Grassroots:</span>
+              <span>Trending Topics:</span>
             </span>
             {(activeJurisdiction === 'UG'
               ? [
-                  { tag: '#NakaseroWater', count: '142 dispatches' },
-                  { tag: '#CentralWardRoads', count: '89 dispatches' },
-                  { tag: '#KawempeDrainage', count: '64 dispatches' },
-                  { tag: '#PotholeWatch', count: '51 dispatches' },
-                  { tag: '#GrassrootsAction', count: '47 dispatches' },
-                  { tag: '#MulagoEmergency', count: '39 dispatches' },
+                  { tag: '#NakaseroWater', count: '142 posts' },
+                  { tag: '#CentralWardRoads', count: '89 posts' },
+                  { tag: '#KawempeDrainage', count: '64 posts' },
+                  { tag: '#PotholeWatch', count: '51 posts' },
+                  { tag: '#GrassrootsAction', count: '47 posts' },
+                  { tag: '#MulagoEmergency', count: '39 posts' },
                 ]
               : [
-                  { tag: '#RoadSafety', count: '128 dispatches' },
-                  { tag: '#FrontlineScouts', count: '94 dispatches' },
-                  { tag: '#PublicTransit', count: '71 dispatches' },
-                  { tag: '#WaterSupply', count: '56 dispatches' },
-                  { tag: '#StreetLighting', count: '43 dispatches' },
-                  { tag: '#ClinicAccountability', count: '35 dispatches' },
+                  { tag: '#RoadSafety', count: '128 posts' },
+                  { tag: '#FrontlineScouts', count: '94 posts' },
+                  { tag: '#PublicTransit', count: '71 posts' },
+                  { tag: '#WaterSupply', count: '56 posts' },
+                  { tag: '#StreetLighting', count: '43 posts' },
+                  { tag: '#ClinicAccountability', count: '35 posts' },
                 ]
             ).map((t) => (
               <button
@@ -1102,18 +1171,15 @@ export const FeedView: React.FC = () => {
       {/* 3. SOVEREIGN 3-WAY LIVE BARAZA STRIP (Directly Below Grassroots You Follow) */}
       {townHalls && townHalls.length > 0 && (
         <div className="bg-[#f8f9fa] dark:bg-[#0d101a] border-b border-slate-200/90 dark:border-[#1e2536] px-3 sm:px-4 py-2.5 transition-colors">
-          {/* Live Baraza Broadcast Row (Single clean mobile-first flex bar) */}
-          <div className="flex items-center justify-between gap-2">
+          {/* Live Baraza Broadcast Row (Mobile-First Stacked / Unclipped Header) */}
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             {/* Left: Live Beacon + Category Badge + Title & Listeners */}
             <div
               onClick={() => activeTopBaraza && setActiveTownHall(activeTopBaraza)}
-              className="flex items-center gap-2 min-w-0 flex-1 cursor-pointer group"
+              className="flex items-start sm:items-center gap-2 min-w-0 flex-1 cursor-pointer group"
             >
-              {/* Live Radar Pulse Indicator */}
-              <span className="relative flex h-2.5 w-2.5 shrink-0">
-                <span className={`animate-ping absolute inline-flex h-full w-full rounded-full opacity-75 ${activeMeta.pingBg}`} />
-                <span className={`relative inline-flex rounded-full h-2.5 w-2.5 ${activeMeta.dotBg}`} />
-              </span>
+              {/* Town Hall Indicator */}
+              <Radio size={14} className={`shrink-0 mt-0.5 sm:mt-0 ${activeMeta.accentText}`} />
 
               {/* Channel Badge (Trending / Following / Near Me) */}
               {activeTopBaraza && (
@@ -1123,20 +1189,20 @@ export const FeedView: React.FC = () => {
               )}
 
               {/* Room Title */}
-              <div className="min-w-0 flex-1 flex items-baseline gap-1.5 truncate">
-                <span className="font-semibold text-xs sm:text-sm text-slate-900 dark:text-slate-100 truncate group-hover:underline">
-                  {activeTopBaraza ? activeTopBaraza.title : `${upcomingBarazaRooms.length} Scheduled Assemblies`}
+              <div className="min-w-0 flex-1 flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5">
+                <span className="font-semibold text-xs sm:text-sm text-slate-900 dark:text-slate-100 leading-snug group-hover:underline">
+                  {activeTopBaraza ? activeTopBaraza.title : `${upcomingBarazaRooms.length} Scheduled Town Halls`}
                 </span>
                 {activeTopBaraza && (
-                  <span className="text-slate-500 dark:text-slate-400 font-mono text-[10.5px] shrink-0 hidden xs:inline">
-                    · {activeTopBaraza.listeners_count || 1} tuned in
+                  <span className="text-slate-500 dark:text-slate-400 font-mono text-[10.5px] shrink-0">
+                    · {activeTopBaraza.listeners_count || 1} listening
                   </span>
                 )}
               </div>
             </div>
 
-            {/* Right: Actions (Tune In, + Host, Expand toggle) */}
-            <div className="flex items-center gap-1.5 shrink-0">
+            {/* Right: Actions (Join, + Host Town Hall, Expand toggle) */}
+            <div className="flex flex-wrap items-center gap-1.5 shrink-0">
               {activeTopBaraza && (
                 <button
                   type="button"
@@ -1144,7 +1210,7 @@ export const FeedView: React.FC = () => {
                   className={`px-3 py-1 rounded-full text-xs font-bold transition flex items-center gap-1 cursor-pointer shadow-2xs ${activeMeta.btnBg}`}
                 >
                   <Radio size={12} />
-                  <span>Tune In</span>
+                  <span>Join Live</span>
                 </button>
               )}
 
@@ -1153,27 +1219,27 @@ export const FeedView: React.FC = () => {
                 onClick={() => setHostBarazaModalOpen(true)}
                 className="px-2.5 py-1 rounded-full bg-slate-200 dark:bg-[#161c2a] text-slate-800 dark:text-slate-200 hover:bg-slate-300 dark:hover:bg-[#20273a] text-xs font-semibold transition cursor-pointer border border-slate-300/80 dark:border-[#22293d]"
               >
-                + Convene Baraza
+                + Host Town Hall
               </button>
 
               <button
                 type="button"
                 onClick={() => setShowBarazaDeck(!showBarazaDeck)}
-                className="p-1.5 rounded-full text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 transition cursor-pointer"
-                title="Expand all community assemblies and channel filters"
+                className="p-1.5 rounded-full text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 transition cursor-pointer ml-auto sm:ml-0"
+                title="View all live community town halls"
               >
                 {showBarazaDeck ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
               </button>
             </div>
           </div>
 
-          {/* Expandable Assemblies Drawer with Channel Filters */}
+          {/* Expandable Town Halls Drawer with Channel Filters */}
           {showBarazaDeck && (
             <div className="mt-3 pt-3 border-t border-slate-200/90 dark:border-[#1e2536] space-y-2.5 animate-fade-in">
               <div className="flex items-center justify-between gap-2 flex-wrap">
                 <span className="text-xs font-bold text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
                   <Radio size={13} className="text-emerald-500" />
-                  <span>Assemblies by Channel:</span>
+                  <span>Live Town Halls:</span>
                 </span>
 
                 {/* Channel Filter Pills inside Drawer */}
@@ -1198,7 +1264,6 @@ export const FeedView: React.FC = () => {
                         : 'text-indigo-700 dark:text-indigo-400 hover:bg-indigo-100/50 dark:hover:bg-indigo-950/40'
                     }`}
                   >
-                    <span className="w-1.5 h-1.5 rounded-full bg-indigo-500 animate-pulse" />
                     <span>Following</span>
                   </button>
                   <button
@@ -1210,7 +1275,6 @@ export const FeedView: React.FC = () => {
                         : 'text-amber-700 dark:text-amber-400 hover:bg-amber-100/50 dark:hover:bg-amber-950/40'
                     }`}
                   >
-                    <span className="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse" />
                     <span>Trending</span>
                   </button>
                   <button
@@ -1222,7 +1286,6 @@ export const FeedView: React.FC = () => {
                         : 'text-emerald-700 dark:text-emerald-400 hover:bg-emerald-100/50 dark:hover:bg-emerald-950/40'
                     }`}
                   >
-                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
                     <span>Near Me</span>
                   </button>
                 </div>
@@ -1233,13 +1296,13 @@ export const FeedView: React.FC = () => {
                   <div className="col-span-full p-4 rounded-xl border border-dashed border-[#e3e6ea] dark:border-[#262b36] bg-[#f8f9fa]/70 dark:bg-[#0e1116]/70 text-center space-y-2">
                     <p className="text-xs font-semibold text-slate-800 dark:text-slate-200">
                       {barazaCategoryFilter === 'near_me'
-                        ? 'No active Village Baraza in your cell or parish right now.'
-                        : 'No active community assemblies in this channel.'}
+                        ? 'No active Town Hall in your neighborhood right now.'
+                        : 'No active Town Halls in this channel.'}
                     </p>
                     <p className="text-[11px] text-slate-500 dark:text-slate-400 max-w-md mx-auto">
                       {barazaCategoryFilter === 'near_me'
-                        ? `${isUgFeed ? 'LC1 Village Chairpersons, Parish Chiefs' : `${gov.grassrootsUnits.villageLabel}, ${gov.tier1Plural}`}, and neighborhood watchdogs can convene open deliberations here.`
-                        : 'Convened by public officials and verified citizens for open statutory deliberation.'}
+                        ? `${isUgFeed ? 'Local council leaders, parish chiefs' : `${gov.grassrootsUnits.villageLabel}, ${gov.tier1Plural}`}, and residents can host live community meetings here.`
+                        : 'Live audio discussions hosted by public offices and local citizens.'}
                     </p>
                     <button
                       type="button"
@@ -1247,7 +1310,7 @@ export const FeedView: React.FC = () => {
                       className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold cursor-pointer shadow-2xs transition-colors"
                     >
                       <Radio size={12} />
-                      <span>{barazaCategoryFilter === 'near_me' ? `Convene Baraza (${gov.grassrootsUnits.villageLabel} / ${gov.tier1UnitLabel})` : '+ Convene Baraza'}</span>
+                      <span>{barazaCategoryFilter === 'near_me' ? `Host Town Hall (${gov.grassrootsUnits.villageLabel} / ${gov.tier1UnitLabel})` : '+ Host Town Hall'}</span>
                     </button>
                   </div>
                 ) : (
@@ -1261,24 +1324,23 @@ export const FeedView: React.FC = () => {
                       >
                         <div className="flex items-center justify-between text-[10px] font-mono gap-1">
                           <span className={`px-2 py-0.5 rounded font-bold uppercase text-[9px] flex items-center gap-1 ${m.badgeBg}`}>
-                            <span className={`w-1.5 h-1.5 rounded-full ${m.dotBg}`} />
                             <span>{m.shortLabel}</span>
                           </span>
-                          <span className="text-slate-500 dark:text-slate-400 font-semibold">{th.listeners_count} tuned in</span>
+                          <span className="text-slate-500 dark:text-slate-400 font-semibold">{th.listeners_count} listening</span>
                         </div>
 
                         <div className="space-y-1">
-                          <div className="text-xs font-bold text-slate-900 dark:text-white line-clamp-2 leading-snug">
+                          <div className="text-xs font-bold text-slate-900 dark:text-white leading-snug">
                             {th.title}
                           </div>
-                          <div className="text-[10.5px] text-slate-500 dark:text-slate-400 truncate">
+                          <div className="text-[10.5px] text-slate-500 dark:text-slate-400 leading-snug">
                             {th.dept_name}
                           </div>
                         </div>
 
-                        <div className="pt-2 border-t border-slate-100 dark:border-[#1e2536] flex items-center justify-between text-[10px] font-mono">
-                          <span className="text-slate-400 truncate max-w-[140px]">{th.host_name}</span>
-                          <span className={`font-bold ${m.accentText}`}>Tune In →</span>
+                        <div className="pt-2 border-t border-slate-100 dark:border-[#1e2536] flex items-center justify-between gap-2 text-[10px] font-mono">
+                          <span className="text-slate-400 leading-snug">{th.host_name}</span>
+                          <span className={`font-bold shrink-0 ${m.accentText}`}>Join Live →</span>
                         </div>
                       </div>
                     );
@@ -1290,15 +1352,15 @@ export const FeedView: React.FC = () => {
         </div>
       )}
 
-      {/* 4. CIVIC PERFORMANCE & ACCOUNTABILITY DOCKET */}
+      {/* 4. CIVIC PERFORMANCE SUMMARY */}
       <div className="p-3 sm:px-4 sm:py-3.5 bg-[#f8f9fa] dark:bg-[#0e1116] border-b border-[#e3e6ea] dark:border-[#262b36]">
         <AccountabilityDocket
-          leftLabel={`${total} Civic Reports`}
-          leftSubLabel={`${activeCountryName} Statutory SLA`}
+          leftLabel={`${total} Total Posts`}
+          leftSubLabel={`${activeCountryName} Live Tracker`}
           centerVal={amberCount + redCount}
-          centerLabel="ACTIVE DISPATCHES"
+          centerLabel="ACTIVE POSTS"
           rightLabel={`${greenCount > 0 ? Math.round((greenCount / Math.max(1, total)) * 100) : 88}% Resolved`}
-          rightSubLabel={`${greenCount} Confirmed Fixes`}
+          rightSubLabel={`${greenCount} Fixed or Praised`}
           high={true}
         />
       </div>
@@ -1352,29 +1414,29 @@ export const FeedView: React.FC = () => {
           <div className="flex items-center justify-between mb-2">
             <span className="text-xs font-bold text-slate-800 dark:text-slate-200 flex items-center gap-1.5">
               <MapPin size={13} className="text-emerald-600 dark:text-emerald-400" />
-              <span>Geospatial Radar: {activeParish} & {activeWard}</span>
+              <span>Map View: {activeParish} &amp; {activeWard}</span>
             </span>
             <button
               type="button"
               onClick={() => setGisViewMode('LIST')}
               className="text-xs text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 font-semibold cursor-pointer"
             >
-              Switch to Feed Stream ✕
+              Back to List ✕
             </button>
           </div>
           <GeospatialSignalMap customPosts={display} projects={nearMeProjects} />
         </div>
       )}
 
-      {/* 7. CIVIC DEPARTMENT-STYLE STANDALONE POSTS FEED */}
+      {/* 7. CIVIC POSTS FEED */}
       <div id="feed-list" className="p-3 sm:p-5 space-y-4 bg-[#f8f9fa] dark:bg-[#0e1116] min-h-[60vh]">
-        {/* Frontpage Master Dossier Content Displayer — top-liked submission features as Main Story */}
+        {/* Frontpage Featured Story */}
         <MasterDossierDisplayer
           countryCode={activeJurisdiction}
           posts={allC}
           onFilterByHashtag={(tag) => {
             setActiveHashtagFilter(tag);
-            toast(`Filtering dispatches by ${tag}`, 'emerald');
+            toast(`Filtering posts by ${tag}`, 'emerald');
           }}
         />
 
@@ -1403,10 +1465,10 @@ export const FeedView: React.FC = () => {
                     <Shield size={24} />
                   </div>
                   <p className="text-sm font-bold text-slate-800 dark:text-slate-200">
-                    No civic dispatches found matching current filter.
+                    No posts match your current filters.
                   </p>
                   <p className="text-xs text-slate-500 max-w-sm mx-auto">
-                    All submissions are monitored under statutory 24h–48h SLA response guarantees.
+                    Posts are tracked against 24h–48h local response targets. Try clearing a filter to see more.
                   </p>
                 </div>
 
@@ -1501,7 +1563,7 @@ export const FeedView: React.FC = () => {
               <div className="flex items-center gap-2">
                 <MapPin size={18} className="text-emerald-600 dark:text-emerald-400" />
                 <h3 className="text-base font-bold text-slate-900 dark:text-white">
-                  Change Grassroots Location
+                  Choose Your Neighborhood
                 </h3>
               </div>
               <button
@@ -1514,15 +1576,15 @@ export const FeedView: React.FC = () => {
             </div>
 
             <p className="text-xs text-slate-500 leading-relaxed">
-              Pinpoint any {gov.tier1UnitLabel}, {gov.tier2UnitLabel}, or {gov.tier3UnitLabel} across {activeCountryName} to explore local civic dispatches and response times.
+              Pick any {gov.tier1UnitLabel}, {gov.tier2UnitLabel}, or {gov.tier3UnitLabel} in {activeCountryName} to see local issues, praise, and public fixes.
             </p>
 
             {/* Quick Presets */}
             <div className="space-y-1.5">
               <label className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
-                Popular Grassroots Hubs:
+                Popular Neighborhoods:
               </label>
-              <div className="grid grid-cols-2 gap-1.5 max-h-48 overflow-y-auto pr-1">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 max-h-48 overflow-y-auto pr-1">
                 {(activeJurisdiction === 'UG'
                   ? [
                       { p: 'Nakasero Parish', w: 'Central Ward', g: 'Lumumba Cell' },
@@ -1567,8 +1629,8 @@ export const FeedView: React.FC = () => {
                         : 'border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#0e1116] hover:border-slate-400'
                     }`}
                   >
-                    <div className="font-bold truncate text-slate-900 dark:text-white">{item.p}</div>
-                    <div className="text-[10px] text-slate-500 truncate">{item.w} · {item.g}</div>
+                    <div className="font-bold leading-snug text-slate-900 dark:text-white">{item.p}</div>
+                    <div className="text-[10px] text-slate-500 leading-snug">{item.w} · {item.g}</div>
                   </button>
                 ))}
               </div>
@@ -1669,11 +1731,11 @@ export const FeedView: React.FC = () => {
               type="button"
               onClick={() => {
                 setShowGrassrootsModal(false);
-                toast(`Grassroots location set to ${activeParish}`, 'emerald');
+                toast(`Neighborhood set to ${activeParish}`, 'emerald');
               }}
               className="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs transition cursor-pointer shadow-xs"
             >
-              Apply Grassroots Filter
+              Show Posts Here
             </button>
           </div>
         </div>

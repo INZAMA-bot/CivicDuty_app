@@ -1,4 +1,4 @@
-const CACHE_NAME = 'civicduty-v5-20261114-clean';
+const CACHE_NAME = 'civicduty-v6-20261122-mobile-first';
 const ASSETS_TO_CACHE = [
   '/',
   '/index.html',

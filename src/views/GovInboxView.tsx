@@ -684,7 +684,7 @@ export const GovInboxView: React.FC = () => {
                   </h1>
                   <span className="px-2 py-0.5 rounded-full text-[9.5px] font-mono font-bold uppercase bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border border-emerald-500/30 flex items-center gap-1">
                     <ShieldCheck size={11} />
-                    <span>{d.qualityAudit || 'Verified Provider Desk'}</span>
+                    <span>{d.qualityAudit || 'Verified Service Desk'}</span>
                   </span>
                   <span className="px-2 py-0.5 rounded-full text-[9.5px] font-mono font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
                     {(d as any).categoryLabel || (d as any).sector || 'Commercial & Institutional'}
@@ -721,7 +721,7 @@ export const GovInboxView: React.FC = () => {
                 className="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-mono font-bold flex items-center gap-1.5 shadow-xs cursor-pointer transition-colors"
               >
                 <Store size={13} />
-                <span>Cashier POS Desk</span>
+                <span>Cashier Counter</span>
               </button>
               <button
                 type="button"
@@ -730,7 +730,7 @@ export const GovInboxView: React.FC = () => {
                 title="Preview & print official countertop tent card"
               >
                 <QrCode size={13} className="text-amber-500" />
-                <span>Countertop QR Sign</span>
+                <span>Counter QR Sign</span>
               </button>
               <button
                 type="button"
@@ -746,7 +746,7 @@ export const GovInboxView: React.FC = () => {
                 className="px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-mono font-bold flex items-center gap-1.5 shadow-xs cursor-pointer transition-colors whitespace-nowrap shrink-0"
               >
                 <Award size={13} />
-                <span>Perks &amp; Desk Vaults</span>
+                <span>Perks &amp; Rewards</span>
               </button>
               <button
                 type="button"
@@ -772,7 +772,7 @@ export const GovInboxView: React.FC = () => {
               <div className="text-[9.5px] text-slate-400 font-mono">Awaiting resolution</div>
             </div>
             <div className="p-2.5 rounded-xl bg-[#f8f9fa] dark:bg-[#0e1116] border border-[#e3e6ea] dark:border-[#262b36]">
-              <div className="text-[10px] font-mono uppercase text-slate-500 font-semibold">Target SLA</div>
+              <div className="text-[10px] font-mono uppercase text-slate-500 font-semibold">Response Target</div>
               <div className="text-lg font-bold font-mono text-emerald-600 dark:text-emerald-400 mt-0.5">
                 {d.sla || 48} Hours
               </div>
@@ -794,13 +794,13 @@ export const GovInboxView: React.FC = () => {
         {/* PROVIDER DESK INTERACTIVE TABS */}
         <div className="flex items-center gap-1 overflow-x-auto pb-1 border-b border-[#e3e6ea] dark:border-[#262b36] scrollbar-thin">
           {[
-            { id: 'tickets' as const, label: isSchool ? `Parent & Student Inquiries (${queue.length})` : `Inquiries & Tickets (${queue.length})`, icon: MessageSquare },
-            { id: 'merchant_pos' as const, label: 'Merchant Studio & Cashier POS Desk', icon: Store, badge: 'Active' },
-            { id: 'bulletins' as const, label: isSchool ? `School Circulars & Gazette (${bulletins.length})` : `Public Bulletins (${bulletins.length})`, icon: Bell },
-            { id: 'projects' as const, label: isSchool ? `Campus Works & Upgrades (${sampleFacilityProjects.length})` : `Facility Projects (${sampleFacilityProjects.length})`, icon: Briefcase },
-            { id: 'team' as const, label: isSchool ? `Academic Staff Roster (${myTeam.length})` : `Staff Roster (${myTeam.length})`, icon: Users },
-            { id: 'perks' as const, label: 'Perks & Desk Vaults', icon: Award },
-            { id: 'profile' as const, label: 'Profile & Institution Settings', icon: Layers },
+            { id: 'tickets' as const, label: isSchool ? `Parent & Student Inquiries (${queue.length})` : `Customer Posts & Issues (${queue.length})`, icon: MessageSquare },
+            { id: 'merchant_pos' as const, label: 'Cashier Counter & Offers', icon: Store, badge: 'Active' },
+            { id: 'bulletins' as const, label: isSchool ? `School Circulars & Gazette (${bulletins.length})` : `Notices (${bulletins.length})`, icon: Bell },
+            { id: 'projects' as const, label: isSchool ? `Campus Works & Upgrades (${sampleFacilityProjects.length})` : `Facility Upgrades (${sampleFacilityProjects.length})`, icon: Briefcase },
+            { id: 'team' as const, label: isSchool ? `Academic Staff Roster (${myTeam.length})` : `Staff (${myTeam.length})`, icon: Users },
+            { id: 'perks' as const, label: 'Perks & Rewards', icon: Award },
+            { id: 'profile' as const, label: 'Office Settings', icon: Layers },
           ].map((tab) => {
             const Icon = tab.icon;
             const isTabActive = providerDeskTab === tab.id;
@@ -893,7 +893,7 @@ export const GovInboxView: React.FC = () => {
                       </span>
                     </div>
                     <p className="text-xs font-semibold text-slate-800 dark:text-slate-200 mt-0.5">
-                      📍 {myBranch?.parish || user.branch_parish || 'Local Parish'}, {myBranch?.subcounty || user.branch_subcounty || 'Sub-County'}, {myBranch?.district || user.branch_district || 'District'} · Local SLA: {myBranch?.slaHours || 12}h Target
+                      <MapPin size={12} className="inline mr-1 text-emerald-600 align-text-bottom" />{myBranch?.parish || user.branch_parish || 'Local Parish'}, {myBranch?.subcounty || user.branch_subcounty || 'Sub-County'}, {myBranch?.district || user.branch_district || 'District'} · Local SLA: {myBranch?.slaHours || 12}h Target
                     </p>
                   </div>
                 </div>
@@ -1023,9 +1023,9 @@ export const GovInboxView: React.FC = () => {
                               {isResolved ? 'Resolved' : isInvestigating ? 'In Progress' : 'Pending Review'}
                             </span>
                             {isSlaBreached && (
-                              <span className="px-2 py-0.5 rounded text-[9px] font-mono font-bold uppercase bg-rose-500/15 text-rose-700 dark:text-rose-400 border border-rose-500/30 flex items-center gap-1 animate-pulse">
+                              <span className="px-2 py-0.5 rounded text-[9px] font-mono font-bold uppercase bg-rose-500/15 text-rose-700 dark:text-rose-400 border border-rose-500/30 flex items-center gap-1">
                                 <AlertTriangle size={10} />
-                                <span>SLA Breach ({Math.round(elapsedHours)}h / {branchSla}h)</span>
+                                <span>Overdue ({Math.round(elapsedHours)}h / {branchSla}h)</span>
                               </span>
                             )}
                             {matchedBranch && (
@@ -1045,12 +1045,12 @@ export const GovInboxView: React.FC = () => {
                           </p>
                         </div>
 
-                        <div className="text-right shrink-0">
+                        <div className="sm:text-right min-w-0">
                           <span className="text-[10px] font-mono text-slate-400 block">Filed by</span>
-                          <span className="text-xs font-bold text-slate-800 dark:text-slate-200 block truncate max-w-[130px]">
+                          <span className="text-xs font-bold text-slate-800 dark:text-slate-200 block leading-snug break-words">
                             {t.author || 'Parent / Citizen'}
                           </span>
-                          <span className="text-[9.5px] font-mono text-slate-500 block truncate max-w-[130px]">
+                          <span className="text-[9.5px] font-mono text-slate-500 block leading-snug break-words">
                             {t.location || d.location || 'Local'}
                           </span>
                         </div>
@@ -1084,7 +1084,7 @@ export const GovInboxView: React.FC = () => {
                             className="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-mono font-bold flex items-center gap-1.5 cursor-pointer shadow-xs"
                           >
                             <Send size={12} />
-                            <span>Official Response &amp; Stamp</span>
+                            <span>Official Reply</span>
                           </button>
                         </div>
                       </div>
@@ -1106,7 +1106,7 @@ export const GovInboxView: React.FC = () => {
                       </div>
                       <div>
                         <div className="text-[10px] font-mono uppercase tracking-wider text-emerald-600 dark:text-emerald-400 font-bold">
-                          Official Institutional Response &amp; Stamp
+                          Official Reply
                         </div>
                         <h3 className="text-sm font-bold text-slate-900 dark:text-white">
                           {user.organization_name || d.name}
@@ -1241,7 +1241,7 @@ export const GovInboxView: React.FC = () => {
                                     : 'border-[#e3e6ea] dark:border-[#262b36] bg-white dark:bg-[#0e1116] text-slate-700 dark:text-slate-300'
                                 }`}
                               >
-                                <div className="font-bold text-[11px] truncate">{preset.title}</div>
+                                <div className="font-bold text-[11px] leading-snug break-words">{preset.title}</div>
                                 <div className="text-[9.5px] font-mono text-emerald-600 dark:text-emerald-400 font-bold mt-0.5">
                                   {gov.currency} {preset.val.toLocaleString()}
                                 </div>
@@ -1306,7 +1306,7 @@ export const GovInboxView: React.FC = () => {
                         </div>
                       </div>
                       <span className="px-2 py-0.5 rounded font-mono font-bold text-[9px] bg-emerald-600 text-white">
-                        DIGITAL STAMP READY
+                        Verified Reply
                       </span>
                     </div>
 
@@ -1396,7 +1396,7 @@ export const GovInboxView: React.FC = () => {
                         className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-mono font-bold flex items-center gap-1.5 shadow-xs cursor-pointer"
                       >
                         <CheckCircle2 size={13} />
-                        <span>Affix Stamp &amp; Transmit Response</span>
+                        <span>Send Official Reply</span>
                       </button>
                     </div>
                   </div>
@@ -1471,7 +1471,7 @@ export const GovInboxView: React.FC = () => {
                   <div className="flex items-center gap-2">
                     <Store size={18} className="text-emerald-600 dark:text-emerald-400" />
                     <h3 className="text-sm sm:text-base font-black text-slate-950 dark:text-white">
-                      {user.organization_name || d.name} · Cashier POS &amp; Voucher Terminal
+                      {user.organization_name || d.name} · Cashier Counter &amp; Voucher Terminal
                     </h3>
                   </div>
                   <p className="text-xs text-slate-600 dark:text-slate-300">
@@ -1627,7 +1627,7 @@ export const GovInboxView: React.FC = () => {
                   <div className="flex items-center gap-2">
                     <FileSpreadsheet size={18} className="text-emerald-600" />
                     <h3 className="text-sm sm:text-base font-bold text-slate-950 dark:text-white">
-                      Cashier Shift Reconciliation &amp; Daily Z-Report
+                      Shift Sales &amp; Z-Report
                     </h3>
                   </div>
                   <p className="text-xs text-slate-500 mt-0.5">
@@ -1661,7 +1661,7 @@ export const GovInboxView: React.FC = () => {
                   className="px-3.5 py-2 rounded-xl bg-slate-900 dark:bg-white hover:bg-slate-800 dark:hover:bg-slate-100 text-white dark:text-slate-950 text-xs font-mono font-bold flex items-center gap-1.5 shadow-xs cursor-pointer shrink-0 transition-colors"
                 >
                   <Printer size={13} />
-                  <span>Generate &amp; Print Shift Z-Report</span>
+                  <span>Print Shift Summary (Z-Report)</span>
                 </button>
               </div>
 
@@ -1707,9 +1707,9 @@ export const GovInboxView: React.FC = () => {
                       className="p-2.5 rounded-xl bg-[#f8f9fa] dark:bg-[#0e1116] border border-[#e3e6ea] dark:border-[#262b36] flex items-center justify-between text-xs font-mono"
                     >
                       <div className="min-w-0">
-                        <div className="flex items-center gap-2">
+                        <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
                           <strong className="text-slate-900 dark:text-white">{tx.code}</strong>
-                          <span className="text-slate-500 truncate text-[11px]">{tx.desc}</span>
+                          <span className="text-slate-500 text-[11px] leading-snug break-words">{tx.desc}</span>
                         </div>
                         <span className="text-[9.5px] text-slate-400">
                           {tx.time} · Operator: {tx.cashier}
@@ -1958,14 +1958,14 @@ export const GovInboxView: React.FC = () => {
                   className="p-3.5 rounded-xl bg-white dark:bg-[#161a22] border border-[#e3e6ea] dark:border-[#262b36] flex items-center justify-between gap-3"
                 >
                   <div className="min-w-0">
-                    <div className="flex items-center gap-2">
-                      <span className="text-xs font-bold text-slate-900 dark:text-white truncate">{member.name}</span>
-                      <span className="px-1.5 py-0.5 rounded text-[8.5px] font-mono font-bold uppercase bg-emerald-500/15 text-emerald-700 dark:text-emerald-400">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="text-xs font-bold text-slate-900 dark:text-white leading-snug break-words">{member.name}</span>
+                      <span className="px-1.5 py-0.5 rounded text-[8.5px] font-mono font-bold uppercase bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 shrink-0">
                         {member.badge}
                       </span>
                     </div>
-                    <div className="text-[11px] text-slate-500 truncate">{member.role}</div>
-                    <div className="text-[10px] font-mono text-slate-400 truncate mt-0.5">{member.email}</div>
+                    <div className="text-[11px] text-slate-500 leading-snug break-words">{member.role}</div>
+                    <div className="text-[10px] font-mono text-slate-400 break-all mt-0.5">{member.email}</div>
                   </div>
                   <button
                     type="button"
@@ -2002,9 +2002,9 @@ export const GovInboxView: React.FC = () => {
             <div className="p-4 sm:p-5 rounded-2xl bg-white dark:bg-[#161a22] border border-[#e3e6ea] dark:border-[#262b36] shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
                 <div className="flex items-center gap-2">
-                  <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+                  <span className="w-2 h-2 rounded-full bg-emerald-500" />
                   <h3 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white">
-                    Institutional Profile &amp; Desk Configuration Studio
+                    Office Profile &amp; Settings
                   </h3>
                 </div>
                 <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
@@ -2308,7 +2308,7 @@ export const GovInboxView: React.FC = () => {
                   <FileSpreadsheet size={18} className="text-emerald-600" />
                   <div>
                     <h3 className="text-sm font-bold text-slate-950 dark:text-white">
-                      Official Cashier Shift Z-Report &amp; Settlement Docket
+                      Shift Sales Summary (Z-Report)
                     </h3>
                     <span className="text-[10px] font-mono text-slate-400">
                       Report Ref: {zReportData.zReportNo} · {zReportData.dateStr}
@@ -2365,7 +2365,7 @@ export const GovInboxView: React.FC = () => {
                       <CheckCircle2 size={12} />
                       <span>Settlement Status: AUTOMATIC ESCROW RELEASED</span>
                     </div>
-                    <div className="text-slate-500 truncate">
+                    <div className="text-slate-500 leading-snug break-words">
                       Credited To: {zReportData.settlementDestination}
                     </div>
                   </div>
@@ -2376,8 +2376,8 @@ export const GovInboxView: React.FC = () => {
                   <span className="text-[10px] uppercase font-bold text-slate-500 block">Itemized Vouchers Ledger</span>
                   <div className="space-y-1 max-h-40 overflow-y-auto">
                     {(zReportData.transactions || []).map((t: any, i: number) => (
-                      <div key={i} className="flex justify-between text-[11px] py-1 border-b border-[#e3e6ea] dark:border-[#262b36]">
-                        <span className="text-slate-700 dark:text-slate-300 truncate max-w-[280px]">
+                      <div key={i} className="flex flex-wrap justify-between gap-2 text-[11px] py-1 border-b border-[#e3e6ea] dark:border-[#262b36]">
+                        <span className="text-slate-700 dark:text-slate-300 leading-snug break-words min-w-0 flex-1">
                           <strong>{t.code}</strong> · {t.desc}
                         </span>
                         <span className="text-emerald-600 font-bold shrink-0">
@@ -2430,7 +2430,7 @@ export const GovInboxView: React.FC = () => {
                   <QrCode size={18} className="text-emerald-600" />
                   <div>
                     <h3 className="text-sm font-bold text-slate-950 dark:text-white">
-                      Official Countertop QR Placard &amp; Table Standee Kit
+                      Printable Counter QR Sign
                     </h3>
                     <span className="text-[10px] font-mono text-slate-400">
                       Ready to Print (A4 / Counter Tent Stand)
@@ -2593,7 +2593,7 @@ export const GovInboxView: React.FC = () => {
                   </span>
                 ) : (
                   <span className="text-emerald-700 dark:text-emerald-400 font-semibold">
-                    Sovereign Government Desk · State-Funded Allocation
+                    Official Government Office · Funded by Public Allocation
                   </span>
                 )}
               </div>
@@ -2628,7 +2628,7 @@ export const GovInboxView: React.FC = () => {
                   className="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-mono font-bold flex items-center gap-1 cursor-pointer whitespace-nowrap shrink-0"
                 >
                   <Award size={11} />
-                  <span>{govDeskSection === 'perks_vaults' ? '← Back to Inbox' : 'Perks & Desk Vaults'}</span>
+                  <span>{govDeskSection === 'perks_vaults' ? '← Back to Inbox' : 'Perks & Rewards Vaults'}</span>
                 </button>
               </div>
             </div>
@@ -2650,7 +2650,7 @@ export const GovInboxView: React.FC = () => {
             }`}
           >
             <MessageSquare size={14} />
-            <span>Accountability Inbox ({queue.length})</span>
+            <span>Citizen Inbox ({queue.length})</span>
           </button>
           <button
             type="button"
@@ -2665,7 +2665,7 @@ export const GovInboxView: React.FC = () => {
             }`}
           >
             <Award size={14} />
-            <span>Perks &amp; Desk Vaults</span>
+            <span>Perks &amp; Rewards Vaults</span>
           </button>
         </div>
 
@@ -2680,7 +2680,7 @@ export const GovInboxView: React.FC = () => {
               </div>
               <div>
                 <h5 className="text-xs font-bold text-slate-900 dark:text-slate-100 font-mono uppercase tracking-wide flex items-center gap-1.5 flex-wrap">
-                  <span>Entity Civic Perks &amp; Monthly Top-3 Merit Vault Console</span>
+                  <span>Citizen Rewards &amp; Monthly Top-3 Vault</span>
                   <span className="text-[8.5px] bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20 px-1.5 py-0.5 rounded font-bold uppercase">
                     Monthly Top-3 Split (33.3% Each)
                   </span>
@@ -2699,7 +2699,7 @@ export const GovInboxView: React.FC = () => {
                 <div className="flex items-center justify-between">
                   <strong className="text-emerald-700 dark:text-emerald-400 flex items-center gap-1">
                     <Award size={11} strokeWidth={1.75} />
-                    <span>5-Vault Monthly Top-3</span>
+                    <span>Monthly Top-3 Merit Rewards</span>
                   </strong>
                   <span className="text-[8.5px] bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 px-1.5 py-0.5 rounded font-semibold">Locked Merit</span>
                 </div>
@@ -2775,16 +2775,16 @@ export const GovInboxView: React.FC = () => {
         {/* Live Digital Baraza — Official Audio Town Hall Studio */}
         <div className="mt-3 p-3 rounded-xl bg-white dark:bg-[#161a22] border border-[#e3e6ea] dark:border-[#262b36] flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
           <div className="min-w-0">
-            <div className="flex items-center gap-1.5">
+            <div className="flex flex-wrap items-center gap-1.5">
               <span className="px-1.5 py-0.5 rounded bg-rose-600 text-white text-[8.5px] font-mono font-bold uppercase flex items-center gap-1 shrink-0">
                 <Radio size={9} strokeWidth={2} />
                 <span>DIGITAL BARAZA</span>
               </span>
-              <span className="text-[10px] font-mono text-emerald-700 dark:text-emerald-400 font-semibold truncate">
+              <span className="text-[10px] font-mono text-emerald-700 dark:text-emerald-400 font-semibold leading-snug break-words">
                 {townHalls && townHalls.length > 0 ? `${townHalls[0].listeners_count} citizens tuned in` : 'Statutory Audio Town Hall'}
               </span>
             </div>
-            <div className="text-xs font-semibold text-slate-900 dark:text-slate-100 truncate mt-0.5">
+            <div className="text-xs font-semibold text-slate-900 dark:text-slate-100 leading-snug break-words mt-0.5">
               {townHalls && townHalls.length > 0 ? townHalls[0].title : 'Convene a Live Audio Hearing with Citizens'}
             </div>
           </div>
@@ -2816,19 +2816,19 @@ export const GovInboxView: React.FC = () => {
               <div className="flex items-center gap-1.5 flex-wrap">
                 <span className="px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20 text-[8.5px] font-mono font-bold uppercase">
                   {user.role === 'platform_admin' || user.hierarchy_level === 'tier5_perm_sec'
-                    ? 'NATIONAL NODE HEAD CLEARINGHOUSE'
-                    : 'DESK MODIFICATION PROTOCOL'}
+                    ? 'NATIONAL DESK APPROVAL QUEUE'
+                    : 'REQUEST AN APP OR WORKFLOW CHANGE'}
                 </span>
                 <span className="text-[10px] font-mono text-slate-500 dark:text-slate-400">
                   {user.role === 'platform_admin' || user.hierarchy_level === 'tier5_perm_sec'
-                    ? `Direct Bilateral Line to CivicDuty CD-Ops (${countryPerks.countryName})`
-                    : `Routed via ${countryPerks.countryName} National Node Head (${gov.superadminTitle} · ${gov.superadminMinistryShort}) → CivicDuty CD-Ops`}
+                    ? `Direct Line to CivicDuty Support (${countryPerks.countryName})`
+                    : `Sent to ${countryPerks.countryName} National Office (${gov.superadminTitle} · ${gov.superadminMinistryShort}) → CivicDuty`}
                 </span>
               </div>
               <div className="text-xs font-semibold text-slate-900 dark:text-white mt-0.5">
                 {user.role === 'platform_admin' || user.hierarchy_level === 'tier5_perm_sec'
-                  ? 'Review Accounting Officer Modification Requests & Submit Vetted Directives to CD-Ops'
-                  : 'Request Custom Desk Modifications, SLA Adjustments, or Form Fields'}
+                  ? 'Review Desk Change Requests & Approve Updates'
+                  : 'Request Custom Desk Changes, Response Targets, or Form Fields'}
               </div>
             </div>
 
@@ -2838,7 +2838,7 @@ export const GovInboxView: React.FC = () => {
               className="px-3 py-1.5 rounded-lg bg-[#f8f9fa] dark:bg-[#0e1116] border border-[#e3e6ea] dark:border-[#262b36] hover:border-emerald-500 text-slate-800 dark:text-slate-200 text-[10px] font-mono font-semibold flex items-center gap-1 shrink-0 cursor-pointer"
             >
               <Plus size={11} />
-              <span>{showModRequestForm ? 'Close Form' : '+ Request App Modification'}</span>
+              <span>{showModRequestForm ? 'Close Form' : '+ Request Desk Change'}</span>
             </button>
           </div>
 
@@ -2952,13 +2952,13 @@ export const GovInboxView: React.FC = () => {
                       className="p-2.5 rounded-lg bg-[#f8f9fa] dark:bg-[#0e1116] border border-[#e3e6ea] dark:border-[#262b36] flex flex-col sm:flex-row sm:items-center justify-between gap-2"
                     >
                       <div className="min-w-0">
-                        <div className="text-xs font-bold text-slate-900 dark:text-white truncate">
+                        <div className="text-xs font-bold text-slate-900 dark:text-white leading-snug break-words">
                           {req.subject}
                         </div>
-                        <div className="text-[10px] font-mono text-slate-500 dark:text-slate-400">
+                        <div className="text-[10px] font-mono text-slate-500 dark:text-slate-400 leading-snug break-words">
                           From: {req.senderOfficer} ({req.senderTitle} · {req.senderMinistry})
                         </div>
-                        <p className="text-[11px] text-slate-600 dark:text-slate-300 mt-0.5 line-clamp-2">
+                        <p className="text-[11px] text-slate-600 dark:text-slate-300 mt-0.5 leading-snug break-words">
                           {req.message}
                         </p>
                       </div>
@@ -3144,7 +3144,7 @@ export const GovInboxView: React.FC = () => {
                             By {directive.ministerName}
                           </span>
                         </div>
-                        <p className="text-xs font-semibold text-slate-900 dark:text-white truncate">
+                        <p className="text-xs font-semibold text-slate-900 dark:text-white leading-snug break-words">
                           {directive.subject}
                         </p>
                       </div>
@@ -3258,7 +3258,7 @@ export const GovInboxView: React.FC = () => {
                       )}
                       {(p.is_master_dossier || (p.compiled_count && p.compiled_count > 1)) && (
                         <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-indigo-100 dark:bg-indigo-950 text-indigo-800 dark:text-indigo-300 border border-indigo-300 dark:border-indigo-700 font-black">
-                          <Layers size={9} /> MASTER DOSSIER ({p.compiled_count || (p.compiled_reports ? p.compiled_reports.length + 1 : 2)} REPORTS)
+                          <Layers size={9} /> COMBINED REPORT ({p.compiled_count || (p.compiled_reports ? p.compiled_reports.length + 1 : 2)} REPORTS)
                         </span>
                       )}
                     </div>
@@ -3334,7 +3334,7 @@ export const GovInboxView: React.FC = () => {
                           title="Compile & merge duplicate citizen ticket into this Master Dossier"
                         >
                           <Layers size={12} />
-                          <span className="hidden sm:inline">Compile</span>
+                          <span className="hidden sm:inline">Combine</span>
                         </button>
                       )}
                       <button
@@ -3363,7 +3363,7 @@ export const GovInboxView: React.FC = () => {
                     <div className="flex items-center justify-between text-[10px] font-mono font-black text-indigo-900 dark:text-indigo-200">
                       <span className="flex items-center gap-1.5">
                         <Layers size={11} strokeWidth={1.75} />
-                        <span>Compile Duplicate Report Into Master Dossier #{p.id.slice(-6).toUpperCase()}</span>
+                        <span>Combine Duplicate Post Into Report #{p.id.slice(-6).toUpperCase()}</span>
                       </span>
                       <button onClick={() => setMergeTargetId(null)} className="text-slate-500 hover:text-slate-700">
                         <X size={13} />
@@ -3395,7 +3395,7 @@ export const GovInboxView: React.FC = () => {
                         }}
                         className="px-3.5 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-[10px] font-mono font-black shrink-0"
                       >
-                        Merge &amp; Compile
+                        Combine Reports
                       </button>
                     </div>
                   </div>
@@ -3681,7 +3681,7 @@ export const GovInboxView: React.FC = () => {
                 <Scale className="text-purple-600 dark:text-purple-400" size={20} />
                 <div>
                   <h3 className="text-sm font-black text-slate-900 dark:text-white font-mono">
-                    Statutory Milestone Compliance Report
+                    Directive Progress Report
                   </h3>
                   <p className="text-[10px] font-mono text-purple-700 dark:text-purple-300 font-bold">
                     Directive Ref: {complianceModalDirective.directiveRef} · Issued by {complianceModalDirective.ministerName}

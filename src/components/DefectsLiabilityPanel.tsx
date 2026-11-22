@@ -624,7 +624,7 @@ export const DefectsLiabilityPanel: React.FC<DefectsLiabilityPanelProps> = ({
                     }`}
                   >
                     <img src={p.url} alt={p.title} className="w-full h-12 object-cover rounded mb-1" />
-                    <span className="line-clamp-2">{p.title}</span>
+                    <span className="leading-snug block">{p.title}</span>
                   </button>
                 ))}
               </div>

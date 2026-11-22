@@ -157,7 +157,7 @@ export const QrCodeModal: React.FC<QrCodeModalProps> = ({
                     {post.status.toUpperCase()}
                   </span>
                 </div>
-                <h4 className="text-xs sm:text-sm font-black text-slate-900 dark:text-white line-clamp-1">
+                <h4 className="text-xs sm:text-sm font-black text-slate-900 dark:text-white leading-snug break-words">
                   {post.title}
                 </h4>
                 <div className="text-[10.5px] text-slate-500 flex items-center justify-between">
@@ -193,7 +193,7 @@ export const QrCodeModal: React.FC<QrCodeModalProps> = ({
               <div className="text-slate-400 text-[9.5px] uppercase font-bold">
                 {type === 'ticket' ? 'Statutory Verification URL' : 'Direct Desk Intake Deep-Link'}
               </div>
-              <div className="text-slate-800 dark:text-slate-200 truncate select-all">
+              <div className="text-slate-800 dark:text-slate-200 break-all select-all">
                 {targetUrl}
               </div>
               {type === 'ticket' && post?.crypto_seal_hash && (

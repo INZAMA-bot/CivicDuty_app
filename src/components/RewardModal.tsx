@@ -267,7 +267,7 @@ export const RewardModal: React.FC<RewardModalProps> = ({
               <label className="text-[10px] font-mono text-slate-600 dark:text-slate-400 font-bold uppercase tracking-wider block">
                 Select Source Vault
               </label>
-              <div className="grid grid-cols-3 gap-2">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                 <button
                   type="button"
                   onClick={() => setIssuerType('individual_vault')}
@@ -279,8 +279,8 @@ export const RewardModal: React.FC<RewardModalProps> = ({
                 >
                   <Award size={15} className={issuerType === 'individual_vault' ? 'text-emerald-600 dark:text-emerald-400 shrink-0' : 'text-slate-400 shrink-0'} />
                   <div className="min-w-0">
-                    <div className="text-[10.5px] truncate">Individual Vault</div>
-                    <div className="text-[8px] opacity-75 truncate">Peer Tipping</div>
+                    <div className="text-[10.5px] leading-snug">Individual Vault</div>
+                    <div className="text-[8.5px] opacity-75 leading-snug">Peer Tipping</div>
                   </div>
                 </button>
 
@@ -295,8 +295,8 @@ export const RewardModal: React.FC<RewardModalProps> = ({
                 >
                   <Building2 size={15} className={issuerType === 'entity' ? 'text-teal-600 dark:text-teal-400 shrink-0' : 'text-slate-400 shrink-0'} />
                   <div className="min-w-0">
-                    <div className="text-[10.5px] truncate">Provider / Gov</div>
-                    <div className="text-[8px] opacity-75 truncate">Shop or Desk</div>
+                    <div className="text-[10.5px] leading-snug">Provider / Gov</div>
+                    <div className="text-[8.5px] opacity-75 leading-snug">Shop or Desk</div>
                   </div>
                 </button>
 
@@ -311,8 +311,8 @@ export const RewardModal: React.FC<RewardModalProps> = ({
                 >
                   <HardHat size={15} className={issuerType === 'contractor' ? 'text-amber-600 dark:text-amber-400 shrink-0' : 'text-slate-400 shrink-0'} />
                   <div className="min-w-0">
-                    <div className="text-[10.5px] truncate">Contractor</div>
-                    <div className="text-[8px] opacity-75 truncate">Works Escrow</div>
+                    <div className="text-[10.5px] leading-snug">Contractor</div>
+                    <div className="text-[8.5px] opacity-75 leading-snug">Works Escrow</div>
                   </div>
                 </button>
               </div>
@@ -391,7 +391,7 @@ export const RewardModal: React.FC<RewardModalProps> = ({
                   <ExternalLink size={9} />
                 </button>
               </div>
-              <div className="grid grid-cols-2 gap-2">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                 {countryPerks.digitalPerks.map((p) => {
                   const stock = escrowInventory.filter((v) =>
                     v.brand.toLowerCase().includes(p.brand.toLowerCase().split(' ')[0]) ||

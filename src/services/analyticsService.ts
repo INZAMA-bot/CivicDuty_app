@@ -4,6 +4,7 @@ import {
   CountryAnalyticsMetrics,
   CountryCode,
   CountryLaunchStatus,
+  CountrySectorMode,
   TesterFeedbackCategory,
   TesterFeedbackItem,
 } from '../types';
@@ -496,12 +497,32 @@ export async function saveCloudCountryLaunchStatus(
   }
 }
 
+export async function saveCloudCountrySectorMode(
+  countryCode: CountryCode,
+  mode: CountrySectorMode
+): Promise<void> {
+  try {
+    await setDoc(
+      doc(db, 'visitor_analytics', 'country_sector_registry'),
+      {
+        docType: 'sector_mode_registry',
+        updatedAt: new Date().toISOString(),
+        [countryCode]: mode,
+      },
+      { merge: true }
+    );
+  } catch {
+    // Offline fallback stays intact in localStorage
+  }
+}
+
 export interface CloudAnalyticsBundle {
   cloudSummary: Partial<AnalyticsSummary>;
   countryMetrics: Record<string, CountryAnalyticsMetrics>;
   recentEvents: VisitorInteractionEvent[];
   feedbackItems: TesterFeedbackItem[];
   launchStatuses: Record<string, CountryLaunchStatus>;
+  sectorModes: Record<string, CountrySectorMode>;
 }
 
 function parseCloudSnapshotDocs(docs: Array<{ id: string; data: () => Record<string, any> }>): CloudAnalyticsBundle {
@@ -515,6 +536,7 @@ function parseCloudSnapshotDocs(docs: Array<{ id: string; data: () => Record<str
   loadLocalTesterFeedback().forEach((fb) => feedbackMap.set(fb.id, fb));
 
   const launchStatuses: Record<string, CountryLaunchStatus> = {};
+  const sectorModes: Record<string, CountrySectorMode> = {};
 
   docs.forEach((docSnap) => {
     const id = docSnap.id;
@@ -565,6 +587,16 @@ function parseCloudSnapshotDocs(docs: Array<{ id: string; data: () => Record<str
           launchStatuses[k] = v;
         }
       });
+    } else if (id === 'country_sector_registry') {
+      Object.entries(data).forEach(([k, v]) => {
+        if (
+          k !== 'docType' &&
+          k !== 'updatedAt' &&
+          (v === 'full_sovereign' || v === 'private_sector_only' || v === 'gov_lapsed')
+        ) {
+          sectorModes[k] = v;
+        }
+      });
     } else if (data.docType === 'tester_feedback' || id.startsWith('fb_')) {
       const fb = data as TesterFeedbackItem;
       if (fb.message) {
@@ -599,6 +631,7 @@ function parseCloudSnapshotDocs(docs: Array<{ id: string; data: () => Record<str
     recentEvents,
     feedbackItems,
     launchStatuses,
+    sectorModes,
   };
 }
 
@@ -614,6 +647,7 @@ export async function fetchCloudAnalyticsBundle(): Promise<CloudAnalyticsBundle>
       recentEvents: local.recentEvents || [],
       feedbackItems: loadLocalTesterFeedback(),
       launchStatuses: {},
+      sectorModes: {},
     };
   }
 }
@@ -634,6 +668,7 @@ export function subscribeCloudAnalyticsBundle(
           recentEvents: loadLocalAnalytics().recentEvents || [],
           feedbackItems: loadLocalTesterFeedback(),
           launchStatuses: {},
+          sectorModes: {},
         });
       }
     );

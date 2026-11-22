@@ -111,7 +111,7 @@ export const InstallPwaBanner: React.FC = () => {
               />
               <div className="min-w-0">
                 <div className="text-[11px] font-semibold text-slate-900 dark:text-slate-100 flex items-center gap-1.5 font-mono">
-                  <span className="truncate">Install CivicDuty App</span>
+                  <span className="leading-snug">Install CivicDuty App</span>
                   <span className="text-[9px] text-emerald-600 dark:text-emerald-400 font-medium hidden sm:inline">
                     · Offline Ready PWA
                   </span>

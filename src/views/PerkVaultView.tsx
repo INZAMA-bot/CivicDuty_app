@@ -426,19 +426,37 @@ export const PerkVaultView: React.FC = () => {
     }
   });
 
-  // Community Pools & Tipping State (Strictly Citizen/Community Pools: Parish, Frontline Scouts, Tip a Citizen)
-  const [communityPoolTab, setCommunityPoolTab] = useState<
-    'parish_vault' | 'scout_bounty_vault' | 'individual_vault'
-  >(() => {
+  // How Perks Work dismissible guide state
+  const [showHowItWorks, setShowHowItWorks] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem('cd_hide_perks_guide_v1') !== '1';
+    } catch {
+      return true;
+    }
+  });
+
+  // Community & Work Groups Sub-Tabs (Focus on Citizen Earning & Joining)
+  const [initialCommunityDeepLink] = useState<string | null>(() => {
     try {
       const requested = sessionStorage.getItem('cd_open_community_pool');
-      if (requested === 'scout_bounty_vault' || requested === 'parish_vault' || requested === 'individual_vault') {
+      if (requested) {
         sessionStorage.removeItem('cd_open_community_pool');
         return requested;
       }
     } catch {}
-    return 'parish_vault';
+    return null;
   });
+
+  const [communityPoolTab, setCommunityPoolTab] = useState<
+    'parish_vault' | 'scout_bounty_vault'
+  >(() =>
+    initialCommunityDeepLink === 'scout_bounty_vault'
+      ? 'scout_bounty_vault'
+      : 'parish_vault'
+  );
+  const [supportDrawerTab, setSupportDrawerTab] = useState<'none' | 'tip_neighbor' | 'sponsor_pool'>(() =>
+    initialCommunityDeepLink === 'individual_vault' ? 'tip_neighbor' : 'none'
+  );
   const [myActiveStageInfo, setMyActiveStageInfo] = useState(() =>
     getUserActiveStage(user?.id || 'usr-9028-UG', user?.name || 'Citizen Observer')
   );
@@ -474,8 +492,28 @@ export const PerkVaultView: React.FC = () => {
     } catch {}
     go('compose');
   };
+  const awardCycleOptions = useMemo(() => {
+    const now = new Date();
+    const list: Array<{ value: string; label: string; isPast: boolean; offset: number }> = [];
+    for (let i = 0; i < 3; i++) {
+      const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+      const val = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+      const monthName = d.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+      list.push({
+        value: val,
+        label: i === 0 ? `${monthName} (This Month)` : i === 1 ? `${monthName} (Last Month)` : monthName,
+        isPast: i > 0,
+        offset: i,
+      });
+    }
+    return list;
+  }, []);
+
   const [selectedParish, setSelectedParish] = useState<string>(() => userHomeParish);
-  const [selectedAwardMonth, setSelectedAwardMonth] = useState<'2026-10' | '2026-09' | '2026-08'>('2026-10');
+  const [selectedAwardMonth, setSelectedAwardMonth] = useState<string>(() => {
+    const now = new Date();
+    return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+  });
   const [selectedScoutCorridor, setSelectedScoutCorridor] = useState<string>(
     perkProfile.corridors[0]?.id || 'corridor_central'
   );
@@ -486,7 +524,7 @@ export const PerkVaultView: React.FC = () => {
   const [tipRecipientName, setTipRecipientName] = useState<string>(perkProfile.sampleRecipientName);
   const [tipRecipientPhone, setTipRecipientPhone] = useState<string>(perkProfile.samplePhone);
   const [tipCitationNote, setTipCitationNote] = useState<string>(
-    'Thank you for documenting and verifying this community issue.'
+    'Thank you for reporting and helping verify this community issue.'
   );
   const [isTipping, setIsTipping] = useState<boolean>(false);
   const [tipReceipt, setTipReceipt] = useState<{
@@ -497,8 +535,7 @@ export const PerkVaultView: React.FC = () => {
     currency: string;
   } | null>(null);
 
-  // Collapsible Patron Pool Support Drawer
-  const [showPatronDrawer, setShowPatronDrawer] = useState<boolean>(false);
+  // Patron Pool Checkout State (Inside Secondary Support Drawer)
   const [payPackage, setPayPackage] = useState<'mtn_5' | 'supermarket_1000ksh_5' | 'safeboda_10' | 'nwsc_5' | 'yaka_5'>('mtn_5');
   const [payMethod, setPayMethod] = useState<'momo' | 'airtel' | 'mpesa' | 'card'>('momo');
   const [payPhone, setPayPhone] = useState<string>(perkProfile.samplePhone);
@@ -962,44 +999,50 @@ export const PerkVaultView: React.FC = () => {
     };
 
     if (communityPoolTab === 'parish_vault') {
-      const parishPosts = countryFeedPosts.filter(
-        (p) =>
-          p.territory?.parish?.toLowerCase() === selectedParish.toLowerCase() ||
-          p.location?.toLowerCase().includes(selectedParish.toLowerCase().replace(/parish|ward/gi, '').trim())
-      );
+      const selectedCycleMeta = awardCycleOptions.find((c) => c.value === selectedAwardMonth);
+      const cycleOffset = selectedCycleMeta?.offset || 0;
+      const parishPosts =
+        cycleOffset > 0
+          ? []
+          : countryFeedPosts.filter(
+              (p) =>
+                p.territory?.parish?.toLowerCase() === selectedParish.toLowerCase() ||
+                p.location?.toLowerCase().includes(selectedParish.toLowerCase().replace(/parish|ward/gi, '').trim())
+            );
+      const scoreAdjust = cycleOffset * 25;
       return buildTop3(parishPosts, [
         {
           name: selectedCountry === 'KE' ? 'Wanjiku Mwangi' : 'Sarah Namukasa',
-          role: `Lead ${lowestMeta.unitName} Citizen · ${selectedParish}`,
-          baseScore: 340,
-          reports: 6,
-          resolved: 4,
-          upvotes: 48,
-          reason: `Top standing in ${selectedParish} (6 verified reports & 4 community fixes)`,
+          role: `${selectedParish} Resident`,
+          baseScore: Math.max(120, 340 - scoreAdjust),
+          reports: Math.max(2, 6 - cycleOffset),
+          resolved: Math.max(1, 4 - cycleOffset),
+          upvotes: Math.max(15, 48 - cycleOffset * 8),
+          reason: `${Math.max(2, 6 - cycleOffset)} verified reports and ${Math.max(1, 4 - cycleOffset)} confirmed fixes in ${selectedParish}`,
         },
         {
           name: selectedCountry === 'KE' ? 'Brian Otieno' : 'Ronald Kizza',
-          role: `Infrastructure Monitor · ${selectedParish}`,
-          baseScore: 285,
-          reports: 5,
-          resolved: 3,
-          upvotes: 36,
-          reason: `2nd highest standing in ${selectedParish} (drainage & water audits)`,
+          role: `${selectedParish} Resident`,
+          baseScore: Math.max(100, 285 - scoreAdjust),
+          reports: Math.max(2, 5 - cycleOffset),
+          resolved: Math.max(1, 3 - cycleOffset),
+          upvotes: Math.max(12, 36 - cycleOffset * 6),
+          reason: `Drainage & clean water follow-ups in ${selectedParish}`,
         },
         {
           name: selectedCountry === 'KE' ? 'Faith Chepkoech' : 'Grace Akello',
-          role: `Community Health Steward · ${selectedParish}`,
-          baseScore: 240,
-          reports: 4,
-          resolved: 3,
-          upvotes: 29,
-          reason: `3rd highest standing in ${selectedParish} (clinic & lighting verifications)`,
+          role: `${selectedParish} Resident`,
+          baseScore: Math.max(85, 240 - scoreAdjust),
+          reports: Math.max(1, 4 - cycleOffset),
+          resolved: Math.max(1, 3 - cycleOffset),
+          upvotes: Math.max(10, 29 - cycleOffset * 5),
+          reason: `Clinic & street lighting checks in ${selectedParish}`,
         },
       ]);
     }
 
     const corrObj = scoutCorridorOptions.find((c) => c.id === selectedScoutCorridor);
-    const cLabel = corrObj?.label || 'Transit Road Safety Corridor';
+    const cLabel = corrObj?.label || 'Local Corridor';
     const profConfig =
       REPORTER_PROFESSION_CATEGORIES.find((p) => p.id === selectedScoutProfession) ||
       REPORTER_PROFESSION_CATEGORIES[0];
@@ -1011,13 +1054,13 @@ export const PerkVaultView: React.FC = () => {
 
     return buildTop3(matchingProfPosts, [
       {
-        name: selectedCountry === 'KE' ? 'John Macharia (Scout Lead)' : 'Suleiman Wasswa (Road Scout)',
+        name: selectedCountry === 'KE' ? 'John Macharia' : 'Suleiman Wasswa',
         role: `${profConfig.shortTitle} · ${cLabel}`,
         baseScore: 410,
         reports: 9,
         resolved: 6,
         upvotes: 74,
-        reason: `Top verified ${profConfig.name} contributor along ${cLabel}`,
+        reason: `9 verified reports along ${cLabel}`,
       },
       {
         name: selectedCountry === 'KE' ? 'Mercy Njoroge' : 'Brenda Nakato',
@@ -1026,7 +1069,7 @@ export const PerkVaultView: React.FC = () => {
         reports: 7,
         resolved: 5,
         upvotes: 52,
-        reason: `2nd ranked active ${profConfig.name} reporter in ${cLabel}`,
+        reason: `7 verified reports along ${cLabel}`,
       },
       {
         name: selectedCountry === 'KE' ? 'David Kamau' : 'Robert Ssempijja',
@@ -1035,7 +1078,7 @@ export const PerkVaultView: React.FC = () => {
         reports: 5,
         resolved: 4,
         upvotes: 39,
-        reason: `3rd ranked community safety reporter along ${cLabel}`,
+        reason: `5 verified reports along ${cLabel}`,
       },
     ]);
   }, [
@@ -1043,11 +1086,12 @@ export const PerkVaultView: React.FC = () => {
     countryFeedPosts,
     selectedParish,
     selectedCountry,
-    lowestMeta.unitName,
     perkProfile.phonePrefix,
     scoutCorridorOptions,
     selectedScoutCorridor,
     selectedScoutProfession,
+    awardCycleOptions,
+    selectedAwardMonth,
   ]);
 
   // Tip a Citizen Directly (Individual Vault)
@@ -1262,30 +1306,41 @@ export const PerkVaultView: React.FC = () => {
     }
   };
 
-  // Pool Balances for Community Pools
+  // Pool Balances for Neighborhood Pools
   const parishPoolCount = vouchers.filter(
     (v) => v.country === selectedCountry && v.status === 'escrow_unassigned' && (!v.vaultType || v.vaultType === 'parish_vault')
   ).length;
-  const scoutPoolCount = vouchers.filter(
-    (v) => v.country === selectedCountry && v.status === 'escrow_unassigned' && v.vaultType === 'scout_bounty_vault'
-  ).length;
+  const parishPoolTotalValue = vouchers
+    .filter((v) => v.country === selectedCountry && v.status === 'escrow_unassigned' && (!v.vaultType || v.vaultType === 'parish_vault'))
+    .reduce((sum, v) => sum + (Number(v.faceValue) || 0), 0);
+
+  const toggleHowItWorks = (show: boolean) => {
+    setShowHowItWorks(show);
+    try {
+      if (show) {
+        localStorage.removeItem('cd_hide_perks_guide_v1');
+      } else {
+        localStorage.setItem('cd_hide_perks_guide_v1', '1');
+      }
+    } catch {}
+  };
 
   return (
     <div className="min-h-screen bg-[#f8f9fa] dark:bg-[#0e1116] text-slate-900 dark:text-slate-100 pb-24">
-      <div className="max-w-4xl mx-auto px-3 sm:px-5 pt-4 space-y-4">
+      <div className="max-w-6xl mx-auto px-3 sm:px-6 pt-4 space-y-4">
         {/* Role Notice for Gov / Private Desk Managers */}
         {(isGovDeskUser || isPrivateProviderOrContractor) && (
-          <div className="p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-500/30 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+          <div className="p-3.5 rounded-2xl bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-500/30 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
             <div className="flex items-center gap-2 text-xs text-emerald-900 dark:text-emerald-200">
               <Building2 size={16} className="text-emerald-600 dark:text-emerald-400 shrink-0" />
               <span>
-                <strong>Desk Manager Vaults Moved:</strong> Provider, Contractor, &amp; Ward/Parish Admin disbursement consoles live inside your Desk.
+                <strong>Looking for Institutional Vaults?</strong> Desk &amp; Contractor reward consoles live inside your Desk.
               </span>
             </div>
             <button
               type="button"
               onClick={() => openDeskPerksVaults('perks_vaults')}
-              className="px-3.5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer"
+              className="min-h-[40px] px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer"
             >
               <span>Open Desk Perks &amp; Vaults</span>
               <ArrowRight size={13} />
@@ -1294,25 +1349,34 @@ export const PerkVaultView: React.FC = () => {
         )}
 
         {/* Clean Header */}
-        <div className="p-4 sm:p-5 rounded-2xl bg-white dark:bg-[#161a22] border border-[#e3e6ea] dark:border-[#262b36] shadow-xs space-y-4">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="p-4 sm:p-5 rounded-2xl bg-white dark:bg-[#161a22] border border-[#e3e6ea] dark:border-[#262b36] space-y-4">
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
             <div>
               <h1 className="text-lg sm:text-xl font-bold tracking-tight text-slate-950 dark:text-white flex items-center gap-2">
                 <Gift size={20} className="text-emerald-600 dark:text-emerald-400 shrink-0" />
-                <span>Citizen Perks &amp; Rewards</span>
+                <span>Rewards &amp; Perks</span>
               </h1>
-              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                Use your earned Civic Points at participating local shops, claim utility passes, or cheer community champions.
+              <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mt-0.5">
+                Turn your verified reports into shop discounts, airtime, fuel, water, or neighborhood group prizes.
               </p>
             </div>
 
             <div className="flex items-center gap-2 shrink-0 flex-wrap">
-              <div className="px-3 py-1.5 rounded-xl bg-emerald-500/10 border border-emerald-500/25 flex items-center gap-1.5">
+              <button
+                type="button"
+                onClick={() => toggleHowItWorks(!showHowItWorks)}
+                className="min-h-[40px] px-3 py-1.5 rounded-xl bg-[#f8f9fa] dark:bg-[#0e1116] border border-[#e3e6ea] dark:border-[#262b36] hover:border-emerald-500/40 text-xs font-semibold text-slate-700 dark:text-slate-300 cursor-pointer whitespace-nowrap"
+              >
+                {showHowItWorks ? 'Hide Guide' : 'How It Works?'}
+              </button>
+
+              <div className="min-h-[40px] px-3 py-1.5 rounded-xl bg-emerald-500/10 border border-emerald-500/25 flex items-center gap-1.5">
                 <Award size={14} className="text-emerald-600 dark:text-emerald-400" />
                 <span className="text-xs font-bold font-mono tabular-nums text-emerald-700 dark:text-emerald-300">
                   {citizenXp.toLocaleString()} pts
                 </span>
               </div>
+
               <SearchableSelect
                 value={selectedCountry}
                 onChange={(val) => setSelectedCountry(val as CountryCode)}
@@ -1325,27 +1389,54 @@ export const PerkVaultView: React.FC = () => {
                   keywords: `${code} ${c.name}`,
                 }))}
                 className="w-40 sm:w-44"
-                triggerClassName="px-2.5 py-1.5 bg-[#f8f9fa] dark:bg-[#0e1116]"
+                triggerClassName="px-2.5 py-2 bg-[#f8f9fa] dark:bg-[#0e1116]"
               />
             </div>
           </div>
 
-          {/* 3 Clean Top Tabs */}
+          {/* 3-Step Dismissible "How Perks Work" Guide */}
+          {showHowItWorks && (
+            <div className="pt-3 border-t border-[#e3e6ea] dark:border-[#262b36] grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+              <div className="p-3 rounded-xl bg-[#f8f9fa] dark:bg-[#0e1116] border border-[#e3e6ea] dark:border-[#262b36] space-y-1">
+                <div className="font-bold text-slate-950 dark:text-white flex items-center justify-between gap-2">
+                  <span>1. Report &amp; Verify</span>
+                  <span className="font-mono text-emerald-700 dark:text-emerald-400 text-[11px]">+5 to +15 pts</span>
+                </div>
+                <p className="text-slate-600 dark:text-slate-400 leading-relaxed">
+                  File a verified report (+15), confirm a finished fix (+10), or earn thanks from desks (+5).
+                </p>
+              </div>
+              <div className="p-3 rounded-xl bg-[#f8f9fa] dark:bg-[#0e1116] border border-[#e3e6ea] dark:border-[#262b36] space-y-1">
+                <div className="font-bold text-slate-950 dark:text-white">2. Pick Any Reward</div>
+                <p className="text-slate-600 dark:text-slate-400 leading-relaxed">
+                  Trade points for food, fuel, data, or water in <strong>Spend Points</strong> — no cash required.
+                </p>
+              </div>
+              <div className="p-3 rounded-xl bg-[#f8f9fa] dark:bg-[#0e1116] border border-[#e3e6ea] dark:border-[#262b36] space-y-1">
+                <div className="font-bold text-slate-950 dark:text-white">3. Use at the Counter</div>
+                <p className="text-slate-600 dark:text-slate-400 leading-relaxed">
+                  Open <strong>My Vouchers</strong> and show the QR pass in a shop, or dial offline via USSD.
+                </p>
+              </div>
+            </div>
+          )}
+
+          {/* 3 Plain-English Top Tabs */}
           <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 border-t border-[#e3e6ea] dark:border-[#262b36] pt-3">
             {[
               {
                 id: 'citizen_wallet' as const,
-                label: `My Wallet (${citizenWalletVouchers.length})`,
+                label: `My Vouchers (${citizenWalletVouchers.length})`,
                 icon: Wallet,
               },
               {
                 id: 'redeem_xp' as const,
-                label: 'Redeem Points & Shops',
+                label: 'Spend Points',
                 icon: Store,
               },
               {
                 id: 'community_pools' as const,
-                label: 'Community Pools & Tipping',
+                label: 'Local Groups & Top 3',
                 icon: Users,
               },
             ].map((tab) => {
@@ -1356,9 +1447,9 @@ export const PerkVaultView: React.FC = () => {
                   key={tab.id}
                   type="button"
                   onClick={() => setPerkTab(tab.id)}
-                  className={`px-3.5 py-2.5 rounded-xl text-xs font-semibold flex items-center gap-2 whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
+                  className={`min-h-[44px] px-4 py-2 rounded-xl text-xs font-semibold flex items-center gap-2 whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
                     isActive
-                      ? 'bg-emerald-600 text-white shadow-xs'
+                      ? 'bg-emerald-600 text-white'
                       : 'bg-[#f8f9fa] dark:bg-[#0e1116] text-slate-700 dark:text-slate-300 border border-[#e3e6ea] dark:border-[#262b36] hover:border-emerald-500/40'
                   }`}
                 >
@@ -1371,25 +1462,25 @@ export const PerkVaultView: React.FC = () => {
         </div>
 
         {/* ================================================================ */}
-        {/* TAB 1: MY WALLET                                                 */}
+        {/* TAB 1: MY VOUCHERS                                               */}
         {/* ================================================================ */}
         {perkTab === 'citizen_wallet' && (
           <div className="space-y-4 animate-fade-in">
             <div className="grid grid-cols-3 gap-2.5 text-xs">
-              <div className="p-3 rounded-xl bg-white dark:bg-[#161a22] border border-[#e3e6ea] dark:border-[#262b36]">
-                <div className="text-[11px] text-slate-500">Ready to Use</div>
+              <div className="p-3.5 rounded-2xl bg-white dark:bg-[#161a22] border border-[#e3e6ea] dark:border-[#262b36]">
+                <div className="text-[11px] text-slate-500 dark:text-slate-400">Ready to Spend</div>
                 <div className="text-lg font-bold font-mono tabular-nums text-emerald-600 dark:text-emerald-400 mt-0.5">
                   {citizenWalletVouchers.filter((v) => v.status === 'dispatched').length}
                 </div>
               </div>
-              <div className="p-3 rounded-xl bg-white dark:bg-[#161a22] border border-[#e3e6ea] dark:border-[#262b36]">
-                <div className="text-[11px] text-slate-500">Courtesy Care</div>
+              <div className="p-3.5 rounded-2xl bg-white dark:bg-[#161a22] border border-[#e3e6ea] dark:border-[#262b36]">
+                <div className="text-[11px] text-slate-500 dark:text-slate-400">Thank-You Gifts</div>
                 <div className="text-lg font-bold font-mono tabular-nums text-amber-600 dark:text-amber-400 mt-0.5">
                   {courtesyWalletVouchers.length}
                 </div>
               </div>
-              <div className="p-3 rounded-xl bg-white dark:bg-[#161a22] border border-[#e3e6ea] dark:border-[#262b36]">
-                <div className="text-[11px] text-slate-500">Used / Claimed</div>
+              <div className="p-3.5 rounded-2xl bg-white dark:bg-[#161a22] border border-[#e3e6ea] dark:border-[#262b36]">
+                <div className="text-[11px] text-slate-500 dark:text-slate-400">Used at Shop</div>
                 <div className="text-lg font-bold font-mono tabular-nums text-slate-700 dark:text-slate-300 mt-0.5">
                   {citizenWalletVouchers.filter((v) => v.status === 'redeemed').length}
                 </div>
@@ -1398,94 +1489,100 @@ export const PerkVaultView: React.FC = () => {
 
             {loading ? (
               <div className="p-8 rounded-2xl bg-white dark:bg-[#161a22] border border-[#e3e6ea] dark:border-[#262b36] text-center text-xs text-slate-500">
-                Loading your passes...
+                Loading your vouchers...
               </div>
             ) : citizenWalletVouchers.length === 0 ? (
               <div className="p-8 rounded-2xl bg-white dark:bg-[#161a22] border border-[#e3e6ea] dark:border-[#262b36] text-center space-y-3">
                 <Ticket size={28} className="mx-auto text-slate-400" />
-                <div className="text-sm font-bold text-slate-900 dark:text-white">No active passes yet</div>
-                <p className="text-xs text-slate-500 max-w-md mx-auto">
-                  Earn Civic Points by reporting verified community issues or convert your {citizenXp} pts into shop discounts and utility bundles.
+                <div className="text-sm font-bold text-slate-900 dark:text-white">You have no vouchers yet</div>
+                <p className="text-xs text-slate-600 dark:text-slate-400 max-w-md mx-auto leading-relaxed">
+                  You currently have <strong>{citizenXp} Civic Points</strong>. Trade points for shop discounts, airtime, fuel, or clean water passes.
                 </p>
-                <button
-                  type="button"
-                  onClick={() => setPerkTab('redeem_xp')}
-                  className="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
-                >
-                  <Store size={14} />
-                  <span>Redeem Points at Shops</span>
-                </button>
+                <div className="flex items-center justify-center gap-2 flex-wrap pt-1">
+                  <button
+                    type="button"
+                    onClick={() => setPerkTab('redeem_xp')}
+                    className="min-h-[44px] px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+                  >
+                    <Store size={14} />
+                    <span>Browse Spend Points</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => go('compose')}
+                    className="min-h-[44px] px-4 py-2.5 rounded-xl bg-[#f8f9fa] dark:bg-[#0e1116] border border-[#e3e6ea] dark:border-[#262b36] text-xs font-semibold text-slate-700 dark:text-slate-200 cursor-pointer"
+                  >
+                    File Report (+15 pts)
+                  </button>
+                </div>
               </div>
             ) : (
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
                 {citizenWalletVouchers.map((v) => {
                   const isUsed = v.status === 'redeemed';
+                  const dialString = v.redemptionUssdString || perkProfile.ussdDial;
                   return (
                     <div
                       key={v.id}
-                      className={`p-4 rounded-2xl bg-white dark:bg-[#161a22] border shadow-xs flex flex-col justify-between gap-3 ${
-                        isUsed ? 'border-slate-200 dark:border-slate-800 opacity-75' : 'border-emerald-500/30'
+                      className={`p-4 rounded-2xl bg-white dark:bg-[#161a22] border flex flex-col justify-between gap-3 ${
+                        isUsed ? 'border-slate-200 dark:border-slate-800 opacity-75' : 'border-[#e3e6ea] dark:border-[#262b36]'
                       }`}
                     >
                       <div className="space-y-2">
                         <div className="flex items-start justify-between gap-2">
-                          <div>
-                            <span className="text-[11px] font-semibold text-emerald-700 dark:text-emerald-400">
-                              {v.brand}
-                            </span>
+                          <div className="min-w-0">
+                            <div className="flex items-center gap-1.5 text-[11px] text-slate-500 dark:text-slate-400">
+                              <span className="font-semibold text-emerald-700 dark:text-emerald-400 leading-snug">
+                                {v.brand}
+                              </span>
+                              <span aria-hidden="true">·</span>
+                              <span className={isUsed ? 'text-slate-500' : 'text-emerald-700 dark:text-emerald-400 font-medium'}>
+                                {isUsed ? 'Used at shop' : 'Ready to use'}
+                              </span>
+                            </div>
                             <h3 className="text-sm font-bold text-slate-950 dark:text-white leading-snug mt-0.5">
                               {v.title}
                             </h3>
                           </div>
-                          <div className="text-right shrink-0">
-                            <div className="text-sm font-bold font-mono tabular-nums text-slate-900 dark:text-white">
-                              {v.currency} {Number(v.faceValue).toLocaleString()}
-                            </div>
-                            <span
-                              className={`inline-block mt-0.5 text-[10px] font-semibold ${
-                                isUsed ? 'text-slate-500' : 'text-emerald-600 dark:text-emerald-400'
-                              }`}
-                            >
-                              {isUsed ? 'Used at counter' : 'Ready to use'}
-                            </span>
+                          <div className="text-sm font-bold font-mono tabular-nums text-slate-950 dark:text-white shrink-0">
+                            {v.currency} {Number(v.faceValue).toLocaleString()}
                           </div>
                         </div>
 
                         {v.dispatchedTo?.citationNote && (
-                          <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed line-clamp-2">
+                          <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
                             {v.dispatchedTo.citationNote}
                           </p>
                         )}
 
-                        <div className="px-2.5 py-1.5 rounded-lg bg-[#f8f9fa] dark:bg-[#0e1116] border border-[#e3e6ea] dark:border-[#262b36] flex items-center justify-between text-xs font-mono">
-                          <span className="text-slate-500">Code</span>
-                          <span className="font-bold text-slate-900 dark:text-white select-all">{v.voucherCode}</span>
+                        <div className="px-3 py-2 rounded-xl bg-[#f8f9fa] dark:bg-[#0e1116] border border-[#e3e6ea] dark:border-[#262b36] flex items-center justify-between text-xs font-mono">
+                          <span className="text-slate-500">Voucher Code</span>
+                          <span className="font-bold text-slate-950 dark:text-white select-all">{v.voucherCode}</span>
                         </div>
                       </div>
 
-                      <div className="flex items-center gap-1.5 pt-2 border-t border-[#e3e6ea] dark:border-[#262b36]">
+                      <div className="flex items-center gap-2 pt-2 border-t border-[#e3e6ea] dark:border-[#262b36] flex-wrap sm:flex-nowrap">
                         <button
                           type="button"
                           onClick={() => {
                             setPassModalVoucher(v);
                             setIsPassModalOpen(true);
                           }}
-                          className="flex-1 py-2 px-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer"
+                          className="min-h-[44px] flex-1 py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer"
                         >
-                          <QrCode size={13} />
-                          <span>Show QR Pass</span>
+                          <QrCode size={14} />
+                          <span>Show QR</span>
                         </button>
                         <button
                           type="button"
                           onClick={() => {
-                            const dial = v.redemptionUssdString || perkProfile.ussdDial;
-                            copyToClipboard(dial);
-                            toast(`Dial ${dial} on your phone (copied)`, 'emerald');
+                            copyToClipboard(dialString);
+                            toast(`No internet needed — dial ${dialString} and enter code ${v.voucherCode} (copied)`, 'emerald');
                           }}
-                          className="py-2 px-2.5 rounded-xl bg-[#f8f9fa] dark:bg-[#0e1116] border border-[#e3e6ea] dark:border-[#262b36] hover:border-emerald-500 text-xs font-semibold text-slate-700 dark:text-slate-200 flex items-center gap-1 whitespace-nowrap shrink-0 cursor-pointer"
+                          className="min-h-[44px] py-2 px-3 rounded-xl bg-[#f8f9fa] dark:bg-[#0e1116] border border-[#e3e6ea] dark:border-[#262b36] hover:border-emerald-500 text-xs font-semibold text-slate-700 dark:text-slate-200 flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer"
                         >
-                          <Phone size={12} />
-                          <span>USSD</span>
+                          <Phone size={13} />
+                          <span>Use Offline</span>
                         </button>
                         <button
                           type="button"
@@ -1494,9 +1591,9 @@ export const PerkVaultView: React.FC = () => {
                             toast(`Copied code ${v.voucherCode}`, 'emerald');
                           }}
                           aria-label="Copy code"
-                          className="py-2 px-2.5 rounded-xl bg-[#f8f9fa] dark:bg-[#0e1116] border border-[#e3e6ea] dark:border-[#262b36] hover:border-emerald-500 text-xs font-semibold text-slate-700 dark:text-slate-200 flex items-center gap-1 whitespace-nowrap shrink-0 cursor-pointer"
+                          className="min-h-[44px] py-2 px-3 rounded-xl bg-[#f8f9fa] dark:bg-[#0e1116] border border-[#e3e6ea] dark:border-[#262b36] hover:border-emerald-500 text-xs font-semibold text-slate-700 dark:text-slate-200 flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer"
                         >
-                          <Copy size={12} />
+                          <Copy size={13} />
                           <span>Copy</span>
                         </button>
                       </div>
@@ -1509,28 +1606,33 @@ export const PerkVaultView: React.FC = () => {
         )}
 
         {/* ================================================================ */}
-        {/* TAB 2: REDEEM POINTS & PARTICIPATING SHOPS                       */}
+        {/* TAB 2: SPEND POINTS                                              */}
         {/* ================================================================ */}
         {perkTab === 'redeem_xp' && (
           <div className="space-y-4 animate-fade-in">
-            {/* Balance, Search & Filter Bar */}
+            {/* Balance, Explanation, Search & Filter Bar */}
             <div className="p-4 rounded-2xl bg-white dark:bg-[#161a22] border border-[#e3e6ea] dark:border-[#262b36] space-y-3">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <div>
-                  <div className="text-xs font-semibold text-slate-500">Available Balance</div>
-                  <div className="flex items-center gap-2.5 mt-0.5">
+              <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
+                <div className="space-y-1">
+                  <div className="flex items-center gap-2 flex-wrap">
                     <span className="text-xl font-bold font-mono tabular-nums text-emerald-600 dark:text-emerald-400">
-                      {citizenXp.toLocaleString()} Civic Points
+                      {citizenXp.toLocaleString()} pts
                     </span>
-                    <span className="text-xs text-slate-500 flex items-center gap-1">
-                      <Clock size={12} />
-                      {cooldownInfo.onCooldown ? `${cooldownInfo.daysLeft}d cooldown` : 'Ready to redeem'}
+                    <span className="text-slate-400" aria-hidden="true">·</span>
+                    <span className="text-xs text-slate-600 dark:text-slate-300 flex items-center gap-1">
+                      <Clock size={12} className="shrink-0" />
+                      {cooldownInfo.onCooldown
+                        ? `Next claim unlocks in ${cooldownInfo.daysLeft} day${cooldownInfo.daysLeft === 1 ? '' : 's'} (1 reward per week limit)`
+                        : 'Ready to claim · Limit 1 free reward per week so everyone gets a fair share'}
                     </span>
                   </div>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">
+                    Trading points creates a QR code &amp; offline code saved in <strong>My Vouchers</strong> — no cash needed at the shop.
+                  </p>
                 </div>
 
                 {showDemos && (
-                  <div className="flex items-center gap-2">
+                  <div className="flex items-center gap-2 shrink-0">
                     <button
                       type="button"
                       onClick={() => {
@@ -1538,9 +1640,9 @@ export const PerkVaultView: React.FC = () => {
                         addPoints(uid, 150, '+150 pts · Sandbox boost');
                         toast('+150 Civic Points added (Demo)', 'emerald');
                       }}
-                      className="px-2.5 py-1.5 rounded-lg bg-[#f8f9fa] dark:bg-[#0e1116] border border-[#e3e6ea] dark:border-[#262b36] text-xs font-semibold text-slate-700 dark:text-slate-300 hover:border-emerald-500 cursor-pointer whitespace-nowrap"
+                      className="min-h-[38px] px-3 py-1.5 rounded-xl bg-[#f8f9fa] dark:bg-[#0e1116] border border-[#e3e6ea] dark:border-[#262b36] text-xs font-semibold text-slate-700 dark:text-slate-300 hover:border-emerald-500 cursor-pointer whitespace-nowrap"
                     >
-                      +150 pts Boost
+                      +150 pts Test Boost
                     </button>
                     {cooldownInfo.onCooldown && (
                       <button
@@ -1551,12 +1653,12 @@ export const PerkVaultView: React.FC = () => {
                           try {
                             localStorage.removeItem(`cd_last_xp_redeem_${uid}`);
                           } catch {}
-                          toast('7-day cooldown reset (Demo)', 'emerald');
+                          toast('Weekly limit reset (Demo)', 'emerald');
                         }}
-                        className="px-2.5 py-1.5 rounded-lg bg-[#f8f9fa] dark:bg-[#0e1116] border border-[#e3e6ea] dark:border-[#262b36] text-xs font-semibold text-slate-700 dark:text-slate-300 flex items-center gap-1 cursor-pointer whitespace-nowrap"
+                        className="min-h-[38px] px-3 py-1.5 rounded-xl bg-[#f8f9fa] dark:bg-[#0e1116] border border-[#e3e6ea] dark:border-[#262b36] text-xs font-semibold text-slate-700 dark:text-slate-300 flex items-center gap-1 cursor-pointer whitespace-nowrap"
                       >
                         <RotateCcw size={12} />
-                        <span>Reset Cooldown</span>
+                        <span>Reset Week Wait</span>
                       </button>
                     )}
                   </div>
@@ -1571,13 +1673,13 @@ export const PerkVaultView: React.FC = () => {
                     value={shopSearch}
                     onChange={(e) => setShopSearch(e.target.value)}
                     placeholder="Search shops, discounts, fuel, airtime..."
-                    className="w-full pl-9 pr-3 py-2 rounded-xl bg-[#f8f9fa] dark:bg-[#0e1116] border border-[#e3e6ea] dark:border-[#262b36] text-xs text-slate-900 dark:text-white focus:outline-none focus:border-emerald-500"
+                    className="w-full min-h-[44px] pl-9 pr-3 py-2 rounded-xl bg-[#f8f9fa] dark:bg-[#0e1116] border border-[#e3e6ea] dark:border-[#262b36] text-xs text-slate-900 dark:text-white focus:outline-none focus:border-emerald-500"
                   />
                 </div>
                 <button
                   type="button"
                   onClick={() => setParishOnlyFilter(!parishOnlyFilter)}
-                  className={`px-3.5 py-2 rounded-xl text-xs font-semibold border flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer ${
+                  className={`min-h-[44px] px-3.5 py-2 rounded-xl text-xs font-semibold border flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer ${
                     parishOnlyFilter
                       ? 'bg-emerald-600 text-white border-emerald-600'
                       : 'bg-[#f8f9fa] dark:bg-[#0e1116] text-slate-700 dark:text-slate-300 border-[#e3e6ea] dark:border-[#262b36]'
@@ -1588,7 +1690,7 @@ export const PerkVaultView: React.FC = () => {
                 </button>
               </div>
 
-              {/* 6 Unified Category Filter Pills */}
+              {/* Unified Category Filter Buttons */}
               <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
                 {UNIFIED_SHOP_CATEGORIES.map((cat) => {
                   const Icon = cat.icon;
@@ -1598,7 +1700,7 @@ export const PerkVaultView: React.FC = () => {
                       key={cat.id}
                       type="button"
                       onClick={() => setShopCategory(cat.id)}
-                      className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
+                      className={`min-h-[40px] px-3 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
                         active
                           ? 'bg-slate-900 dark:bg-white text-white dark:text-slate-950'
                           : 'bg-[#f8f9fa] dark:bg-[#0e1116] text-slate-600 dark:text-slate-300 border border-[#e3e6ea] dark:border-[#262b36] hover:border-emerald-500/40'
@@ -1612,76 +1714,102 @@ export const PerkVaultView: React.FC = () => {
               </div>
             </div>
 
-            {/* Section A: Participating Local Merchant Shops */}
+            {/* Section A: Participating Local Partner Shops */}
             <div className="space-y-2.5">
-              <div className="flex items-center justify-between px-1">
+              <div className="flex items-center justify-between px-1 gap-2 flex-wrap">
                 <h2 className="text-sm font-bold text-slate-950 dark:text-white flex items-center gap-1.5">
                   <Store size={15} className="text-emerald-600 dark:text-emerald-400" />
-                  <span>Participating Local Shops ({filteredMerchantOffers.length})</span>
+                  <span>Local Partner Shops ({filteredMerchantOffers.length})</span>
                 </h2>
-                <span className="text-[11px] text-slate-500">Show QR Pass at shop counter</span>
+                <span className="text-[11px] text-slate-500 dark:text-slate-400">Show the QR pass at the counter</span>
               </div>
 
               {filteredMerchantOffers.length === 0 ? (
                 <div className="p-6 rounded-2xl bg-white dark:bg-[#161a22] border border-[#e3e6ea] dark:border-[#262b36] text-center text-xs text-slate-500">
-                  No matching merchant offers in this filter. Try switching categories or turning off the local filter.
+                  No matching shop rewards right now. Try choosing "All Categories" or turning off the local filter.
                 </div>
               ) : (
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
                   {filteredMerchantOffers.map((prod) => {
                     const xpCost = getXpCostForMerchantProduct(prod);
                     const canAfford = citizenXp >= xpCost && !cooldownInfo.onCooldown;
+                    const progressPct = Math.min(100, Math.round((citizenXp / xpCost) * 100));
+                    const ptsNeeded = Math.max(0, xpCost - citizenXp);
                     const catLabel = MARKETPLACE_CATEGORIES.find((c) => c.id === prod.category)?.label || 'Local Partner';
                     return (
                       <div
                         key={prod.id}
                         className="p-4 rounded-2xl bg-white dark:bg-[#161a22] border border-[#e3e6ea] dark:border-[#262b36] flex flex-col justify-between gap-3"
                       >
-                        <div className="space-y-1.5">
+                        <div className="space-y-2">
                           <div className="flex items-start justify-between gap-2">
                             <div className="min-w-0">
-                              <div className="text-[11px] font-semibold text-emerald-700 dark:text-emerald-400 truncate">
+                              <div className="text-[11px] font-medium text-emerald-700 dark:text-emerald-400 leading-snug">
                                 {prod.merchantName} · {prod.parish}
                               </div>
                               <h3 className="text-sm font-bold text-slate-950 dark:text-white leading-snug mt-0.5">
                                 {prod.rewardHeadline}
                               </h3>
                             </div>
-                            <span className="px-2 py-0.5 rounded-lg bg-emerald-500/10 border border-emerald-500/25 text-xs font-bold font-mono tabular-nums text-emerald-700 dark:text-emerald-300 whitespace-nowrap shrink-0">
+                            <span className="text-xs font-bold font-mono tabular-nums text-emerald-700 dark:text-emerald-300 whitespace-nowrap shrink-0">
                               {xpCost} pts
                             </span>
                           </div>
-                          <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed line-clamp-2">
+                          <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
                             {prod.rewardDescription}
                           </p>
-                          <div className="text-[11px] text-slate-500 flex items-center gap-2">
+                          <div className="text-[11px] text-slate-500 dark:text-slate-400 flex items-center gap-2">
                             <span>{catLabel}</span>
-                            <span>·</span>
-                            <span>Value: {prod.currency} {Number(prod.voucherCost).toLocaleString()}</span>
+                            <span aria-hidden="true">·</span>
+                            <span>Worth {prod.currency} {Number(prod.voucherCost).toLocaleString()}</span>
                           </div>
+
+                          {!canAfford && !cooldownInfo.onCooldown && (
+                            <div className="pt-1 space-y-1">
+                              <div className="flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400">
+                                <span>Your progress</span>
+                                <span className="font-mono tabular-nums">{citizenXp} / {xpCost} pts</span>
+                              </div>
+                              <div className="w-full h-1.5 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
+                                <div className="h-full bg-emerald-600 transition-all" style={{ width: `${progressPct}%` }} />
+                              </div>
+                            </div>
+                          )}
                         </div>
 
-                        <button
-                          type="button"
-                          disabled={!canAfford || redeemingId === prod.id}
-                          onClick={() => handleRedeemMerchantOffer(prod)}
-                          className={`w-full py-2.5 px-3 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap ${
-                            canAfford
-                              ? 'bg-emerald-600 hover:bg-emerald-700 text-white'
-                              : 'bg-slate-100 dark:bg-slate-800 text-slate-400 cursor-not-allowed'
-                          }`}
-                        >
-                          <QrCode size={13} />
-                          <span>
-                            {redeemingId === prod.id
-                              ? 'Creating Pass...'
-                              : cooldownInfo.onCooldown
-                              ? `Cooldown (${cooldownInfo.daysLeft}d)`
-                              : citizenXp < xpCost
-                              ? `Need ${xpCost - citizenXp} more pts`
-                              : `Redeem for ${xpCost} pts`}
-                          </span>
-                        </button>
+                        <div className="space-y-1.5">
+                          <button
+                            type="button"
+                            disabled={!canAfford || redeemingId === prod.id}
+                            onClick={() => handleRedeemMerchantOffer(prod)}
+                            className={`w-full min-h-[44px] py-2 px-3 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap ${
+                              canAfford
+                                ? 'bg-emerald-600 hover:bg-emerald-700 text-white'
+                                : 'bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 cursor-not-allowed'
+                            }`}
+                          >
+                            <QrCode size={14} />
+                            <span>
+                              {redeemingId === prod.id
+                                ? 'Creating Voucher...'
+                                : cooldownInfo.onCooldown
+                                ? `Available in ${cooldownInfo.daysLeft} day${cooldownInfo.daysLeft === 1 ? '' : 's'}`
+                                : ptsNeeded > 0
+                                ? `Need ${ptsNeeded} more pts`
+                                : `Get Pass (${xpCost} pts)`}
+                            </span>
+                          </button>
+
+                          {ptsNeeded > 0 && !cooldownInfo.onCooldown && (
+                            <button
+                              type="button"
+                              onClick={() => go('compose')}
+                              className="w-full py-1 text-[11px] font-semibold text-emerald-700 dark:text-emerald-400 hover:underline text-center cursor-pointer"
+                            >
+                              Earn points by filing a verified report (+15 pts) →
+                            </button>
+                          )}
+                        </div>
                       </div>
                     );
                   })}
@@ -1689,68 +1817,94 @@ export const PerkVaultView: React.FC = () => {
               )}
             </div>
 
-            {/* Section B: Utility, Transit & Data Reimbursements */}
+            {/* Section B: Free Airtime, Fuel, Water & Power Passes */}
             <div className="space-y-2.5 pt-2">
-              <div className="flex items-center justify-between px-1">
+              <div className="flex items-center justify-between px-1 gap-2 flex-wrap">
                 <h2 className="text-sm font-bold text-slate-950 dark:text-white flex items-center gap-1.5">
                   <Zap size={15} className="text-amber-500" />
-                  <span>Utility, Fuel &amp; Data Reimbursements ({filteredClaimableUtilityVouchers.length})</span>
+                  <span>Free Airtime, Fuel, Water &amp; Power Passes ({filteredClaimableUtilityVouchers.length})</span>
                 </h2>
-                <span className="text-[11px] text-slate-500">Funded by Community Pools</span>
+                <span className="text-[11px] text-slate-500 dark:text-slate-400">Sponsored free passes</span>
               </div>
 
               {filteredClaimableUtilityVouchers.length === 0 ? (
                 <div className="p-5 rounded-2xl bg-white dark:bg-[#161a22] border border-[#e3e6ea] dark:border-[#262b36] text-center text-xs text-slate-500">
-                  No unclaimed utility vouchers in this category right now.
+                  No unclaimed utility passes in this category right now.
                 </div>
               ) : (
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
                   {filteredClaimableUtilityVouchers.slice(0, 8).map((v) => {
                     const xpCost = getXpCostForCategory(v.category);
                     const canAfford = citizenXp >= xpCost && !cooldownInfo.onCooldown;
+                    const progressPct = Math.min(100, Math.round((citizenXp / xpCost) * 100));
+                    const ptsNeeded = Math.max(0, xpCost - citizenXp);
                     return (
                       <div
                         key={v.id}
                         className="p-4 rounded-2xl bg-white dark:bg-[#161a22] border border-[#e3e6ea] dark:border-[#262b36] flex flex-col justify-between gap-3"
                       >
-                        <div className="space-y-1">
+                        <div className="space-y-1.5">
                           <div className="flex items-start justify-between gap-2">
                             <div>
-                              <div className="text-[11px] font-semibold text-amber-600 dark:text-amber-400">
+                              <div className="text-[11px] font-semibold text-amber-700 dark:text-amber-400">
                                 {v.brand}
                               </div>
                               <h3 className="text-sm font-bold text-slate-950 dark:text-white mt-0.5">{v.title}</h3>
                             </div>
-                            <span className="px-2 py-0.5 rounded-lg bg-emerald-500/10 border border-emerald-500/25 text-xs font-bold font-mono tabular-nums text-emerald-700 dark:text-emerald-300 whitespace-nowrap shrink-0">
+                            <span className="text-xs font-bold font-mono tabular-nums text-emerald-700 dark:text-emerald-300 whitespace-nowrap shrink-0">
                               {xpCost} pts
                             </span>
                           </div>
-                          <div className="text-xs text-slate-500">
-                            Value: <strong className="text-slate-800 dark:text-slate-200">{v.currency} {Number(v.faceValue).toLocaleString()}</strong> · Pool: {v.sponsoredBy}
+                          <div className="text-xs text-slate-600 dark:text-slate-400">
+                            Value: <strong className="text-slate-900 dark:text-slate-200">{v.currency} {Number(v.faceValue).toLocaleString()}</strong> · Sponsored by {v.sponsoredBy}
                           </div>
+
+                          {!canAfford && !cooldownInfo.onCooldown && (
+                            <div className="pt-1 space-y-1">
+                              <div className="flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400">
+                                <span>Your progress</span>
+                                <span className="font-mono tabular-nums">{citizenXp} / {xpCost} pts</span>
+                              </div>
+                              <div className="w-full h-1.5 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
+                                <div className="h-full bg-emerald-600 transition-all" style={{ width: `${progressPct}%` }} />
+                              </div>
+                            </div>
+                          )}
                         </div>
 
-                        <button
-                          type="button"
-                          disabled={!canAfford || redeemingId === v.id}
-                          onClick={() => handleCitizenSelfRedeem(v)}
-                          className={`w-full py-2.5 px-3 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap ${
-                            canAfford
-                              ? 'bg-emerald-600 hover:bg-emerald-700 text-white'
-                              : 'bg-slate-100 dark:bg-slate-800 text-slate-400 cursor-not-allowed'
-                          }`}
-                        >
-                          <Ticket size={13} />
-                          <span>
-                            {redeemingId === v.id
-                              ? 'Claiming...'
-                              : cooldownInfo.onCooldown
-                              ? `Cooldown (${cooldownInfo.daysLeft}d)`
-                              : citizenXp < xpCost
-                              ? `Need ${xpCost - citizenXp} more pts`
-                              : `Claim for ${xpCost} pts`}
-                          </span>
-                        </button>
+                        <div className="space-y-1.5">
+                          <button
+                            type="button"
+                            disabled={!canAfford || redeemingId === v.id}
+                            onClick={() => handleCitizenSelfRedeem(v)}
+                            className={`w-full min-h-[44px] py-2 px-3 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap ${
+                              canAfford
+                                ? 'bg-emerald-600 hover:bg-emerald-700 text-white'
+                                : 'bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 cursor-not-allowed'
+                            }`}
+                          >
+                            <Ticket size={14} />
+                            <span>
+                              {redeemingId === v.id
+                                ? 'Claiming...'
+                                : cooldownInfo.onCooldown
+                                ? `Available in ${cooldownInfo.daysLeft} day${cooldownInfo.daysLeft === 1 ? '' : 's'}`
+                                : ptsNeeded > 0
+                                ? `Need ${ptsNeeded} more pts`
+                                : `Claim Free Pass (${xpCost} pts)`}
+                            </span>
+                          </button>
+
+                          {ptsNeeded > 0 && !cooldownInfo.onCooldown && (
+                            <button
+                              type="button"
+                              onClick={() => go('compose')}
+                              className="w-full py-1 text-[11px] font-semibold text-emerald-700 dark:text-emerald-400 hover:underline text-center cursor-pointer"
+                            >
+                              Earn points by filing a verified report (+15 pts) →
+                            </button>
+                          )}
+                        </div>
                       </div>
                     );
                   })}
@@ -1761,30 +1915,24 @@ export const PerkVaultView: React.FC = () => {
         )}
 
         {/* ================================================================ */}
-        {/* TAB 3: COMMUNITY POOLS & PEER TIPPING                            */}
+        {/* TAB 3: LOCAL GROUPS & TOP 3 WINNERS                              */}
         {/* ================================================================ */}
         {perkTab === 'community_pools' && (
           <div className="space-y-4 animate-fade-in">
-            {/* Clean 3-Card Selector (Only Citizen & Community Pools) */}
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            {/* Clean 2-Option Selector Focused on Citizen Participation */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               {[
                 {
                   id: 'parish_vault' as const,
-                  title: lowestMeta.vaultTitle,
-                  sub: `${parishPoolCount} vouchers · Monthly Top-3`,
+                  title: `My ${lowestMeta.unitName} Top 3`,
+                  sub: `${parishPoolCount} funded passes · Split equally among top 3 each month`,
                   icon: MapPin,
                 },
                 {
                   id: 'scout_bounty_vault' as const,
-                  title: 'Frontline Scouts',
-                  sub: `${countryStageCount} public stages · Top-3 Rewards`,
+                  title: 'Work Groups & Stages',
+                  sub: `${countryStageCount} public stages (Boda, Market, Clinic) · Top 3 earn 50% / 30% / 20%`,
                   icon: Bike,
-                },
-                {
-                  id: 'individual_vault' as const,
-                  title: 'Tip a Citizen',
-                  sub: 'Instant peer appreciation',
-                  icon: Send,
                 },
               ].map((pool) => {
                 const Icon = pool.icon;
@@ -1794,16 +1942,16 @@ export const PerkVaultView: React.FC = () => {
                     key={pool.id}
                     type="button"
                     onClick={() => setCommunityPoolTab(pool.id)}
-                    className={`p-3.5 rounded-2xl text-left border transition-colors cursor-pointer flex items-start gap-2.5 ${
+                    className={`min-h-[56px] p-3.5 rounded-2xl text-left border transition-colors cursor-pointer flex items-start gap-2.5 ${
                       active
-                        ? 'bg-emerald-600 text-white border-emerald-600 shadow-xs'
+                        ? 'bg-emerald-600 text-white border-emerald-600'
                         : 'bg-white dark:bg-[#161a22] text-slate-900 dark:text-slate-100 border-[#e3e6ea] dark:border-[#262b36] hover:border-emerald-500/40'
                     }`}
                   >
-                    <Icon size={17} className={active ? 'text-white shrink-0 mt-0.5' : 'text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5'} />
+                    <Icon size={18} className={active ? 'text-white shrink-0 mt-0.5' : 'text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5'} />
                     <div className="min-w-0">
-                      <div className="text-xs font-bold truncate">{pool.title}</div>
-                      <div className={`text-[11px] mt-0.5 ${active ? 'text-emerald-100' : 'text-slate-500'}`}>
+                      <div className="text-xs sm:text-sm font-bold leading-snug">{pool.title}</div>
+                      <div className={`text-[11px] mt-0.5 leading-snug ${active ? 'text-emerald-50' : 'text-slate-500 dark:text-slate-400'}`}>
                         {pool.sub}
                       </div>
                     </div>
@@ -1812,35 +1960,39 @@ export const PerkVaultView: React.FC = () => {
               })}
             </div>
 
-            {/* POOL 1: PARISH / WARD CHAMPIONS */}
+            {/* SUB-VIEW 1: MY PARISH / WARD TOP 3 */}
             {communityPoolTab === 'parish_vault' && (
               <div className="p-4 sm:p-5 rounded-2xl bg-white dark:bg-[#161a22] border border-[#e3e6ea] dark:border-[#262b36] space-y-4">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[#e3e6ea] dark:border-[#262b36] pb-3">
-                  <div>
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#e3e6ea] dark:border-[#262b36] pb-3">
+                  <div className="space-y-0.5">
                     <h2 className="text-sm sm:text-base font-bold text-slate-950 dark:text-white">
-                      {lowestMeta.unitName} Top-3 Standings · {selectedParish}
+                      {lowestMeta.unitName} Top 3 · {selectedParish}
                     </h2>
-                    <p className="text-xs text-slate-500 mt-0.5">{lowestMeta.desc}</p>
+                    <p className="text-xs text-slate-600 dark:text-slate-400">
+                      Top 3 residents in {selectedParish} split the monthly {lowestMeta.unitName} prize pool equally (1/3 each) based on verified reports and confirmed fixes.
+                      {parishPoolTotalValue > 0 && (
+                        <> Pool value: <strong className="text-emerald-700 dark:text-emerald-400">{perkProfile.currency} {parishPoolTotalValue.toLocaleString()}</strong>.</>
+                      )}
+                    </p>
                   </div>
                   <SearchableSelect
                     value={selectedAwardMonth}
-                    onChange={(val) => setSelectedAwardMonth(val as any)}
-                    ariaLabel="Award Cycle"
-                    placeholder="Select cycle..."
-                    searchPlaceholder="Search cycle..."
-                    options={[
-                      { value: '2026-10', label: 'October 2026 Cycle' },
-                      { value: '2026-09', label: 'September 2026 Cycle' },
-                      { value: '2026-08', label: 'August 2026 Cycle' },
-                    ]}
-                    className="w-full sm:w-52 shrink-0"
+                    onChange={(val) => setSelectedAwardMonth(val)}
+                    ariaLabel="Award Month"
+                    placeholder="Select month..."
+                    searchPlaceholder="Search month..."
+                    options={awardCycleOptions.map((opt) => ({
+                      value: opt.value,
+                      label: opt.label,
+                    }))}
+                    className="w-full sm:w-56 shrink-0"
                     triggerClassName="bg-[#f8f9fa] dark:bg-[#0e1116]"
                   />
                 </div>
 
                 <div>
-                  <label className="text-[11px] font-semibold text-slate-500 block mb-1">
-                    Inspect {lowestMeta.unitName} Leaderboard
+                  <label className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 block mb-1">
+                    Check Another {lowestMeta.unitName}
                   </label>
                   <SearchableSelect
                     options={parishOptions.map((p) => ({ value: p, label: p }))}
@@ -1854,19 +2006,21 @@ export const PerkVaultView: React.FC = () => {
                   {communityTop3.map((c) => (
                     <div
                       key={c.rank}
-                      className="p-3.5 rounded-xl bg-[#f8f9fa] dark:bg-[#0e1116] border border-emerald-500/25 space-y-1.5"
+                      className="p-3.5 rounded-xl bg-[#f8f9fa] dark:bg-[#0e1116] border border-[#e3e6ea] dark:border-[#262b36] space-y-1.5"
                     >
-                      <div className="flex items-center justify-between">
-                        <span className="text-xs font-bold text-emerald-700 dark:text-emerald-400">
-                          Rank #{c.rank} · 1/3 Split
+                      <div className="flex items-center justify-between text-xs">
+                        <span className="font-bold text-emerald-700 dark:text-emerald-400">
+                          #{c.rank} · 1/3 Equal Share
                         </span>
-                        <span className="text-xs font-bold font-mono tabular-nums text-slate-700 dark:text-slate-300">
+                        <span className="font-bold font-mono tabular-nums text-slate-800 dark:text-slate-200">
                           {c.score} pts
                         </span>
                       </div>
                       <div className="text-sm font-bold text-slate-950 dark:text-white">{c.name}</div>
-                      <div className="text-[11px] text-slate-500">{c.roleOrProfession}</div>
-                      <p className="text-xs text-slate-600 dark:text-slate-400 leading-snug line-clamp-2 pt-1">
+                      <div className="text-[11px] text-slate-500 dark:text-slate-400">
+                        {c.reportsCount} reports · {c.resolvedOrVerifiedCount} fixes confirmed
+                      </div>
+                      <p className="text-xs text-slate-600 dark:text-slate-400 leading-snug pt-0.5">
                         {c.citationReason}
                       </p>
                     </div>
@@ -1875,34 +2029,34 @@ export const PerkVaultView: React.FC = () => {
               </div>
             )}
 
-            {/* POOL 2: FRONTLINE SCOUTS WORKSTATIONS & CERTIFIED STAGES */}
+            {/* SUB-VIEW 2: WORK GROUPS & STAGES */}
             {communityPoolTab === 'scout_bounty_vault' && (
               <div className="space-y-4">
-                {/* User Active Workstation Standing Bar */}
+                {/* User Active Group Standing Bar */}
                 <div className="p-4 rounded-2xl bg-white dark:bg-[#161a22] border border-[#e3e6ea] dark:border-[#262b36] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   {myActiveStageInfo ? (
                     <>
                       <div className="space-y-0.5 min-w-0">
                         <div className="text-xs font-semibold text-emerald-700 dark:text-emerald-400">
-                          Your Active Workstation · Rank #{myActiveStageInfo.member.rank} ({myActiveStageInfo.member.points} pts)
+                          Your Work Group · Ranked #{myActiveStageInfo.member.rank} ({myActiveStageInfo.member.points} pts)
                         </div>
-                        <div className="text-sm font-bold text-slate-950 dark:text-white truncate">
+                        <div className="text-sm font-bold text-slate-950 dark:text-white leading-snug">
                           {myActiveStageInfo.stage.name}
                         </div>
-                        <div className="text-xs text-slate-500">
-                          {myActiveStageInfo.stage.scoutCount}/{myActiveStageInfo.stage.thresholdRequired} active scouts ·{' '}
+                        <div className="text-xs text-slate-500 dark:text-slate-400">
+                          {myActiveStageInfo.stage.scoutCount} of {myActiveStageInfo.stage.thresholdRequired} active members ·{' '}
                           {myActiveStageInfo.member.rank <= 3
-                            ? `In Top 3 (${myActiveStageInfo.member.lionSharePct}% vault share)`
-                            : 'Keep reporting to climb into the Top 3 rewards'}
+                            ? `Currently in Top 3 (${myActiveStageInfo.member.lionSharePct}% reward share)`
+                            : 'File more verified reports to reach the Top 3'}
                         </div>
                       </div>
-                      <div className="flex items-center gap-2 shrink-0">
+                      <div className="flex items-center gap-2 shrink-0 flex-wrap">
                         <button
                           type="button"
                           onClick={() => handleOpenComposeForStage(myActiveStageInfo.stage)}
-                          className="min-h-[40px] px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold cursor-pointer transition-colors whitespace-nowrap"
+                          className="min-h-[44px] px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold cursor-pointer transition-colors whitespace-nowrap"
                         >
-                          File Workstation Report
+                          File Report for Group
                         </button>
                         <button
                           type="button"
@@ -1919,9 +2073,9 @@ export const PerkVaultView: React.FC = () => {
                               toast(res.message, 'amber');
                             }
                           }}
-                          className="min-h-[40px] px-3 py-2 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-700 dark:text-rose-300 border border-rose-500/25 text-xs font-semibold cursor-pointer transition-colors whitespace-nowrap"
+                          className="min-h-[44px] px-3.5 py-2 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-700 dark:text-rose-300 border border-rose-500/25 text-xs font-semibold cursor-pointer transition-colors whitespace-nowrap"
                         >
-                          Exit Group
+                          Leave Group
                         </button>
                       </div>
                     </>
@@ -1929,10 +2083,10 @@ export const PerkVaultView: React.FC = () => {
                     <>
                       <div className="space-y-0.5">
                         <div className="text-sm font-bold text-slate-950 dark:text-white">
-                          Join a Public Workstation When Reporting
+                          How to Join a Work Group
                         </div>
-                        <p className="text-xs text-slate-500">
-                          Pick any workstation below or type your own stage name in Speak. 15 active scouts certify a stage; Top 3 by score earn all rewards.
+                        <p className="text-xs text-slate-600 dark:text-slate-400">
+                          You don&apos;t fill a join form here — pick any group below or type your Boda stage, market, or clinic name when filing a report, and you are automatically added.
                         </p>
                       </div>
                       <button
@@ -1946,7 +2100,7 @@ export const PerkVaultView: React.FC = () => {
                   )}
                 </div>
 
-                {/* Live Frontline Stage Hubs Explorer */}
+                {/* Live Work Groups & Certified Stages Explorer */}
                 <FrontlineStageExplorer
                   country={selectedCountry}
                   selectedParish={selectedParish}
@@ -1956,152 +2110,186 @@ export const PerkVaultView: React.FC = () => {
               </div>
             )}
 
-            {/* POOL 3: TIP A CITIZEN DIRECTLY */}
-            {communityPoolTab === 'individual_vault' && (
-              <form
-                onSubmit={handleTipCitizen}
-                className="p-4 sm:p-5 rounded-2xl bg-white dark:bg-[#161a22] border border-[#e3e6ea] dark:border-[#262b36] space-y-3"
-              >
-                <div>
-                  <h2 className="text-sm sm:text-base font-bold text-slate-950 dark:text-white flex items-center gap-1.5">
-                    <HeartHandshake size={16} className="text-emerald-600 dark:text-emerald-400" />
-                    <span>Tip a Citizen Directly</span>
-                  </h2>
-                  <p className="text-xs text-slate-500 mt-0.5">
-                    Reward a fellow resident or reporter immediately with an instant digital voucher. No monthly wait.
-                  </p>
-                </div>
-
-                {countryFeedPosts.length > 0 && (
+            {/* SEPARATE SECONDARY SUPPORT SECTION (Optional Tipping & Sponsoring) */}
+            <div className="pt-2 border-t border-[#e3e6ea] dark:border-[#262b36] space-y-3">
+              <div className="p-4 rounded-2xl bg-white dark:bg-[#161a22] border border-[#e3e6ea] dark:border-[#262b36] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div className="flex items-start gap-2.5">
+                  <HeartHandshake size={18} className="text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
                   <div>
-                    <label className="text-[11px] font-semibold text-slate-500 block mb-1">
-                      Pick Recent Verified Post Author (Optional)
-                    </label>
-                    <SearchableSelect
-                      value={tipTargetPostId}
-                      onChange={(val) => {
-                        const post = countryFeedPosts.find((p) => p.id === val);
-                        setTipTargetPostId(val);
-                        if (post) {
-                          setTipRecipientName(post.anonymous ? 'Verified Citizen Author' : post.citizen_name);
-                        }
-                      }}
-                      ariaLabel="Verified Post Author"
-                      placeholder="Select verified post author..."
-                      searchPlaceholder="Search author or post..."
-                      options={countryFeedPosts.slice(0, 20).map((p) => ({
-                        value: p.id,
-                        label: `${p.anonymous ? 'Anonymous Resident' : p.citizen_name} — ${p.title.slice(0, 55)}`,
-                      }))}
-                      triggerClassName="bg-[#f8f9fa] dark:bg-[#0e1116]"
-                    />
-                  </div>
-                )}
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <div>
-                    <label className="text-[11px] font-semibold text-slate-500 block mb-1">Recipient Name</label>
-                    <input
-                      type="text"
-                      value={tipRecipientName}
-                      onChange={(e) => setTipRecipientName(e.target.value)}
-                      required
-                      className="w-full px-3 py-2 rounded-xl bg-[#f8f9fa] dark:bg-[#0e1116] border border-[#e3e6ea] dark:border-[#262b36] text-xs"
-                    />
-                  </div>
-                  <div>
-                    <label className="text-[11px] font-semibold text-slate-500 block mb-1">Phone Number (SMS)</label>
-                    <input
-                      type="text"
-                      value={tipRecipientPhone}
-                      onChange={(e) => setTipRecipientPhone(e.target.value)}
-                      className="w-full px-3 py-2 rounded-xl bg-[#f8f9fa] dark:bg-[#0e1116] border border-[#e3e6ea] dark:border-[#262b36] text-xs font-mono"
-                    />
+                    <h3 className="text-xs sm:text-sm font-bold text-slate-950 dark:text-white">
+                      Want to Support Others? (Optional)
+                    </h3>
+                    <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                      You never have to pay to use Perks. Well-wishers and sponsors can send a thank-you gift to a helpful neighbor or fund vouchers for a local {lowestMeta.unitName}.
+                    </p>
                   </div>
                 </div>
-
-                <div>
-                  <label className="text-[11px] font-semibold text-slate-500 block mb-1">Appreciation Note</label>
-                  <input
-                    type="text"
-                    value={tipCitationNote}
-                    onChange={(e) => setTipCitationNote(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl bg-[#f8f9fa] dark:bg-[#0e1116] border border-[#e3e6ea] dark:border-[#262b36] text-xs"
-                  />
+                <div className="flex items-center gap-2 shrink-0 flex-wrap">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setSupportDrawerTab(supportDrawerTab === 'tip_neighbor' ? 'none' : 'tip_neighbor')
+                    }
+                    className={`min-h-[40px] px-3.5 py-2 rounded-xl text-xs font-semibold border transition-colors cursor-pointer whitespace-nowrap ${
+                      supportDrawerTab === 'tip_neighbor'
+                        ? 'bg-emerald-600 text-white border-emerald-600'
+                        : 'bg-[#f8f9fa] dark:bg-[#0e1116] text-slate-700 dark:text-slate-200 border-[#e3e6ea] dark:border-[#262b36] hover:border-emerald-500'
+                    }`}
+                  >
+                    Tip a Neighbor
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setSupportDrawerTab(supportDrawerTab === 'sponsor_pool' ? 'none' : 'sponsor_pool')
+                    }
+                    className={`min-h-[40px] px-3.5 py-2 rounded-xl text-xs font-semibold border transition-colors cursor-pointer whitespace-nowrap ${
+                      supportDrawerTab === 'sponsor_pool'
+                        ? 'bg-emerald-600 text-white border-emerald-600'
+                        : 'bg-[#f8f9fa] dark:bg-[#0e1116] text-slate-700 dark:text-slate-200 border-[#e3e6ea] dark:border-[#262b36] hover:border-emerald-500'
+                    }`}
+                  >
+                    Sponsor {lowestMeta.unitName} Pool
+                  </button>
                 </div>
+              </div>
 
-                <button
-                  type="submit"
-                  disabled={isTipping}
-                  className="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer"
-                >
-                  <Send size={13} />
-                  <span>{isTipping ? 'Sending Voucher...' : 'Send Appreciation Voucher'}</span>
-                </button>
-
-                {tipReceipt && (
-                  <div className="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-xs flex items-center justify-between gap-2">
-                    <div className="flex items-center gap-2 text-emerald-800 dark:text-emerald-200">
-                      <CheckCircle2 size={15} className="shrink-0" />
-                      <span>
-                        Dispatched <strong>{tipReceipt.brand}</strong> ({tipReceipt.currency} {tipReceipt.faceValue.toLocaleString()}) to <strong>{tipReceipt.name}</strong>
-                      </span>
-                    </div>
-                    <span className="font-mono font-bold text-emerald-700 dark:text-emerald-300">{tipReceipt.code}</span>
-                  </div>
-                )}
-              </form>
-            )}
-
-            {/* Collapsible Patron Funding Drawer */}
-            <div className="rounded-2xl bg-white dark:bg-[#161a22] border border-[#e3e6ea] dark:border-[#262b36] overflow-hidden">
-              <button
-                type="button"
-                onClick={() => setShowPatronDrawer(!showPatronDrawer)}
-                className="w-full px-4 py-3.5 flex items-center justify-between text-left hover:bg-[#f8f9fa] dark:hover:bg-[#0e1116] transition-colors cursor-pointer"
-              >
-                <div className="flex items-center gap-2">
-                  <CreditCard size={16} className="text-emerald-600 dark:text-emerald-400" />
-                  <div>
-                    <div className="text-xs font-bold text-slate-950 dark:text-white">
-                      Support &amp; Fund a Community Pool
-                    </div>
-                    <div className="text-[11px] text-slate-500">
-                      Patrons &amp; well-wishers can add utility vouchers to local {lowestMeta.unitName} or Scout pools
-                    </div>
-                  </div>
-                </div>
-                {showPatronDrawer ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
-              </button>
-
-              {showPatronDrawer && (
+              {/* Optional Tip a Neighbor Form */}
+              {supportDrawerTab === 'tip_neighbor' && (
                 <form
-                  onSubmit={handlePatronPoolCheckout}
-                  className="p-4 border-t border-[#e3e6ea] dark:border-[#262b36] space-y-3 bg-[#f8f9fa] dark:bg-[#0e1116]"
+                  onSubmit={handleTipCitizen}
+                  className="p-4 sm:p-5 rounded-2xl bg-white dark:bg-[#161a22] border border-[#e3e6ea] dark:border-[#262b36] space-y-3"
                 >
+                  <div>
+                    <h3 className="text-sm font-bold text-slate-950 dark:text-white flex items-center gap-1.5">
+                      <HeartHandshake size={16} className="text-emerald-600 dark:text-emerald-400" />
+                      <span>Send an Instant Thank-You Voucher to a Neighbor</span>
+                    </h3>
+                    <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                      Reward a helpful reporter immediately with airtime or an appreciation pass.
+                    </p>
+                  </div>
+
+                  {countryFeedPosts.length > 0 && (
+                    <div>
+                      <label className="text-[11px] font-semibold text-slate-500 block mb-1">
+                        Pick Recent Report Author (Optional)
+                      </label>
+                      <SearchableSelect
+                        value={tipTargetPostId}
+                        onChange={(val) => {
+                          const post = countryFeedPosts.find((p) => p.id === val);
+                          setTipTargetPostId(val);
+                          if (post) {
+                            setTipRecipientName(post.anonymous ? 'Verified Citizen Author' : post.citizen_name);
+                          }
+                        }}
+                        ariaLabel="Verified Report Author"
+                        placeholder="Select report author..."
+                        searchPlaceholder="Search author or post..."
+                        options={countryFeedPosts.slice(0, 20).map((p) => ({
+                          value: p.id,
+                          label: `${p.anonymous ? 'Anonymous Resident' : p.citizen_name} — ${p.title.slice(0, 55)}`,
+                        }))}
+                        triggerClassName="bg-[#f8f9fa] dark:bg-[#0e1116]"
+                      />
+                    </div>
+                  )}
+
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
-                      <label className="text-[11px] font-semibold text-slate-500 block mb-1">Sponsor Display Name</label>
+                      <label className="text-[11px] font-semibold text-slate-500 block mb-1">Recipient Name</label>
+                      <input
+                        type="text"
+                        value={tipRecipientName}
+                        onChange={(e) => setTipRecipientName(e.target.value)}
+                        required
+                        className="w-full min-h-[40px] px-3 py-2 rounded-xl bg-[#f8f9fa] dark:bg-[#0e1116] border border-[#e3e6ea] dark:border-[#262b36] text-xs"
+                      />
+                    </div>
+                    <div>
+                      <label className="text-[11px] font-semibold text-slate-500 block mb-1">Phone Number (SMS)</label>
+                      <input
+                        type="text"
+                        value={tipRecipientPhone}
+                        onChange={(e) => setTipRecipientPhone(e.target.value)}
+                        className="w-full min-h-[40px] px-3 py-2 rounded-xl bg-[#f8f9fa] dark:bg-[#0e1116] border border-[#e3e6ea] dark:border-[#262b36] text-xs font-mono"
+                      />
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="text-[11px] font-semibold text-slate-500 block mb-1">Thank-You Note</label>
+                    <input
+                      type="text"
+                      value={tipCitationNote}
+                      onChange={(e) => setTipCitationNote(e.target.value)}
+                      className="w-full min-h-[40px] px-3 py-2 rounded-xl bg-[#f8f9fa] dark:bg-[#0e1116] border border-[#e3e6ea] dark:border-[#262b36] text-xs"
+                    />
+                  </div>
+
+                  <button
+                    type="submit"
+                    disabled={isTipping}
+                    className="min-h-[44px] w-full sm:w-auto px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer"
+                  >
+                    <Send size={13} />
+                    <span>{isTipping ? 'Sending Voucher...' : 'Send Thank-You Voucher'}</span>
+                  </button>
+
+                  {tipReceipt && (
+                    <div className="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-xs flex items-center justify-between gap-2">
+                      <div className="flex items-center gap-2 text-emerald-800 dark:text-emerald-200">
+                        <CheckCircle2 size={15} className="shrink-0" />
+                        <span>
+                          Sent <strong>{tipReceipt.brand}</strong> ({tipReceipt.currency} {tipReceipt.faceValue.toLocaleString()}) to <strong>{tipReceipt.name}</strong>
+                        </span>
+                      </div>
+                      <span className="font-mono font-bold text-emerald-700 dark:text-emerald-300">{tipReceipt.code}</span>
+                    </div>
+                  )}
+                </form>
+              )}
+
+              {/* Optional Sponsor a Local Pool Checkout */}
+              {supportDrawerTab === 'sponsor_pool' && (
+                <form
+                  onSubmit={handlePatronPoolCheckout}
+                  className="p-4 sm:p-5 rounded-2xl bg-white dark:bg-[#161a22] border border-[#e3e6ea] dark:border-[#262b36] space-y-3"
+                >
+                  <div>
+                    <h3 className="text-sm font-bold text-slate-950 dark:text-white flex items-center gap-1.5">
+                      <CreditCard size={16} className="text-emerald-600 dark:text-emerald-400" />
+                      <span>Sponsor Vouchers for {selectedParish}</span>
+                    </h3>
+                    <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                      Add utility or shopping vouchers to reward the Top 3 contributors in this {lowestMeta.unitName.toLowerCase()}.
+                    </p>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                      <label className="text-[11px] font-semibold text-slate-500 block mb-1">Your Name / Business</label>
                       <input
                         type="text"
                         value={paySponsorName}
                         onChange={(e) => setPaySponsorName(e.target.value)}
-                        className="w-full px-3 py-2 rounded-xl bg-white dark:bg-[#161a22] border border-[#e3e6ea] dark:border-[#262b36] text-xs"
+                        className="w-full min-h-[40px] px-3 py-2 rounded-xl bg-[#f8f9fa] dark:bg-[#0e1116] border border-[#e3e6ea] dark:border-[#262b36] text-xs"
                       />
                     </div>
                     <div>
-                      <label className="text-[11px] font-semibold text-slate-500 block mb-1">Voucher Bundle</label>
+                      <label className="text-[11px] font-semibold text-slate-500 block mb-1">Voucher Pack</label>
                       <SearchableSelect
                         value={payPackage}
                         onChange={(val) => setPayPackage(val as any)}
-                        ariaLabel="Voucher Bundle"
-                        placeholder="Select voucher bundle..."
-                        searchPlaceholder="Search bundles or brands..."
+                        ariaLabel="Voucher Pack"
+                        placeholder="Select voucher pack..."
+                        searchPlaceholder="Search packs or brands..."
                         options={patronPackOptions.map((opt) => ({
                           value: opt.id,
                           label: `${opt.label} (${opt.currency} ${opt.total.toLocaleString()})`,
                         }))}
-                        triggerClassName="bg-white dark:bg-[#161a22]"
+                        triggerClassName="bg-[#f8f9fa] dark:bg-[#0e1116]"
                       />
                     </div>
                   </div>
@@ -2117,10 +2305,10 @@ export const PerkVaultView: React.FC = () => {
                         key={pm.id}
                         type="button"
                         onClick={() => setPayMethod(pm.id)}
-                        className={`py-2 px-2.5 rounded-xl text-xs font-semibold border cursor-pointer ${
+                        className={`min-h-[40px] py-2 px-2.5 rounded-xl text-xs font-semibold border cursor-pointer ${
                           payMethod === pm.id
                             ? 'bg-emerald-600 text-white border-emerald-600'
-                            : 'bg-white dark:bg-[#161a22] border-[#e3e6ea] dark:border-[#262b36] text-slate-700 dark:text-slate-300'
+                            : 'bg-[#f8f9fa] dark:bg-[#0e1116] border-[#e3e6ea] dark:border-[#262b36] text-slate-700 dark:text-slate-300'
                         }`}
                       >
                         {pm.label}
@@ -2135,7 +2323,7 @@ export const PerkVaultView: React.FC = () => {
                         type="text"
                         value={payPhone}
                         onChange={(e) => setPayPhone(e.target.value)}
-                        className="w-full px-3 py-2 rounded-xl bg-white dark:bg-[#161a22] border border-[#e3e6ea] dark:border-[#262b36] text-xs font-mono"
+                        className="w-full min-h-[40px] px-3 py-2 rounded-xl bg-[#f8f9fa] dark:bg-[#0e1116] border border-[#e3e6ea] dark:border-[#262b36] text-xs font-mono"
                       />
                     </div>
                   )}
@@ -2143,41 +2331,41 @@ export const PerkVaultView: React.FC = () => {
                   <button
                     type="submit"
                     disabled={isPaying}
-                    className="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold cursor-pointer"
+                    className="min-h-[44px] w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold cursor-pointer"
                   >
-                    {isPaying ? 'Processing Checkout...' : 'Fund Community Pool'}
+                    {isPaying ? 'Processing Checkout...' : 'Confirm Sponsorship'}
                   </button>
 
                   {paymentReceipt && (
                     <div className="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-xs text-emerald-800 dark:text-emerald-200">
-                      Funded <strong>{paymentReceipt.count} vouchers</strong> ({paymentReceipt.currency} {paymentReceipt.amount.toLocaleString()}) into <strong>{paymentReceipt.poolLabel}</strong> · Ref: {paymentReceipt.ref}
+                      Added <strong>{paymentReceipt.count} vouchers</strong> ({paymentReceipt.currency} {paymentReceipt.amount.toLocaleString()}) to <strong>{paymentReceipt.poolLabel}</strong> · Ref: {paymentReceipt.ref}
                     </div>
                   )}
                 </form>
               )}
-            </div>
 
-            {/* Community Sponsors Recognition List */}
-            {communitySponsors.length > 0 && (
-              <div className="p-4 rounded-2xl bg-white dark:bg-[#161a22] border border-[#e3e6ea] dark:border-[#262b36] space-y-2.5">
-                <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500">
-                  Community Sponsors ({perkProfile.countryName})
-                </h3>
-                <div className="divide-y divide-[#e3e6ea] dark:divide-[#262b36]">
-                  {communitySponsors.map((sp, i) => (
-                    <div key={sp.name} className="py-2 flex items-center justify-between text-xs">
-                      <div className="flex items-center gap-2 min-w-0">
-                        <span className="font-mono text-slate-400 w-5">#{i + 1}</span>
-                        <span className="font-semibold text-slate-900 dark:text-white truncate">{sp.name}</span>
+              {/* Community Sponsors Recognition List */}
+              {communitySponsors.length > 0 && (
+                <div className="p-4 rounded-2xl bg-white dark:bg-[#161a22] border border-[#e3e6ea] dark:border-[#262b36] space-y-2.5">
+                  <h3 className="text-xs font-bold text-slate-600 dark:text-slate-400">
+                    Supporters Who Funded Free Passes ({perkProfile.countryName})
+                  </h3>
+                  <div className="divide-y divide-[#e3e6ea] dark:divide-[#262b36]">
+                    {communitySponsors.map((sp, i) => (
+                      <div key={sp.name} className="py-2 flex items-center justify-between gap-2 text-xs">
+                        <div className="flex items-center gap-2 min-w-0">
+                          <span className="font-mono text-slate-400 w-5 shrink-0">#{i + 1}</span>
+                          <span className="font-semibold text-slate-900 dark:text-white leading-snug">{sp.name}</span>
+                        </div>
+                        <span className="font-mono font-bold tabular-nums text-emerald-600 dark:text-emerald-400 shrink-0">
+                          {sp.currency} {sp.total.toLocaleString()} ({sp.count})
+                        </span>
                       </div>
-                      <span className="font-mono font-bold tabular-nums text-emerald-600 dark:text-emerald-400 shrink-0">
-                        {sp.currency} {sp.total.toLocaleString()} ({sp.count})
-                      </span>
-                    </div>
-                  ))}
+                    ))}
+                  </div>
                 </div>
-              </div>
-            )}
+              )}
+            </div>
           </div>
         )}
       </div>

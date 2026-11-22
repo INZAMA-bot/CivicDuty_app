@@ -217,7 +217,7 @@ export const SearchableSelect: React.FC<SearchableSelectProps> = ({
         <div className="p-2.5 border-b border-[#e3e6ea] dark:border-[#262b36] bg-[#f8f9fa] dark:bg-[#0e1116] space-y-1.5">
           {coords.isMobile && (
             <div className="flex items-center justify-between px-0.5 pb-1">
-              <span className="text-[11px] font-bold text-slate-700 dark:text-slate-200 truncate">
+              <span className="text-[11px] font-bold text-slate-700 dark:text-slate-200 leading-snug">
                 {ariaLabel || placeholder}
               </span>
               <button
@@ -284,7 +284,7 @@ export const SearchableSelect: React.FC<SearchableSelectProps> = ({
                   : 'text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800/60'
               }`}
             >
-              <span className="truncate">{emptyOptionLabel}</span>
+              <span className="leading-snug">{emptyOptionLabel}</span>
               {value === '' && <Check size={14} className="shrink-0 text-emerald-500" />}
             </button>
           )}
@@ -299,7 +299,7 @@ export const SearchableSelect: React.FC<SearchableSelectProps> = ({
                   className="w-full py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer"
                 >
                   <Plus size={13} />
-                  <span className="truncate">
+                  <span className="leading-snug">
                     {customLabelPrefix} &ldquo;{trimmedQuery}&rdquo;
                   </span>
                 </button>
@@ -330,9 +330,9 @@ export const SearchableSelect: React.FC<SearchableSelectProps> = ({
                     }`}
                   >
                     <div className="min-w-0">
-                      <div className="truncate">{opt.label}</div>
+                      <div className="leading-snug">{opt.label}</div>
                       {opt.sublabel && (
-                        <div className="text-[10.5px] text-slate-500 dark:text-slate-400 truncate mt-0.5">
+                        <div className="text-[10.5px] text-slate-500 dark:text-slate-400 leading-snug mt-0.5">
                           {opt.sublabel}
                         </div>
                       )}
@@ -350,7 +350,7 @@ export const SearchableSelect: React.FC<SearchableSelectProps> = ({
                   className="w-full px-3.5 py-2.5 text-left text-xs bg-emerald-500/5 hover:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 font-semibold flex items-center gap-1.5 cursor-pointer"
                 >
                   <Plus size={13} className="shrink-0" />
-                  <span className="truncate">
+                  <span className="leading-snug">
                     {customLabelPrefix} &ldquo;{trimmedQuery}&rdquo;
                   </span>
                 </button>
@@ -382,7 +382,7 @@ export const SearchableSelect: React.FC<SearchableSelectProps> = ({
         } ${isOpen ? 'border-emerald-500 ring-1 ring-emerald-500/20' : ''} ${triggerClassName}`}
       >
         <span
-          className={`truncate ${
+          className={`leading-snug text-left ${
             value || emptyOptionLabel
               ? 'text-slate-900 dark:text-slate-100 font-semibold'
               : 'text-slate-400 dark:text-slate-500'

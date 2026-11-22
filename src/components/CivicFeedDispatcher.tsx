@@ -34,10 +34,12 @@ import {
   Share2,
   Copy,
   Clock,
+  LocateFixed,
 } from 'lucide-react';
 import { SignalGlyphRed, SignalGlyphAmber, SignalGlyphGreen } from './TrafficSignalHUD';
 import { BeforeAfterSlider } from './BeforeAfterSlider';
 import { SearchableSelect } from './SearchableSelect';
+import { distanceKm, formatDistance, getEntityCoordinates, isGovernmentDept } from '../utils/geolocation';
 import {
   FrontlineScoutCategory,
   FRONTLINE_CATEGORIES,
@@ -78,11 +80,20 @@ export const CivicFeedDispatcher: React.FC<CivicFeedDispatcherProps> = ({
     isCitizenSpeaking,
     setIsCitizenSpeaking,
     addNotification,
+    isGovEnabled,
+    userGeo,
+    geoLoading,
+    requestUserGeo,
   } = useApp();
 
   const activeUser = user || ensureCitizenSession();
-  const country = activeUser.country || selectedCountry || 'UG';
-  const depts = allDepts(country);
+  const country = (activeUser.country || selectedCountry || 'UG') as any;
+  const govEnabled = isGovEnabled(country);
+  const baseDepts = useMemo(() => allDepts(country), [country]);
+  const depts = useMemo(
+    () => (govEnabled ? baseDepts : baseDepts.filter((d) => !isGovernmentDept(d))),
+    [baseDepts, govEnabled]
+  );
   const territory = TERRITORY[country] || [];
 
   const firstSub = territory[0]?.children?.[0];
@@ -267,18 +278,37 @@ export const CivicFeedDispatcher: React.FC<CivicFeedDispatcherProps> = ({
     }
   }, [country, territory]);
 
+  React.useEffect(() => {
+    if (!govEnabled) {
+      const currentObj = baseDepts.find((d) => d.id === dept);
+      if (!currentObj || isGovernmentDept(currentObj)) {
+        if (depts[0]?.id) setDept(depts[0].id);
+      }
+      if (['corruption', 'police', 'pothole', 'roads'].includes(category as string)) {
+        setCategory('health');
+      }
+    }
+  }, [govEnabled, country, depts, baseDepts, dept, category]);
+
   const filteredWalls = useMemo(() => {
     const q = wallSearchQuery.trim().toLowerCase();
-    if (!q) return depts.slice(0, 16);
-    return depts.filter((d) => {
-      const matchId = d.id.toLowerCase().includes(q);
-      const matchName = d.name.toLowerCase().includes(q);
-      const matchFull = (d.full || '').toLowerCase().includes(q);
-      const matchMin = (d.ministry || '').toLowerCase().includes(q);
-      const matchSector = (d.sector || '').toLowerCase().includes(q);
-      return matchId || matchName || matchFull || matchMin || matchSector;
+    const list = !q
+      ? depts.slice(0, 20)
+      : depts.filter((d) => {
+          const matchId = d.id.toLowerCase().includes(q);
+          const matchName = d.name.toLowerCase().includes(q);
+          const matchFull = (d.full || '').toLowerCase().includes(q);
+          const matchMin = (d.ministry || '').toLowerCase().includes(q);
+          const matchSector = (d.sector || '').toLowerCase().includes(q);
+          return matchId || matchName || matchFull || matchMin || matchSector;
+        });
+    if (!userGeo) return list;
+    return [...list].sort((a, b) => {
+      const ca = getEntityCoordinates(a, country);
+      const cb = getEntityCoordinates(b, country);
+      return distanceKm(userGeo.lat, userGeo.lng, ca.lat, ca.lng) - distanceKm(userGeo.lat, userGeo.lng, cb.lat, cb.lng);
     });
-  }, [depts, wallSearchQuery]);
+  }, [depts, wallSearchQuery, userGeo, country]);
 
   // Live Duplicate Radar
   const similarOpenPosts = useMemo(() => {
@@ -619,7 +649,7 @@ export const CivicFeedDispatcher: React.FC<CivicFeedDispatcherProps> = ({
         id: postId,
         country,
         dept,
-        lane: 'civic',
+        lane: isGovernmentDept(selectedDeptObj as any) ? 'civic' : 'consumer',
         territory: {
           district: effectiveDistrictVal,
           subcounty: effectiveSubcountyVal,
@@ -703,10 +733,8 @@ export const CivicFeedDispatcher: React.FC<CivicFeedDispatcherProps> = ({
         toast('Sovereign Civic Signal Dispatched to Public Ledger!', 'emerald');
       }
 
-      // Non-SLA Advisory Alerting for Grassroots & LC1 Village Desk:
-      // Even though LC1 is unsalaried with zero statutory SLA penalties, they receive
-      // real-time neighborhood advisory alerts for incidents inside their cell / village.
-      if (addNotification) {
+      // Non-SLA Advisory Alerting for Grassroots & LC1 Village Desk (Gov mode only):
+      if (govEnabled && addNotification) {
         const cellName = grassroot || parish || 'Local Jurisdiction';
         addNotification({
           id: `notif-lc1-${Date.now()}`,
@@ -790,15 +818,15 @@ export const CivicFeedDispatcher: React.FC<CivicFeedDispatcherProps> = ({
                 <Plus size={18} strokeWidth={2.5} />
               </div>
               <div className="min-w-0 flex-1">
-                <div className="text-xs sm:text-sm font-bold text-slate-900 dark:text-slate-100 group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition truncate">
-                  Report an on-ground issue or commendation...
+                <div className="text-xs sm:text-sm font-bold text-slate-900 dark:text-slate-100 group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition leading-snug">
+                  Report an issue or praise good service...
                 </div>
-                <div className="text-[10px] sm:text-[11px] font-mono text-slate-500 dark:text-slate-400 truncate mt-0.5 flex items-center gap-1.5">
-                  <span className="truncate">To {selectedDeptObj.name}</span>
+                <div className="text-[10px] sm:text-[11px] font-mono text-slate-500 dark:text-slate-400 mt-0.5 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 leading-snug">
+                  <span>To {selectedDeptObj.name}</span>
                   <span className="text-slate-400">·</span>
-                  <span className="truncate">📍 {parish || 'Local Parish'}</span>
+                  <span>{parish || 'Local Area'}</span>
                   <span className="hidden sm:inline text-slate-400">·</span>
-                  <span className="hidden sm:inline font-semibold text-emerald-600 dark:text-emerald-400">{selectedDeptObj.sla || 48}h SLA</span>
+                  <span className="hidden sm:inline font-semibold text-emerald-600 dark:text-emerald-400">{selectedDeptObj.sla || 48}h target</span>
                 </div>
               </div>
             </button>
@@ -812,7 +840,7 @@ export const CivicFeedDispatcher: React.FC<CivicFeedDispatcherProps> = ({
               className="px-3.5 py-2 rounded-xl text-xs font-mono font-bold bg-emerald-600 hover:bg-emerald-500 text-white shadow-2xs flex items-center gap-1.5 transition active:scale-95 cursor-pointer shrink-0"
             >
               <Send size={12} className="hidden sm:inline" />
-              <span>DISPATCH</span>
+              <span>Speak</span>
             </button>
           </div>
         </div>
@@ -830,12 +858,12 @@ export const CivicFeedDispatcher: React.FC<CivicFeedDispatcherProps> = ({
                     signalBulb === 'red' ? 'bg-rose-500' : signalBulb === 'amber' ? 'bg-amber-500' : 'bg-emerald-500'
                   }`}
                 />
-                <span className="text-[10px] font-mono font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-300 truncate">
+                <span className="text-[10px] font-mono font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-300 leading-snug">
                   {signalBulb === 'red'
-                    ? 'RED SIGNAL · CITIZEN SPEAKS'
+                    ? 'Report an Issue'
                     : signalBulb === 'amber'
-                    ? 'AMBER SIGNAL · STATUTORY NOTICE'
-                    : 'GREEN SIGNAL · CITIZEN PRAISE'}
+                    ? 'Community Notice'
+                    : 'Praise Good Service'}
                 </span>
               </div>
 
@@ -852,7 +880,7 @@ export const CivicFeedDispatcher: React.FC<CivicFeedDispatcherProps> = ({
                   type="button"
                   onClick={handleDiscard}
                   className="px-2 py-0.5 rounded-md bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900/60 text-rose-600 dark:text-rose-400 text-[10px] font-mono font-bold flex items-center gap-1 cursor-pointer hover:bg-rose-100 dark:hover:bg-rose-900/40 transition"
-                  title="Discard report and exit speaking mode"
+                  title="Discard post and close"
                 >
                   <X size={11} />
                   <span>Discard</span>
@@ -860,45 +888,45 @@ export const CivicFeedDispatcher: React.FC<CivicFeedDispatcherProps> = ({
               </div>
             </div>
 
-            {/* Sovereign 3-Signal Bulb Selector */}
+            {/* 3-Way Selector */}
             <div className="grid grid-cols-3 gap-1.5 p-1 bg-white dark:bg-[#161a22] rounded-xl border border-[#e3e6ea] dark:border-[#262b36]">
               <button
                 type="button"
                 onClick={() => handleSignalSelect('red')}
-                className={`py-1.5 px-2 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition cursor-pointer ${
+                className={`py-2 px-1.5 sm:px-2 rounded-lg text-[11px] sm:text-xs font-semibold flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-1.5 text-center leading-tight transition cursor-pointer ${
                   signalBulb === 'red'
                     ? 'bg-rose-500/15 text-rose-700 dark:text-rose-300 font-bold border border-rose-500/40 shadow-2xs'
                     : 'text-slate-600 dark:text-slate-400 hover:text-slate-900'
                 }`}
               >
                 <SignalGlyphRed active={signalBulb === 'red'} className="w-3.5 h-3.5" />
-                <span>1. Urgent</span>
+                <span>1. Report Issue</span>
               </button>
 
               <button
                 type="button"
                 onClick={() => handleSignalSelect('amber')}
-                className={`py-1.5 px-2 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition cursor-pointer ${
+                className={`py-2 px-1.5 sm:px-2 rounded-lg text-[11px] sm:text-xs font-semibold flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-1.5 text-center leading-tight transition cursor-pointer ${
                   signalBulb === 'amber'
                     ? 'bg-amber-500/15 text-amber-700 dark:text-amber-300 font-bold border border-amber-500/40 shadow-2xs'
                     : 'text-slate-600 dark:text-slate-400 hover:text-slate-900'
                 }`}
               >
                 <SignalGlyphAmber active={signalBulb === 'amber'} className="w-3.5 h-3.5" />
-                <span>2. Alert</span>
+                <span>2. Public Notice</span>
               </button>
 
               <button
                 type="button"
                 onClick={() => handleSignalSelect('green')}
-                className={`py-1.5 px-2 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition cursor-pointer ${
+                className={`py-2 px-1.5 sm:px-2 rounded-lg text-[11px] sm:text-xs font-semibold flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-1.5 text-center leading-tight transition cursor-pointer ${
                   signalBulb === 'green'
                     ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 font-bold border border-emerald-500/40 shadow-2xs'
                     : 'text-slate-600 dark:text-slate-400 hover:text-slate-900'
                 }`}
               >
                 <SignalGlyphGreen active={signalBulb === 'green'} className="w-3.5 h-3.5" />
-                <span>3. Praise</span>
+                <span>3. Praise Service</span>
               </button>
             </div>
           </div>
@@ -907,19 +935,19 @@ export const CivicFeedDispatcher: React.FC<CivicFeedDispatcherProps> = ({
             {/* Offline Alert Strip */}
             {!isOnline && (
               <div className="p-2.5 rounded-lg bg-amber-500/10 border border-amber-500/30 text-amber-800 dark:text-amber-300 text-xs font-mono flex items-center gap-2">
-                <span className="w-2 h-2 rounded-full bg-amber-500 animate-ping inline-block" />
-                <span>Offline Mode: Report will be staged locally and auto-synced once online.</span>
+                <span className="w-2 h-2 rounded-full bg-amber-500 inline-block" />
+                <span>Offline Mode: Saved on this device and sent automatically when online.</span>
               </div>
             )}
 
-            {/* Smart Triage Card: Entity & Territory Summary */}
+            {/* Office & Location Card */}
             <div className="p-3 rounded-xl bg-[#f8f9fa] dark:bg-[#0e1116] border border-[#e3e6ea] dark:border-[#262b36] space-y-2.5">
               <div className="flex items-center justify-between">
                 <span className="text-[10px] font-mono font-semibold uppercase tracking-wider text-slate-500">
-                  Target Statutory Desk &amp; Grassroots Routing
+                  Office &amp; Location
                 </span>
                 <span className="text-[9.5px] font-mono text-emerald-600 dark:text-emerald-400 font-bold flex items-center gap-1">
-                  <CheckCircle2 size={11} /> Auto-Routed
+                  <CheckCircle2 size={11} /> Auto-Matched
                 </span>
               </div>
 
@@ -932,14 +960,14 @@ export const CivicFeedDispatcher: React.FC<CivicFeedDispatcherProps> = ({
                     </div>
                     <div className="min-w-0">
                       <div className="flex items-center gap-1.5 flex-wrap">
-                        <span className="text-xs font-bold text-slate-900 dark:text-white truncate">
+                        <span className="text-xs font-bold text-slate-900 dark:text-white leading-snug">
                           {selectedDeptObj.name}
                         </span>
-                        <span className="text-[9.5px] font-mono text-amber-600 dark:text-amber-400 font-bold">
-                          ⏱️ {selectedDeptObj.sla || 48}h Target
+                        <span className="text-[9.5px] font-mono text-amber-600 dark:text-amber-400 font-bold inline-flex items-center gap-1">
+                          <Clock size={10} /> {selectedDeptObj.sla || 48}h Target
                         </span>
                       </div>
-                      <div className="text-[10.5px] text-slate-500 truncate">
+                      <div className="text-[10.5px] text-slate-500 leading-snug">
                         {selectedDeptObj.ministry || selectedDeptObj.full || selectedDeptObj.sector}
                       </div>
                     </div>
@@ -963,7 +991,11 @@ export const CivicFeedDispatcher: React.FC<CivicFeedDispatcherProps> = ({
                       type="text"
                       value={wallSearchQuery}
                       onChange={(e) => setWallSearchQuery(e.target.value)}
-                      placeholder="Search agency, hospital, school or desk (e.g. KCCA, NWSC, UNRA, Mulago)..."
+                      placeholder={
+                        govEnabled
+                          ? 'Search agency, hospital, school or desk (e.g. KCCA, NWSC, UNRA, Mulago)...'
+                          : 'Search clinic, school, bank, restaurant, telecom or business...'
+                      }
                       className="w-full bg-white dark:bg-[#161a22] border border-[#e3e6ea] dark:border-[#262b36] rounded-lg pl-9 pr-8 py-2 text-xs font-mono text-slate-900 dark:text-white focus:outline-none focus:border-emerald-500"
                     />
                     <button
@@ -975,35 +1007,75 @@ export const CivicFeedDispatcher: React.FC<CivicFeedDispatcherProps> = ({
                     </button>
                   </div>
 
-                  <div className="mt-1 max-h-56 overflow-y-auto rounded-lg bg-white dark:bg-[#161a22] border border-[#e3e6ea] dark:border-[#262b36] shadow-lg divide-y divide-[#e3e6ea] dark:divide-[#262b36]">
-                    {filteredWalls.map((d) => (
+                  <div className="mt-1 max-h-60 overflow-y-auto rounded-lg bg-white dark:bg-[#161a22] border border-[#e3e6ea] dark:border-[#262b36] shadow-lg divide-y divide-[#e3e6ea] dark:divide-[#262b36]">
+                    <div className="px-3 py-1.5 bg-[#f8f9fa] dark:bg-[#0e1116] flex items-center justify-between gap-2 sticky top-0 z-10">
+                      <span className="text-[10px] font-mono uppercase tracking-wider text-slate-500 font-semibold">
+                        {govEnabled ? 'Select Office / Provider' : 'Select Service Provider'}
+                      </span>
                       <button
-                        key={d.id}
                         type="button"
-                        onClick={() => {
-                          setDept(d.id);
-                          setIsWallDropdownOpen(false);
+                        onClick={async () => {
+                          const coords = await requestUserGeo();
+                          if (coords) {
+                            toast('GPS locked · Sorted closest providers', 'emerald');
+                          } else {
+                            toast('Allow location permission to sort closest', 'amber');
+                          }
                         }}
-                        className="w-full px-3 py-2 text-left hover:bg-emerald-500/10 flex items-center justify-between text-xs cursor-pointer"
+                        disabled={geoLoading}
+                        className={`px-2 py-0.5 rounded text-[10px] font-mono font-bold flex items-center gap-1 border cursor-pointer transition ${
+                          userGeo
+                            ? 'bg-emerald-600 text-white border-emerald-600'
+                            : 'bg-white dark:bg-[#161a22] text-emerald-700 dark:text-emerald-400 border-emerald-300 dark:border-emerald-700'
+                        }`}
                       >
-                        <div className="font-bold text-slate-900 dark:text-white truncate">{d.name}</div>
-                        <span className="text-[10px] font-mono text-slate-500">{d.sla || 48}h SLA</span>
+                        <LocateFixed size={10} className={geoLoading ? 'animate-spin' : ''} />
+                        <span>{geoLoading ? 'Locating...' : userGeo ? 'GPS Sorted Closest' : 'Sort Closest (GPS)'}</span>
                       </button>
-                    ))}
+                    </div>
+                    {filteredWalls.map((d) => {
+                      const dKm = userGeo
+                        ? (() => {
+                            const coords = getEntityCoordinates(d, country);
+                            return distanceKm(userGeo.lat, userGeo.lng, coords.lat, coords.lng);
+                          })()
+                        : null;
+                      return (
+                        <button
+                          key={d.id}
+                          type="button"
+                          onClick={() => {
+                            setDept(d.id);
+                            setIsWallDropdownOpen(false);
+                          }}
+                          className="w-full px-3 py-2 text-left hover:bg-emerald-500/10 flex items-center justify-between gap-2 text-xs cursor-pointer"
+                        >
+                          <div className="min-w-0">
+                            <div className="font-bold text-slate-900 dark:text-white leading-snug">{d.name}</div>
+                            {dKm !== null && (
+                              <div className="text-[9.5px] font-mono text-emerald-600 dark:text-emerald-400 font-semibold">
+                                {formatDistance(dKm)}
+                              </div>
+                            )}
+                          </div>
+                          <span className="text-[10px] font-mono text-slate-500 shrink-0">{d.sla || 48}h SLA</span>
+                        </button>
+                      );
+                    })}
                   </div>
                 </div>
               )}
 
               {/* Territory Row */}
-              <div className="p-2.5 rounded-lg bg-white dark:bg-[#161a22] border border-[#e3e6ea] dark:border-[#262b36] flex items-center justify-between gap-2">
-                <div className="flex items-center gap-2 min-w-0">
-                  <MapPin size={14} className="text-emerald-600 dark:text-emerald-400 shrink-0" />
+              <div className="p-2.5 rounded-lg bg-white dark:bg-[#161a22] border border-[#e3e6ea] dark:border-[#262b36] flex flex-wrap sm:flex-nowrap items-center justify-between gap-2">
+                <div className="flex items-start sm:items-center gap-2 min-w-0 flex-1">
+                  <MapPin size={14} className="text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5 sm:mt-0" />
                   <div className="min-w-0">
-                    <div className="text-xs font-bold text-slate-900 dark:text-white truncate">
+                    <div className="text-xs font-bold text-slate-900 dark:text-white leading-snug">
                       {resolvedParishName || 'Select Parish'} · {resolvedSubcountyName || 'Select Sub-county'}
                     </div>
-                    <div className="text-[10px] font-mono text-slate-500 truncate">
-                      {resolvedDistrictName || 'Select District'} · Grassroots Dispatch Desk ({territory.length} found)
+                    <div className="text-[10px] font-mono text-slate-500 leading-snug">
+                      {resolvedDistrictName || 'Select District'} · Selected Neighborhood
                     </div>
                   </div>
                 </div>
@@ -1098,31 +1170,35 @@ export const CivicFeedDispatcher: React.FC<CivicFeedDispatcherProps> = ({
             <div className="space-y-1.5">
               <div className="flex items-center justify-between">
                 <label className="text-[10px] font-mono text-slate-500 uppercase tracking-wider font-semibold">
-                  Incident Category
+                  Topic
                 </label>
                 {category === 'corruption' && (
-                  <span className="text-[9.5px] font-mono text-rose-600 font-bold">+100 Pts IGG Protected</span>
+                  <span className="text-[9.5px] font-mono text-rose-600 font-bold">+100 pts · Protected Report</span>
                 )}
               </div>
 
               <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-none pb-1">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setCategory('corruption');
-                    setSignalBulb('red');
-                  }}
-                  className={`px-2.5 py-1 rounded-lg text-xs font-semibold shrink-0 transition flex items-center gap-1 border cursor-pointer ${
-                    category === 'corruption'
-                      ? 'bg-rose-600 text-white border-rose-600 shadow-2xs font-bold'
-                      : 'bg-white dark:bg-[#161a22] border-[#e3e6ea] dark:border-[#262b36] text-rose-600 hover:border-rose-400'
-                  }`}
-                >
-                  <Lock size={12} />
-                  <span>Anti-Graft</span>
-                </button>
+                {govEnabled && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setCategory('corruption');
+                      setSignalBulb('red');
+                    }}
+                    className={`px-2.5 py-1 rounded-lg text-xs font-semibold shrink-0 transition flex items-center gap-1 border cursor-pointer ${
+                      category === 'corruption'
+                        ? 'bg-rose-600 text-white border-rose-600 shadow-2xs font-bold'
+                        : 'bg-white dark:bg-[#161a22] border-[#e3e6ea] dark:border-[#262b36] text-rose-600 hover:border-rose-400'
+                    }`}
+                  >
+                    <Lock size={12} />
+                    <span>Bribery / Corruption</span>
+                  </button>
+                )}
 
-                {CATEGORIES.filter((c) => c.id !== 'corruption').map((c) => (
+                {CATEGORIES.filter(
+                  (c) => c.id !== 'corruption' && (govEnabled || !['police', 'pothole'].includes(c.id))
+                ).map((c) => (
                   <button
                     key={c.id}
                     type="button"
@@ -1149,7 +1225,11 @@ export const CivicFeedDispatcher: React.FC<CivicFeedDispatcherProps> = ({
                 type="text"
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
-                placeholder="Headline summary (e.g. Major pothole gridlock at Kitante Road)..."
+                placeholder={
+                  govEnabled
+                    ? 'Headline summary (e.g. Major pothole gridlock at Kitante Road)...'
+                    : 'Headline summary (e.g. Long clinic wait time or great bank service)...'
+                }
                 className="w-full bg-white dark:bg-[#0e1116] border border-[#e3e6ea] dark:border-[#262b36] rounded-lg px-3 py-2 text-xs font-bold text-slate-900 dark:text-white focus:outline-none focus:border-emerald-500"
               />
 
@@ -1161,10 +1241,16 @@ export const CivicFeedDispatcher: React.FC<CivicFeedDispatcherProps> = ({
                   onChange={(e) => setBody(e.target.value)}
                   placeholder={
                     signalBulb === 'green'
-                      ? 'Commend outstanding public officers, completed road repairs, or restored utility services...'
+                      ? govEnabled
+                        ? 'Commend outstanding public officers, completed road repairs, or restored utility services...'
+                        : 'Commend outstanding doctors, teachers, bank tellers, transit crews, or businesses...'
                       : signalBulb === 'red'
-                      ? 'Describe what broke down, location specifics, hazard level, or extortion incident...'
-                      : 'Share an official notice, development inquiry, or parish community update...'
+                      ? govEnabled
+                        ? 'Describe what broke down, location specifics, hazard level, or extortion incident...'
+                        : 'Describe service delay, billing issue, safety concern, or provider complaint...'
+                      : govEnabled
+                      ? 'Share an official notice, development inquiry, or parish community update...'
+                      : 'Share a consumer notice, campus update, or service advisory...'
                   }
                   className="w-full text-xs text-slate-900 dark:text-slate-100 placeholder:text-slate-400 bg-transparent resize-none focus:outline-none leading-relaxed"
                 />
@@ -1202,7 +1288,7 @@ export const CivicFeedDispatcher: React.FC<CivicFeedDispatcherProps> = ({
               <button
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
-                className={`py-2 px-2 rounded-lg border text-xs font-mono font-semibold flex items-center justify-center gap-1.5 transition cursor-pointer ${
+                className={`py-2 px-2 rounded-lg border text-[11px] sm:text-xs font-mono font-semibold flex items-center justify-center gap-1.5 text-center leading-tight transition cursor-pointer ${
                   stagedMedia.some((m) => m.type === 'image' || m.type === 'video')
                     ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-600'
                     : 'bg-[#f8f9fa] dark:bg-[#0e1116] border-[#e3e6ea] dark:border-[#262b36] text-slate-700 dark:text-slate-300 hover:border-slate-400'
@@ -1210,7 +1296,7 @@ export const CivicFeedDispatcher: React.FC<CivicFeedDispatcherProps> = ({
                 title="Attach Field Photograph or Video Proof"
               >
                 <Camera size={14} className="text-emerald-600 dark:text-emerald-400 shrink-0" />
-                <span className="truncate">Photo / Video</span>
+                <span>Photo / Video</span>
               </button>
 
               <input
@@ -1224,7 +1310,7 @@ export const CivicFeedDispatcher: React.FC<CivicFeedDispatcherProps> = ({
               <button
                 type="button"
                 onClick={() => docInputRef.current?.click()}
-                className={`py-2 px-2 rounded-lg border text-xs font-mono font-semibold flex items-center justify-center gap-1.5 transition cursor-pointer ${
+                className={`py-2 px-2 rounded-lg border text-[11px] sm:text-xs font-mono font-semibold flex items-center justify-center gap-1.5 text-center leading-tight transition cursor-pointer ${
                   stagedMedia.some((m) => m.type === 'doc')
                     ? 'bg-amber-500/15 border-amber-500/40 text-amber-700 dark:text-amber-300'
                     : 'bg-[#f8f9fa] dark:bg-[#0e1116] border-[#e3e6ea] dark:border-[#262b36] text-slate-700 dark:text-slate-300 hover:border-amber-400'
@@ -1232,46 +1318,46 @@ export const CivicFeedDispatcher: React.FC<CivicFeedDispatcherProps> = ({
                 title="Attach PDF Dossiers, Official Notices, or Stamped Council Letters"
               >
                 <FileText size={14} className="text-amber-600 dark:text-amber-400 shrink-0" />
-                <span className="truncate">Attach Doc / PDF</span>
+                <span>Add Document</span>
               </button>
 
               <button
                 type="button"
                 onClick={toggleRecording}
-                className={`py-2 px-2 rounded-lg border text-xs font-mono font-semibold flex items-center justify-center gap-1.5 transition cursor-pointer ${
+                className={`py-2 px-2 rounded-lg border text-[11px] sm:text-xs font-mono font-semibold flex items-center justify-center gap-1.5 text-center leading-tight transition cursor-pointer ${
                   isRecording
                     ? 'border-rose-500 bg-rose-500/10 text-rose-700 dark:text-rose-300 animate-pulse'
                     : voiceSaved
                     ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'
                     : 'bg-[#f8f9fa] dark:bg-[#0e1116] border-[#e3e6ea] dark:border-[#262b36] text-slate-700 dark:text-slate-300 hover:border-slate-400'
                 }`}
-                title="Record Voice Testimony"
+                title="Record a voice note"
               >
                 <Mic size={14} className={isRecording ? 'text-rose-600 shrink-0' : 'shrink-0'} />
-                <span className="truncate">{isRecording ? 'Recording...' : voiceSaved ? 'Voice Locked' : 'Voice Note'}</span>
+                <span>{isRecording ? 'Recording...' : voiceSaved ? 'Voice Saved' : 'Voice Note'}</span>
               </button>
 
               <button
                 type="button"
                 onClick={handleAcquireGps}
-                className={`py-2 px-2 rounded-lg border text-xs font-mono font-semibold flex items-center justify-center gap-1.5 transition cursor-pointer ${
+                className={`py-2 px-2 rounded-lg border text-[11px] sm:text-xs font-mono font-semibold flex items-center justify-center gap-1.5 text-center leading-tight transition cursor-pointer ${
                   gps
                     ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-700 dark:text-emerald-300'
                     : 'bg-[#f8f9fa] dark:bg-[#0e1116] border-[#e3e6ea] dark:border-[#262b36] text-slate-700 dark:text-slate-300 hover:border-slate-400'
                 }`}
-                title="Pin Accurate GPS Coordinates"
+                title="Pin your GPS location"
               >
                 <MapPin size={14} className={gps ? 'text-emerald-600 shrink-0' : 'text-slate-400 shrink-0'} />
-                <span className="truncate">{gps ? 'GPS Locked' : 'Lock GPS'}</span>
+                <span>{gps ? 'Location Pinned' : 'Pin Location'}</span>
               </button>
             </div>
 
             {recordedAudioUrl && (
               <div className="flex items-center justify-between p-2.5 rounded-lg bg-[#f8f9fa] dark:bg-[#0e1116] border border-[#e3e6ea] dark:border-[#262b36]">
                 <div className="flex items-center gap-2">
-                  <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+                  <span className="w-2 h-2 rounded-full bg-emerald-500" />
                   <span className="text-[11px] font-mono text-slate-700 dark:text-slate-300">
-                    Recorded Audio ({recordingSeconds > 0 ? `${recordingSeconds}s` : 'Audio Ready'})
+                    Recorded Audio ({recordingSeconds > 0 ? `${recordingSeconds}s` : 'Ready'})
                   </span>
                 </div>
                 <audio controls src={recordedAudioUrl} className="h-7 max-w-[200px]" />
@@ -1290,14 +1376,14 @@ export const CivicFeedDispatcher: React.FC<CivicFeedDispatcherProps> = ({
             )}
 
             {/* GPS Feedback & Manual Override */}
-            <div className="flex items-center justify-between text-[10px] font-mono text-slate-500 px-1">
-              <span className="truncate">{gps ? `📍 ${gps.lat}, ${gps.lng} (Verified)` : gpsStatus}</span>
+            <div className="flex items-center justify-between gap-2 text-[10px] font-mono text-slate-500 px-1">
+              <span className="leading-snug break-all">{gps ? `GPS: ${gps.lat}, ${gps.lng}` : gpsStatus}</span>
               <button
                 type="button"
                 onClick={() => setShowManualGpsInput(!showManualGpsInput)}
                 className="text-emerald-600 dark:text-emerald-400 hover:underline shrink-0 ml-2 cursor-pointer"
               >
-                {showManualGpsInput ? 'Hide Manual' : 'Manual GPS'}
+                {showManualGpsInput ? 'Hide Manual' : 'Enter GPS'}
               </button>
             </div>
 
@@ -1356,7 +1442,7 @@ export const CivicFeedDispatcher: React.FC<CivicFeedDispatcherProps> = ({
                             </div>
                           )}
                           <div className="min-w-0">
-                            <p className="text-[11px] font-semibold text-slate-900 dark:text-white truncate">{m.name}</p>
+                            <p className="text-[11px] font-semibold text-slate-900 dark:text-white break-words leading-snug">{m.name}</p>
                             <div className="flex items-center gap-1.5 flex-wrap">
                               <span className="text-[9.5px] font-mono text-slate-500">
                                 {m.type === 'image' ? `Photo #${idx + 1}` : 'Official Doc / PDF'} · {m.size}
@@ -1403,9 +1489,9 @@ export const CivicFeedDispatcher: React.FC<CivicFeedDispatcherProps> = ({
                   </div>
                   <div>
                     <div className="text-[9.5px] font-mono font-bold uppercase text-emerald-700 dark:text-emerald-400">
-                      Master Dossier Radar · +20 Pts Bonus
+                      Similar Report Nearby · +20 pts
                     </div>
-                    <h4 className="text-xs font-bold text-slate-900 dark:text-white">Active Similar Issue Detected</h4>
+                    <h4 className="text-xs font-bold text-slate-900 dark:text-white">Someone Already Reported This</h4>
                   </div>
                 </div>
 
@@ -1415,17 +1501,17 @@ export const CivicFeedDispatcher: React.FC<CivicFeedDispatcherProps> = ({
                     className="p-2 rounded-lg bg-white dark:bg-[#161a22] border border-[#e3e6ea] dark:border-[#262b36] flex items-center justify-between gap-2"
                   >
                     <div className="min-w-0 flex-1">
-                      <div className="text-[10px] font-mono text-emerald-600 font-semibold truncate">
-                        #{sim.id.slice(-6).toUpperCase()} · {sim.upvotes} Citizens Co-signed
+                      <div className="text-[10px] font-mono text-emerald-600 font-semibold leading-snug">
+                        #{sim.id.slice(-6).toUpperCase()} · {sim.upvotes} Witnesses
                       </div>
-                      <div className="text-xs font-bold text-slate-900 dark:text-white truncate">{sim.title}</div>
+                      <div className="text-xs font-bold text-slate-900 dark:text-white leading-snug">{sim.title}</div>
                     </div>
                     <button
                       type="button"
                       onClick={() => handleCompileIntoExisting(sim)}
                       className="px-2.5 py-1 rounded bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-mono font-semibold shrink-0 cursor-pointer flex items-center gap-1"
                     >
-                      <span>Co-sign</span>
+                      <span>Add Yours</span>
                       <ArrowRight size={10} />
                     </button>
                   </div>
@@ -1433,17 +1519,17 @@ export const CivicFeedDispatcher: React.FC<CivicFeedDispatcherProps> = ({
               </div>
             )}
 
-            {/* Frontline Scout Workstation Membership (Prominent One-Tap Join/Log) */}
+            {/* Community Group / Stage Tag (Optional) */}
             <div className="p-3 rounded-xl bg-emerald-500/5 border border-emerald-500/25 space-y-2.5">
               <div className="flex items-center justify-between flex-wrap gap-2">
                 <div className="flex items-center gap-2 min-w-0">
                   <ShieldCheck size={15} className="text-emerald-600 dark:text-emerald-400 shrink-0" />
                   <div>
                     <div className="text-xs font-bold text-slate-900 dark:text-white">
-                      Frontline Scouts Workstation (Optional)
+                      Local Group / Stage Tag (Optional)
                     </div>
                     <div className="text-[11px] text-slate-500">
-                      Add your stage identity when reporting to join a public group &amp; earn score rewards
+                      Tag your local stage or community group to earn shared group rewards
                     </div>
                   </div>
                 </div>
@@ -1456,7 +1542,7 @@ export const CivicFeedDispatcher: React.FC<CivicFeedDispatcherProps> = ({
                       : 'bg-white dark:bg-[#161a22] border-[#e3e6ea] dark:border-[#262b36] text-slate-700 dark:text-slate-300'
                   }`}
                 >
-                  {isFrontlineScout ? 'Workstation Tagged' : '+ Tag Workstation'}
+                  {isFrontlineScout ? 'Group Tagged' : '+ Tag Group'}
                 </button>
               </div>
 
@@ -1504,7 +1590,7 @@ export const CivicFeedDispatcher: React.FC<CivicFeedDispatcherProps> = ({
                             setWorkstationName(cat.example);
                           }
                         }}
-                        className={`min-h-[36px] px-2.5 py-1.5 rounded-lg text-left border text-xs cursor-pointer truncate transition-colors ${
+                        className={`min-h-[36px] px-2.5 py-1.5 rounded-lg text-left border text-xs cursor-pointer leading-snug transition-colors ${
                           scoutCategory === cat.id
                             ? 'bg-emerald-600 text-white border-emerald-600 font-semibold'
                             : 'bg-white dark:bg-[#161a22] border-[#e3e6ea] dark:border-[#262b36] text-slate-700 dark:text-slate-300'
@@ -1538,13 +1624,13 @@ export const CivicFeedDispatcher: React.FC<CivicFeedDispatcherProps> = ({
                   </div>
                   <div className="min-w-0">
                     <div className="text-xs font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                      <span>Advanced Governance Suite</span>
+                      <span>More Options</span>
                       {(includePoll || includeBeforeAfter || anonymous) && (
                         <span className="w-2 h-2 rounded-full bg-emerald-500 shrink-0" />
                       )}
                     </div>
-                    <div className="text-[10px] font-mono text-slate-500 truncate">
-                      Scout consensus station, referendum poll, before/after proof &amp; privacy shield
+                    <div className="text-[10px] font-mono text-slate-500 leading-snug">
+                      Role, polls, before/after photos &amp; post anonymously
                     </div>
                   </div>
                 </div>
@@ -1711,15 +1797,15 @@ export const CivicFeedDispatcher: React.FC<CivicFeedDispatcherProps> = ({
                     )}
                   </div>
 
-                  {/* Anonymous Shield */}
+                  {/* Hide My Name */}
                   <div className="p-3 rounded-lg bg-[#f8f9fa] dark:bg-[#0e1116] border border-[#e3e6ea] dark:border-[#262b36] flex items-center justify-between gap-2">
                     <div>
                       <p className="text-xs font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
                         <ShieldCheck size={13} className="text-emerald-600" />
-                        <span>Post Anonymously (Zero-Knowledge Shield)</span>
+                        <span>Hide My Name (Post Anonymously)</span>
                       </p>
                       <p className="text-[10px] font-mono text-slate-500">
-                        Displays publicly as &ldquo;Verified Citizen&rdquo; · NIN protected
+                        Shows publicly as &ldquo;Verified Citizen&rdquo;
                       </p>
                     </div>
                     <label className="tog-wrap shrink-0">
@@ -1762,9 +1848,9 @@ export const CivicFeedDispatcher: React.FC<CivicFeedDispatcherProps> = ({
                   type="button"
                   onClick={() => handleSubmit(true)}
                   className="bg-[#f8f9fa] dark:bg-[#0e1116] hover:border-amber-500 border border-[#e3e6ea] dark:border-[#262b36] text-slate-700 dark:text-slate-200 font-mono font-semibold rounded-lg py-2.5 px-2 text-[11px] transition flex items-center justify-center gap-1.5 cursor-pointer"
-                  title="Save locally for rural 3G networks and sync later"
+                  title="Save on this device and send later"
                 >
-                  <span>Offline ({offlineQueue.length})</span>
+                  <span>Save Offline ({offlineQueue.length})</span>
                 </button>
 
                 <button
@@ -1778,7 +1864,7 @@ export const CivicFeedDispatcher: React.FC<CivicFeedDispatcherProps> = ({
                   }`}
                 >
                   <Send size={14} />
-                  <span>{isSubmitting ? 'Dispatching...' : 'Dispatch Signal →'}</span>
+                  <span>{isSubmitting ? 'Posting...' : 'Post Now'}</span>
                 </button>
               </div>
             </div>
@@ -1800,10 +1886,10 @@ export const CivicFeedDispatcher: React.FC<CivicFeedDispatcherProps> = ({
                 </div>
                 <div>
                   <h4 className="font-bold text-xs text-slate-900 dark:text-white uppercase tracking-wider font-mono">
-                    Statutory Filing Docket Issued
+                    Post Saved
                   </h4>
                   <span className="text-[10px] font-mono text-emerald-600 dark:text-emerald-400 font-semibold">
-                    SHA-256 Public Sovereign Ledger
+                    Public Reference Issued
                   </span>
                 </div>
               </div>
@@ -1820,28 +1906,28 @@ export const CivicFeedDispatcher: React.FC<CivicFeedDispatcherProps> = ({
             <div className="p-5 space-y-4">
               <div className="p-3.5 rounded-xl bg-[#f8f9fa] dark:bg-[#0e1116] border border-[#e3e6ea] dark:border-[#262b36] space-y-2">
                 <div className="flex items-center justify-between text-xs font-mono">
-                  <span className="text-slate-400">DOCKET ID</span>
+                  <span className="text-slate-400">REFERENCE #</span>
                   <span className="font-bold text-emerald-600 dark:text-emerald-400 select-all">
                     #{submittedDocketPost.id.slice(-6).toUpperCase()}
                   </span>
                 </div>
-                <div className="flex items-center justify-between text-xs font-mono">
-                  <span className="text-slate-400">AUTHORITY DESK</span>
-                  <span className="font-semibold text-slate-800 dark:text-slate-200 truncate max-w-[200px]">
+                <div className="flex items-start justify-between gap-2 text-xs font-mono">
+                  <span className="text-slate-400 shrink-0">SENT TO</span>
+                  <span className="font-semibold text-slate-800 dark:text-slate-200 text-right leading-snug">
                     {selectedDeptObj.name}
                   </span>
                 </div>
-                <div className="flex items-center justify-between text-xs font-mono">
-                  <span className="text-slate-400">LOCATION</span>
-                  <span className="font-semibold text-slate-800 dark:text-slate-200 truncate max-w-[200px]">
+                <div className="flex items-start justify-between gap-2 text-xs font-mono">
+                  <span className="text-slate-400 shrink-0">LOCATION</span>
+                  <span className="font-semibold text-slate-800 dark:text-slate-200 text-right leading-snug">
                     {submittedDocketPost.territory?.parish || parish}, {submittedDocketPost.territory?.district || district}
                   </span>
                 </div>
                 <div className="flex items-center justify-between text-xs font-mono">
-                  <span className="text-slate-400">STATUTORY SLA</span>
+                  <span className="text-slate-400">RESPONSE TARGET</span>
                   <span className="font-bold text-amber-600 dark:text-amber-400 flex items-center gap-1">
                     <Clock size={11} />
-                    <span>48h Response Window Active</span>
+                    <span>48h Response Window</span>
                   </span>
                 </div>
               </div>
@@ -1850,7 +1936,7 @@ export const CivicFeedDispatcher: React.FC<CivicFeedDispatcherProps> = ({
                 <h3 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white leading-snug">
                   {submittedDocketPost.title}
                 </h3>
-                <p className="text-xs text-slate-600 dark:text-slate-400 line-clamp-2 leading-relaxed">
+                <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
                   {submittedDocketPost.body}
                 </p>
               </div>
@@ -1863,46 +1949,46 @@ export const CivicFeedDispatcher: React.FC<CivicFeedDispatcherProps> = ({
                     onClick={() => {
                       const text = `
 ================================================================================
-          CIVICDUTY SOVEREIGN DISPATCH DOCKET & FILING RECEIPT
+          CIVICDUTY PUBLIC RECEIPT
 ================================================================================
-Docket Ref:    #${submittedDocketPost.id.slice(-6).toUpperCase()}
-Issued Date:   ${new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' })}
-Authority:     ${selectedDeptObj.name}
-Jurisdiction:  ${submittedDocketPost.territory?.parish || parish}, ${submittedDocketPost.territory?.district || district} (${submittedDocketPost.country})
-SLA Window:    Statutory 48-Hour Response Deadline Active
-Digest Hash:   SHA256-DOCKET-${submittedDocketPost.id.toUpperCase()}
+Reference #:   #${submittedDocketPost.id.slice(-6).toUpperCase()}
+Date:          ${new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' })}
+Sent To:       ${selectedDeptObj.name}
+Area:          ${submittedDocketPost.territory?.parish || parish}, ${submittedDocketPost.territory?.district || district} (${submittedDocketPost.country})
+Target:        48-Hour Response Window
+Receipt Code:  SHA256-DOCKET-${submittedDocketPost.id.toUpperCase()}
 Title:         ${submittedDocketPost.title}
 ================================================================================
-Permanently inscribed on the immutable CivicDuty Sovereign Accountability Ledger.
+Saved on the CivicDuty public accountability record.
 `;
                       const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
                       const url = URL.createObjectURL(blob);
                       const a = document.createElement('a');
                       a.href = url;
-                      a.download = `CivicDuty_Docket_${submittedDocketPost.id.slice(-6).toUpperCase()}.txt`;
+                      a.download = `CivicDuty_Receipt_${submittedDocketPost.id.slice(-6).toUpperCase()}.txt`;
                       document.body.appendChild(a);
                       a.click();
                       document.body.removeChild(a);
                       URL.revokeObjectURL(url);
-                      toast('Filing docket receipt downloaded!', 'emerald');
+                      toast('Receipt downloaded!', 'emerald');
                     }}
                     className="py-2.5 px-3 rounded-xl border border-[#e3e6ea] dark:border-[#262b36] bg-[#f8f9fa] dark:bg-[#0e1116] hover:bg-[#f1f3f4] dark:hover:bg-[#1e232d] text-xs font-mono font-semibold text-slate-700 dark:text-slate-300 flex items-center justify-center gap-1.5 transition cursor-pointer"
                   >
                     <Download size={13} />
-                    <span>Download Slip</span>
+                    <span>Download Receipt</span>
                   </button>
 
                   <button
                     type="button"
                     onClick={() => {
-                      const shareMsg = `CivicDuty Statutory Docket #${submittedDocketPost.id.slice(-6).toUpperCase()}: Filed grievance to ${selectedDeptObj.name} in ${parish}. Statutory 48h SLA timer active.`;
+                      const shareMsg = `CivicDuty Post #${submittedDocketPost.id.slice(-6).toUpperCase()}: Sent to ${selectedDeptObj.name} in ${parish}. 48h response window active.`;
                       navigator.clipboard.writeText(shareMsg);
-                      toast('Docket summary copied! Ready to share on WhatsApp.', 'emerald');
+                      toast('Post summary copied! Ready to share.', 'emerald');
                     }}
                     className="py-2.5 px-3 rounded-xl border border-[#e3e6ea] dark:border-[#262b36] bg-[#f8f9fa] dark:bg-[#0e1116] hover:bg-[#f1f3f4] dark:hover:bg-[#1e232d] text-xs font-mono font-semibold text-slate-700 dark:text-slate-300 flex items-center justify-center gap-1.5 transition cursor-pointer"
                   >
                     <Share2 size={13} />
-                    <span>Share Docket</span>
+                    <span>Share Link</span>
                   </button>
                 </div>
 
@@ -1916,7 +2002,7 @@ Permanently inscribed on the immutable CivicDuty Sovereign Accountability Ledger
                   }}
                   className="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-mono font-bold flex items-center justify-center gap-1.5 shadow-sm transition cursor-pointer"
                 >
-                  <span>View Live on Public Ledger →</span>
+                  <span>View Post →</span>
                 </button>
               </div>
             </div>

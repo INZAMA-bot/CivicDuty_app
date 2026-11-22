@@ -79,7 +79,7 @@ export const TransitPreviewView: React.FC = () => {
       imageSrc: isUganda ? '/campaign/fleet_depot_branding_1788711242525.jpg?v=20261113' : transitSpec.busPosterSrc,
       summary: `Synchronized fleet branding across ${transitSpec.countryName} bus terminals, departure bays, and commuter concourses.`,
       specs: `Fleet-wide Exterior Livery & Overhead Terminal Pylon Signage · ${transitSpec.countryName}`,
-      tagline: `${transitSpec.countryName} Sovereign Transit Fleet · ${transitSpec.ussdCode}`,
+      tagline: `${transitSpec.countryName} Public Transit Fleet · ${transitSpec.ussdCode}`,
       callToAction: 'Community Sensitization at Scale: 250,000+ Daily Commuter Impressions',
       highlights: [
         'Synchronized multi-vehicle visual impact reinforcing official public-private accountability',
@@ -267,7 +267,7 @@ export const TransitPreviewView: React.FC = () => {
                       {transitSpec.countryCode}
                     </span>
                   </div>
-                  <span className="text-[10px] font-mono font-semibold text-slate-300 truncate hidden sm:inline">
+                  <span className="text-[10px] font-mono font-semibold text-slate-300 hidden sm:inline">
                     {activeMedia.categoryLabel}
                   </span>
                 </div>
@@ -395,7 +395,7 @@ export const TransitPreviewView: React.FC = () => {
                 <Layers size={12} strokeWidth={1.75} className="text-emerald-600 dark:text-emerald-400" />
                 <span>Select Campaign Mockup to Inspect ({filteredMedia.length} Available)</span>
               </div>
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
                 {filteredMedia.map((item, index) => {
                   const isActive = activeMedia.id === item.id;
                   return (
@@ -418,8 +418,8 @@ export const TransitPreviewView: React.FC = () => {
                             (e.currentTarget as HTMLImageElement).src = transitSpec.scoutPosterSrc;
                           }}
                         />
-                        <div className="absolute inset-0 bg-black/30" />
-                        <div className="absolute bottom-1.5 left-2 right-2 text-[9.5px] font-semibold text-white truncate font-mono">
+                        <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/25 to-transparent" />
+                        <div className="absolute bottom-1.5 left-2 right-2 text-[9.5px] font-semibold text-white leading-tight font-mono">
                           {item.categoryLabel}
                         </div>
                       </div>
@@ -536,7 +536,7 @@ export const TransitPreviewView: React.FC = () => {
                       <span className="text-white/30">·</span>
                       <span className="text-[9px] font-mono font-bold text-emerald-400">{transitSpec.countryCode}</span>
                     </div>
-                    <span className="text-[9px] font-semibold font-mono text-emerald-300 truncate">
+                    <span className="text-[9px] font-semibold font-mono text-emerald-300 text-right leading-tight">
                       {isUganda ? 'Official Stage Poster' : `${transitSpec.countryCode} Frontline Poster`}
                     </span>
                   </div>
@@ -639,7 +639,7 @@ export const TransitPreviewView: React.FC = () => {
                         <span>{isUganda ? '2. Amber: Gavumenti' : '2. Amber: Serve'}</span>
                       </div>
                       <div className="text-[10.5px] text-slate-900 dark:text-white font-semibold">
-                        {isUganda ? 'SLA Timer Etandika' : 'Public SLA Timer Starts'}
+                        {isUganda ? 'SLA Timer Etandika' : 'Public Response Clock Starts'}
                       </div>
                       <p className="text-[10px] text-slate-600 dark:text-slate-400 leading-relaxed">
                         {transitSpec.municipalAuthority} receives instant dispatch. The public clock starts counting down.
@@ -723,7 +723,7 @@ export const TransitPreviewView: React.FC = () => {
                       &ldquo;Boda boda riders! Banange mu Wandegeya, Usafi, Nakawa, Ntinda, Bwaise, Nansana, ne Mukono! Buli lunaku mufiirwa emitwalo mu kumenya rims, sipulinji, ne bribes ez&apos;ekifuba ku makubo! Naye ani awulira okulaajana kwammwe?&rdquo;
                     </p>
                     <p className="text-emerald-600 dark:text-emerald-400 italic">
-                      [SFX: Clean digital sovereign beacon chime — Green signal illuminates with tick mark]
+                      [SFX: Clean official confirmation chime — Green signal illuminates with tick mark]
                     </p>
                     <p>
                       &ldquo;Kati Gavumenti etadde obuyinza mu ngalo zammwe! Koona ku simu yo <strong>*3030#</strong> — kya bwereere, tewetaaga data oba smartphone eya bbeeyi! Ripoota ekinnya, etala ey&apos;omukubo eyasebesebe, oba roadblock etali mu mateeka. CIVICDUTY: Speak, Serve, Be Heard!&rdquo;
@@ -915,7 +915,7 @@ export const TransitPreviewView: React.FC = () => {
         <div className="flex flex-col sm:flex-row items-center justify-between gap-3 p-4 rounded-xl bg-white dark:bg-[#161a22] border border-[#e3e6ea] dark:border-[#262b36]">
           <div className="text-left">
             <div className="text-xs font-bold text-slate-900 dark:text-white uppercase font-mono">Ready to experience CivicDuty?</div>
-            <div className="text-[10.5px] text-slate-500 dark:text-slate-400">Return to the sovereign citizen feed or report an infrastructure issue.</div>
+            <div className="text-[10.5px] text-slate-500 dark:text-slate-400">Return to the public citizen feed or report a local issue.</div>
           </div>
           <div className="flex items-center gap-2">
             <button

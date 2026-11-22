@@ -230,13 +230,13 @@ export const OnboardingCitizenView: React.FC = () => {
       countryCode: targetCountry,
       method: 'google_one_tap',
     });
-    toast(`Google One-Tap Sovereign Sign-In: Authenticated for ${COUNTRIES[targetCountry]?.name}`, 'emerald');
+    toast(`Signed in with Google for ${COUNTRIES[targetCountry]?.name}`, 'emerald');
     go('feed');
   };
 
   const handleFastBiometricLogin = () => {
     const targetCountry = (loginCountry || country || 'UG') as CountryCode;
-    toast('Prompting TouchID / FaceID Passkey verification...', 'emerald');
+    toast('Checking Fingerprint / Face ID...', 'emerald');
     setTimeout(() => {
       const uid = 'usr-bio-' + targetCountry;
       const existing = profiles[uid] || {
@@ -246,7 +246,7 @@ export const OnboardingCitizenView: React.FC = () => {
         citizenshipStatus: 'citizen' as const,
         identityDocumentType: 'nid' as const,
         id_frag: '9042',
-        display_name: 'Biometric Verified Watchdog',
+        display_name: 'Verified Citizen',
         civic_score: 65,
         rank: 'Watchdog',
         followed: targetCountry === 'KE' ? ['ke-kplc', 'ke-ncwsc', 'ke-kura'] : targetCountry === 'RW' ? ['rw-reg', 'rw-wasac', 'rw-kigali'] : ['ug-unra', 'ug-nwsc', 'ug-umeme'],
@@ -274,7 +274,7 @@ export const OnboardingCitizenView: React.FC = () => {
         countryCode: targetCountry,
         method: 'biometric',
       });
-      toast(`Biometric Passkey Authenticated (SHA-256 WebAuthn) · Live Feed Mounted`, 'emerald');
+      toast('Signed in with Fingerprint / Face ID', 'emerald');
       go('feed');
     }, 350);
   };
@@ -324,7 +324,7 @@ export const OnboardingCitizenView: React.FC = () => {
       countryCode: targetCountry,
       method: 'pin',
     });
-    toast(`Sovereign PIN Verified · Unlocked in 0.2s`, 'emerald');
+    toast('PIN verified — welcome back!', 'emerald');
     go('feed');
   };
 
@@ -395,8 +395,8 @@ export const OnboardingCitizenView: React.FC = () => {
       setVerificationScanStatus('verified');
       toast(
         citizenshipStatus === 'foreign_resident'
-          ? `Foreign Resident Permit (${idType.replace('_', ' ').toUpperCase()}) cryptographically verified for ${COUNTRIES[activeCountry]?.name}`
-          : `National Identity verified via ${spec.agency} · Zero-Knowledge Token minted`,
+          ? `Permit verified for ${COUNTRIES[activeCountry]?.name}`
+          : `ID checked and verified (${spec.agency})`,
         'emerald'
       );
     }, 350);
@@ -404,7 +404,7 @@ export const OnboardingCitizenView: React.FC = () => {
 
   const handleOb1Next = () => {
     if (!acceptedCharter) {
-      toast('Please accept the Sovereign Privacy Charter & Terms of Use to continue.', 'amber');
+      toast('Please accept the Terms of Use and Privacy Policy to continue.', 'amber');
       return;
     }
     const activeCountry = (country || 'UG') as CountryCode;
@@ -420,7 +420,7 @@ export const OnboardingCitizenView: React.FC = () => {
       const detectedFromId = detectCountry(idVal.trim());
       if (detectedFromId && detectedFromId !== activeCountry) {
         toast(
-          `Strict Country Access Lock: That National ID belongs to ${COUNTRIES[detectedFromId]?.name}. Switch country to ${COUNTRIES[detectedFromId]?.name} or select "Foreign Resident / Expat Extension" with a valid Permit/Visa.`,
+          `That ID belongs to ${COUNTRIES[detectedFromId]?.name}. Please switch your country to ${COUNTRIES[detectedFromId]?.name}, or choose "Resident / Visitor" with your permit or visa.`,
           'amber'
         );
         return;
@@ -458,7 +458,7 @@ export const OnboardingCitizenView: React.FC = () => {
       detectedFromId !== loginCountry
     ) {
       toast(
-        `Strict Country Lock: ID [${raw}] is issued by ${COUNTRIES[detectedFromId]?.name}. To enter ${COUNTRIES[loginCountry]?.name}'s civic experience, switch to "Foreign Resident / Visa Extension" below or log into ${COUNTRIES[detectedFromId]?.name}.`,
+        `ID [${raw}] belongs to ${COUNTRIES[detectedFromId]?.name}. Switch your country to ${COUNTRIES[detectedFromId]?.name} or choose "Resident / Visitor" with a valid permit or visa.`,
         'amber'
       );
       return;
@@ -466,7 +466,7 @@ export const OnboardingCitizenView: React.FC = () => {
 
     if (loginCitizenshipMode === 'foreign_resident' && !loginForeignPermitNo.trim()) {
       toast(
-        `Please enter your ${loginForeignDocType.replace('_', ' ')} number or click "Fill Demo Permit" to access ${COUNTRIES[loginCountry]?.name} as a Foreign Resident.`,
+        `Please enter your ${loginForeignDocType.replace('_', ' ')} number to sign in for ${COUNTRIES[loginCountry]?.name}.`,
         'amber'
       );
       return;
@@ -537,8 +537,8 @@ export const OnboardingCitizenView: React.FC = () => {
 
     toast(
       isForeigner
-        ? `Foreign Resident Permit Verified (${loginForeignDocType.replace('_', ' ').toUpperCase()}) · Mounted ${COUNTRIES[targetCountry]?.name} Feed`
-        : `Welcome back, ${activeProfile.display_name} · Strictly Verified for ${COUNTRIES[targetCountry]?.name}`,
+        ? `Permit verified for ${COUNTRIES[targetCountry]?.name}`
+        : `Welcome back, ${activeProfile.display_name}!`,
       'emerald'
     );
     go('feed');
@@ -549,7 +549,7 @@ export const OnboardingCitizenView: React.FC = () => {
     const countryDefaultDepts = allDepts(activeCountry).slice(0, 4).map((d) => d.id);
     let deptsToFollow = [...followedDepts];
     if (deptsToFollow.length < 3) {
-      toast('Minimum 3 walls required — auto-added top local authorities', 'amber');
+      toast('Added your top 3 local public offices automatically.', 'emerald');
       deptsToFollow = Array.from(new Set([...deptsToFollow, ...countryDefaultDepts]));
       setFollowedDepts(deptsToFollow);
     }
@@ -604,12 +604,7 @@ export const OnboardingCitizenView: React.FC = () => {
       method: 'full_onboarding',
     });
 
-    toast(
-      isForeigner
-        ? `Foreign Resident Extension (${idType.replace('_', ' ').toUpperCase()}) verified for ${COUNTRIES[activeCountry]?.name}`
-        : `National Identity strictly verified for ${COUNTRIES[activeCountry]?.name} · Welcome to CivicDuty`,
-      'emerald'
-    );
+    toast(`Account ready — welcome to CivicDuty ${COUNTRIES[activeCountry]?.name}!`, 'emerald');
     go('feed');
   };
 
@@ -638,12 +633,12 @@ export const OnboardingCitizenView: React.FC = () => {
 
             <div className="flex items-center gap-1.5 text-[10px] font-mono text-slate-500 dark:text-slate-400">
               <span className="px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20 font-bold">
-                1 / 3 · Identity
+                1 / 3 · Your ID
               </span>
               <span>·</span>
-              <span>2 · Parish</span>
+              <span>2 · Area</span>
               <span>·</span>
-              <span>3 · Walls</span>
+              <span>3 · Offices</span>
             </div>
 
             {showDemos ? (
@@ -658,7 +653,7 @@ export const OnboardingCitizenView: React.FC = () => {
                 <ArrowRight size={11} strokeWidth={1.75} />
               </button>
             ) : (
-              <span className="text-[9.5px] font-mono text-slate-400">Strict ID Required</span>
+              <span className="text-[9.5px] font-mono text-slate-400">ID Required</span>
             )}
           </div>
 
@@ -668,17 +663,17 @@ export const OnboardingCitizenView: React.FC = () => {
                 <Fingerprint size={12} />
                 <span>
                   {citizenAuthMode === 'signup'
-                    ? 'New Citizen Onboarding · Step 1 of 3'
-                    : 'Returning Citizen Sign In · 1-Step Instant Mount'}
+                    ? 'Step 1 of 3 · Verify Your Identity'
+                    : 'Welcome Back · Quick Sign-In'}
                 </span>
               </div>
               <h1 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white tracking-tight">
-                {citizenAuthMode === 'signup' ? 'Verify Citizen Identity' : 'Returning Citizen Sign In'}
+                {citizenAuthMode === 'signup' ? 'Create Your Citizen Account' : 'Sign In to CivicDuty'}
               </h1>
               <p className="text-xs text-slate-600 dark:text-slate-400 mt-1 leading-relaxed">
                 {citizenAuthMode === 'signup'
-                  ? '1 Verified ID = 1 Authentic Voice. Zero-knowledge SHA-256 validation routes your voice directly to your parish & municipal council.'
-                  : 'Resume your saved citizen session in one tap or enter your National ID / Phone to jump straight to your Live Feed.'}
+                  ? 'One verified person = one real voice. Your ID stays private and only confirms you live in your community.'
+                  : 'Sign in with one tap or enter your ID number or phone to open your Home Feed.'}
               </p>
 
               {/* 2-Tab Mode Switcher */}
@@ -692,7 +687,7 @@ export const OnboardingCitizenView: React.FC = () => {
                       : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                   }`}
                 >
-                  New Sign Up (3 Steps)
+                  New Account
                 </button>
                 <button
                   type="button"
@@ -703,7 +698,7 @@ export const OnboardingCitizenView: React.FC = () => {
                       : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                   }`}
                 >
-                  Returning Login (1-Step)
+                  Sign In
                 </button>
               </div>
             </div>
@@ -719,10 +714,10 @@ export const OnboardingCitizenView: React.FC = () => {
                           {user.country || 'UG'}
                         </div>
                         <div className="min-w-0">
-                          <div className="text-xs font-bold text-slate-900 dark:text-white truncate">
+                          <div className="text-xs font-bold text-slate-900 dark:text-white leading-snug">
                             Saved Session: {user.name || 'Verified Citizen Observer'}
                           </div>
-                          <div className="text-[10.5px] font-mono text-emerald-700 dark:text-emerald-400 truncate">
+                          <div className="text-[10.5px] font-mono text-emerald-700 dark:text-emerald-400 leading-snug">
                             {COUNTRIES[user.country]?.name} · {(user.followed || []).length} Monitored Desks
                           </div>
                         </div>
@@ -735,26 +730,26 @@ export const OnboardingCitizenView: React.FC = () => {
                       type="button"
                       onClick={() => {
                         ensureCitizenSession();
-                        toast(`Resumed session as ${user.name || 'Verified Citizen'}`, 'emerald');
+                        toast(`Signed in as ${user.name || 'Citizen'}`, 'emerald');
                         go('feed');
                       }}
                       className="w-full py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-mono font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
                     >
-                      <span>Resume Saved Session → Live Feed</span>
+                      <span>Continue as {user.name || 'Citizen'} →</span>
                       <ArrowRight size={14} />
                     </button>
                   </div>
                 )}
 
-                {/* 1-Tap Sovereign Fast Login Methods */}
+                {/* 1-Tap Quick Sign-In */}
                 <div className="p-3.5 rounded-lg border border-emerald-500/30 bg-[#f8f9fa] dark:bg-[#0e1116] space-y-2.5">
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-[10.5px] font-mono font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400 flex items-center gap-1.5">
                       <Zap size={12} className="text-emerald-500" />
-                      <span>1-Tap Sovereign Fast Sign-In</span>
+                      <span>Quick Sign-In</span>
                     </span>
                     <span className="text-[9.5px] font-mono px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-semibold">
-                      Sub-Second
+                      1 Tap
                     </span>
                   </div>
 
@@ -781,7 +776,7 @@ export const OnboardingCitizenView: React.FC = () => {
                         <Fingerprint size={13} />
                       </div>
                       <span className="text-[10px] font-mono font-semibold text-slate-800 dark:text-slate-200">
-                        Touch/Face
+                        Fingerprint
                       </span>
                     </button>
 
@@ -809,25 +804,22 @@ export const OnboardingCitizenView: React.FC = () => {
                     <div className="w-full border-t border-[#e3e6ea] dark:border-[#262b36]" />
                   </div>
                   <span className="relative px-2 bg-white dark:bg-[#161a22] text-[9.5px] font-mono uppercase tracking-wider text-slate-400">
-                    Or Sign In via Official Statutory Credentials
+                    Or Sign In with ID or Phone
                   </span>
                 </div>
 
-                {/* 1-Step NIN / Phone Direct Login Form */}
+                {/* 1-Step ID / Phone Direct Login Form */}
                 <form
                   onSubmit={handleReturningCitizenLogin}
                   className="p-3.5 rounded-lg border border-[#e3e6ea] dark:border-[#262b36] bg-[#f8f9fa] dark:bg-[#0e1116] space-y-3"
                 >
                   <div className="flex items-center justify-between gap-2">
                     <div className="text-xs font-bold text-slate-900 dark:text-white">
-                      Sign In with National ID, Passport, or Foreign Permit
+                      Sign In with National ID, Passport, or Permit
                     </div>
-                    <span className="text-[9.5px] font-mono text-emerald-700 dark:text-emerald-400 font-semibold">
-                      Strict Country Lock
-                    </span>
                   </div>
 
-                  {/* Citizenship vs Foreign Resident Extension Switcher */}
+                  {/* Citizen vs Resident / Visitor Switcher */}
                   <div className="grid grid-cols-2 gap-1.5 p-1 rounded-lg bg-white dark:bg-[#161a22] border border-[#e3e6ea] dark:border-[#262b36]">
                     <button
                       type="button"
@@ -838,7 +830,7 @@ export const OnboardingCitizenView: React.FC = () => {
                           : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                       }`}
                     >
-                      National Citizen
+                      Citizen
                     </button>
                     <button
                       type="button"
@@ -849,7 +841,7 @@ export const OnboardingCitizenView: React.FC = () => {
                           : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                       }`}
                     >
-                      Foreign Resident / Visa
+                      Resident / Visitor
                     </button>
                   </div>
 
@@ -993,14 +985,11 @@ export const OnboardingCitizenView: React.FC = () => {
               </div>
             ) : (
               <div className="space-y-3.5">
-                {/* Strict Jurisdiction Access Mode Selector: Citizen vs Foreign Resident Extension */}
+                {/* Resident Status Selector: Citizen vs Living / Visiting Resident */}
                 <div className="p-3 rounded-lg bg-[#f8f9fa] dark:bg-[#0e1116] border border-[#e3e6ea] dark:border-[#262b36] space-y-2.5">
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-[10px] font-mono uppercase tracking-wider text-slate-500 dark:text-slate-400 font-semibold">
-                      Jurisdiction Access Category
-                    </span>
-                    <span className="text-[10px] font-mono text-emerald-700 dark:text-emerald-400 font-semibold">
-                      Strict Country Enforcement
+                      Who Are You Registering As?
                     </span>
                   </div>
 
@@ -1021,14 +1010,11 @@ export const OnboardingCitizenView: React.FC = () => {
                       <div className="flex items-center justify-between gap-1.5">
                         <span className="text-xs font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
                           <BadgeCheck size={14} className="text-emerald-600 dark:text-emerald-400 shrink-0" />
-                          <span>National Citizen</span>
-                        </span>
-                        <span className="text-[9.5px] font-mono text-emerald-700 dark:text-emerald-300 font-semibold">
-                          Home Lock
+                          <span>Citizen</span>
                         </span>
                       </div>
                       <p className="text-[10.5px] text-slate-500 dark:text-slate-400 mt-1 leading-snug">
-                        Verify via National ID or Citizen e-Passport. Strictly locked to your country of citizenship.
+                        Verify with your National ID or Passport for your home country.
                       </p>
                     </button>
 
@@ -1048,14 +1034,11 @@ export const OnboardingCitizenView: React.FC = () => {
                       <div className="flex items-center justify-between gap-1.5">
                         <span className="text-xs font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
                           <Globe size={14} className="text-amber-600 dark:text-amber-400 shrink-0" />
-                          <span>Foreigner Extension</span>
-                        </span>
-                        <span className="text-[9.5px] font-mono text-amber-700 dark:text-amber-300 font-semibold">
-                          Permit / Visa
+                          <span>Resident / Visitor</span>
                         </span>
                       </div>
                       <p className="text-[10.5px] text-slate-500 dark:text-slate-400 mt-1 leading-snug">
-                        Non-citizen entry via Alien Card, Work Permit, Green Card, Resident Permit, or Student Visa.
+                        Verify using your Work Permit, Resident Card, Alien ID, or Visa.
                       </p>
                     </button>
                   </div>
@@ -1134,8 +1117,8 @@ export const OnboardingCitizenView: React.FC = () => {
                               : 'border-[#e3e6ea] dark:border-[#262b36] bg-white dark:bg-[#161a22] text-slate-600 dark:text-slate-400'
                           }`}
                         >
-                          <div className="text-[10.5px] font-mono font-bold truncate">{opt.codePrefix}</div>
-                          <div className="text-[10px] leading-tight truncate mt-0.5">
+                          <div className="text-[10.5px] font-mono font-bold leading-snug">{opt.codePrefix}</div>
+                          <div className="text-[10px] leading-snug mt-0.5">
                             {opt.label.split(' (')[0]}
                           </div>
                         </button>
@@ -1183,7 +1166,7 @@ export const OnboardingCitizenView: React.FC = () => {
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                   <div className="space-y-1">
                     <label className="text-[10px] font-mono text-slate-500 uppercase tracking-wider block font-semibold">
-                      {citizenshipStatus === 'citizen' ? 'Sovereign Citizen Country' : 'Host Country Jurisdiction'}
+                      {citizenshipStatus === 'citizen' ? 'Your Country' : 'Country You Live In'}
                     </label>
                     <SearchableSelect
                       value={country}
@@ -1210,7 +1193,7 @@ export const OnboardingCitizenView: React.FC = () => {
                         ? 'Passport / National ID No.'
                         : idType === 'nid'
                         ? 'National ID Number (NIN)'
-                        : 'Citizen Passport Number'}
+                        : 'Passport Number'}
                     </label>
                     <input
                       type="text"
@@ -1224,16 +1207,13 @@ export const OnboardingCitizenView: React.FC = () => {
                   </div>
                 </div>
 
-                {/* 3-Layer Effective National ID / Passport / Permit Verification Engine Card */}
+                {/* Simple ID Verification Card */}
                 <div className="p-3 rounded-lg bg-[#f8f9fa] dark:bg-[#0e1116] border border-[#e3e6ea] dark:border-[#262b36] space-y-2.5">
                   <div className="flex items-center justify-between gap-2 flex-wrap">
                     <div className="text-[10.5px] font-mono font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
                       <ScanLine size={13} className="text-emerald-600 dark:text-emerald-400" />
                       <span>
-                        3-Layer Cryptographic Registry Check (
-                        {COUNTRY_ID_SPECS[(country || 'UG') as string]?.agency ||
-                          `${COUNTRIES[(country || 'UG') as CountryCode]?.name} Civil Registry`}
-                        )
+                        Quick ID Check ({COUNTRIES[(country || 'UG') as CountryCode]?.name})
                       </span>
                     </div>
                     <button
@@ -1244,39 +1224,39 @@ export const OnboardingCitizenView: React.FC = () => {
                       <FileCheck2 size={12} />
                       <span>
                         {verificationScanStatus === 'verified'
-                          ? 'Re-Verify Document'
-                          : 'Verify ID / MRZ Liveness'}
+                          ? 'Check Again'
+                          : 'Verify ID'}
                       </span>
                     </button>
                   </div>
 
-                  <div className="grid grid-cols-3 gap-1.5 text-[10px] font-mono">
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-1.5 text-[10px] font-mono">
                     <div className="p-2 rounded bg-white dark:bg-[#161a22] border border-[#e3e6ea] dark:border-[#262b36]">
-                      <div className="text-slate-400">1 · ISO Checksum</div>
+                      <div className="text-slate-400">1 · Format</div>
                       <div className="font-semibold text-emerald-700 dark:text-emerald-400 mt-0.5">
-                        {country || 'UG'} Format Valid
+                        {country || 'UG'} Format OK
                       </div>
                     </div>
                     <div className="p-2 rounded bg-white dark:bg-[#161a22] border border-[#e3e6ea] dark:border-[#262b36]">
-                      <div className="text-slate-400">2 · MRZ &amp; Biometric</div>
+                      <div className="text-slate-400">2 · Document</div>
                       <div className="font-semibold text-emerald-700 dark:text-emerald-400 mt-0.5">
-                        {verificationScanStatus === 'verified' ? 'Liveness Passed ✓' : 'Ready to Scan'}
+                        {verificationScanStatus === 'verified' ? 'Verified ✓' : 'Ready to Check'}
                       </div>
                     </div>
                     <div className="p-2 rounded bg-white dark:bg-[#161a22] border border-[#e3e6ea] dark:border-[#262b36]">
-                      <div className="text-slate-400">3 · Country Lock</div>
+                      <div className="text-slate-400">3 · Country</div>
                       <div className="font-semibold text-slate-900 dark:text-white mt-0.5">
                         {citizenshipStatus === 'foreign_resident'
                           ? `${originCountry} → ${country || 'UG'} Permit`
-                          : `${country || 'UG'} Citizen Only`}
+                          : `${country || 'UG'} Resident`}
                       </div>
                     </div>
                   </div>
 
                   {zkTokenHash && (
                     <div className="px-2.5 py-1.5 rounded bg-emerald-500/10 border border-emerald-500/25 flex items-center justify-between gap-2 text-[10px] font-mono text-emerald-800 dark:text-emerald-300">
-                      <span className="truncate">Zero-Knowledge Token: {zkTokenHash}</span>
-                      <span className="shrink-0 font-bold">VERIFIED</span>
+                      <span className="leading-snug">ID Confirmed · Number kept private</span>
+                      <span className="shrink-0 font-bold">VERIFIED ✓</span>
                     </div>
                   )}
                 </div>
@@ -1284,7 +1264,7 @@ export const OnboardingCitizenView: React.FC = () => {
                 {/* Phone Input */}
                 <div className="space-y-1">
                   <label className="text-[10px] font-mono text-slate-500 uppercase tracking-wider block font-semibold">
-                    Mobile Number <span className="text-slate-400 font-normal">(Optional · 2FA &amp; Perks)</span>
+                    Mobile Number <span className="text-slate-400 font-normal">(Optional · Used for rewards &amp; SMS alerts)</span>
                   </label>
                   <div className="flex gap-2">
                     <input
@@ -1296,20 +1276,20 @@ export const OnboardingCitizenView: React.FC = () => {
                     />
                     <button
                       type="button"
-                      onClick={() => toast('OTP verification code sent via SMS', 'emerald')}
+                      onClick={() => toast('Verification code sent via SMS', 'emerald')}
                       className="px-3 py-2 bg-[#f8f9fa] dark:bg-[#0e1116] border border-[#e3e6ea] dark:border-[#262b36] hover:border-slate-400 text-slate-700 dark:text-slate-300 text-xs font-mono font-semibold rounded-lg whitespace-nowrap cursor-pointer"
                     >
-                      Send OTP
+                      Send Code
                     </button>
                   </div>
                 </div>
 
-                {/* Security Note Box & Legal Charter Consent */}
+                {/* Privacy Note & Consent */}
                 <div className="p-3 bg-[#f8f9fa] dark:bg-[#0e1116] rounded-lg border border-[#e3e6ea] dark:border-[#262b36] space-y-2 text-[11px] text-slate-600 dark:text-slate-400 leading-relaxed">
                   <div className="flex items-start gap-2">
                     <ShieldCheck size={15} className="text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
                     <span>
-                      <strong>Strict Country Jurisdiction Policy:</strong> Citizens are bound to their verified country. Entering a foreign country&apos;s civic experience requires a verified Foreigner Extension Document (Alien Card, Work Permit, Green Card, Resident Permit, Student Visa, or Entry Visa).
+                      <strong>Privacy Promise:</strong> Your ID number is never shared publicly. It simply confirms you are a real resident in {COUNTRIES[(country || 'UG') as CountryCode]?.name}.
                     </span>
                   </div>
 
@@ -1321,7 +1301,7 @@ export const OnboardingCitizenView: React.FC = () => {
                       className="mt-0.5 rounded accent-emerald-600"
                     />
                     <span className="text-[10.5px] text-slate-700 dark:text-slate-300">
-                      I agree to the CivicDuty{' '}
+                      I agree to the{' '}
                       <button
                         type="button"
                         onClick={() => openLegalCenter('terms')}
@@ -1335,7 +1315,7 @@ export const OnboardingCitizenView: React.FC = () => {
                         onClick={() => openLegalCenter('privacy')}
                         className="font-semibold text-emerald-700 dark:text-emerald-400 underline cursor-pointer"
                       >
-                        Zero-Knowledge Privacy Charter
+                        Privacy Policy
                       </button>
                       , and{' '}
                       <button
@@ -1343,7 +1323,7 @@ export const OnboardingCitizenView: React.FC = () => {
                         onClick={() => openLegalCenter('ethics')}
                         className="font-semibold text-emerald-700 dark:text-emerald-400 underline cursor-pointer"
                       >
-                        Ethical Perks Covenant
+                        Community Rules
                       </button>
                       .
                     </span>
@@ -1354,7 +1334,7 @@ export const OnboardingCitizenView: React.FC = () => {
                   onClick={handleOb1Next}
                   className="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-mono font-semibold rounded-lg py-2.5 text-xs flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
                 >
-                  <span>Continue to Step 2 (Home Location)</span>
+                  <span>Next: Pick Your Neighborhood</span>
                   <ArrowRight size={14} />
                 </button>
               </div>
@@ -1395,13 +1375,13 @@ export const OnboardingCitizenView: React.FC = () => {
             </button>
 
             <div className="flex items-center gap-1.5 text-[10px] font-mono text-slate-500">
-              <span>1 · ID</span>
+              <span>1 · Your ID</span>
               <span>·</span>
               <span className="px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20 font-bold">
                 2 / 3 · {primaryUnitName.toUpperCase()}
               </span>
               <span>·</span>
-              <span>3 · Walls</span>
+              <span>3 · Offices</span>
             </div>
 
             <button
@@ -1419,13 +1399,13 @@ export const OnboardingCitizenView: React.FC = () => {
             <div>
               <div className="flex items-center gap-1.5 text-[10px] font-mono text-emerald-600 dark:text-emerald-400 font-semibold uppercase tracking-wider mb-1">
                 <Compass size={12} />
-                <span>Step 2 of 3 · Default Grassroots Node</span>
+                <span>Step 2 of 3 · Your Neighborhood</span>
               </div>
               <h2 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white tracking-tight">
                 Select Your Home {primaryUnitName.charAt(0).toUpperCase() + primaryUnitName.slice(1)}
               </h2>
               <p className="text-xs text-slate-600 dark:text-slate-400 mt-1 leading-relaxed">
-                Sets your default grassroots node so local council reports take one tap. You can still report anywhere across {COUNTRIES[activeCountry]?.name}.
+                Makes local reporting one tap away. You can still report issues anywhere in {COUNTRIES[activeCountry]?.name}.
               </p>
             </div>
 
@@ -1456,13 +1436,13 @@ export const OnboardingCitizenView: React.FC = () => {
                       type="text"
                       value={homeSearch}
                       onChange={(e) => setHomeSearch(e.target.value)}
-                      placeholder={`Search your ${primaryUnitName} or tap below…`}
+                      placeholder={`Search your ${primaryUnitName} or pick below…`}
                       className="w-full bg-white dark:bg-[#161a22] border border-[#e3e6ea] dark:border-[#262b36] rounded-lg pl-8 pr-3 py-2 text-slate-900 dark:text-slate-100 text-xs font-mono focus:outline-none focus:border-emerald-500"
                     />
                   </div>
                   <div className="space-y-1.5 pt-1">
                     <div className="text-[10px] font-mono text-slate-500 uppercase">
-                      {homeSearch.trim() ? 'Matching Jurisdictions' : `Quick-Select ${COUNTRIES[activeCountry]?.name} Nodes`}
+                      {homeSearch.trim() ? 'Matching Neighborhoods' : `Suggested ${COUNTRIES[activeCountry]?.name} Areas`}
                     </div>
                     {hits.length === 0 ? (
                       <p className="text-[11px] font-mono text-slate-500 py-2">
@@ -1479,10 +1459,10 @@ export const OnboardingCitizenView: React.FC = () => {
                           className="w-full text-left px-3 py-2 rounded-lg bg-white dark:bg-[#161a22] border border-[#e3e6ea] dark:border-[#262b36] hover:border-emerald-500/50 transition-colors flex items-center justify-between gap-2 cursor-pointer"
                         >
                           <div className="min-w-0">
-                            <div className="text-xs font-semibold text-slate-900 dark:text-white truncate">
+                            <div className="text-xs font-semibold text-slate-900 dark:text-white leading-snug">
                               {n.name}
                             </div>
-                            <div className="text-[10px] font-mono text-slate-500 dark:text-slate-400 truncate">
+                            <div className="text-[10px] font-mono text-slate-500 dark:text-slate-400 leading-snug">
                               {n.path}
                             </div>
                           </div>
@@ -1500,9 +1480,9 @@ export const OnboardingCitizenView: React.FC = () => {
             <div className="p-3 bg-[#f8f9fa] dark:bg-[#0e1116] rounded-lg border border-[#e3e6ea] dark:border-[#262b36] text-[10.5px] font-mono text-slate-600 dark:text-slate-400">
               <span className="font-bold text-slate-900 dark:text-white flex items-center gap-1 mb-0.5">
                 <ShieldCheck size={12} className="text-emerald-600 dark:text-emerald-400" />
-                <span>Zero-Exposure Location Policy</span>
+                <span>Your Home Area Stays Private</span>
               </span>
-              Your home location pre-fills grassroots routing and local Baraza alerts. It is never displayed publicly on your posts.
+              We only use this to pre-fill local reports and community updates. It is never shown on your public posts.
             </div>
 
             <div className="flex gap-2">
@@ -1524,7 +1504,7 @@ export const OnboardingCitizenView: React.FC = () => {
                 }}
                 className="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-mono font-semibold rounded-lg py-2.5 text-xs flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
               >
-                <span>Continue to Step 3 (Follow Walls)</span>
+                <span>Next: Follow Local Offices</span>
                 <ArrowRight size={14} />
               </button>
             </div>
@@ -1560,12 +1540,12 @@ export const OnboardingCitizenView: React.FC = () => {
           </button>
 
           <div className="flex items-center gap-1.5 text-[10px] font-mono text-slate-500">
-            <span>1 · ID</span>
+            <span>1 · Your ID</span>
             <span>·</span>
-            <span>2 · Node</span>
+            <span>2 · Area</span>
             <span>·</span>
             <span className="px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20 font-bold">
-              3 / 3 · WALLS
+              3 / 3 · OFFICES
             </span>
           </div>
 
@@ -1573,7 +1553,7 @@ export const OnboardingCitizenView: React.FC = () => {
             onClick={() => {
               const topThree = depts.slice(0, 4).map((d) => d.id);
               setFollowedDepts(topThree);
-              toast('Selected top 4 national walls', 'emerald');
+              toast('Picked top 4 local public offices', 'emerald');
             }}
             className="text-[10.5px] font-mono text-emerald-600 dark:text-emerald-400 font-semibold hover:underline flex items-center gap-1 cursor-pointer"
           >
@@ -1586,13 +1566,13 @@ export const OnboardingCitizenView: React.FC = () => {
           <div>
             <div className="flex items-center gap-1.5 text-[10px] font-mono text-emerald-600 dark:text-emerald-400 font-semibold uppercase tracking-wider mb-1">
               <Layers size={12} />
-              <span>Step 3 of 3 · Monitored Service Walls</span>
+              <span>Step 3 of 3 · Follow Public Offices</span>
             </div>
             <h2 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white tracking-tight">
-              Pick Your Monitored Walls
+              Pick Offices &amp; Services to Follow
             </h2>
             <p className="text-xs text-slate-600 dark:text-slate-400 mt-1 leading-relaxed">
-              Follow 3+ public authority or utility walls. Your live feed displays verified citizen tickets and statutory SLA responses from these desks.
+              Choose 3 or more offices (like Roads, Water, Power, or Health). Your feed will show community reports and official fixes from them.
             </p>
           </div>
 
@@ -1602,7 +1582,7 @@ export const OnboardingCitizenView: React.FC = () => {
               type="text"
               value={deptSearch}
               onChange={(e) => setDeptSearch(e.target.value)}
-              placeholder="Search department or utility walls..."
+              placeholder="Search roads, water, clinics, councils..."
               className="w-full bg-[#f8f9fa] dark:bg-[#0e1116] border border-[#e3e6ea] dark:border-[#262b36] rounded-lg pl-8 pr-3 py-2 text-slate-900 dark:text-slate-100 text-xs font-mono focus:outline-none focus:border-emerald-500"
             />
           </div>
@@ -1611,10 +1591,10 @@ export const OnboardingCitizenView: React.FC = () => {
             <div>
               <div className="flex items-center justify-between mb-2">
                 <span className="text-[10px] font-mono text-slate-500 uppercase tracking-wider font-semibold">
-                  Lane 1 · Statutory Public Desks
+                  Government Offices
                 </span>
                 <span className="text-[9.5px] font-mono px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-700 dark:text-emerald-400">
-                  Sovereign SLA
+                  Public Services
                 </span>
               </div>
               <div className="space-y-1.5">
@@ -1635,10 +1615,10 @@ export const OnboardingCitizenView: React.FC = () => {
                           <DeptIcon dept={d} size={14} />
                         </div>
                         <div className="min-w-0">
-                          <div className="text-xs font-semibold text-slate-900 dark:text-white truncate">
+                          <div className="text-xs font-semibold text-slate-900 dark:text-white leading-snug">
                             {d.name}
                           </div>
-                          <div className="text-[10px] font-mono text-slate-500 dark:text-slate-400 truncate">
+                          <div className="text-[10px] font-mono text-slate-500 dark:text-slate-400 leading-snug">
                             {d.ministry || d.full}
                           </div>
                         </div>
@@ -1662,10 +1642,10 @@ export const OnboardingCitizenView: React.FC = () => {
               <div>
                 <div className="flex items-center justify-between mb-2">
                   <span className="text-[10px] font-mono text-slate-500 uppercase tracking-wider font-semibold">
-                    Lane 2 · Utilities &amp; Service Providers
+                    Utilities &amp; Service Providers
                   </span>
                   <span className="text-[9.5px] font-mono px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-700 dark:text-amber-400">
-                    Consumer Care
+                    Water, Power &amp; Shops
                   </span>
                 </div>
                 <div className="space-y-1.5">
@@ -1686,10 +1666,10 @@ export const OnboardingCitizenView: React.FC = () => {
                             <DeptIcon dept={d} size={14} />
                           </div>
                           <div className="min-w-0">
-                            <div className="text-xs font-semibold text-slate-900 dark:text-white truncate">
+                            <div className="text-xs font-semibold text-slate-900 dark:text-white leading-snug">
                               {d.name}
                             </div>
-                            <div className="text-[10px] font-mono text-slate-500 dark:text-slate-400 truncate">
+                            <div className="text-[10px] font-mono text-slate-500 dark:text-slate-400 leading-snug">
                               {d.full}
                             </div>
                           </div>
@@ -1711,20 +1691,20 @@ export const OnboardingCitizenView: React.FC = () => {
             )}
           </div>
 
-          {/* Fast Login Setup Card (Step 3 final onboarding stage) */}
+          {/* Quick Sign-In Setup Card */}
           <div className="p-3.5 rounded-lg border border-emerald-500/30 bg-[#f8f9fa] dark:bg-[#0e1116] space-y-2.5">
             <div className="flex items-center justify-between gap-2">
               <span className="text-[10.5px] font-mono font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400 flex items-center gap-1.5">
                 <Zap size={12} className="text-emerald-500" />
-                <span>Fast Login Credential Setup</span>
+                <span>Save a Quick Sign-In Method</span>
               </span>
               <span className="text-[9.5px] font-mono px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-semibold">
-                Instant Next Login
+                1-Tap Next Time
               </span>
             </div>
 
             <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-snug">
-              Choose your quick authorization method so future visits take under 1 second without re-entering your 14-digit National ID or passport.
+              Pick an easy way to sign back in later without typing your full ID number again.
             </p>
 
             <div className="grid grid-cols-3 gap-2">
@@ -1738,7 +1718,7 @@ export const OnboardingCitizenView: React.FC = () => {
                 }`}
               >
                 <Sparkles size={13} className={fastLoginMethod === 'google' ? 'text-emerald-500' : 'text-slate-400'} />
-                <span className="text-[10px] font-mono font-semibold">Google Sync</span>
+                <span className="text-[10px] font-mono font-semibold">Google</span>
               </button>
 
               <button
@@ -1751,7 +1731,7 @@ export const OnboardingCitizenView: React.FC = () => {
                 }`}
               >
                 <Fingerprint size={13} className={fastLoginMethod === 'biometric' ? 'text-emerald-500' : 'text-slate-400'} />
-                <span className="text-[10px] font-mono font-semibold">Biometrics</span>
+                <span className="text-[10px] font-mono font-semibold">Fingerprint</span>
               </button>
 
               <button
@@ -1771,14 +1751,14 @@ export const OnboardingCitizenView: React.FC = () => {
             {fastLoginMethod === 'pin' && (
               <div className="pt-1">
                 <label className="text-[9.5px] font-mono text-slate-500 uppercase tracking-wider block font-semibold mb-1">
-                  Create Sovereign PIN
+                  Choose a 4-Digit PIN
                 </label>
                 <input
                   type="password"
                   maxLength={6}
                   value={setupPin}
                   onChange={(e) => setSetupPin(e.target.value)}
-                  placeholder="Set 4-digit numeric PIN"
+                  placeholder="Enter 4 digits"
                   className="w-full bg-white dark:bg-[#161a22] border border-[#e3e6ea] dark:border-[#262b36] rounded-lg px-3 py-1.5 text-slate-900 dark:text-slate-100 text-xs font-mono focus:outline-none focus:border-emerald-500"
                 />
               </div>
@@ -1791,14 +1771,14 @@ export const OnboardingCitizenView: React.FC = () => {
           >
             <span>
               {followedDepts.length < 3
-                ? `Auto-Complete Top 3 Walls & Enter Live Feed →`
-                : `Following ${followedDepts.length} Walls · Enter Live Feed →`}
+                ? `Finish & Go to Home Feed →`
+                : `Following ${followedDepts.length} Offices · Go to Home Feed →`}
             </span>
           </button>
         </div>
       </div>
 
-      {/* 4-Digit Sovereign PIN Unlock Modal */}
+      {/* 4-Digit PIN Unlock Modal */}
       {showPinModal && (
         <div className="fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-xs flex items-center justify-center p-4 animate-fade-in">
           <div className="bg-white dark:bg-[#161a22] border border-[#e3e6ea] dark:border-[#262b36] rounded-2xl max-w-xs w-full p-5 space-y-4 shadow-xl">
@@ -1807,10 +1787,10 @@ export const OnboardingCitizenView: React.FC = () => {
                 <KeyRound size={20} />
               </div>
               <h3 className="text-base font-bold text-slate-900 dark:text-white">
-                Enter Sovereign PIN
+                Enter Your 4-Digit PIN
               </h3>
               <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                Unlock your verified citizen session in 1 tap
+                Unlock your account in one tap
               </p>
             </div>
 

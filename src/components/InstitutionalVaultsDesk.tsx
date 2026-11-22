@@ -1314,7 +1314,7 @@ export const InstitutionalVaultsDesk: React.FC<InstitutionalVaultsDeskProps> = (
                 : 'Institutional Jurisdiction & Contract Vaults'}
             </span>
           </div>
-          <h3 className="text-base font-bold text-slate-900 dark:text-white tracking-tight truncate">
+          <h3 className="text-base font-bold text-slate-900 dark:text-white tracking-tight leading-snug break-words">
             {user?.organization_name || currentVaultJurisdictionMeta.jurisdictionLabel} · Perks &amp; Vault Escrow
           </h3>
           <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
@@ -1376,7 +1376,7 @@ export const InstitutionalVaultsDesk: React.FC<InstitutionalVaultsDeskProps> = (
             <span className="text-[10px] font-mono font-semibold uppercase tracking-wider">Locked Value</span>
             <ShieldCheck size={14} className="text-emerald-500" />
           </div>
-          <div className="text-xl font-bold font-mono text-emerald-600 dark:text-emerald-400 mt-1 truncate tabular-nums">
+          <div className="text-lg sm:text-xl font-bold font-mono text-emerald-600 dark:text-emerald-400 mt-1 break-words tabular-nums">
             {stats.currency} {stats.totalEscrowFaceValue.toLocaleString()}
           </div>
           <div className="text-[10px] font-mono text-slate-500 mt-0.5">Escrowed liquidity</div>
@@ -1533,7 +1533,7 @@ export const InstitutionalVaultsDesk: React.FC<InstitutionalVaultsDeskProps> = (
                   {parishDepositMode === 'home' ? (
                     <div className="px-3 py-2 rounded-lg bg-white dark:bg-[#161a22] border border-emerald-500/30 text-xs font-mono font-bold text-slate-900 dark:text-white flex items-center gap-2">
                       <MapPin size={13} className="text-emerald-600 dark:text-emerald-400 shrink-0" />
-                      <span className="truncate">{selectedParish}</span>
+                      <span className="break-words">{selectedParish}</span>
                     </div>
                   ) : (
                     <SearchableSelect
@@ -1631,7 +1631,7 @@ export const InstitutionalVaultsDesk: React.FC<InstitutionalVaultsDeskProps> = (
                     <span>{cit.name}</span>
                     <Lock size={11} className="text-slate-400 shrink-0" />
                   </div>
-                  <div className="text-[10.5px] font-mono text-slate-500 dark:text-slate-400 truncate">
+                  <div className="text-[10.5px] font-mono text-slate-500 dark:text-slate-400 leading-snug break-words">
                     {cit.roleOrProfession}
                   </div>
                   <p className="text-[11px] text-slate-600 dark:text-slate-300 leading-snug bg-[#f8f9fa] dark:bg-[#0e1116] p-2 rounded-lg border border-[#e3e6ea] dark:border-[#262b36]">
@@ -2136,7 +2136,7 @@ export const InstitutionalVaultsDesk: React.FC<InstitutionalVaultsDeskProps> = (
                 <div className="space-y-0.5 min-w-0">
                   <div className="text-xs font-bold text-slate-900 dark:text-white flex items-center gap-2">
                     <span className="font-mono text-emerald-700 dark:text-emerald-400">#{idx + 1}</span>
-                    <span className="truncate">{sp.sponsorName}</span>
+                    <span className="break-words">{sp.sponsorName}</span>
                   </div>
                   <div className="text-[11px] font-mono text-slate-500">
                     {sp.totalVouchers} vouchers ({sp.dispatchedCount} dispatched) · Seal: {sp.certHash}
@@ -2227,7 +2227,7 @@ export const InstitutionalVaultsDesk: React.FC<InstitutionalVaultsDeskProps> = (
                     </td>
                     <td className="py-2.5 px-3">
                       <div className="font-semibold text-slate-900 dark:text-white">{v.brand}</div>
-                      <div className="text-[11px] text-slate-500 truncate max-w-[200px]">{v.title}</div>
+                      <div className="text-[11px] text-slate-500 leading-snug break-words">{v.title}</div>
                     </td>
                     <td className="py-2.5 px-3 font-mono font-bold text-emerald-700 dark:text-emerald-400 tabular-nums whitespace-nowrap">
                       {v.currency} {Number(v.faceValue).toLocaleString()}

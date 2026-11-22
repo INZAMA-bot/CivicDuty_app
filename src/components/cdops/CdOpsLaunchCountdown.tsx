@@ -1187,10 +1187,10 @@ export const CdOpsLaunchCountdown: React.FC = () => {
               key={catKey}
               className="rounded-xl bg-white dark:bg-[#161a22] border border-[#e3e6ea] dark:border-[#262b36] overflow-hidden"
             >
-              <div className="px-4 py-3 border-b border-[#e3e6ea] dark:border-[#262b36] bg-[#f8f9fa] dark:bg-[#0e1116] flex items-center justify-between gap-2">
+              <div className="px-4 py-3 border-b border-[#e3e6ea] dark:border-[#262b36] bg-[#f8f9fa] dark:bg-[#0e1116] flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2 min-w-0">
                   <Icon size={14} className="text-emerald-600 dark:text-emerald-400 shrink-0" />
-                  <h4 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white truncate">
+                  <h4 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white leading-snug break-words">
                     {meta.label}
                   </h4>
                 </div>

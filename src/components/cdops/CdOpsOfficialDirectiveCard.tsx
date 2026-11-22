@@ -384,7 +384,7 @@ export const CdOpsOfficialDirectiveCard: React.FC<CdOpsOfficialDirectiveCardProp
                   · Superadmin Directive Solver
                 </span>
               </div>
-              <p className="text-[10px] font-mono text-slate-500 dark:text-slate-400 truncate">
+              <p className="text-[10px] font-mono text-slate-500 dark:text-slate-400 leading-snug break-words">
                 Generates 3 execution options &amp; copy-ready AI Studio prompts for your team
               </p>
             </div>
@@ -463,15 +463,15 @@ export const CdOpsOfficialDirectiveCard: React.FC<CdOpsOfficialDirectiveCardProp
                             : 'bg-[#f8f9fa] dark:bg-[#0e1116] border-[#e3e6ea] dark:border-[#262b36] text-slate-600 dark:text-slate-400 hover:border-slate-400'
                         }`}
                       >
-                        <div className="flex items-center justify-between gap-1">
-                          <span className="text-[9.5px] font-mono font-bold text-emerald-700 dark:text-emerald-400 uppercase truncate">
+                        <div className="flex flex-wrap items-center justify-between gap-1">
+                          <span className="text-[9.5px] font-mono font-bold text-emerald-700 dark:text-emerald-400 uppercase leading-snug break-words">
                             {opt.tierLabel}
                           </span>
                           <span className="text-[9px] font-mono text-slate-400 shrink-0">
                             {opt.estimatedTurnaround}
                           </span>
                         </div>
-                        <div className="text-[11px] font-bold text-slate-900 dark:text-white leading-snug line-clamp-2">
+                        <div className="text-[11px] font-bold text-slate-900 dark:text-white leading-snug break-words">
                           {opt.title}
                         </div>
                       </button>
@@ -590,7 +590,7 @@ export const CdOpsOfficialDirectiveCard: React.FC<CdOpsOfficialDirectiveCardProp
                   className="px-2 py-0.5 rounded bg-white dark:bg-[#161a22] border border-[#e3e6ea] dark:border-[#262b36] text-slate-500 hover:text-emerald-600 flex items-center gap-1 transition-colors cursor-pointer"
                   title="Click to copy SHA-256 Receipt"
                 >
-                  <span className="truncate max-w-[110px]">{message.dispatchReceiptHash}</span>
+                  <span className="break-all text-left">{message.dispatchReceiptHash}</span>
                   {copiedHash ? <Check size={10} className="text-emerald-500" /> : <Copy size={10} />}
                 </button>
               )}

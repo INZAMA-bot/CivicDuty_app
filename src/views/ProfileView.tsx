@@ -256,13 +256,13 @@ export const ProfileView: React.FC = () => {
         <div className="bg-white dark:bg-[#161a22] border-2 border-emerald-500/40 dark:border-emerald-500/30 rounded-xl overflow-hidden shadow-xs">
           <div className="px-4 py-2.5 bg-gradient-to-r from-emerald-600/15 to-emerald-500/5 border-b border-emerald-500/20 flex items-center justify-between gap-2">
             <div className="flex items-center gap-2 min-w-0">
-              <span className="w-2 h-2 rounded-full bg-emerald-500 shrink-0 animate-ping" />
-              <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400 truncate">
-                {isPrivateProvider ? 'Institutional Provider Authority' : 'Statutory Government Authority'}
+              <span className="w-2 h-2 rounded-full bg-emerald-500 shrink-0" />
+              <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400 leading-snug">
+                {isPrivateProvider ? 'Verified Service Provider' : 'Verified Official Account'}
               </span>
             </div>
             <span className="text-[10px] font-mono font-semibold px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-800 dark:text-emerald-300">
-              Active Executive Session
+              Active
             </span>
           </div>
 
@@ -272,7 +272,7 @@ export const ProfileView: React.FC = () => {
                 <Building2 size={24} />
               </div>
               <div className="min-w-0">
-                <div className="text-sm sm:text-base font-bold text-slate-900 dark:text-white truncate">
+                <div className="text-sm sm:text-base font-bold text-slate-900 dark:text-white leading-snug">
                   {activeUser.organization_name || activeUser.name}
                 </div>
                 <div className="text-xs text-emerald-600 dark:text-emerald-400 font-mono font-semibold">
@@ -317,12 +317,12 @@ export const ProfileView: React.FC = () => {
         <div className="px-4 py-2.5 border-b border-[#e3e6ea] dark:border-[#262b36] bg-[#f8f9fa] dark:bg-[#0e1116] flex items-center justify-between gap-2">
           <div className="flex items-center gap-2 min-w-0">
             <span className="w-2 h-2 rounded-full bg-emerald-500 shrink-0" />
-            <span className="text-[10px] font-mono font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 truncate">
-              Watchdog Identity Dossier · {countryPerks.countryName}
+            <span className="text-[10px] font-mono font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 leading-snug">
+              My Profile · {countryPerks.countryName}
             </span>
           </div>
           <span className="text-[10px] font-mono font-semibold px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20 shrink-0">
-            {isAnonMode ? 'Shielded Handle' : 'Public Handle'}
+            {isAnonMode ? 'Anonymous Mode' : 'Public Name'}
           </span>
         </div>
 
@@ -356,7 +356,7 @@ export const ProfileView: React.FC = () => {
               {/* Name, Tier & Jurisdiction */}
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-1.5 flex-wrap">
-                  <h1 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white tracking-tight truncate">
+                  <h1 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white tracking-tight leading-snug">
                     {displayName}
                   </h1>
                   <CheckCircle2 size={15} className="text-emerald-600 dark:text-emerald-400 shrink-0" />
@@ -385,7 +385,7 @@ export const ProfileView: React.FC = () => {
                 className="px-3 py-1.5 rounded-lg border border-[#e3e6ea] dark:border-[#262b36] bg-[#f8f9fa] dark:bg-[#0e1116] hover:border-slate-400 dark:hover:border-slate-600 text-xs font-semibold text-slate-700 dark:text-slate-200 flex items-center gap-1.5 transition-colors cursor-pointer"
               >
                 <Edit3 size={12} />
-                <span>{isEditing ? 'Close' : 'Edit Identity'}</span>
+                <span>{isEditing ? 'Close' : 'Edit Profile'}</span>
               </button>
               <button
                 type="button"
@@ -411,33 +411,33 @@ export const ProfileView: React.FC = () => {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="block text-[10px] font-mono uppercase tracking-wider text-slate-500 dark:text-slate-400 font-semibold mb-1">
-                    Watchdog Handle
+                    Display Name
                   </label>
                   <input
                     type="text"
                     value={editName}
                     onChange={(e) => setEditName(e.target.value)}
                     className="w-full px-3 py-2 rounded-lg bg-[#f8f9fa] dark:bg-[#0e1116] border border-[#e3e6ea] dark:border-[#262b36] text-xs font-medium text-slate-900 dark:text-white focus:outline-none focus:border-emerald-500"
-                    placeholder="@CitizenWatchdog"
+                    placeholder="Your name or handle"
                   />
                 </div>
                 <div>
                   <label className="block text-[10px] font-mono uppercase tracking-wider text-slate-500 dark:text-slate-400 font-semibold mb-1">
-                    Jurisdiction / Parish
+                    Area / Neighborhood
                   </label>
                   <input
                     type="text"
                     value={editLocation}
                     onChange={(e) => setEditLocation(e.target.value)}
                     className="w-full px-3 py-2 rounded-lg bg-[#f8f9fa] dark:bg-[#0e1116] border border-[#e3e6ea] dark:border-[#262b36] text-xs font-medium text-slate-900 dark:text-white focus:outline-none focus:border-emerald-500"
-                    placeholder="e.g. Amsterdam · Noord-Holland"
+                    placeholder="e.g. Bukoto Central"
                   />
                 </div>
               </div>
 
               <div>
                 <label className="block text-[10px] font-mono uppercase tracking-wider text-slate-500 dark:text-slate-400 font-semibold mb-1">
-                  Civic Mandate Bio
+                  About Me
                 </label>
                 <textarea
                   rows={2}
@@ -456,7 +456,7 @@ export const ProfileView: React.FC = () => {
                     className="rounded border-slate-300 text-emerald-600 focus:ring-emerald-500"
                   />
                   <Lock size={12} className="text-emerald-600 dark:text-emerald-400" />
-                  <span>Keep real identity shielded (Zero-PII cryptographic pseudonym)</span>
+                  <span>Hide my real name on public posts</span>
                 </label>
 
                 <div className="flex items-center gap-2">
@@ -481,14 +481,14 @@ export const ProfileView: React.FC = () => {
             </div>
           )}
 
-          {/* 4-Column Telemetry Strip */}
-          <div className="grid grid-cols-4 gap-2 mt-4 pt-3.5 border-t border-[#e3e6ea] dark:border-[#262b36]">
+          {/* 4-Column Summary Stats */}
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-4 pt-3.5 border-t border-[#e3e6ea] dark:border-[#262b36]">
             <div className="p-2.5 rounded-lg bg-[#f8f9fa] dark:bg-[#0e1116] border border-[#e3e6ea] dark:border-[#262b36]">
               <div className="text-sm sm:text-base font-mono font-bold text-slate-900 dark:text-white tabular-nums">
                 {myPosts.length}
               </div>
               <div className="text-[9.5px] font-mono uppercase text-slate-500 dark:text-slate-400">
-                Dispatches
+                Posts
               </div>
             </div>
             <div className="p-2.5 rounded-lg bg-[#f8f9fa] dark:bg-[#0e1116] border border-[#e3e6ea] dark:border-[#262b36]">
@@ -496,7 +496,7 @@ export const ProfileView: React.FC = () => {
                 {myResolvedPosts.length}
               </div>
               <div className="text-[9.5px] font-mono uppercase text-slate-500 dark:text-slate-400">
-                Resolved
+                Fixed
               </div>
             </div>
             <div className="p-2.5 rounded-lg bg-[#f8f9fa] dark:bg-[#0e1116] border border-[#e3e6ea] dark:border-[#262b36]">
@@ -512,14 +512,14 @@ export const ProfileView: React.FC = () => {
                 {score}
               </div>
               <div className="text-[9.5px] font-mono uppercase text-slate-500 dark:text-slate-400">
-                Civic Score
+                Civic Points
               </div>
             </div>
           </div>
         </div>
       </div>
 
-      {/* Citizen Onboarding & Statutory Identity Verification Card */}
+      {/* ID & Area Verified Card */}
       <div className="bg-white dark:bg-[#161a22] border border-[#e3e6ea] dark:border-[#262b36] rounded-xl p-4 space-y-3">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex items-start gap-3">
@@ -528,13 +528,13 @@ export const ProfileView: React.FC = () => {
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h4 className="text-xs font-bold text-slate-900 dark:text-white">Citizen Onboarding &amp; Identity Attestation</h4>
+                <h4 className="text-xs font-bold text-slate-900 dark:text-white">ID &amp; Area Verified</h4>
                 <span className="text-[9.5px] font-mono px-1.5 py-0.2 rounded bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20 font-semibold">
-                  Zero-Knowledge Verified
+                  Verified
                 </span>
               </div>
               <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 leading-snug">
-                {countryMeta?.id_label || 'National ID'}, Foreign Expatriate Permit, and {gov.tier1UnitLabel} Jurisdiction Setup. Cryptographic salt protects raw PII while securing 1-citizen-1-voice integrity.
+                {countryMeta?.id_label || 'National ID'} and {gov.tier1UnitLabel} area setup verified. Your personal ID details stay private.
               </p>
             </div>
           </div>
@@ -543,7 +543,7 @@ export const ProfileView: React.FC = () => {
             onClick={() => go('ob1')}
             className="px-3 py-1.5 rounded-lg bg-[#f8f9fa] dark:bg-[#0e1116] border border-[#e3e6ea] dark:border-[#262b36] hover:border-emerald-500 text-xs font-mono font-semibold text-slate-800 dark:text-slate-200 hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors flex items-center justify-center gap-1.5 shrink-0 cursor-pointer shadow-2xs"
           >
-            <span>Review Onboarding Setup</span>
+            <span>Update Sign-Up Info</span>
             <ArrowRight size={13} />
           </button>
         </div>
@@ -554,8 +554,8 @@ export const ProfileView: React.FC = () => {
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2 min-w-0">
             <ShieldCheck size={15} className="text-emerald-600 dark:text-emerald-400 shrink-0" />
-            <span className="text-xs font-semibold text-slate-900 dark:text-white truncate">
-              Reputation Standing: {tier.short} ({score} / {tier.next} pts)
+            <span className="text-xs font-semibold text-slate-900 dark:text-white leading-snug">
+              My Level: {tier.short} ({score} / {tier.next} pts)
             </span>
           </div>
           <button
@@ -563,7 +563,7 @@ export const ProfileView: React.FC = () => {
             onClick={() => setShowReputationRules(!showReputationRules)}
             className="text-[10.5px] font-mono font-semibold text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white flex items-center gap-1 cursor-pointer shrink-0"
           >
-            <span>Rules</span>
+            <span>How Points Work</span>
             {showReputationRules ? <ChevronUp size={12} /> : <ChevronDown size={12} />}
           </button>
         </div>
@@ -577,7 +577,7 @@ export const ProfileView: React.FC = () => {
         </div>
 
         {/* 4 Tier Milestones */}
-        <div className="grid grid-cols-4 gap-1.5 text-[9.5px] font-mono">
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 text-[9.5px] font-mono">
           {[
             { label: 'Observer', min: 0 },
             { label: 'Watchdog', min: 50 },
@@ -588,7 +588,7 @@ export const ProfileView: React.FC = () => {
             return (
               <div
                 key={m.label}
-                className={`px-2 py-1 rounded border text-center truncate ${
+                className={`px-2 py-1.5 rounded border text-center leading-snug ${
                   reached
                     ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-700 dark:text-emerald-400 font-semibold'
                     : 'bg-[#f8f9fa] dark:bg-[#0e1116] border-[#e3e6ea] dark:border-[#262b36] text-slate-400'
@@ -604,19 +604,19 @@ export const ProfileView: React.FC = () => {
           <div className="p-3 rounded-lg bg-[#f8f9fa] dark:bg-[#0e1116] border border-[#e3e6ea] dark:border-[#262b36] grid grid-cols-2 sm:grid-cols-4 gap-2 text-[10px] font-mono animate-fade-in">
             <div>
               <span className="text-emerald-600 dark:text-emerald-400 font-bold">+5 pts</span>
-              <p className="text-slate-500 dark:text-slate-400 mt-0.5">Verified GPS/Photo Dispatch</p>
+              <p className="text-slate-500 dark:text-slate-400 mt-0.5">Post with photo/location</p>
             </div>
             <div>
               <span className="text-emerald-600 dark:text-emerald-400 font-bold">+10 pts</span>
-              <p className="text-slate-500 dark:text-slate-400 mt-0.5">Confirmed Resolution</p>
+              <p className="text-slate-500 dark:text-slate-400 mt-0.5">Issue confirmed fixed</p>
             </div>
             <div>
               <span className="text-amber-600 dark:text-amber-400 font-bold">+5 pts</span>
-              <p className="text-slate-500 dark:text-slate-400 mt-0.5">Public Servant Commendation</p>
+              <p className="text-slate-500 dark:text-slate-400 mt-0.5">Praise good service</p>
             </div>
             <div>
               <span className="text-rose-600 dark:text-rose-400 font-bold">-15 pts</span>
-              <p className="text-slate-500 dark:text-slate-400 mt-0.5">Fabricated / Spam Report</p>
+              <p className="text-slate-500 dark:text-slate-400 mt-0.5">Fake or spam post</p>
             </div>
           </div>
         )}
@@ -634,8 +634,8 @@ export const ProfileView: React.FC = () => {
             </div>
             <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-snug">
               {courtesyVoucherCount > 0
-                ? `${courtesyVoucherCount} courtesy pass${courtesyVoucherCount > 1 ? 'es' : ''} in your wallet. Spend points at local shops inside Perks.`
-                : 'Spend your Civic Points on mobile data, fuel, groceries & water inside Perks.'}
+                ? `${courtesyVoucherCount} thank-you gift${courtesyVoucherCount > 1 ? 's' : ''} ready to use. Spend points at local shops inside Perks.`
+                : 'Spend your Civic Points on airtime, fuel, groceries & water inside Perks.'}
             </p>
           </div>
 
@@ -649,7 +649,7 @@ export const ProfileView: React.FC = () => {
               className="min-h-[40px] px-3 py-2 rounded-lg border border-[#e3e6ea] dark:border-[#262b36] bg-[#f8f9fa] dark:bg-[#0e1116] hover:border-emerald-500 text-xs font-mono font-semibold text-slate-800 dark:text-slate-200 inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer transition-colors"
             >
               <Ticket size={13} className="text-emerald-600 dark:text-emerald-400" />
-              <span>My Wallet</span>
+              <span>My Vouchers</span>
             </button>
             <button
               type="button"
@@ -659,7 +659,7 @@ export const ProfileView: React.FC = () => {
               }}
               className="min-h-[40px] px-3.5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-mono font-semibold inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer transition-colors shadow-xs"
             >
-              <span>Redeem Points at Shops</span>
+              <span>Spend Points</span>
               <ArrowRight size={13} />
             </button>
           </div>
@@ -671,14 +671,14 @@ export const ProfileView: React.FC = () => {
         <div className="flex items-center justify-between mb-2">
           <span className="text-[10px] font-mono uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
             <Building2 size={12} className="text-emerald-600 dark:text-emerald-400" />
-            <span>Monitored Service Desks ({followed.length})</span>
+            <span>Offices I Follow ({followed.length})</span>
           </span>
           <button
             type="button"
             onClick={() => go('depts')}
             className="text-[10.5px] font-mono font-semibold text-emerald-600 dark:text-emerald-400 hover:underline cursor-pointer"
           >
-            + Directory
+            + Browse Offices
           </button>
         </div>
         <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-none pb-0.5">
@@ -707,8 +707,8 @@ export const ProfileView: React.FC = () => {
       <div className="bg-white dark:bg-[#161a22] border border-[#e3e6ea] dark:border-[#262b36] rounded-xl overflow-hidden">
         <div className="flex border-b border-[#e3e6ea] dark:border-[#262b36] bg-[#f8f9fa] dark:bg-[#0e1116] overflow-x-auto scrollbar-none">
           {[
-            { id: 'reports', label: `Dispatches (${myPosts.length})` },
-            { id: 'resolved', label: `Resolved (${myResolvedPosts.length})` },
+            { id: 'reports', label: `My Posts (${myPosts.length})` },
+            { id: 'resolved', label: `Fixed (${myResolvedPosts.length})` },
             { id: 'praise', label: `Praise (${myPraisePosts.length})` },
             { id: 'saved', label: `Saved (${savedPosts.length})` },
           ].map((tab) => {
@@ -734,7 +734,7 @@ export const ProfileView: React.FC = () => {
             {displayedPosts.length === 0 ? (
               <div className="p-8 text-center space-y-2.5">
                 <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
-                  No dispatches in this view yet.
+                  No posts here yet.
                 </p>
                 <button
                   type="button"
@@ -742,7 +742,7 @@ export const ProfileView: React.FC = () => {
                   className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition-colors cursor-pointer"
                 >
                   <Plus size={14} />
-                  <span>File New Dispatch</span>
+                  <span>Speak Up</span>
                 </button>
               </div>
             ) : (
@@ -760,13 +760,13 @@ export const ProfileView: React.FC = () => {
             <div className="flex items-center gap-2">
               <Home size={15} className="text-emerald-600 dark:text-emerald-400" />
               <span className="text-xs font-bold text-slate-900 dark:text-white uppercase tracking-wider font-mono">
-                Registered Parish &amp; Neighborhood
+                My Neighborhood
               </span>
             </div>
             <p className="text-xs text-slate-600 dark:text-slate-300 mt-0.5">
               Current: <strong className="text-slate-900 dark:text-white">{activeUser.parish || 'Bukoto Central Parish'}</strong>
               <span className="text-slate-400 dark:text-slate-500 font-mono text-[11px] ml-2">
-                (Local perks &amp; grassroots near-me feed bound to this jurisdiction)
+                (Used for your local feed and nearby rewards)
               </span>
             </p>
           </div>
@@ -778,7 +778,7 @@ export const ProfileView: React.FC = () => {
               className="px-3 py-1.5 rounded-lg border border-emerald-500/30 bg-emerald-500/10 hover:bg-emerald-500/20 text-xs font-semibold text-emerald-700 dark:text-emerald-300 flex items-center gap-1.5 cursor-pointer transition-colors"
             >
               <Home size={12} />
-              <span>Change Parish</span>
+              <span>Change Neighborhood</span>
             </button>
             <button
               type="button"
@@ -789,7 +789,7 @@ export const ProfileView: React.FC = () => {
               className="px-3 py-1.5 rounded-lg border border-rose-500/30 bg-rose-500/10 hover:bg-rose-500/15 text-xs font-semibold text-rose-600 dark:text-rose-400 flex items-center gap-1.5 cursor-pointer"
             >
               <LogOut size={12} />
-              <span>Exit Session</span>
+              <span>Sign Out</span>
             </button>
           </div>
         </div>
@@ -799,7 +799,7 @@ export const ProfileView: React.FC = () => {
           <div className="pt-3 border-t border-[#e3e6ea] dark:border-[#262b36] space-y-2">
             <div className="flex items-center gap-1.5 text-[10.5px] font-mono uppercase tracking-wider text-slate-500 dark:text-slate-400 font-semibold">
               <History size={12} className="text-indigo-500" />
-              <span>Parish Relocation History &amp; Move Log</span>
+              <span>Previous Neighborhoods</span>
             </div>
             <div className="space-y-1.5 max-h-40 overflow-y-auto pr-1">
               {activeUser.parish_relocation_history.map((record) => (
@@ -807,18 +807,18 @@ export const ProfileView: React.FC = () => {
                   key={record.id}
                   className="p-2 rounded-lg bg-[#f8f9fa] dark:bg-[#0e1116] border border-[#e3e6ea] dark:border-[#262b36] flex flex-col sm:flex-row sm:items-center justify-between text-xs gap-1"
                 >
-                  <div className="flex items-center gap-2 min-w-0">
-                    <span className="text-slate-500 dark:text-slate-400 font-mono text-[11px] truncate">
+                  <div className="flex items-center gap-2 min-w-0 flex-wrap">
+                    <span className="text-slate-500 dark:text-slate-400 font-mono text-[11px] leading-snug">
                       {record.fromParish}
                     </span>
                     <ArrowRight size={11} className="text-slate-400 shrink-0" />
-                    <span className="font-semibold text-slate-900 dark:text-white truncate">
+                    <span className="font-semibold text-slate-900 dark:text-white leading-snug">
                       {record.toParish}
                     </span>
                   </div>
-                  <div className="flex items-center gap-3 text-[10.5px] font-mono text-slate-500 shrink-0">
+                  <div className="flex items-center gap-3 text-[10.5px] font-mono text-slate-500 flex-wrap">
                     <span>{record.movedAt}</span>
-                    <span className="italic text-slate-400 truncate max-w-[150px]">
+                    <span className="italic text-slate-400 leading-snug">
                       "{record.reason}"
                     </span>
                   </div>
@@ -861,7 +861,7 @@ export const ProfileView: React.FC = () => {
               <div className="flex items-center gap-2">
                 <QrCode size={14} className="text-emerald-600 dark:text-emerald-400" />
                 <span className="text-xs font-semibold text-slate-900 dark:text-white">
-                  Sovereign Watchdog Credential
+                  My Civic Pass
                 </span>
               </div>
               <button
@@ -877,7 +877,7 @@ export const ProfileView: React.FC = () => {
               <div className="p-3.5 rounded-xl bg-[#f8f9fa] dark:bg-[#0e1116] border border-[#e3e6ea] dark:border-[#262b36] space-y-2.5">
                 <div className="flex items-center justify-between">
                   <span className="text-[10px] font-mono uppercase tracking-wider text-emerald-600 dark:text-emerald-400 font-bold">
-                    {countryPerks.countryName} · Watchdog Pass
+                    {countryPerks.countryName} · Civic Pass
                   </span>
                   <span className="text-[10px] font-mono text-slate-400">
                     #{activeUser.id.slice(-6).toUpperCase()}
@@ -891,17 +891,17 @@ export const ProfileView: React.FC = () => {
                 </div>
                 <div className="grid grid-cols-3 gap-2 pt-2 border-t border-[#e3e6ea] dark:border-[#262b36] text-center font-mono">
                   <div>
-                    <div className="text-xs font-bold text-slate-900 dark:text-white">{myPosts.length}</div>
-                    <div className="text-[9px] text-slate-500">Dispatches</div>
+                    <div className="text-xs font-bold text-slate-900 dark:text-white tabular-nums">{myPosts.length}</div>
+                    <div className="text-[9px] text-slate-500">Posts</div>
                   </div>
                   <div>
-                    <div className="text-xs font-bold text-emerald-600 dark:text-emerald-400">
+                    <div className="text-xs font-bold text-emerald-600 dark:text-emerald-400 tabular-nums">
                       {myResolvedPosts.length}
                     </div>
-                    <div className="text-[9px] text-slate-500">Resolved</div>
+                    <div className="text-[9px] text-slate-500">Fixed</div>
                   </div>
                   <div>
-                    <div className="text-xs font-bold text-amber-600 dark:text-amber-400">
+                    <div className="text-xs font-bold text-amber-600 dark:text-amber-400 tabular-nums">
                       {myPraisePosts.length}
                     </div>
                     <div className="text-[9px] text-slate-500">Praise</div>

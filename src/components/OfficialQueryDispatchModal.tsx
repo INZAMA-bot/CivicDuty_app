@@ -173,19 +173,19 @@ export const OfficialQueryDispatchModal: React.FC<OfficialQueryDispatchModalProp
             <label className="font-bold text-slate-700 dark:text-slate-300 block mb-1">
               Query Classification / Breach Type:
             </label>
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-1.5">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-1.5">
               {(Object.keys(CATEGORY_PRESETS) as OfficialQueryCategory[]).map((catKey) => (
                 <button
                   type="button"
                   key={catKey}
                   onClick={() => handleCategoryChange(catKey)}
-                  className={`p-2 rounded-xl text-left border transition-all text-[11px] font-semibold flex flex-col justify-between ${
+                  className={`p-2 rounded-xl text-left border transition-all text-[11px] font-semibold flex flex-col justify-between leading-snug ${
                     category === catKey
                       ? 'bg-rose-600 text-white border-rose-600 shadow-2xs font-bold'
                       : 'bg-slate-50 dark:bg-slate-800/80 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-rose-300'
                   }`}
                 >
-                  <span className="truncate">{CATEGORY_PRESETS[catKey].label}</span>
+                  <span>{CATEGORY_PRESETS[catKey].label}</span>
                 </button>
               ))}
             </div>

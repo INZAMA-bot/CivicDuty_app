@@ -294,8 +294,8 @@ export const CountrySelector: React.FC<CountrySelectorProps> = ({
                 <Globe size={11} strokeWidth={1.75} />
                 <span>{label}</span>
               </div>
-              <div className="text-sm font-semibold text-slate-900 dark:text-slate-100 flex items-center gap-1.5 mt-0.5 truncate">
-                <span className="truncate">{currentCountryInfo.name}</span>
+              <div className="text-sm font-semibold text-slate-900 dark:text-slate-100 flex flex-wrap items-center gap-1.5 mt-0.5 leading-snug">
+                <span>{currentCountryInfo.name}</span>
                 <span className="text-xs font-normal text-slate-500 dark:text-slate-400 font-mono shrink-0">
                   ({currentCountryInfo.currency})
                 </span>
@@ -358,7 +358,7 @@ export const CountrySelector: React.FC<CountrySelectorProps> = ({
               <div className="text-[10px] font-mono text-slate-500 dark:text-slate-400">
                 Active Jurisdiction
               </div>
-              <div className="text-xs font-semibold text-slate-900 dark:text-slate-100 truncate">
+              <div className="text-xs font-semibold text-slate-900 dark:text-slate-100 leading-snug">
                 {currentCountryInfo.name} · {currentCode}
               </div>
             </div>
@@ -369,14 +369,14 @@ export const CountrySelector: React.FC<CountrySelectorProps> = ({
         <button
           type="button"
           onClick={() => setIsOpen(true)}
-          className="flex items-center gap-1.5 h-8 px-2.5 rounded-md bg-[#f1f3f4] dark:bg-[#1e232d] border border-[#e3e6ea] dark:border-[#262b36] hover:border-slate-400 dark:hover:border-slate-600 text-slate-800 dark:text-slate-200 transition-all text-xs font-medium cursor-pointer group"
+          className="flex items-center gap-1.5 min-h-8 py-1 px-2.5 rounded-md bg-[#f1f3f4] dark:bg-[#1e232d] border border-[#e3e6ea] dark:border-[#262b36] hover:border-slate-400 dark:hover:border-slate-600 text-slate-800 dark:text-slate-200 transition-all text-xs font-medium cursor-pointer group"
         >
           <Globe size={13} strokeWidth={1.75} className="text-slate-500 dark:text-slate-400 group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors shrink-0" />
-          <span className="truncate max-w-[110px] sm:max-w-[150px] text-[11.5px] font-medium">{currentCountryInfo.name}</span>
-          <span className="text-[10px] font-mono px-1.5 py-0.2 rounded bg-white dark:bg-[#161a22] border border-[#e3e6ea] dark:border-[#262b36] text-slate-700 dark:text-slate-300 font-semibold">
+          <span className="text-[11.5px] font-medium leading-tight text-left">{currentCountryInfo.name}</span>
+          <span className="text-[10px] font-mono px-1.5 py-0.2 rounded bg-white dark:bg-[#161a22] border border-[#e3e6ea] dark:border-[#262b36] text-slate-700 dark:text-slate-300 font-semibold shrink-0">
             {currentCode}
           </span>
-          <ChevronDown size={12} strokeWidth={1.75} className="text-slate-400 group-hover:text-slate-700 dark:group-hover:text-slate-200 transition-colors" />
+          <ChevronDown size={12} strokeWidth={1.75} className="text-slate-400 group-hover:text-slate-700 dark:group-hover:text-slate-200 transition-colors shrink-0" />
         </button>
       )}
 
@@ -757,7 +757,7 @@ export const CountrySelector: React.FC<CountrySelectorProps> = ({
                                 <div className="text-[10px] font-mono font-bold text-emerald-600 dark:text-emerald-400">
                                   {doc.code}
                                 </div>
-                                <div className="text-[11px] font-semibold truncate">{doc.label}</div>
+                                <div className="text-[11px] font-semibold leading-snug">{doc.label}</div>
                               </button>
                             ))}
                           </div>
@@ -866,7 +866,7 @@ export const CountrySelector: React.FC<CountrySelectorProps> = ({
                           {item.code}
                         </div>
                         <div className="min-w-0">
-                          <span className="font-semibold block text-xs truncate leading-tight">
+                          <span className="font-semibold block text-xs leading-tight">
                             {item.name}
                           </span>
                           <span className="text-[10px] font-mono text-slate-500 dark:text-slate-400 block mt-0.5">

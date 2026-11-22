@@ -483,12 +483,12 @@ export const EntityRegisterView: React.FC = () => {
               className="inline-flex items-center gap-1.5 text-xs font-mono font-semibold text-slate-600 dark:text-slate-300 hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors cursor-pointer"
             >
               <ChevronLeft size={14} />
-              <span>{step === 'payment' ? 'Back to Onboarding Form' : 'Provider Gateway'}</span>
+              <span>{step === 'payment' ? 'Back to Onboarding Form' : 'Service Desk Sign-In'}</span>
             </button>
 
             <div className="flex items-center gap-2 text-[10.5px] font-mono text-slate-500 dark:text-slate-400">
               <span className="text-emerald-600 dark:text-emerald-400 font-semibold">
-                {step === 'payment' ? 'Subscription Checkout Gateway' : 'Entity & Business Desk Onboarding'}
+                {step === 'payment' ? 'Secure Checkout' : 'Business & Organization Setup'}
               </span>
               <span aria-hidden="true">·</span>
               <span>[{country}] {countryName}</span>
@@ -499,7 +499,7 @@ export const EntityRegisterView: React.FC = () => {
             <div className="space-y-1">
               <div className="flex items-center gap-2 text-[10.5px] font-mono uppercase tracking-wider text-slate-500 dark:text-slate-400 flex-wrap">
                 <span className="text-emerald-600 dark:text-emerald-400 font-semibold">
-                  {isExistingProvider ? 'Service Provider Profile & Desk Configuration' : 'Entity & Business Desk Onboarding'}
+                  {isExistingProvider ? 'Service Provider Profile & Desk Configuration' : 'Business & Organization Setup'}
                 </span>
                 <span aria-hidden="true">·</span>
                 <span>Parish Free · Sub-County $5 · District $10 · National $20/mo</span>
@@ -509,7 +509,7 @@ export const EntityRegisterView: React.FC = () => {
                   ? 'Complete Subscription Payment'
                   : isExistingProvider
                   ? `Edit Provider Desk Profile (${user?.organization_name || 'Active Desk'})`
-                  : 'Register your business or entity'}
+                  : 'Register Your Business or Organization'}
               </h1>
               <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed max-w-2xl">
                 {step === 'payment'
@@ -582,7 +582,7 @@ export const EntityRegisterView: React.FC = () => {
             <div className="bg-white dark:bg-[#161a22] border border-[#e3e6ea] dark:border-[#262b36] rounded-xl p-4 sm:p-5 space-y-3">
               <div className="flex items-center justify-between gap-2">
                 <span className="text-[11px] font-mono font-semibold uppercase tracking-wider text-slate-700 dark:text-slate-200">
-                  01. Select Industry / Sector
+                  1. Industry
                 </span>
                 <span className="text-[10.5px] font-mono text-emerald-600 dark:text-emerald-400 font-medium">
                   13 Sectors + Custom Specify
@@ -621,11 +621,11 @@ export const EntityRegisterView: React.FC = () => {
                             size={14}
                             className={isSelected ? 'text-emerald-600 dark:text-emerald-400 shrink-0' : 'text-slate-500 shrink-0'}
                           />
-                          <span className="text-xs font-semibold leading-tight truncate">{sec.label}</span>
+                          <span className="text-xs font-semibold leading-tight break-words">{sec.label}</span>
                         </div>
                         {isSelected && <CheckCircle2 size={13} className="text-emerald-600 dark:text-emerald-400 shrink-0" />}
                       </div>
-                      <span className="text-[10.5px] text-slate-500 dark:text-slate-400 line-clamp-1">{sec.desc}</span>
+                      <span className="text-[10.5px] text-slate-500 dark:text-slate-400 leading-snug break-words">{sec.desc}</span>
                     </button>
                   );
                 })}
@@ -652,7 +652,7 @@ export const EntityRegisterView: React.FC = () => {
             <div className="bg-white dark:bg-[#161a22] border border-[#e3e6ea] dark:border-[#262b36] rounded-xl p-4 sm:p-5 space-y-3">
               <div className="flex items-center justify-between gap-2">
                 <span className="text-[11px] font-mono font-semibold uppercase tracking-wider text-slate-700 dark:text-slate-200">
-                  02. Business Typology &amp; Operation Model
+                  2. Business Type
                 </span>
                 <span className="text-[10.5px] font-mono text-slate-500 dark:text-slate-400">
                   {effectiveSectorName}
@@ -673,7 +673,7 @@ export const EntityRegisterView: React.FC = () => {
                           : 'border-[#e3e6ea] dark:border-[#262b36] bg-[#f8f9fa] dark:bg-[#0e1116] text-slate-700 dark:text-slate-300 hover:border-slate-400'
                       }`}
                     >
-                      <span className="truncate">{typeOption}</span>
+                      <span className="leading-snug break-words">{typeOption}</span>
                       {isSelected && <CheckCircle2 size={13} className="text-emerald-600 dark:text-emerald-400 shrink-0" />}
                     </button>
                   );
@@ -700,7 +700,7 @@ export const EntityRegisterView: React.FC = () => {
             <div className="bg-white dark:bg-[#161a22] border border-[#e3e6ea] dark:border-[#262b36] rounded-xl p-4 sm:p-5 space-y-4">
               <div className="flex items-center justify-between gap-2">
                 <span className="text-[11px] font-mono font-semibold uppercase tracking-wider text-slate-700 dark:text-slate-200">
-                  03. Business &amp; Registrant Identity
+                  3. Organization &amp; Lead Details
                 </span>
                 <span className="text-[10.5px] font-mono text-slate-500 dark:text-slate-400">
                   Verified Public Response Wall
@@ -773,7 +773,7 @@ export const EntityRegisterView: React.FC = () => {
                             : 'border-[#e3e6ea] dark:border-[#262b36] bg-[#f8f9fa] dark:bg-[#0e1116] text-slate-700 dark:text-slate-300 hover:border-slate-400'
                         }`}
                       >
-                        <span className="truncate">{tOpt}</span>
+                        <span className="leading-snug break-words">{tOpt}</span>
                         {isSel && <CheckCircle2 size={13} className="text-emerald-600 dark:text-emerald-400 shrink-0" />}
                       </button>
                     );
@@ -802,7 +802,7 @@ export const EntityRegisterView: React.FC = () => {
               <div className="flex items-center justify-between gap-2 flex-wrap">
                 <span className="text-[11px] font-mono font-semibold uppercase tracking-wider text-slate-700 dark:text-slate-200 flex items-center gap-1.5">
                   <Users size={13} className="text-emerald-600 dark:text-emerald-400" />
-                  <span>04. Entity Admin &amp; Unlimited Paid Desk Seat Policy</span>
+                  <span>4. Team Size &amp; Plan</span>
                 </span>
                 <span className="text-[10.5px] font-mono text-emerald-600 dark:text-emerald-400 font-semibold">
                   {priceVal > 0 ? 'Unlimited Staff Seats Unlocked (Paid Desk)' : 'Free Tier: 2 Starter Seats (Upgrade for Unlimited)'}
@@ -862,7 +862,7 @@ export const EntityRegisterView: React.FC = () => {
             <div className="bg-white dark:bg-[#161a22] border border-[#e3e6ea] dark:border-[#262b36] rounded-xl p-4 sm:p-5 space-y-3.5">
               <div className="flex items-center justify-between gap-2">
                 <span className="text-[11px] font-mono font-semibold uppercase tracking-wider text-slate-700 dark:text-slate-200">
-                  05. Jurisdiction &amp; Territorial Footprint
+                  5. Location &amp; Coverage
                 </span>
                 <span className="text-[10.5px] font-mono text-emerald-600 dark:text-emerald-400 font-semibold">
                   [{country}] {countryName} · {covered} {primaryUnitName}{covered > 1 ? 's' : ''}
@@ -991,7 +991,7 @@ export const EntityRegisterView: React.FC = () => {
                 <div className="space-y-0.5">
                   <div className="flex items-center gap-2 text-[10.5px] font-mono uppercase tracking-wider text-emerald-600 dark:text-emerald-400 font-semibold">
                     <SlidersHorizontal size={12} />
-                    <span>06. Sovereign Pricing &amp; Subscription Matrix</span>
+                    <span>6. Pricing &amp; Trial</span>
                   </div>
                   <h3 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white">
                     Transparent Per-{primaryUnit(country)} Tier Pricing · 1st Unit Free Forever
@@ -1179,9 +1179,9 @@ export const EntityRegisterView: React.FC = () => {
                   >
                     <span>
                       {isProcessing
-                        ? 'Commissioning Entity Desk...'
+                        ? 'Setting up your desk...'
                         : priceVal === 0
-                        ? 'Activate Free Parish Entity Desk ($0 Forever)'
+                        ? 'Start Free Local Desk ($0)'
                         : 'Activate 30-Day Founding Partner Trial ($0 Due Today)'}
                     </span>
                     <ArrowRight size={14} />
@@ -1249,7 +1249,7 @@ export const EntityRegisterView: React.FC = () => {
                 </span>
                 <span className="text-[10.5px] font-mono text-emerald-600 dark:text-emerald-400 flex items-center gap-1 font-semibold">
                   <ShieldCheck size={12} />
-                  <span>SHA-256 Gateway Protected</span>
+                  <span>Encrypted Checkout</span>
                 </span>
               </div>
 
@@ -1298,7 +1298,7 @@ export const EntityRegisterView: React.FC = () => {
                 <div className="p-3.5 rounded-lg bg-[#f8f9fa] dark:bg-[#0e1116] border border-[#e3e6ea] dark:border-[#262b36] space-y-3">
                   <div className="flex items-center justify-between text-xs font-mono">
                     <span className="font-semibold text-slate-900 dark:text-white">
-                      Mobile Money STK Push ({countryName})
+                      Mobile Money Prompt ({countryName})
                     </span>
                     <span className="text-[10.5px] text-emerald-600 dark:text-emerald-400">
                       Instant USSD Prompt
@@ -1405,7 +1405,7 @@ export const EntityRegisterView: React.FC = () => {
               <span>
                 {isProcessing
                   ? 'Connecting Settlement Gateway...'
-                  : `Confirm & Mount Entity Desk (${entityPrice(covered, kind, interval, country)})`}
+                  : `Confirm & Open Desk (${entityPrice(covered, kind, interval, country)})`}
               </span>
               <ArrowRight size={15} />
             </button>
@@ -1466,7 +1466,7 @@ export const EntityDoneView: React.FC = () => {
             <CheckCircle2 size={24} />
           </div>
           <div className="text-[10.5px] font-mono uppercase tracking-wider text-emerald-600 dark:text-emerald-400 font-semibold">
-            Entity Desk Commissioned · [{res.country}] {countryName}
+            Your Organization Is Live · [{res.country}] {countryName}
           </div>
           <h1 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white tracking-tight">
             {res.name} is Registered &amp; Live
@@ -1478,7 +1478,7 @@ export const EntityDoneView: React.FC = () => {
 
         <div className="bg-white dark:bg-[#161a22] border border-[#e3e6ea] dark:border-[#262b36] rounded-xl p-4 sm:p-5 space-y-2.5">
           <div className="flex items-center justify-between text-[10.5px] font-mono text-slate-500 dark:text-slate-400 uppercase tracking-wider font-semibold">
-            <span>Primary Entity Access Code</span>
+            <span>Your Main Access Code</span>
             <span className="text-emerald-600 dark:text-emerald-400">Tap to Copy</span>
           </div>
           <button
@@ -1492,7 +1492,7 @@ export const EntityDoneView: React.FC = () => {
             <Copy size={14} className="text-slate-500" />
           </button>
           <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
-            Use this cryptographic access code at the Provider Gateway to mount your Executive Administrator Desk and invite team members.
+            Save this code. Use it at Sign-In to open your main desk and invite team members.
           </p>
         </div>
 
@@ -1566,7 +1566,7 @@ Access Key Code: ${res.code}
               onClick={handleOpenDesk}
               className="flex items-center justify-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg py-2.5 text-xs font-mono font-semibold transition-colors cursor-pointer"
             >
-              <span>Open Entity Desk &amp; Team →</span>
+              <span>Open Organization Desk →</span>
             </button>
           </div>
         </div>

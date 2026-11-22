@@ -109,14 +109,14 @@ export const CivicDutyGuideModal: React.FC<CivicDutyGuideModalProps> = ({
             </div>
             <div className="min-w-0">
               <div className="flex items-center gap-2 flex-wrap">
-                <h3 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white tracking-tight truncate">
+                <h3 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white tracking-tight leading-snug">
                   CivicDuty Field Manual &amp; Operational Guide
                 </h3>
                 <span className="text-[10px] font-mono text-emerald-600 dark:text-emerald-400 font-semibold">
                   · {countryData.name} Sovereign Node
                 </span>
               </div>
-              <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 truncate">
+              <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 leading-snug">
                 Adaptive legal frameworks, statutory decentralization tiers &amp; consumer protection
               </p>
             </div>
@@ -677,24 +677,24 @@ export const CivicDutyGuideModal: React.FC<CivicDutyGuideModalProps> = ({
                 const activeSc = scenarios[selectedScenario] || scenarios[0];
                 return (
                   <div className="p-4 rounded-xl bg-[#f8f9fa] dark:bg-[#0e1116] border border-[#e3e6ea] dark:border-[#262b36] space-y-3 text-xs">
-                    <div className="flex items-center justify-between border-b border-[#e3e6ea] dark:border-[#262b36] pb-2">
+                    <div className="flex flex-wrap items-center justify-between gap-1.5 border-b border-[#e3e6ea] dark:border-[#262b36] pb-2">
                       <span className="font-mono text-slate-500">Signal Classification:</span>
-                      <span className="font-mono font-bold text-slate-900 dark:text-white">{activeSc.type}</span>
+                      <span className="font-mono font-bold text-slate-900 dark:text-white sm:text-right">{activeSc.type}</span>
                     </div>
 
-                    <div className="flex items-center justify-between border-b border-[#e3e6ea] dark:border-[#262b36] pb-2">
+                    <div className="flex flex-wrap items-center justify-between gap-1.5 border-b border-[#e3e6ea] dark:border-[#262b36] pb-2">
                       <span className="font-mono text-slate-500">Responsible Authority:</span>
-                      <span className="font-bold text-slate-900 dark:text-white">{activeSc.targetAgency}</span>
+                      <span className="font-bold text-slate-900 dark:text-white sm:text-right">{activeSc.targetAgency}</span>
                     </div>
 
-                    <div className="flex items-center justify-between border-b border-[#e3e6ea] dark:border-[#262b36] pb-2">
+                    <div className="flex flex-wrap items-center justify-between gap-1.5 border-b border-[#e3e6ea] dark:border-[#262b36] pb-2">
                       <span className="font-mono text-slate-500">Jurisdiction Level:</span>
-                      <span className="font-mono text-slate-700 dark:text-slate-300">{activeSc.jurisdiction}</span>
+                      <span className="font-mono text-slate-700 dark:text-slate-300 sm:text-right">{activeSc.jurisdiction}</span>
                     </div>
 
-                    <div className="flex items-center justify-between border-b border-[#e3e6ea] dark:border-[#262b36] pb-2">
+                    <div className="flex flex-wrap items-center justify-between gap-1.5 border-b border-[#e3e6ea] dark:border-[#262b36] pb-2">
                       <span className="font-mono text-slate-500">Statutory Turnaround SLA:</span>
-                      <span className="font-mono font-bold text-emerald-600 dark:text-emerald-400">{activeSc.sla}</span>
+                      <span className="font-mono font-bold text-emerald-600 dark:text-emerald-400 sm:text-right">{activeSc.sla}</span>
                     </div>
 
                     <div className="space-y-1">

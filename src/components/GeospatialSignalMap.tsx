@@ -573,17 +573,17 @@ export const GeospatialSignalMap: React.FC<GeospatialSignalMapProps> = ({
                 <span className="text-[8.5px] font-bold px-2 py-0.5 rounded uppercase font-mono bg-amber-100 dark:bg-amber-950 text-amber-900 dark:text-amber-300 border border-amber-300 dark:border-amber-700">
                   {selectedProject.status === 'defects' ? '12-Mo Defects Window' : selectedProject.status}
                 </span>
-                <span className="text-[9.5px] font-bold text-slate-700 dark:text-slate-300 truncate">
+                <span className="text-[9.5px] font-bold text-slate-700 dark:text-slate-300 leading-snug">
                   {selectedProject.loc}
                 </span>
                 <span className="text-[9.5px] font-mono font-bold text-emerald-700 dark:text-emerald-400">
                   {selectedProject.value}
                 </span>
               </div>
-              <h4 className="text-xs font-black text-slate-950 dark:text-white line-clamp-1">
+              <h4 className="text-xs font-black text-slate-950 dark:text-white leading-snug">
                 {selectedProject.title}
               </h4>
-              <p className="text-[10px] text-slate-700 dark:text-slate-300 line-clamp-1 font-medium">
+              <p className="text-[10px] text-slate-700 dark:text-slate-300 leading-snug font-medium">
                 {selectedProject.contractor} · LC1 → Parish → Sub-County → CAO → PS ✓
               </p>
             </div>
@@ -610,8 +610,8 @@ export const GeospatialSignalMap: React.FC<GeospatialSignalMapProps> = ({
         {/* Selected Post Popover Preview Card */}
         {selectedPost && !selectedProject && (
           <div className="absolute bottom-2.5 left-2.5 right-2.5 bg-white/95 dark:bg-slate-900/95 border border-slate-300 dark:border-slate-700 backdrop-blur-md rounded-2xl p-3 shadow-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 a-fade text-slate-950 dark:text-white">
-            <div className="space-y-1 flex-1">
-              <div className="flex items-center gap-1.5">
+            <div className="space-y-1 flex-1 min-w-0">
+              <div className="flex flex-wrap items-center gap-1.5">
                 <span className={`text-[8.5px] font-bold px-2 py-0.5 rounded uppercase font-mono ${
                   selectedPost.status === 'resolved' 
                     ? 'bg-emerald-100 dark:bg-emerald-950 text-emerald-900 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-700'
@@ -621,15 +621,15 @@ export const GeospatialSignalMap: React.FC<GeospatialSignalMapProps> = ({
                 }`}>
                   {selectedPost.status === 'resolved' ? 'Resolved' : selectedPost.category === 'corruption' ? 'Corruption' : 'Active 48h SLA'}
                 </span>
-                <span className="text-[9.5px] font-bold text-slate-700 dark:text-slate-300 truncate">
+                <span className="text-[9.5px] font-bold text-slate-700 dark:text-slate-300 leading-snug">
                   {selectedPost.location}
                 </span>
               </div>
 
-              <h4 className="text-xs font-black text-slate-950 dark:text-white line-clamp-1">
+              <h4 className="text-xs font-black text-slate-950 dark:text-white leading-snug">
                 {selectedPost.title}
               </h4>
-              <p className="text-[10px] text-slate-700 dark:text-slate-300 line-clamp-1 font-medium">
+              <p className="text-[10px] text-slate-700 dark:text-slate-300 leading-snug font-medium">
                 {selectedPost.body}
               </p>
             </div>

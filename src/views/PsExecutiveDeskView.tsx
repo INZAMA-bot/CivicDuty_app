@@ -146,8 +146,8 @@ export const PsExecutiveDeskView: React.FC = () => {
   const handleRequireAccessCodeForOtherAccount = (targetLabel?: string) => {
     toast(
       targetLabel
-        ? `Strict Warrant Lock: Enter the official access code for ${targetLabel} to access that account.`
-        : 'Strict Warrant Lock: Each account is restricted to its own access code.',
+        ? `Account Access Lock: Enter the official access code for ${targetLabel} to access that account.`
+        : 'Account Access Lock: Each account is restricted to its own access code.',
       'amber'
     );
     setUser(null);
@@ -163,7 +163,7 @@ export const PsExecutiveDeskView: React.FC = () => {
         currentCountry
       );
       toast(
-        `[READ-ONLY MINISTER WARRANT] Policy Advisory sent to PS (${activeMinistry.permSecretary}) to execute statutory sanction on ${district}.`,
+        `[READ-ONLY MINISTER VIEW] Policy note sent to PS (${activeMinistry.permSecretary}) to review action on ${district}.`,
         'amber'
       );
       return;
@@ -181,7 +181,7 @@ export const PsExecutiveDeskView: React.FC = () => {
         `${gov.fiscalAct} Budget Freeze invoked on ${district} by ${activeMinistry.permSecretary} (${activeMinistry.shortTitle}) due to unresolved service backlog.`,
         currentCountry
       );
-      toast(`[STATUTORY SANCTION ACTIVE] Q3 Disbursal for ${district} FROZEN until audit clearance.`, 'red');
+      toast(`[BUDGET HOLD ACTIVE] Q3 release for ${district} paused until audit clearance.`, 'red');
     } else {
       logAudit(
         'ps_budget_freeze_lifted',
@@ -202,7 +202,7 @@ export const PsExecutiveDeskView: React.FC = () => {
         currentCountry
       );
       toast(
-        `[READ-ONLY MINISTER WARRANT] Priority Policy Advisory logged for PS (${activeMinistry.permSecretary}) on ${pointId}.`,
+        `[READ-ONLY MINISTER VIEW] Priority policy note logged for PS (${activeMinistry.permSecretary}) on ${pointId}.`,
         'amber'
       );
       return;
@@ -226,7 +226,7 @@ export const PsExecutiveDeskView: React.FC = () => {
         currentCountry
       );
       toast(
-        `[READ-ONLY MINISTER WARRANT] Policy Advisory dispatched to PS (${activeMinistry.permSecretary}) to audit ${facility}.`,
+        `[READ-ONLY MINISTER VIEW] Policy note sent to PS (${activeMinistry.permSecretary}) to audit ${facility}.`,
         'amber'
       );
       return;
@@ -256,7 +256,7 @@ export const PsExecutiveDeskView: React.FC = () => {
     );
     setReferralModalOpen(false);
     setReferralSubject('');
-    toast(`Statutory 48h Referral dispatched to ${target?.title}!`, 'emerald');
+    toast(`48h referral sent to ${target?.title}!`, 'emerald');
   };
 
   const getSectorIcon = (iconName: string) => {
@@ -303,8 +303,8 @@ export const PsExecutiveDeskView: React.FC = () => {
                 </span>
                 <span className="text-[10px] font-mono font-semibold uppercase tracking-wider px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20">
                   {isMinisterReadOnly
-                    ? 'Cabinet Minister · Read-Only Executive Oversight'
-                    : 'Tier 5 · Apex Line Ministry Command'}
+                    ? 'Cabinet Minister · View-Only Oversight'
+                    : 'Executive Line Ministry Desk'}
                 </span>
                 <span className="text-xs font-mono font-semibold text-slate-500 dark:text-slate-400">
                   {activeMinistry.code}
@@ -324,13 +324,13 @@ export const PsExecutiveDeskView: React.FC = () => {
                   ? 'bg-amber-500/10 border-amber-500/30 text-amber-700 dark:text-amber-300'
                   : 'bg-emerald-500/10 border-emerald-500/25 text-emerald-700 dark:text-emerald-400'
               }`}
-              title="Strict Warrant Lock: Account is bound to its authenticated access code and jurisdiction"
+              title="Account Lock: Tied to your verified access code and assigned ministry"
             >
               <Lock className="w-3 h-3" />
               <span>
                 {isMinisterReadOnly
-                  ? `Warrant Locked: Minister (RO) · ${activeMinistry.shortTitle}`
-                  : `Warrant Locked: PS Accounting Officer · ${activeMinistry.shortTitle}`}
+                  ? `Access Locked: Minister (View-Only) · ${activeMinistry.shortTitle}`
+                  : `Access Locked: PS Lead Officer · ${activeMinistry.shortTitle}`}
               </span>
             </span>
 
@@ -365,10 +365,10 @@ export const PsExecutiveDeskView: React.FC = () => {
             <button
               onClick={() => setShowApexExplainer((prev) => !prev)}
               className="text-xs font-mono font-semibold px-2.5 py-1.5 bg-[#f8f9fa] dark:bg-[#0e1116] hover:border-emerald-500 text-emerald-700 dark:text-emerald-400 rounded-lg flex items-center gap-1 transition-colors border border-[#e3e6ea] dark:border-[#262b36] cursor-pointer"
-              title="Toggle Apex Architecture Guide"
+              title="Show or hide Ministry Desk guide"
             >
               <HelpCircle className="w-3.5 h-3.5" />
-              <span>What is Apex?</span>
+              <span>How This Desk Works</span>
             </button>
           </div>
         </div>
@@ -383,13 +383,13 @@ export const PsExecutiveDeskView: React.FC = () => {
               <div className="space-y-1">
                 <div className="flex items-center gap-2 text-[10.5px] font-mono font-bold uppercase tracking-wider text-amber-700 dark:text-amber-400">
                   <Eye className="w-3.5 h-3.5" />
-                  <span>Cabinet Minister Read-Only Executive Warrant · {gov.fiscalAct}</span>
+                  <span>Cabinet Minister View-Only Oversight · {gov.fiscalAct}</span>
                 </div>
                 <h3 className="text-sm font-bold text-slate-900 dark:text-white">
                   Political Head &amp; Policy Oversight View ({user?.name || `Hon. Cabinet Minister — ${activeMinistry.shortTitle}`})
                 </h3>
                 <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-                  Under constitutional fiscal management rules ({gov.fiscalAct}), <strong>Cabinet Ministers &amp; Ministers of State</strong> hold <strong>Read-Only Executive Oversight</strong> over operational accounting ledgers. You are strictly locked to <strong>{activeMinistry.title} ({countryMeta.name})</strong> and can inspect live sector telemetry, SLA league tables, and SHA-256 audit logs, or flag <strong>Policy Advisories</strong> to the Permanent Secretary (<strong>{activeMinistry.permSecretary}</strong>).
+                  Under public finance rules ({gov.fiscalAct}), <strong>Cabinet Ministers &amp; Ministers of State</strong> hold <strong>View-Only Oversight</strong> over operational spending records. You are locked to <strong>{activeMinistry.title} ({countryMeta.name})</strong> and can inspect live sector metrics, ministry response rankings, and tamper-proof audit logs, or send <strong>Policy Notes</strong> to the Permanent Secretary (<strong>{activeMinistry.permSecretary}</strong>).
                 </p>
               </div>
               <div className="flex items-center gap-2 shrink-0">
@@ -413,10 +413,10 @@ export const PsExecutiveDeskView: React.FC = () => {
               <div className="space-y-1">
                 <div className="text-[10px] font-mono uppercase tracking-wider text-emerald-600 dark:text-emerald-400 font-semibold flex items-center gap-1.5">
                   <Compass className="w-3.5 h-3.5" />
-                  <span>Constitutional Architecture Guide · Understanding the &ldquo;Apex&rdquo; Executive Desk</span>
+                  <span>Ministry Guide · Understanding the Executive Desk</span>
                 </div>
                 <h3 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white">
-                  Who the Apex Desk Is For &amp; How It Differs from the Superadmin ({gov.superadminMinistryShort}) Desk
+                  Who This Desk Is For &amp; How It Differs from the {gov.superadminMinistryShort} National Desk
                 </h3>
               </div>
               <button
@@ -429,10 +429,10 @@ export const PsExecutiveDeskView: React.FC = () => {
             </div>
 
             <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-              In {countryMeta.name}&apos;s governance architecture, authority is divided into two distinct constitutional pillars:
-              <strong> (1) Horizontal Territorial Administration</strong> (governed by <strong>{gov.superadminTitle}</strong>, who commissions {gov.tier3Plural}, {gov.tier2Plural}, and {gov.tier1Plural}), and
-              <strong> (2) Vertical Sector Line Ministries</strong> (governed by each Ministry&apos;s <strong>Permanent Secretary / Accounting Officer &amp; Cabinet Minister</strong>).
-              <strong> The &ldquo;Apex&rdquo; Desk is the specialized national command center exclusively for Sector Line Ministries ({activeMinistry.title}).</strong>
+              In {countryMeta.name}&apos;s public service setup, responsibilities are split into two main parts:
+              <strong> (1) Local &amp; Regional Administration</strong> (led by <strong>{gov.superadminTitle}</strong>, who oversees {gov.tier3Plural}, {gov.tier2Plural}, and {gov.tier1Plural}), and
+              <strong> (2) Sector Line Ministries</strong> (led by each Ministry&apos;s <strong>Permanent Secretary / Lead Officer &amp; Cabinet Minister</strong>).
+              <strong> This Executive Desk is the national workspace built specifically for Sector Line Ministries ({activeMinistry.title}).</strong>
             </p>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 text-xs">
@@ -444,19 +444,19 @@ export const PsExecutiveDeskView: React.FC = () => {
                   Line Ministry PS &amp; Cabinet Minister
                 </div>
                 <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-snug">
-                  Strictly locked to {activeMinistry.title} ({countryMeta.name}). Never exposes other countries or unrelated ministries.
+                  Strictly locked to {activeMinistry.title} ({countryMeta.name}). Other countries and unrelated ministries are never shown.
                 </p>
               </div>
 
               <div className="p-3 rounded-lg bg-[#f8f9fa] dark:bg-[#0e1116] border border-[#e3e6ea] dark:border-[#262b36] space-y-1">
                 <div className="text-[10px] font-mono font-bold text-emerald-600 dark:text-emerald-400 uppercase">
-                  2 · Sector Asset Telemetry
+                  2 · Live Sector Tracking
                 </div>
                 <div className="font-semibold text-slate-900 dark:text-white">
                   {activeMinistry.uniqueFeatureBadge}
                 </div>
                 <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-snug">
-                  Controls sector-specific national assets (e.g., Road Graders GPS, Treasury IFMS Freezes, Medical Stock Audits, Water Point Mechanics).
+                  Tracks sector-specific public assets (such as Road Graders GPS, Treasury Budget Holds, Medical Stock Audits, and Water Point Repairs).
                 </p>
               </div>
 
@@ -465,22 +465,22 @@ export const PsExecutiveDeskView: React.FC = () => {
                   3 · Cabinet &amp; Team Invites
                 </div>
                 <div className="font-semibold text-slate-900 dark:text-white">
-                  Commission Your Minister
+                  Invite Your Minister &amp; Directors
                 </div>
                 <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-snug">
-                  Via <strong>Ministry Admin</strong> &amp; <strong>Team</strong>, the PS invites the Cabinet Minister (Read-Only Executive), State Ministers, and Directors.
+                  Via <strong>Ministry Admin</strong> &amp; <strong>Team</strong>, the PS invites the Cabinet Minister (View-Only Oversight), State Ministers, and Directors.
                 </p>
               </div>
 
               <div className="p-3 rounded-lg bg-[#f8f9fa] dark:bg-[#0e1116] border border-[#e3e6ea] dark:border-[#262b36] space-y-1">
                 <div className="text-[10px] font-mono font-bold text-emerald-600 dark:text-emerald-400 uppercase">
-                  4 · Circulars &amp; Referrals
+                  4 · Directives &amp; Referrals
                 </div>
                 <div className="font-semibold text-slate-900 dark:text-white">
                   48h Cross-Ministry Link
                 </div>
                 <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-snug">
-                  Broadcast binding Ministerial Circulars to field staff or issue 48-hour statutory referrals to Sister Ministries.
+                  Send official Ministry directives to field staff or issue 48-hour referrals to sister ministries.
                 </p>
               </div>
             </div>
@@ -496,7 +496,7 @@ export const PsExecutiveDeskView: React.FC = () => {
                 </span>
                 <span aria-hidden="true" className="text-slate-300 dark:text-slate-700">·</span>
                 <span className="text-slate-600 dark:text-slate-400">
-                  Accounting Officer: <strong className="text-slate-900 dark:text-white">{activeMinistry.permSecretary}</strong> ({activeMinistry.roleTitle})
+                  Lead Officer (PS): <strong className="text-slate-900 dark:text-white">{activeMinistry.permSecretary}</strong> ({activeMinistry.roleTitle})
                 </span>
               </div>
 
@@ -509,7 +509,7 @@ export const PsExecutiveDeskView: React.FC = () => {
               </p>
 
               <div className="flex flex-wrap items-center gap-3 text-[11px] font-mono text-slate-500 dark:text-slate-400 pt-0.5">
-                <span>Statutory Authority: <strong className="text-slate-900 dark:text-slate-200">{activeMinistry.statutoryAct}</strong></span>
+                <span>Governing Law: <strong className="text-slate-900 dark:text-slate-200">{activeMinistry.statutoryAct}</strong></span>
                 <span aria-hidden="true">·</span>
                 <span>Inter-Agency Sync: <strong className="text-emerald-600 dark:text-emerald-400">{activeMinistry.interAgencyCollabScore}</strong></span>
                 <span aria-hidden="true">·</span>
@@ -526,7 +526,7 @@ export const PsExecutiveDeskView: React.FC = () => {
               </div>
 
               <div className="p-3 bg-[#f8f9fa] dark:bg-[#0e1116] rounded-xl border border-[#e3e6ea] dark:border-[#262b36] min-w-[120px]">
-                <div className="text-[10px] font-mono text-slate-500 uppercase">Statutory SLA</div>
+                <div className="text-[10px] font-mono text-slate-500 uppercase">Response Target</div>
                 <div className="text-lg font-bold font-mono text-emerald-600 dark:text-emerald-400 mt-0.5">{activeMinistry.slaScore}</div>
                 <div className="text-[9.5px] font-mono text-slate-500">Speed: {activeMinistry.macroSpeedHours}h</div>
               </div>
@@ -540,7 +540,7 @@ export const PsExecutiveDeskView: React.FC = () => {
               <div className="p-3 bg-[#f8f9fa] dark:bg-[#0e1116] rounded-xl border border-[#e3e6ea] dark:border-[#262b36] min-w-[120px]">
                 <div className="text-[10px] font-mono text-slate-500 uppercase">Proof Verified</div>
                 <div className="text-lg font-bold font-mono text-emerald-600 dark:text-emerald-400 mt-0.5">{activeMinistry.resolvedCases}</div>
-                <div className="text-[9.5px] font-mono text-slate-500">Citizen Closed</div>
+                <div className="text-[9.5px] font-mono text-slate-500">Resident Confirmed</div>
               </div>
             </div>
           </div>
@@ -558,7 +558,7 @@ export const PsExecutiveDeskView: React.FC = () => {
               }`}
             >
               <Sliders className="w-3.5 h-3.5" />
-              <span>Domain Operations &amp; Telemetry</span>
+              <span>Sector Operations &amp; Live Tracking</span>
             </button>
 
             <button
@@ -570,7 +570,7 @@ export const PsExecutiveDeskView: React.FC = () => {
               }`}
             >
               <ShieldCheck className="w-3.5 h-3.5" />
-              <span>Cabinet Delivery League Table</span>
+              <span>Cabinet Delivery Rankings</span>
             </button>
 
             <button
@@ -584,15 +584,15 @@ export const PsExecutiveDeskView: React.FC = () => {
               <FileText className="w-3.5 h-3.5" />
               <span>
                 {isMinisterReadOnly
-                  ? 'Ministerial Policy Advisories'
-                  : 'Ministerial Circulars & Directives'}
+                  ? 'Ministerial Policy Notes'
+                  : 'Ministry Directives & Circulars'}
               </span>
             </button>
           </div>
 
           <div className="flex items-center gap-2">
             <button
-              onClick={() => toast(`Statutory Sector Dossier exported for Cabinet inspection.`, 'emerald')}
+              onClick={() => toast(`Sector report exported for Cabinet review.`, 'emerald')}
               className="text-xs font-mono font-semibold px-3 py-1.5 bg-white dark:bg-[#161a22] border border-[#e3e6ea] dark:border-[#262b36] hover:border-slate-400 text-slate-800 dark:text-slate-200 rounded-lg flex items-center gap-1.5 transition-colors cursor-pointer"
             >
               <Download className="w-3.5 h-3.5" />
@@ -610,10 +610,10 @@ export const PsExecutiveDeskView: React.FC = () => {
                 <div className="p-4 bg-white dark:bg-[#161a22] border border-[#e3e6ea] dark:border-[#262b36] rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
                   <div className="space-y-0.5">
                     <strong className="text-sm font-bold text-slate-900 dark:text-white block">
-                      {gov.fiscalAct} — Statutory Budget Freeze &amp; {gov.fiscalGrantName}
+                      {gov.fiscalAct} — Budget Hold &amp; {gov.fiscalGrantName}
                     </strong>
                     <span className="text-slate-600 dark:text-slate-400">
-                      Correlate citizen unresolved service tickets with unspent {gov.tier3UnitLabel.toLowerCase()} treasury balances. The Permanent Secretary / Secretary to the Treasury is empowered to freeze quarterly development disbursals to defaulting accounting officers.
+                      Compare unresolved resident issues with unspent {gov.tier3UnitLabel.toLowerCase()} treasury balances. The Permanent Secretary / Secretary to the Treasury can pause quarterly releases for local offices with unresolved backlogs.
                     </span>
                   </div>
                   <div className="flex items-center gap-2 shrink-0">
@@ -627,7 +627,7 @@ export const PsExecutiveDeskView: React.FC = () => {
                 <div className="bg-white dark:bg-[#161a22] rounded-xl border border-[#e3e6ea] dark:border-[#262b36] overflow-hidden">
                   <div className="p-4 border-b border-[#e3e6ea] dark:border-[#262b36] flex items-center justify-between">
                     <h3 className="text-sm font-bold text-slate-900 dark:text-white">
-                      {gov.tier3UnitLabel} Treasury Accounts vs. Citizen Complaint Correlation
+                      {gov.tier3UnitLabel} Treasury Accounts vs. Open Issue Count
                     </h3>
                     <span className="text-xs font-mono text-slate-500">Live TSA Data Sync</span>
                   </div>
@@ -636,14 +636,14 @@ export const PsExecutiveDeskView: React.FC = () => {
                     <table className="w-full text-left text-xs">
                       <thead className="bg-[#f8f9fa] dark:bg-[#0e1116] text-[10px] font-mono uppercase text-slate-500 dark:text-slate-400 border-b border-[#e3e6ea] dark:border-[#262b36]">
                         <tr>
-                          <th className="py-3 px-4">{gov.tier3UnitLabel} Node</th>
+                          <th className="py-3 px-4">{gov.tier3UnitLabel} Office</th>
                           <th className="py-3 px-4">Quarterly Allocation</th>
                           <th className="py-3 px-4">Disbursed (TSA)</th>
                           <th className="py-3 px-4">Unspent Balance</th>
                           <th className="py-3 px-4">Unresolved Complaints</th>
-                          <th className="py-3 px-4">Statutory Status</th>
+                          <th className="py-3 px-4">Budget Status</th>
                           <th className="py-3 px-4 text-right">
-                            {isMinisterReadOnly ? 'Ministerial Policy Flag (RO)' : 'Fiscal Sanction Action'}
+                            {isMinisterReadOnly ? 'Ministerial Flag (View-Only)' : 'Funding Action'}
                           </th>
                         </tr>
                       </thead>
@@ -666,7 +666,7 @@ export const PsExecutiveDeskView: React.FC = () => {
                               <td className="py-3 px-4 font-mono text-[10px] font-semibold">
                                 {isFrozen ? (
                                   <span className="text-rose-600 dark:text-rose-400">
-                                    FROZEN (STATUTORY)
+                                    PAUSED (HOLD)
                                   </span>
                                 ) : row.unresolvedComplaints > 30 ? (
                                   <span className="text-amber-600 dark:text-amber-400">
@@ -690,7 +690,7 @@ export const PsExecutiveDeskView: React.FC = () => {
                                   }`}
                                 >
                                   {isMinisterReadOnly
-                                    ? 'RO · Flag PS to Review'
+                                    ? 'View-Only · Flag PS'
                                     : isFrozen
                                     ? 'Lift Freeze'
                                     : 'Freeze Disbursal'}
@@ -712,10 +712,10 @@ export const PsExecutiveDeskView: React.FC = () => {
                 <div className="p-4 bg-white dark:bg-[#161a22] border border-[#e3e6ea] dark:border-[#262b36] rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
                   <div className="space-y-0.5">
                     <strong className="text-sm font-bold text-slate-900 dark:text-white block">
-                      {gov.tier3UnitLabel} Road Unit Heavy Equipment Telemetry &amp; Fuel Auditing
+                      {gov.tier3UnitLabel} Road Unit Heavy Equipment Tracking &amp; Fuel Auditing
                     </strong>
                     <span className="text-slate-600 dark:text-slate-400">
-                      Live telemetry across public motor graders and excavators in {countryMeta.name}. Prevents private illegal hiring, tracks engine hours vs. graded kilometers, and logs fuel allocations.
+                      Live tracking across public motor graders and excavators in {countryMeta.name}. Prevents unauthorized private hiring, tracks engine hours vs. graded kilometers, and logs fuel allocations.
                     </span>
                   </div>
                   <div className="flex items-center gap-2 shrink-0">
@@ -773,13 +773,13 @@ export const PsExecutiveDeskView: React.FC = () => {
                       </div>
 
                       <div className="text-[11px] text-slate-600 dark:text-slate-400 space-y-1">
-                        <div className="flex items-center gap-1.5">
-                          <MapPin className="w-3.5 h-3.5 text-rose-500 shrink-0" />
-                          <span className="truncate">{eq.lastGpsLocation}</span>
+                        <div className="flex items-start gap-1.5">
+                          <MapPin className="w-3.5 h-3.5 text-rose-500 shrink-0 mt-0.5" />
+                          <span className="leading-snug break-words">{eq.lastGpsLocation}</span>
                         </div>
-                        <div className="flex items-center gap-1.5">
-                          <Truck className="w-3.5 h-3.5 text-slate-500 shrink-0" />
-                          <span className="truncate">{eq.assignedOperator}</span>
+                        <div className="flex items-start gap-1.5">
+                          <Truck className="w-3.5 h-3.5 text-slate-500 shrink-0 mt-0.5" />
+                          <span className="leading-snug break-words">{eq.assignedOperator}</span>
                         </div>
                       </div>
 
@@ -794,7 +794,7 @@ export const PsExecutiveDeskView: React.FC = () => {
                           onClick={() => {
                             if (isMinisterReadOnly) {
                               toast(
-                                `[READ-ONLY MINISTER WARRANT] Policy Advisory sent to PS (${activeMinistry.permSecretary}) for ${eq.district} Road Unit.`,
+                                `[READ-ONLY MINISTER VIEW] Policy note sent to PS (${activeMinistry.permSecretary}) for ${eq.district} Road Unit.`,
                                 'amber'
                               );
                             } else {
@@ -807,7 +807,7 @@ export const PsExecutiveDeskView: React.FC = () => {
                               : 'bg-emerald-600 hover:bg-emerald-700 text-white'
                           }`}
                         >
-                          {isMinisterReadOnly ? 'RO · Flag PS' : 'Assign Stretch'}
+                          {isMinisterReadOnly ? 'View-Only · Flag PS' : 'Assign Stretch'}
                         </button>
                       </div>
                     </div>
@@ -856,7 +856,7 @@ export const PsExecutiveDeskView: React.FC = () => {
                           <th className="py-3 px-4">{isUg ? 'Last NMS Delivery' : 'Last Central Delivery'}</th>
                           <th className="py-3 px-4">Citizen Reports</th>
                           <th className="py-3 px-4">Investigation Status</th>
-                          <th className="py-3 px-4 text-right">Statutory Action</th>
+                          <th className="py-3 px-4 text-right">Office Action</th>
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-[#e3e6ea] dark:divide-[#262b36]">
@@ -907,7 +907,7 @@ export const PsExecutiveDeskView: React.FC = () => {
                                   }`}
                                 >
                                   {isMinisterReadOnly
-                                    ? 'RO · Flag PS'
+                                    ? 'View-Only · Flag PS'
                                     : isInspected
                                     ? 'Track Squad'
                                     : 'Dispatch Squad'}
@@ -1006,8 +1006,8 @@ export const PsExecutiveDeskView: React.FC = () => {
                                 onClick={() =>
                                   toast(
                                     isMinisterReadOnly
-                                      ? `[READ-ONLY MINISTER WARRANT] Policy Advisory sent to PS for ${s.schoolName}.`
-                                      : `Direct statutory notice sent to Head Teacher of ${s.schoolName}.`,
+                                      ? `[READ-ONLY MINISTER VIEW] Policy note sent to PS for ${s.schoolName}.`
+                                      : `Official notice sent to Head Teacher of ${s.schoolName}.`,
                                     isMinisterReadOnly ? 'amber' : 'emerald'
                                   )
                                 }
@@ -1017,7 +1017,7 @@ export const PsExecutiveDeskView: React.FC = () => {
                                     : 'bg-emerald-600 hover:bg-emerald-700 text-white'
                                 }`}
                               >
-                                {isMinisterReadOnly ? 'RO · Flag PS' : 'Issue Query'}
+                                {isMinisterReadOnly ? 'View-Only · Flag PS' : 'Issue Query'}
                               </button>
                             </td>
                           </tr>
@@ -1035,7 +1035,7 @@ export const PsExecutiveDeskView: React.FC = () => {
                 <div className="p-4 bg-white dark:bg-[#161a22] border border-[#e3e6ea] dark:border-[#262b36] rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
                   <div className="space-y-0.5">
                     <strong className="text-sm font-bold text-slate-900 dark:text-white block">
-                      Rural Borehole Telemetry &amp; Wetland Encroachment Rapid Referral Unit
+                      Rural Borehole Tracking &amp; Wetland Encroachment Rapid Response Unit
                     </strong>
                     <span className="text-slate-600 dark:text-slate-400">
                       Track rural water point downtime and dispatch area mechanics with replacement parts within 48 hours. Monitor illegal backfilling of gazetted ecological wetlands.
@@ -1107,7 +1107,7 @@ export const PsExecutiveDeskView: React.FC = () => {
                             }`}
                           >
                             {isMinisterReadOnly
-                              ? 'RO · Flag PS'
+                              ? 'View-Only · Flag PS'
                               : isDispatched
                               ? 'Track Mechanic'
                               : 'Dispatch Spares & Crew'}
@@ -1126,10 +1126,10 @@ export const PsExecutiveDeskView: React.FC = () => {
                 <div className="p-4 bg-white dark:bg-[#161a22] border border-[#e3e6ea] dark:border-[#262b36] rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
                   <div className="space-y-0.5">
                     <strong className="text-sm font-bold text-slate-900 dark:text-white block">
-                      National USSD Gateway (*3030#) &amp; Telecom Carrier Offline Telemetry
+                      National USSD Gateway (*3030#) &amp; Telecom Carrier Offline Tracking
                     </strong>
                     <span className="text-slate-600 dark:text-slate-400">
-                      Live telemetry across telecommunications carriers ensuring citizens without internet can dial *3030# to log hazards and query their district accounting officers.
+                      Live tracking across telecom carriers ensuring residents without internet can dial *3030# to report issues and reach their district lead officers.
                     </span>
                   </div>
                   <div className="flex items-center gap-2 shrink-0">
@@ -1200,7 +1200,7 @@ export const PsExecutiveDeskView: React.FC = () => {
                       Leader of Government Business &amp; Cabinet Delivery League Table
                     </strong>
                     <span className="text-slate-600 dark:text-slate-400">
-                      The Office of the Prime Minister / Cabinet Secretariat monitors cross-ministerial performance contracts and resolves inter-agency deadlocks with statutory 48-hour directives.
+                      The Office of the Prime Minister / Cabinet Secretariat monitors cross-ministry performance agreements and resolves delays between agencies with 48-hour directives.
                     </span>
                   </div>
                   <div className="flex items-center gap-2 shrink-0">
@@ -1213,7 +1213,7 @@ export const PsExecutiveDeskView: React.FC = () => {
                 <div className="bg-white dark:bg-[#161a22] rounded-xl border border-[#e3e6ea] dark:border-[#262b36] overflow-hidden">
                   <div className="p-4 border-b border-[#e3e6ea] dark:border-[#262b36] flex items-center justify-between">
                     <h3 className="text-sm font-bold text-slate-900 dark:text-white">
-                      Statutory Cabinet Delivery League Table
+                      Cabinet Delivery Rankings
                     </h3>
                     <span className="text-xs font-mono text-slate-500">Official Civil Service Rankings</span>
                   </div>
@@ -1222,13 +1222,13 @@ export const PsExecutiveDeskView: React.FC = () => {
                     <table className="w-full text-left text-xs">
                       <thead className="bg-[#f8f9fa] dark:bg-[#0e1116] text-[10px] font-mono uppercase text-slate-500 dark:text-slate-400 border-b border-[#e3e6ea] dark:border-[#262b36]">
                         <tr>
-                          <th className="py-3 px-4">Statutory Rank</th>
-                          <th className="py-3 px-4">Ministry &amp; Accounting Officer</th>
+                          <th className="py-3 px-4">Rank</th>
+                          <th className="py-3 px-4">Ministry &amp; Lead Officer</th>
                           <th className="py-3 px-4">Cabinet Delivery Index</th>
-                          <th className="py-3 px-4">SLA Adherence</th>
+                          <th className="py-3 px-4">On-Time Rate</th>
                           <th className="py-3 px-4">Inter-Agency Collab</th>
                           <th className="py-3 px-4">Pending Inquiries</th>
-                          <th className="py-3 px-4 text-right">Statutory Action</th>
+                          <th className="py-3 px-4 text-right">Action</th>
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-[#e3e6ea] dark:divide-[#262b36]">
@@ -1251,7 +1251,7 @@ export const PsExecutiveDeskView: React.FC = () => {
                             </td>
                             <td className="py-3 px-4 text-right">
                               <button
-                                onClick={() => toast(`Statutory Cabinet Performance Review summoned for ${c.ministryName}.`, 'emerald')}
+                                onClick={() => toast(`Cabinet performance review scheduled for ${c.ministryName}.`, 'emerald')}
                                 className="text-[10.5px] font-mono font-semibold px-2.5 py-1 rounded-lg bg-slate-900 dark:bg-white text-white dark:text-slate-900 cursor-pointer"
                               >
                                 Summon Review
@@ -1278,15 +1278,15 @@ export const PsExecutiveDeskView: React.FC = () => {
                     National Inter-Ministerial League Table ({COUNTRIES[currentCountry]?.name || currentCountry})
                   </h3>
                   <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5">
-                    Aggregated citizen incident resolution performance, turnaround SLA adherence, and inter-agency collaboration.
+                    Combined issue resolution performance, on-time response rates, and cross-agency coordination.
                   </p>
                 </div>
                 <button
-                  onClick={() => toast(`Statutory League Table exported for Cabinet meeting.`, 'emerald')}
+                  onClick={() => toast(`Ministry rankings exported for Cabinet meeting.`, 'emerald')}
                   className="text-xs font-mono font-semibold px-3.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg flex items-center gap-1.5 self-start cursor-pointer"
                 >
                   <Download className="w-3.5 h-3.5" />
-                  <span>Export League Table</span>
+                  <span>Export Rankings</span>
                 </button>
               </div>
 
@@ -1308,7 +1308,7 @@ export const PsExecutiveDeskView: React.FC = () => {
                         <h4 className="text-sm font-bold text-slate-900 dark:text-white leading-tight">
                           {m.shortTitle}
                         </h4>
-                        <div className="text-[10px] font-mono text-slate-500 truncate">{m.permSecretary}</div>
+                        <div className="text-[10px] font-mono text-slate-500 leading-snug break-words">{m.permSecretary}</div>
                       </div>
                       <div className="text-right">
                         <div className="text-base font-bold font-mono text-emerald-600 dark:text-emerald-400">
@@ -1320,7 +1320,7 @@ export const PsExecutiveDeskView: React.FC = () => {
 
                     <div className="p-2 bg-white dark:bg-[#161a22] rounded-lg border border-[#e3e6ea] dark:border-[#262b36] grid grid-cols-3 gap-1 text-center text-xs">
                       <div>
-                        <div className="text-[9.5px] font-mono text-slate-500">SLA</div>
+                        <div className="text-[9.5px] font-mono text-slate-500">On-Time</div>
                         <div className="font-mono font-bold">{m.slaScore}</div>
                       </div>
                       <div>
@@ -1337,7 +1337,7 @@ export const PsExecutiveDeskView: React.FC = () => {
                       <span className="text-[10px] font-mono text-slate-500">{m.activeCases} active cases</span>
                       {m.id === activeMinistry.id ? (
                         <span className="text-[10px] font-mono font-semibold px-2.5 py-1 rounded-lg bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20">
-                          Active Jurisdiction
+                          Active Ministry
                         </span>
                       ) : (
                         <button
@@ -1346,7 +1346,7 @@ export const PsExecutiveDeskView: React.FC = () => {
                             setReferralModalOpen(true);
                           }}
                           className="text-[10.5px] font-mono font-semibold px-2.5 py-1 rounded-lg bg-[#f8f9fa] dark:bg-[#0e1116] border border-[#e3e6ea] dark:border-[#262b36] text-slate-700 dark:text-slate-300 hover:border-amber-500 cursor-pointer"
-                          title="Cross-ministry access is restricted. Dispatch a 48h statutory referral instead."
+                          title="Cross-ministry access is restricted. Send a 48h referral instead."
                         >
                           48h Referral →
                         </button>
@@ -1366,13 +1366,13 @@ export const PsExecutiveDeskView: React.FC = () => {
               <div>
                 <h3 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white">
                   {isMinisterReadOnly
-                    ? `Submit Ministerial Policy Advisory to Permanent Secretary — ${activeMinistry.title}`
-                    : `Issue Statutory Ministerial Circular — ${activeMinistry.title}`}
+                    ? `Send Ministerial Policy Note to Permanent Secretary — ${activeMinistry.title}`
+                    : `Send Official Ministry Directive — ${activeMinistry.title}`}
                 </h3>
                 <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5">
                   {isMinisterReadOnly
-                    ? `As Cabinet Minister / Political Head, issue a formal Policy Advisory Note to ${activeMinistry.permSecretary} (Accounting Officer) for statutory operational execution.`
-                    : `Statutory policy directives issued by the Permanent Secretary are delivered directly to all line directors, district departmental heads, and field staff.`}
+                    ? `As Cabinet Minister / Political Head, send a formal Policy Note to ${activeMinistry.permSecretary} (Lead Officer) for official action.`
+                    : `Official directives issued by the Permanent Secretary are delivered directly to all directors, district department heads, and field staff.`}
                 </p>
               </div>
 
@@ -1389,8 +1389,8 @@ export const PsExecutiveDeskView: React.FC = () => {
                   );
                   toast(
                     isMinisterReadOnly
-                      ? `Ministerial Policy Advisory delivered to ${activeMinistry.permSecretary} (Accounting Officer)!`
-                      : `Statutory Circular broadcast to all ${activeMinistry.shortTitle} line officers!`,
+                      ? `Policy note delivered to ${activeMinistry.permSecretary} (Lead Officer)!`
+                      : `Official directive sent to all ${activeMinistry.shortTitle} officers!`,
                     'emerald'
                   );
                 }}
@@ -1398,24 +1398,24 @@ export const PsExecutiveDeskView: React.FC = () => {
               >
                 <div>
                   <label className="text-[10.5px] font-mono uppercase tracking-wider font-semibold text-slate-600 dark:text-slate-300 block mb-1">
-                    {isMinisterReadOnly ? 'Policy Advisory Subject' : 'Circular Subject / Statutory Ref'}
+                    {isMinisterReadOnly ? 'Policy Note Subject' : 'Directive Subject / Reference'}
                   </label>
                   <input
                     type="text"
                     required
-                    placeholder={`e.g. STATUTORY CIRCULAR NO. 04 OF 2026 — MANDATORY 48H RESOLUTION ON ${activeMinistry.shortTitle.toUpperCase()} INFRASTRUCTURE`}
+                    placeholder={`e.g. MINISTRY DIRECTIVE NO. 04 OF 2026 — 48H RESPONSE TARGET ON ${activeMinistry.shortTitle.toUpperCase()} WORKS`}
                     className="w-full bg-[#f8f9fa] dark:bg-[#0e1116] border border-[#e3e6ea] dark:border-[#262b36] rounded-lg px-3.5 py-2 text-xs font-mono text-slate-900 dark:text-white focus:outline-none focus:border-emerald-500"
                   />
                 </div>
 
                 <div>
                   <label className="text-[10.5px] font-mono uppercase tracking-wider font-semibold text-slate-600 dark:text-slate-300 block mb-1">
-                    Policy Directive Body
+                    Directive Details
                   </label>
                   <textarea
                     rows={4}
                     required
-                    placeholder="Enter the policy instructions or statutory guidance..."
+                    placeholder="Enter the policy instructions or official guidance..."
                     className="w-full bg-[#f8f9fa] dark:bg-[#0e1116] border border-[#e3e6ea] dark:border-[#262b36] rounded-lg p-3.5 text-xs leading-relaxed text-slate-900 dark:text-white focus:outline-none focus:border-emerald-500"
                   />
                 </div>
@@ -1433,7 +1433,7 @@ export const PsExecutiveDeskView: React.FC = () => {
                   >
                     <Send className="w-3.5 h-3.5" />
                     <span>
-                      {isMinisterReadOnly ? 'Send Policy Advisory to PS' : 'Broadcast Ministerial Directive'}
+                      {isMinisterReadOnly ? 'Send Policy Note to PS' : 'Send Ministry Directive'}
                     </span>
                   </button>
                 </div>
@@ -1450,10 +1450,10 @@ export const PsExecutiveDeskView: React.FC = () => {
             <div className="flex items-start justify-between gap-3">
               <div>
                 <span className="text-[10px] font-mono font-semibold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
-                  Inter-Ministerial Link
+                  Inter-Ministry Link
                 </span>
                 <h3 className="text-base font-bold text-slate-900 dark:text-white">
-                  Statutory 48-Hour Cross-Agency Query
+                  48-Hour Cross-Ministry Inquiry
                 </h3>
               </div>
               <button
@@ -1465,7 +1465,7 @@ export const PsExecutiveDeskView: React.FC = () => {
             </div>
 
             <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-              Dispatches a binding inter-ministerial inquiry from <strong>{activeMinistry.title}</strong> to a sister ministry with an automatic statutory 48-hour resolution clock.
+              Sends an official cross-ministry inquiry from <strong>{activeMinistry.title}</strong> to a sister ministry with an automatic 48-hour response timer.
             </p>
 
             <form onSubmit={handleInterMinisterialReferral} className="space-y-3.5">
@@ -1493,7 +1493,7 @@ export const PsExecutiveDeskView: React.FC = () => {
 
               <div>
                 <label className="text-[10.5px] font-mono uppercase tracking-wider font-semibold text-slate-700 dark:text-slate-300 block mb-1">
-                  Subject &amp; Statutory Justification
+                  Subject &amp; Reason
                 </label>
                 <input
                   type="text"
@@ -1517,7 +1517,7 @@ export const PsExecutiveDeskView: React.FC = () => {
                   type="submit"
                   className="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-mono font-semibold text-xs rounded-lg cursor-pointer"
                 >
-                  Dispatch Statutory Referral
+                  Send Referral
                 </button>
               </div>
             </form>

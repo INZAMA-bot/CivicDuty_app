@@ -895,7 +895,7 @@ export const GovTeamView: React.FC = () => {
             <div className="text-[10px] text-emerald-700 dark:text-emerald-400 font-mono">{user.officer_name || user.name || 'Supervisor'}</div>
           </div>
           <span className="text-[10px] font-mono font-bold px-3 py-1.5 rounded-lg bg-emerald-600 text-white uppercase tracking-wider">
-            {isLinePs ? `${psInfo.shortTitle} PS` : isOmbudsman ? 'TIER 4 OMBUDSMAN' : isStatutoryAgency ? 'TIER 4 UTILITY' : `TIER ${tier} NODE`}
+            {isLinePs ? `${psInfo.shortTitle} PS` : isOmbudsman ? 'TIER 4 OMBUDSMAN' : isStatutoryAgency ? 'TIER 4 UTILITY' : `Level ${tier} Office`}
           </span>
         </div>
       </div>
@@ -905,7 +905,7 @@ export const GovTeamView: React.FC = () => {
         <div className="flex items-center justify-between flex-wrap gap-2">
           <div className="flex items-center gap-2 text-emerald-700 dark:text-emerald-400 font-bold text-xs font-mono uppercase tracking-wider">
             <Shield size={15} />
-            <span>Statutory Supervisory Mandate &amp; Strict Jurisdiction Lock</span>
+            <span>Leadership &amp; Staff Rules</span>
           </div>
           <span className="text-[10px] font-mono text-emerald-800 dark:text-emerald-300 bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/25 font-semibold">
             {isLinePs
@@ -976,7 +976,7 @@ export const GovTeamView: React.FC = () => {
             }`}
           >
             <UserCheck size={14} />
-            <span>Supervisory Roster &amp; Appointments</span>
+            <span>Team Roster &amp; Invites</span>
           </button>
           <button
             type="button"
@@ -988,7 +988,7 @@ export const GovTeamView: React.FC = () => {
             }`}
           >
             <BarChart2 size={14} />
-            <span>Executive Tier Analytics (Tier {tier})</span>
+            <span>Performance Summary (Level {tier})</span>
           </button>
         </div>
       </div>
@@ -1040,11 +1040,11 @@ export const GovTeamView: React.FC = () => {
             <div className="flex items-center gap-2">
               <UserPlus size={16} className="text-teal-600 dark:text-teal-400" />
               <h2 className="text-sm font-bold text-slate-900 dark:text-white uppercase tracking-wider">
-                Appoint &amp; Onboard Team Member
+                Add Team Member
               </h2>
             </div>
             <p className="text-xs text-slate-500 mt-0.5">
-              Issue an official government access code restricted strictly to your supervisory mandate.
+              Create an official access code limited to your office.
             </p>
           </div>
 
@@ -1070,7 +1070,7 @@ export const GovTeamView: React.FC = () => {
               }`}
             >
               <Zap size={13} />
-              1-Click Auto-Mint
+              1-Click Bulk Codes
             </button>
           </div>
         </div>
@@ -1391,7 +1391,7 @@ export const GovTeamView: React.FC = () => {
                   className="bg-teal-600 hover:bg-teal-700 text-white font-bold px-6 py-2.5 rounded-xl text-xs uppercase tracking-wider mono transition-all shadow-sm flex items-center gap-2"
                 >
                   <Send size={14} />
-                  <span>Issue Statutory Credential &amp; Invite</span>
+                  <span>Create Access Code &amp; Invite</span>
                 </button>
               </div>
 
@@ -1406,7 +1406,7 @@ export const GovTeamView: React.FC = () => {
                       <div>
                         <div className="flex items-center gap-2">
                           <span className="text-xs mono font-black text-teal-950 dark:text-teal-200 uppercase tracking-wider">
-                            Official Statutory Credential &amp; Transmittal Memo
+                            Official Invite &amp; Access Code
                           </span>
                           <span className="text-[9px] mono text-emerald-800 dark:text-emerald-300 font-bold bg-emerald-100 dark:bg-emerald-950 px-2 py-0.5 rounded-full border border-emerald-300 dark:border-emerald-700">
                             Active on Gateway
@@ -1550,7 +1550,7 @@ export const GovTeamView: React.FC = () => {
             <div className="space-y-3 bg-amber-50/50 dark:bg-amber-950/20 border border-amber-300 dark:border-amber-700/60 p-4 rounded-xl">
               <div>
                 <span className="text-[9px] mono text-amber-800 dark:text-amber-300 bg-amber-100 dark:bg-amber-900/60 px-2 py-0.5 rounded border border-amber-300 font-bold uppercase">
-                  Batch Delegation Engine
+                  Bulk Code Creator
                 </span>
                 <h3 className="text-base font-bold text-slate-900 dark:text-amber-200 mt-1">
                   {tier === 3
@@ -1632,7 +1632,7 @@ export const GovTeamView: React.FC = () => {
                   }}
                   className="bg-amber-500 hover:bg-amber-400 text-slate-950 font-black py-2.5 px-4 rounded-xl text-xs uppercase tracking-wider mono transition-all shadow-sm"
                 >
-                  Execute Batch Minting
+                  Create Codes in Bulk
                 </button>
                 <button
                   onClick={() => go('gov_bulk')}
@@ -1657,7 +1657,7 @@ export const GovTeamView: React.FC = () => {
             <div className="flex items-center gap-2">
               <Key size={15} className="text-amber-500" />
               <h3 className="text-xs font-bold text-slate-900 dark:text-white uppercase tracking-wider">
-                Awaiting First Login / Unclaimed Codes ({openInv.length})
+                Pending Invites (Not Yet Used) ({openInv.length})
               </h3>
             </div>
             <span className="text-[10px] text-slate-400">Codes stay active until officer mounts desk</span>
@@ -1678,10 +1678,10 @@ export const GovTeamView: React.FC = () => {
                       Pending
                     </span>
                   </div>
-                  <div className="text-xs font-bold text-slate-800 dark:text-slate-200 truncate mt-0.5">
+                  <div className="text-xs font-bold text-slate-800 dark:text-slate-200 leading-snug break-words mt-0.5">
                     {c.name}
                   </div>
-                  <div className="text-[10px] text-slate-500 truncate">{c.title} &bull; {scopeName(user.country, c.scope)}</div>
+                  <div className="text-[10px] text-slate-500 leading-snug break-words">{c.title} &bull; {scopeName(user.country, c.scope)}</div>
                 </div>
 
                 <div className="flex items-center gap-1">
@@ -1696,7 +1696,7 @@ export const GovTeamView: React.FC = () => {
                     title="Simulate or Confirm Official Acceptance"
                   >
                     <CheckCircle2 size={12} />
-                    <span className="hidden sm:inline">Enlist</span>
+                    <span className="hidden sm:inline">Mark Active</span>
                   </button>
 
                   <button
@@ -1772,7 +1772,7 @@ export const GovTeamView: React.FC = () => {
           <div>
             <h2 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
               <UserCheck size={18} className="text-teal-600" />
-              <span>Supervised Team Personnel</span>
+              <span>Team Members</span>
               <span className="text-xs font-normal text-slate-500">({allSupervisedTeam.length} total)</span>
             </h2>
             <p className="text-xs text-slate-500">
@@ -1810,7 +1810,7 @@ export const GovTeamView: React.FC = () => {
                   : 'text-slate-500 hover:text-slate-900'
               }`}
             >
-              Stood down ({stoodDownCount})
+              Deactivated ({stoodDownCount})
             </button>
           </div>
         </div>
@@ -1865,7 +1865,7 @@ export const GovTeamView: React.FC = () => {
                               : 'bg-rose-50 dark:bg-rose-950/60 text-rose-700 dark:text-rose-400 border border-rose-200 dark:border-rose-800'
                           }`}
                         >
-                          {m.active ? 'Active on Duty' : 'Stood Down / Inactive'}
+                          {m.active ? 'Active on Duty' : 'Deactivated'}
                         </span>
                         <span className="text-[9px] font-mono px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
                           {isDirectSubordinate ? 'Direct Report' : 'Jurisdiction Personnel'}
@@ -1968,7 +1968,7 @@ export const GovTeamView: React.FC = () => {
                             className="text-xs font-bold px-2.5 py-1.5 rounded-lg border border-rose-200 dark:border-rose-900 bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300 hover:bg-rose-100 flex items-center gap-1 shadow-2xs"
                           >
                             <UserMinus size={12} />
-                            <span>Stand down</span>
+                            <span>Deactivate Access</span>
                           </button>
                         ) : (
                           <button
@@ -2005,7 +2005,7 @@ export const GovTeamView: React.FC = () => {
               <div className="flex items-center gap-2">
                 <RefreshCw size={18} className="text-teal-600" />
                 <h3 className="text-base font-bold text-slate-900 dark:text-white">
-                  Handover Desk &amp; Appoint Successor
+                  Replace Officer &amp; Hand Over Desk
                 </h3>
               </div>
               <button
@@ -2293,7 +2293,7 @@ export const GovTeamView: React.FC = () => {
             <div className="flex items-center gap-2 text-teal-600">
               <Key size={20} />
               <h3 className="text-base font-bold text-slate-900 dark:text-white">
-                Replacement Access Code Minted
+                New Access Code Ready
               </h3>
             </div>
 
@@ -2345,7 +2345,7 @@ export const GovTeamView: React.FC = () => {
             <div className="flex items-center gap-2 text-rose-600">
               <AlertTriangle size={20} />
               <h3 className="text-base font-bold text-slate-900 dark:text-white">
-                Stand Down Official Desk
+                Deactivate Officer Access
               </h3>
             </div>
 
@@ -2402,7 +2402,7 @@ export const GovTeamView: React.FC = () => {
                 onClick={handleConfirmStandDown}
                 className="flex-1 bg-rose-600 hover:bg-rose-500 text-white font-bold rounded-xl py-2 text-xs shadow-sm"
               >
-                Confirm Stand Down
+                Confirm Deactivation
               </button>
             </div>
           </div>
@@ -2412,7 +2412,7 @@ export const GovTeamView: React.FC = () => {
       {/* Guidance Note Box */}
       <NoteBox
         tone="emerald"
-        title="Revoke, Never Delete"
+        title="Deactivate, Never Delete"
         text="Under public finance and civil service regulations, personnel records are stood down rather than deleted. This preserves historical resolution signatures, audit trails, and citizen report milestones."
       />
     </div>

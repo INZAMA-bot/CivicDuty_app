@@ -119,7 +119,7 @@ export const TesterFeedbackWidget: React.FC<TesterFeedbackWidgetProps> = ({ isSp
   };
 
   // Position cleanly above the fixed 60px mobile bottom tab bar when inside workspace
-  const positionClass = isSplash ? 'bottom-4 right-3.5 sm:bottom-5 sm:right-5' : 'bottom-20 md:bottom-5 right-3.5 sm:right-5';
+  const positionClass = isSplash ? 'bottom-3.5 right-3.5 sm:bottom-5 sm:right-5' : 'bottom-[72px] md:bottom-5 right-3 sm:right-5';
 
   return (
     <div className={`fixed ${positionClass} z-40 flex flex-col items-end gap-2.5 font-sans`}>
@@ -132,18 +132,18 @@ export const TesterFeedbackWidget: React.FC<TesterFeedbackWidgetProps> = ({ isSp
           {/* Header */}
           <div className="px-4 py-3 bg-[#f8f9fa] dark:bg-[#0e1116] border-b border-[#e3e6ea] dark:border-[#262b36] flex items-center justify-between gap-2 shrink-0">
             <div className="min-w-0">
-              <div className="flex items-center gap-1.5">
+              <div className="flex flex-wrap items-center gap-1.5">
                 <span className="px-1.5 py-0.5 rounded bg-emerald-500/10 border border-emerald-500/25 text-[10px] font-mono font-bold text-emerald-700 dark:text-emerald-400">
                   {String(activeCountry)}
                 </span>
-                <span className="text-xs font-bold text-slate-900 dark:text-slate-100 truncate">
+                <span className="text-xs font-bold text-slate-900 dark:text-slate-100 leading-snug">
                   {countryInfo.name}
                 </span>
                 <span className="text-[10px] font-mono text-slate-500 dark:text-slate-400">
                   · {launchStatus === 'live' ? 'LIVE' : 'Public Beta'}
                 </span>
               </div>
-              <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate mt-0.5">
+              <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-snug mt-0.5">
                 Building in public · All nations invited
               </p>
             </div>
@@ -362,10 +362,10 @@ export const TesterFeedbackWidget: React.FC<TesterFeedbackWidgetProps> = ({ isSp
                             {rail.icon}
                           </div>
                           <div className="min-w-0">
-                            <div className="text-[11px] font-semibold text-slate-900 dark:text-slate-100">
+                            <div className="text-[11px] font-semibold text-slate-900 dark:text-slate-100 leading-snug">
                               {rail.label}
                             </div>
-                            <div className="text-[10.5px] font-mono text-slate-500 dark:text-slate-400 truncate">
+                            <div className="text-[10.5px] font-mono text-slate-500 dark:text-slate-400 leading-snug">
                               {rail.sub}
                             </div>
                           </div>
@@ -395,7 +395,7 @@ export const TesterFeedbackWidget: React.FC<TesterFeedbackWidgetProps> = ({ isSp
                   <p className="text-[11px] text-slate-700 dark:text-slate-300 leading-relaxed">
                     Interested in sponsoring incorporation in {countryInfo.name}, civic pilots, or seed partnership? Reach out directly:
                   </p>
-                  <div className="flex items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
                     <a
                       href={`mailto:inzamarobin279@gmail.com?subject=${encodeURIComponent(`CivicDuty Partnership / Launch Support (${countryInfo.name})`)}`}
                       onClick={() =>
@@ -406,10 +406,10 @@ export const TesterFeedbackWidget: React.FC<TesterFeedbackWidgetProps> = ({ isSp
                           { countryCode: activeCountry }
                         )
                       }
-                      className="flex-1 min-h-[40px] px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-mono font-semibold flex items-center justify-center gap-1.5 truncate transition-colors"
+                      className="flex-1 min-w-[200px] min-h-[40px] px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-mono font-semibold flex items-center justify-center gap-1.5 break-all transition-colors"
                     >
                       <Mail size={12} className="shrink-0" />
-                      <span className="truncate">inzamarobin279@gmail.com</span>
+                      <span>inzamarobin279@gmail.com</span>
                     </a>
                     <button
                       type="button"

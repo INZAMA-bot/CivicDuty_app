@@ -7,16 +7,10 @@ import { Footer } from './components/Footer';
 import { COUNTRIES } from './data/countries';
 import {
   SlidersHorizontal,
-  ShieldCheck,
   Terminal,
   Award,
-  FileCheck2,
-  Clock,
-  Lock,
-  Layers,
   Building2,
   ArrowUpRight,
-  Scale,
   Plus,
   HardHat,
 } from 'lucide-react';
@@ -62,78 +56,80 @@ import { isPlatformUnlocked } from './constants/masterAuth';
 import { ViewType } from './types';
 import { ErrorBoundary } from './components/ErrorBoundary';
 
-const StudioRightInspector: React.FC = () => {
+const CommunitySnapshotSidebar: React.FC = () => {
   const { user, ensureCitizenSession, posts, go, trafficSignalFilter, setTrafficSignalFilter } = useApp();
   const activeUser = user || ensureCitizenSession();
   const countryCode = activeUser.country || 'UG';
   const countryInfo = COUNTRIES[countryCode] || { name: countryCode, currency: 'USD' };
   const countryPosts = posts.filter((p) => p.country === countryCode);
 
-  const redCount = countryPosts.filter(
-    (p) => p.category === 'corruption' || p.status === 'pending' || p.status === 'overdue' || p.escalated
+  const openCount = countryPosts.filter(
+    (p) => (p.category === 'corruption' || p.status === 'pending' || p.status === 'overdue' || p.escalated) && p.category !== 'praise'
   ).length;
-  const amberCount = countryPosts.filter(
-    (p) => (p.status === 'investigating' || p.status === 'budget' || p.status === 'received') && p.category !== 'corruption'
+  const fixedCount = countryPosts.filter(
+    (p) => p.status === 'resolved' || p.citizen_satisfied === true || p.citizen_dispute_status === 'confirmed_by_community' || p.category === 'praise'
   ).length;
-  const greenCount = countryPosts.filter(
-    (p) => p.status === 'resolved' || p.citizen_satisfied === true || p.citizen_dispute_status === 'confirmed_by_community'
-  ).length;
+  const workingCount = countryPosts.filter((p) => {
+    const isRed = (p.category === 'corruption' || p.status === 'pending' || p.status === 'overdue' || p.escalated) && p.category !== 'praise';
+    const isGreen = p.status === 'resolved' || p.citizen_satisfied === true || p.citizen_dispute_status === 'confirmed_by_community' || p.category === 'praise';
+    return !isRed && !isGreen;
+  }).length;
   const totalCount = Math.max(1, countryPosts.length);
 
   return (
-    <aside className="hidden xl:flex flex-col w-[280px] border-l border-[#e3e6ea] dark:border-[#262b36] bg-[#f8f9fa] dark:bg-[#0e1116] shrink-0 sticky top-[52px] h-[calc(100vh-52px)] overflow-y-auto no-scrollbar p-3.5 space-y-4 select-none">
-      {/* Studio Run Settings / Parameters Header */}
+    <aside className="hidden xl:flex flex-col w-[272px] border-l border-[#e3e6ea] dark:border-[#262b36] bg-[#f8f9fa] dark:bg-[#0e1116] shrink-0 sticky top-[52px] h-[calc(100vh-52px)] overflow-y-auto no-scrollbar p-3.5 space-y-4 select-none">
+      {/* Header */}
       <div className="flex items-center justify-between pb-2.5 border-b border-[#e3e6ea] dark:border-[#262b36]">
         <div className="flex items-center gap-2 text-xs font-semibold text-slate-900 dark:text-slate-100">
           <SlidersHorizontal size={14} strokeWidth={1.75} className="text-emerald-600 dark:text-emerald-400" />
-          <span>Sovereign Parameters</span>
+          <span>Community Snapshot</span>
         </div>
-        <span className="text-[9.5px] font-mono px-1.5 py-0.2 rounded bg-white dark:bg-[#161a22] border border-[#e3e6ea] dark:border-[#262b36] text-slate-500 dark:text-slate-400">
-          LIVE
+        <span className="text-[10px] font-mono text-slate-500 dark:text-slate-400">
+          {countryCode}
         </span>
       </div>
 
-      {/* Parameter Block 1: Active Jurisdiction & SLA */}
-      <div className="p-3 rounded-lg bg-white dark:bg-[#161a22] border border-[#e3e6ea] dark:border-[#262b36] space-y-2.5">
+      {/* Block 1: Active Area */}
+      <div className="p-3 rounded-lg bg-white dark:bg-[#161a22] border border-[#e3e6ea] dark:border-[#262b36] space-y-2">
         <div className="text-[10px] font-mono font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">
-          Jurisdiction Configuration
+          Your Area
         </div>
         <div className="space-y-1.5 text-xs">
           <div className="flex items-center justify-between">
-            <span className="text-slate-500 dark:text-slate-400">Sovereign Node</span>
-            <span className="font-mono font-semibold text-slate-900 dark:text-slate-100">
-              {countryCode} · {countryInfo.name}
+            <span className="text-slate-500 dark:text-slate-400">Country</span>
+            <span className="font-semibold text-slate-900 dark:text-slate-100">
+              {countryInfo.name}
             </span>
           </div>
+          {activeUser.parish && (
+            <div className="flex items-start justify-between gap-2">
+              <span className="text-slate-500 dark:text-slate-400 shrink-0">Neighborhood</span>
+              <span className="font-medium text-slate-800 dark:text-slate-200 text-right leading-snug">
+                {activeUser.parish}
+              </span>
+            </div>
+          )}
           <div className="flex items-center justify-between">
-            <span className="text-slate-500 dark:text-slate-400">Statutory SLA</span>
-            <span className="font-mono font-semibold text-emerald-600 dark:text-emerald-400 flex items-center gap-1">
-              <Clock size={11} strokeWidth={1.75} />
-              <span>48h Window</span>
-            </span>
-          </div>
-          <div className="flex items-center justify-between">
-            <span className="text-slate-500 dark:text-slate-400">Ledger Security</span>
-            <span className="font-mono text-[11px] font-medium text-slate-700 dark:text-slate-300 flex items-center gap-1">
-              <Lock size={11} strokeWidth={1.75} className="text-emerald-600 dark:text-emerald-400" />
-              <span>SHA-256 Sealed</span>
+            <span className="text-slate-500 dark:text-slate-400">Total Posts</span>
+            <span className="font-mono font-semibold text-slate-900 dark:text-slate-100 tabular-nums">
+              {countryPosts.length}
             </span>
           </div>
         </div>
       </div>
 
-      {/* Parameter Block 2: 3-Signal Telemetry Distribution */}
+      {/* Block 2: Filter Posts by Stage */}
       <div className="p-3 rounded-lg bg-white dark:bg-[#161a22] border border-[#e3e6ea] dark:border-[#262b36] space-y-2.5">
         <div className="flex items-center justify-between">
           <span className="text-[10px] font-mono font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">
-            3-Signal Telemetry
+            Speak · Serve · Be Heard
           </span>
           {trafficSignalFilter !== 'all' && (
             <button
               onClick={() => setTrafficSignalFilter('all')}
               className="text-[10px] font-mono text-emerald-600 dark:text-emerald-400 hover:underline cursor-pointer"
             >
-              Reset
+              Show All
             </button>
           )}
         </div>
@@ -150,12 +146,12 @@ const StudioRightInspector: React.FC = () => {
             <div className="flex items-center justify-between text-[11px] font-medium mb-1">
               <span className="flex items-center gap-1.5 text-slate-800 dark:text-slate-200">
                 <span className="w-2 h-2 rounded-full bg-rose-500" />
-                <span>1. Citizen Speaks</span>
+                <span>Citizen Speaks · Needs Action</span>
               </span>
-              <span className="font-mono font-bold text-rose-600 dark:text-rose-400">{redCount}</span>
+              <span className="font-mono font-bold text-rose-600 dark:text-rose-400 tabular-nums">{openCount}</span>
             </div>
             <div className="w-full h-1 bg-[#e3e6ea] dark:bg-[#262b36] rounded-full overflow-hidden">
-              <div className="h-full bg-rose-500" style={{ width: `${Math.round((redCount / totalCount) * 100)}%` }} />
+              <div className="h-full bg-rose-500" style={{ width: `${Math.round((openCount / totalCount) * 100)}%` }} />
             </div>
           </button>
 
@@ -170,12 +166,12 @@ const StudioRightInspector: React.FC = () => {
             <div className="flex items-center justify-between text-[11px] font-medium mb-1">
               <span className="flex items-center gap-1.5 text-slate-800 dark:text-slate-200">
                 <span className="w-2 h-2 rounded-full bg-amber-500" />
-                <span>2. Gov Serves</span>
+                <span>Office Serves · In Progress</span>
               </span>
-              <span className="font-mono font-bold text-amber-600 dark:text-amber-400">{amberCount}</span>
+              <span className="font-mono font-bold text-amber-600 dark:text-amber-400 tabular-nums">{workingCount}</span>
             </div>
             <div className="w-full h-1 bg-[#e3e6ea] dark:bg-[#262b36] rounded-full overflow-hidden">
-              <div className="h-full bg-amber-500" style={{ width: `${Math.round((amberCount / totalCount) * 100)}%` }} />
+              <div className="h-full bg-amber-500" style={{ width: `${Math.round((workingCount / totalCount) * 100)}%` }} />
             </div>
           </button>
 
@@ -190,32 +186,29 @@ const StudioRightInspector: React.FC = () => {
             <div className="flex items-center justify-between text-[11px] font-medium mb-1">
               <span className="flex items-center gap-1.5 text-slate-800 dark:text-slate-200">
                 <span className="w-2 h-2 rounded-full bg-emerald-500" />
-                <span>3. Citizen Heard</span>
+                <span>Be Heard · Fixed or Praised</span>
               </span>
-              <span className="font-mono font-bold text-emerald-600 dark:text-emerald-400">{greenCount}</span>
+              <span className="font-mono font-bold text-emerald-600 dark:text-emerald-400 tabular-nums">{fixedCount}</span>
             </div>
             <div className="w-full h-1 bg-[#e3e6ea] dark:bg-[#262b36] rounded-full overflow-hidden">
-              <div className="h-full bg-emerald-500" style={{ width: `${Math.round((greenCount / totalCount) * 100)}%` }} />
+              <div className="h-full bg-emerald-500" style={{ width: `${Math.round((fixedCount / totalCount) * 100)}%` }} />
             </div>
           </button>
         </div>
       </div>
 
-      {/* Parameter Block 3: Studio Consoles */}
+      {/* Block 3: Quick Citizen Actions */}
       <div className="p-3 rounded-lg bg-white dark:bg-[#161a22] border border-[#e3e6ea] dark:border-[#262b36] space-y-2">
         <div className="text-[10px] font-mono font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">
-          Studio Tools
+          Quick Links
         </div>
         <div className="space-y-1">
           {[
-            { id: 'ps_executive_desk', label: 'Ministerial Executive Desk', icon: Scale },
-            { id: 'compose', label: 'Ticket Studio (Auto-Suggest)', icon: Plus },
+            { id: 'compose', label: 'Speak (Report or Praise)', icon: Plus },
             { id: 'gov_projects', label: 'Works Near Me', icon: HardHat },
-            { id: 'entity_gateway', label: 'Uganda Provider Terminal', icon: ShieldCheck },
-            { id: 'depts', label: 'Service Provider Registry', icon: Building2 },
-            { id: 'perk_vault', label: 'Vault Marketplace & Perks', icon: Award },
-            { id: 'verify', label: 'Verify SHA-256 Ledger Seal', icon: FileCheck2 },
-            { id: 'ussd', label: 'USSD *3030# Simulator', icon: Terminal },
+            { id: 'depts', label: 'Offices & Desks', icon: Building2 },
+            { id: 'perk_vault', label: 'Perks & Rewards', icon: Award },
+            { id: 'ussd', label: 'Offline USSD (*3030#)', icon: Terminal },
           ].map((tool) => {
             const Icon = tool.icon;
             return (
@@ -224,9 +217,9 @@ const StudioRightInspector: React.FC = () => {
                 onClick={() => go(tool.id as any)}
                 className="w-full p-2 rounded-md bg-[#f8f9fa] dark:bg-[#0e1116] hover:bg-[#f1f3f4] dark:hover:bg-[#1e232d] border border-[#e3e6ea] dark:border-[#262b36] flex items-center justify-between text-xs font-medium text-slate-700 dark:text-slate-300 transition-colors cursor-pointer"
               >
-                <span className="flex items-center gap-2 truncate">
+                <span className="flex items-center gap-2 min-w-0 text-left">
                   <Icon size={13} strokeWidth={1.75} className="text-emerald-600 dark:text-emerald-400 shrink-0" />
-                  <span className="truncate">{tool.label}</span>
+                  <span className="leading-snug">{tool.label}</span>
                 </span>
                 <ArrowUpRight size={12} strokeWidth={1.75} className="text-slate-400 shrink-0" />
               </button>
@@ -403,7 +396,7 @@ const AppContent: React.FC = () => {
         <div className="flex-1 flex min-w-0">
           <div className="flex-1 flex flex-col min-w-0">
             <main
-              className={`flex-1 min-w-0 mx-auto w-full pb-8 ${
+              className={`flex-1 min-w-0 mx-auto w-full pb-20 md:pb-8 ${
                 isFullWidthView ? 'max-w-6xl' : 'max-w-3xl'
               }`}
             >
@@ -414,7 +407,7 @@ const AppContent: React.FC = () => {
             <Footer />
           </div>
 
-          {showRightInspector && <StudioRightInspector />}
+          {showRightInspector && <CommunitySnapshotSidebar />}
         </div>
       </div>
 

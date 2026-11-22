@@ -19,34 +19,35 @@ import { HeaderSettingsMenu } from './HeaderSettingsMenu';
 import { getNationalRolloutArrangements } from '../data/tiers';
 
 const VIEW_LABELS: Record<string, { section: string; title: string }> = {
-  feed: { section: 'Workspace', title: 'Public Accountability Feed' },
-  depts: { section: 'Workspace', title: 'Sovereign Service Directory' },
-  dept_wall: { section: 'Workspace', title: 'Entity Accountability Wall' },
-  post_detail: { section: 'Workspace', title: 'Master Incident Dossier' },
-  compose: { section: 'Workspace', title: 'New Civic Dispatch' },
-  profile: { section: 'Workspace', title: 'Citizen Watchdog Dossier' },
-  perk_vault: { section: 'Workspace', title: 'Honours & Perk Escrow Vault' },
-  gov_inbox: { section: 'Official Desk', title: 'Statutory Resolution Inbox' },
-  gov_reply: { section: 'Official Desk', title: 'Official Proof & Dispatch' },
-  gov_audit: { section: 'Official Desk', title: 'SHA-256 Audit Ledger' },
-  gov_team: { section: 'Official Desk', title: 'Personnel & Desk Roster' },
-  gov_projects: { section: 'Official Desk', title: 'Public Works & Tenders' },
-  gov_admin: { section: 'Official Desk', title: 'National Superadmin Console' },
-  gov_billing: { section: 'Official Desk', title: 'Sovereign Treasury & Billing' },
-  ps_executive_desk: { section: 'Apex Executive', title: 'Permanent Secretary Command' },
-  ps_molg_rollout: { section: 'Apex Executive', title: 'National Rollout Matrix' },
-  ps_opm_analytics: { section: 'Apex Executive', title: 'Cabinet Performance Analytics' },
-  ministerial_desk: { section: 'Apex Political', title: 'Cabinet Ministerial Command Desk' },
-  ministerial_command: { section: 'Apex Political', title: 'Cabinet Ministerial Command Desk' },
-  entity: { section: 'Portals', title: 'Verified Entity Gateway' },
-  entity_gateway: { section: 'Portals', title: 'Verified Entity Gateway' },
-  entity_register: { section: 'Portals', title: 'Register Service Provider' },
-  ob1: { section: 'Onboarding', title: 'Citizen Jurisdiction Setup' },
-  ob2: { section: 'Portals', title: 'Official Desk Authentication' },
-  ussd: { section: 'Consoles', title: 'USSD *3030# Offline Gateway' },
-  verify: { section: 'Consoles', title: 'SHA-256 Cryptographic Verifier' },
-  docs: { section: 'Consoles', title: 'System Architecture & Specs' },
-  company_management: { section: 'Internal Ops', title: 'CD-Ops Tenancy Console' },
+  feed: { section: 'Citizen', title: 'Home Feed' },
+  depts: { section: 'Citizen', title: 'Offices & Desks' },
+  dept_wall: { section: 'Citizen', title: 'Office Page' },
+  post_detail: { section: 'Citizen', title: 'Post Details' },
+  compose: { section: 'Citizen', title: 'Speak · Report or Praise' },
+  profile: { section: 'Citizen', title: 'My Profile' },
+  perk_vault: { section: 'Citizen', title: 'Perks & Rewards' },
+  gov_projects: { section: 'Citizen', title: 'Works Near Me' },
+  project: { section: 'Citizen', title: 'Project Details' },
+  gov_inbox: { section: 'Office Desk', title: 'Inbox & Cases' },
+  gov_reply: { section: 'Office Desk', title: 'Reply & Upload Proof' },
+  gov_audit: { section: 'Office Desk', title: 'Activity Log' },
+  gov_team: { section: 'Office Desk', title: 'Staff Team' },
+  gov_admin: { section: 'Admin', title: 'National Admin' },
+  gov_billing: { section: 'Office Desk', title: 'Billing & Plan' },
+  ps_executive_desk: { section: 'Leadership', title: 'Permanent Secretary Desk' },
+  ps_molg_rollout: { section: 'Leadership', title: 'District Rollout' },
+  ps_opm_analytics: { section: 'Leadership', title: 'Performance Summary' },
+  ministerial_desk: { section: 'Leadership', title: 'Minister Desk' },
+  ministerial_command: { section: 'Leadership', title: 'Minister Desk' },
+  entity: { section: 'Portals', title: 'Service Provider Login' },
+  entity_gateway: { section: 'Portals', title: 'Service Provider Login' },
+  entity_register: { section: 'Portals', title: 'Register an Organization' },
+  ob1: { section: 'Sign Up', title: 'Citizen Sign-Up' },
+  ob2: { section: 'Portals', title: 'Government Desk Login' },
+  ussd: { section: 'Tools', title: 'Offline USSD (*3030#)' },
+  verify: { section: 'Tools', title: 'Check Receipt Code' },
+  docs: { section: 'Help', title: 'How CivicDuty Works' },
+  company_management: { section: 'Internal Ops', title: 'Internal Operations' },
 };
 
 export const Header: React.FC = () => {
@@ -101,7 +102,7 @@ export const Header: React.FC = () => {
   const psInfo = getPsMinistryInfo(activeUser);
 
   const dept = activeUser.dept ? getDept(activeUser.country, activeUser.dept) : null;
-  const viewInfo = VIEW_LABELS[view] || { section: 'Workspace', title: 'CivicDuty Studio' };
+  const viewInfo = VIEW_LABELS[view] || { section: 'Citizen', title: 'CivicDuty' };
 
   const isMinister =
     activeUser.real_title_short?.includes('Minister') ||
@@ -146,7 +147,7 @@ export const Header: React.FC = () => {
                   CIVICDUTY
                 </span>
                 {!isPortalAuthView && isGov && (
-                  <span className="text-[8px] font-mono font-bold text-emerald-700 dark:text-emerald-400 hidden lg:inline max-w-[100px] truncate">
+                  <span className="text-[8px] font-mono font-bold text-emerald-700 dark:text-emerald-400 hidden lg:inline whitespace-nowrap">
                     · {activeUser.real_title_short || activeUser.role_label || 'GOV'}
                   </span>
                 )}
@@ -163,7 +164,7 @@ export const Header: React.FC = () => {
               <span>{viewInfo.section}</span>
             </span>
             <span className="text-slate-300 dark:text-slate-700">/</span>
-            <span className="font-semibold text-slate-900 dark:text-slate-100 truncate">
+            <span className="font-semibold text-slate-900 dark:text-slate-100 leading-tight break-words">
               {viewInfo.title}
             </span>
           </div>
@@ -224,7 +225,7 @@ export const Header: React.FC = () => {
                   className="h-8 px-2 sm:px-2.5 rounded-lg bg-[#f1f3f4] dark:bg-[#1e232d] border border-[#e3e6ea] dark:border-[#262b36] hover:border-emerald-500/50 text-slate-800 dark:text-slate-200 text-[10px] font-mono font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
                 >
                   <Building size={12} strokeWidth={1.75} className="text-emerald-600 dark:text-emerald-400 shrink-0" />
-                  <span className="hidden sm:inline max-w-[110px] truncate">
+                  <span className="hidden sm:inline whitespace-nowrap">
                     {activeUser.real_title_short || activeUser.role_label || 'Desk'}
                   </span>
                 </button>
@@ -236,9 +237,9 @@ export const Header: React.FC = () => {
                   className="h-8 px-2 sm:px-2.5 rounded-lg bg-emerald-500/10 dark:bg-emerald-950/40 border border-emerald-500/30 hover:border-emerald-500 text-emerald-800 dark:text-emerald-300 text-[10px] font-mono font-bold flex items-center gap-1.5 transition-colors cursor-pointer shrink-0"
                 >
                   <Building size={12} strokeWidth={1.75} className="text-emerald-600 dark:text-emerald-400 shrink-0" />
-                  <span className="hidden sm:inline max-w-[120px] truncate">
+                  <span className="hidden sm:inline whitespace-nowrap">
                     {activeUser.organization_name
-                      ? `${activeUser.organization_name.split('(')[0].trim().slice(0, 16)}`
+                      ? `${activeUser.organization_name.split('(')[0].trim()}`
                       : 'Desk'}
                   </span>
                   <span className="sm:hidden text-[9px] font-mono font-bold">Desk</span>
@@ -247,7 +248,7 @@ export const Header: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => go('profile')}
-                  title="View Watchdog Profile & Civic Reputation"
+                  title="View My Profile & Points"
                   className="flex items-center gap-1 px-2 h-8 rounded-lg bg-[#f1f3f4] dark:bg-[#1e232d] border border-[#e3e6ea] dark:border-[#262b36] text-slate-800 dark:text-slate-200 hover:border-slate-400 dark:hover:border-slate-600 transition-all cursor-pointer font-medium"
                 >
                   {profile.avatar_url || activeUser.avatar_url ? (
@@ -264,24 +265,24 @@ export const Header: React.FC = () => {
                 </button>
               )}
 
-              {/* Honours & Perks Vault Button (Desktop shortcut; on mobile it's in bottom tab bar) */}
+              {/* Perks & Rewards Shortcut (Desktop; on mobile it's in bottom tab bar) */}
               <button
                 type="button"
                 onClick={() => go('perk_vault')}
-                aria-label="Open Digital Perk Escrow Vault"
-                title="Pre-Funded Digital Utility Perk Escrow Vault"
+                aria-label="Open Perks & Rewards"
+                title="Perks & Rewards"
                 className="hidden md:flex items-center gap-1 px-2.5 h-8 rounded-lg border border-[#e3e6ea] dark:border-[#262b36] bg-[#f1f3f4] dark:bg-[#1e232d] text-slate-800 dark:text-slate-200 hover:border-slate-400 dark:hover:border-slate-600 transition-all cursor-pointer"
               >
                 <Award size={13} strokeWidth={1.75} className="text-amber-600 dark:text-amber-400" />
                 <span className="text-[11px] font-medium hidden lg:inline">Perks</span>
               </button>
 
-              {/* Sovereign Notification Bell Button */}
+              {/* Notification Bell Button */}
               <button
                 type="button"
                 onClick={() => setNotifModalOpen(true)}
-                aria-label="Open Sovereign Notification Center"
-                title="Sovereign Notification Center"
+                aria-label="Notifications"
+                title="Notifications"
                 className="relative flex items-center justify-center w-[34px] h-[34px] sm:w-[36px] sm:h-[36px] rounded-lg border border-[#e3e6ea] dark:border-[#262b36] bg-[#f1f3f4] dark:bg-[#1e232d] text-slate-700 dark:text-slate-200 hover:border-slate-400 dark:hover:border-slate-600 transition-all cursor-pointer"
               >
                 <Bell size={14} strokeWidth={1.75} />
@@ -296,8 +297,8 @@ export const Header: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setDmModalOpen(true)}
-                aria-label="Open Direct Messages Inbox"
-                title="Citizen Direct Messages & Neighborhood Watch Inbox"
+                aria-label="Messages"
+                title="Messages"
                 className="relative flex items-center justify-center w-[34px] h-[34px] sm:w-[36px] sm:h-[36px] rounded-lg border border-[#e3e6ea] dark:border-[#262b36] bg-[#f1f3f4] dark:bg-[#1e232d] text-slate-700 dark:text-slate-200 hover:border-slate-400 dark:hover:border-slate-600 transition-all cursor-pointer"
               >
                 <MessageSquare size={14} strokeWidth={1.75} />

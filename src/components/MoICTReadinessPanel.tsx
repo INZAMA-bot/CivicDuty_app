@@ -813,7 +813,7 @@ Dossier Prepared for Bizlink Submission & NIISP Innovation Call 2026/2027
                     key={item.id}
                     className="p-2 rounded-lg bg-[#f8f9fa] dark:bg-[#0e1116] border border-[#e3e6ea] dark:border-[#262b36] flex items-center justify-between gap-2"
                   >
-                    <span className="text-slate-800 dark:text-slate-200 text-[11px] truncate">{item.label}</span>
+                    <span className="text-slate-800 dark:text-slate-200 text-[11px] leading-snug">{item.label}</span>
                     <CheckSquare size={14} className="text-emerald-500 shrink-0" />
                   </div>
                 ))}
@@ -822,7 +822,7 @@ Dossier Prepared for Bizlink Submission & NIISP Innovation Call 2026/2027
 
             {/* Category 2: Corporate Incorporation (URSB) */}
             <div className="space-y-2 pt-2 border-t border-[#e3e6ea] dark:border-[#262b36]">
-              <div className="text-[10.5px] font-mono font-bold text-amber-600 dark:text-amber-400 uppercase tracking-wider flex items-center justify-between">
+              <div className="text-[10.5px] font-mono font-bold text-amber-600 dark:text-amber-400 uppercase tracking-wider flex flex-wrap items-center justify-between gap-1">
                 <span>Pillar 2: Corporate Incorporation (URSB)</span>
                 <span className="text-[9px] text-slate-500">To Sort</span>
               </div>
@@ -844,7 +844,7 @@ Dossier Prepared for Bizlink Submission & NIISP Innovation Call 2026/2027
                           : 'bg-[#f8f9fa] dark:bg-[#0e1116] border-[#e3e6ea] dark:border-[#262b36] hover:bg-[#f1f3f4] dark:hover:bg-[#1e232d] text-slate-700 dark:text-slate-300'
                       }`}
                     >
-                      <span className="text-[11px] truncate">{item.label}</span>
+                      <span className="text-[11px] leading-snug">{item.label}</span>
                       {isChecked ? (
                         <CheckSquare size={14} className="text-emerald-500 shrink-0" />
                       ) : (
@@ -858,7 +858,7 @@ Dossier Prepared for Bizlink Submission & NIISP Innovation Call 2026/2027
 
             {/* Category 3: Statutory Accreditations */}
             <div className="space-y-2 pt-2 border-t border-[#e3e6ea] dark:border-[#262b36]">
-              <div className="text-[10.5px] font-mono font-bold text-teal-600 dark:text-teal-400 uppercase tracking-wider flex items-center justify-between">
+              <div className="text-[10.5px] font-mono font-bold text-teal-600 dark:text-teal-400 uppercase tracking-wider flex flex-wrap items-center justify-between gap-1">
                 <span>Pillar 3: Statutory Regulators</span>
                 <span className="text-[9px] text-slate-500">Government Clearance</span>
               </div>
@@ -880,7 +880,7 @@ Dossier Prepared for Bizlink Submission & NIISP Innovation Call 2026/2027
                           : 'bg-[#f8f9fa] dark:bg-[#0e1116] border-[#e3e6ea] dark:border-[#262b36] hover:bg-[#f1f3f4] dark:hover:bg-[#1e232d] text-slate-700 dark:text-slate-300'
                       }`}
                     >
-                      <span className="text-[11px] truncate">{item.label}</span>
+                      <span className="text-[11px] leading-snug">{item.label}</span>
                       {isChecked ? (
                         <CheckSquare size={14} className="text-emerald-500 shrink-0" />
                       ) : (
@@ -894,7 +894,7 @@ Dossier Prepared for Bizlink Submission & NIISP Innovation Call 2026/2027
 
             {/* Category 4: Telecom & Public Rollout */}
             <div className="space-y-2 pt-2 border-t border-[#e3e6ea] dark:border-[#262b36]">
-              <div className="text-[10.5px] font-mono font-bold text-indigo-600 dark:text-indigo-400 uppercase tracking-wider flex items-center justify-between">
+              <div className="text-[10.5px] font-mono font-bold text-indigo-600 dark:text-indigo-400 uppercase tracking-wider flex flex-wrap items-center justify-between gap-1">
                 <span>Pillar 4: Telecom Gateways &amp; Rollout</span>
                 <span className="text-[9px] text-slate-500">Infrastructure</span>
               </div>
@@ -916,7 +916,7 @@ Dossier Prepared for Bizlink Submission & NIISP Innovation Call 2026/2027
                           : 'bg-[#f8f9fa] dark:bg-[#0e1116] border-[#e3e6ea] dark:border-[#262b36] hover:bg-[#f1f3f4] dark:hover:bg-[#1e232d] text-slate-700 dark:text-slate-300'
                       }`}
                     >
-                      <span className="text-[11px] truncate">{item.label}</span>
+                      <span className="text-[11px] leading-snug">{item.label}</span>
                       {isChecked ? (
                         <CheckSquare size={14} className="text-emerald-500 shrink-0" />
                       ) : (

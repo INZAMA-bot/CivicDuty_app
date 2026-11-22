@@ -66,7 +66,6 @@ import { SearchableSelect } from '../components/SearchableSelect';
 import { generateCryptoSealSync } from '../utils/cryptoSeal';
 import { QrCodeModal } from '../components/QrCodeModal';
 import { BeforeAfterSlider } from '../components/BeforeAfterSlider';
-import { StatutoryPipelineCard } from '../components/StatutoryPipelineCard';
 import { getCountryGovernanceSchema } from '../data/countryGovernance';
 import { getCountryTransitSpecs } from '../data/promotionalAds';
 import {
@@ -159,7 +158,7 @@ export const PostDetailView: React.FC = () => {
   const [ratifyNotes, setRatifyNotes] = useState('');
   const [ratifyPhotoUrl, setRatifyPhotoUrl] = useState('');
   const [showRatifyModal, setShowRatifyModal] = useState(false);
-  const [showPraiseExplainer, setShowPraiseExplainer] = useState(true);
+  const [showPraiseExplainer, setShowPraiseExplainer] = useState(false);
 
   const [rewardModalOpen, setRewardModalOpen] = useState(false);
   const [selectedRewardTarget, setSelectedRewardTarget] = useState<{
@@ -548,7 +547,7 @@ Inscribed permanently into CivicDuty Sovereign Accountability Ledger.`;
             onClick={() => go(prevView || 'feed')}
             className="flex items-center gap-1.5 text-xs mono font-black text-slate-700 dark:text-slate-300 hover:text-emerald-700 dark:hover:text-emerald-400 transition-colors cursor-pointer"
           >
-            <ChevronLeft size={16} /> Back to Dashboard
+            <ChevronLeft size={16} /> Back to Feed
           </button>
 
           {/* Quick-Triage Dispatch Switcher Pill */}
@@ -602,27 +601,27 @@ Inscribed permanently into CivicDuty Sovereign Accountability Ledger.`;
               </span>
             ) : isCorrupt ? (
               <span className="chip ch-corrupt flex items-center gap-0.5">
-                <Lock size={10} /> Anti-Corruption Line
+                <Lock size={10} /> Anti-Bribery Report
               </span>
             ) : isConsumer ? (
-              <span className="chip ch-private">Verified Private Utility</span>
+              <span className="chip ch-private">Service Provider</span>
             ) : (
-              <span className="chip ch-gov">Sovereign Desk</span>
+              <span className="chip ch-gov">Public Office</span>
             )}
             {p.escalated && (
               <span className="chip ch-overdue a-sla flex items-center gap-0.5 font-black">
-                <AlertTriangle size={10} /> Escalated Tier
+                <AlertTriangle size={10} /> Escalated
               </span>
             )}
           </div>
 
           <button
             onClick={handleVerifyLedgerClick}
-            className="flex items-center gap-1 px-2.5 py-1 rounded-lg text-[9px] mono font-black bg-indigo-50 dark:bg-indigo-950/60 text-indigo-900 dark:text-indigo-300 border border-indigo-300 dark:border-indigo-800 hover:border-indigo-500 transition-all shadow-2xs"
-            title="Verify SHA-256 Ledger Authenticity"
+            className="flex items-center gap-1 px-2.5 py-1 rounded-lg text-[9px] mono font-black bg-indigo-50 dark:bg-indigo-950/60 text-indigo-900 dark:text-indigo-300 border border-indigo-300 dark:border-indigo-800 hover:border-indigo-500 transition-all shadow-2xs cursor-pointer"
+            title="Verify Public Receipt Code"
           >
             <ShieldCheck size={11} className="text-indigo-600 dark:text-indigo-400" />
-            <span>SHA-256 Seal</span>
+            <span>Receipt Code</span>
           </button>
         </div>
       </div>
@@ -640,7 +639,7 @@ Inscribed permanently into CivicDuty Sovereign Accountability Ledger.`;
             }`}
           >
             <MessageSquare size={13} className={activeDetailTab === 'discussion' ? 'text-white' : 'text-emerald-600 dark:text-emerald-400'} />
-            <span>Public Discussion &amp; Official Response ({p.comments?.length || 0})</span>
+            <span>Discussion ({p.comments?.length || 0})</span>
           </button>
 
           <button
@@ -653,7 +652,7 @@ Inscribed permanently into CivicDuty Sovereign Accountability Ledger.`;
             }`}
           >
             <ShieldCheck size={13} className={activeDetailTab === 'audit' ? 'text-white' : 'text-emerald-500'} />
-            <span>Sovereign Audit &amp; SLA</span>
+            <span>Progress &amp; Budget</span>
           </button>
 
           <button
@@ -666,22 +665,22 @@ Inscribed permanently into CivicDuty Sovereign Accountability Ledger.`;
             }`}
           >
             <Layers size={13} className={activeDetailTab === 'dossier' ? 'text-white' : 'text-indigo-500'} />
-            <span>Master Dossier ({compiledCount})</span>
+            <span>Witnesses ({compiledCount})</span>
           </button>
         </div>
       </div>
 
       {/* Praise & Commendation Direct Banner */}
-      {/* Illustrative Demo Showcase vs Live Citizen Dispatch Banner */}
+      {/* Sample Showcase vs Live Post Banner */}
       {p.is_demo ? (
         <div className="mx-4 mt-3.5 p-3.5 rounded-lg bg-amber-50/70 dark:bg-amber-950/20 border border-amber-300 dark:border-amber-800 space-y-1.5">
           <div className="flex items-center justify-between gap-2 flex-wrap">
             <span className="text-[9.5px] font-mono font-bold uppercase tracking-wider text-amber-950 dark:text-amber-300 flex items-center gap-1.5">
               <Eye size={13} strokeWidth={1.75} className="text-amber-600 dark:text-amber-400 shrink-0" />
-              <span>ILLUSTRATIVE DEMO · CIVICDUTY IMPACT SHOWCASE</span>
+              <span>SAMPLE POST · HOW IT WORKS</span>
             </span>
             <span className="text-[9px] font-mono font-bold text-amber-800 dark:text-amber-400">
-              System Demonstration Ticket (Not a Live Billing/Enforcement Case)
+              Example showcase (not a live case)
             </span>
           </div>
           {p.demo_highlight && (
@@ -690,7 +689,7 @@ Inscribed permanently into CivicDuty Sovereign Accountability Ledger.`;
             </div>
           )}
           <p className="text-[10.5px] text-slate-700 dark:text-slate-300 leading-relaxed">
-            This illustrative showcase demonstrates how CivicDuty compiles multi-witness evidence, enforces statutory SLA timers, and locks anti-graft proof in the SHA-256 ledger. Try co-signing or testing the controls below.
+            This sample shows how CivicDuty groups witness reports, tracks response deadlines, and records public receipts. Try testing the buttons below.
           </p>
         </div>
       ) : p.is_test_post ? (
@@ -700,11 +699,11 @@ Inscribed permanently into CivicDuty Sovereign Accountability Ledger.`;
               TEST POST
             </span>
             <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-slate-800 dark:text-slate-200">
-              Pre-Launch Public Beta · {p.country}
+              Early Preview · {p.country}
             </span>
           </div>
           <span className="text-[9.5px] font-mono text-slate-500 dark:text-slate-400">
-            Automatically deleted when CivicDuty goes Live in {p.country}
+            Cleared automatically before full public launch in {p.country}
           </span>
         </div>
       ) : (
@@ -712,17 +711,17 @@ Inscribed permanently into CivicDuty Sovereign Accountability Ledger.`;
           <div className="flex items-center gap-2">
             <span className="w-2 h-2 rounded-full bg-emerald-500 inline-block" />
             <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-emerald-950 dark:text-emerald-200">
-              LIVE CITIZEN DISPATCH · VERIFIED REAL TICKET
+              LIVE POST · PUBLIC RECORD
             </span>
           </div>
           <span className="text-[9.5px] font-mono font-bold text-emerald-800 dark:text-emerald-300">
-            Active Public SLA &amp; Audit Ledger Record
+            Tracked with response countdown &amp; public receipt
           </span>
         </div>
       )}
 
       {isPraise && (
-        <div className="mx-4 mt-3.5 p-4 rounded-lg bg-white dark:bg-[#161a22] border border-[#e3e6ea] dark:border-[#262b36] border-l-4 border-l-emerald-500 space-y-3">
+        <div className="mx-4 mt-3.5 p-4 rounded-xl bg-white dark:bg-[#161a22] border border-emerald-500/35 space-y-3">
           <div className="flex items-start justify-between gap-3">
             <div className="flex items-center gap-2.5">
               <div className="w-9 h-9 rounded-lg bg-emerald-600 text-white flex items-center justify-center shrink-0">
@@ -731,14 +730,14 @@ Inscribed permanently into CivicDuty Sovereign Accountability Ledger.`;
               <div>
                 <div className="flex items-center gap-1.5 flex-wrap">
                   <span className="text-[9.5px] font-bold uppercase font-mono px-2 py-0.5 rounded bg-emerald-100 dark:bg-emerald-950 text-emerald-900 dark:text-emerald-200">
-                    Public Commendation
+                    Praise &amp; Thank-You
                   </span>
-                  <span className="text-[9.5px] font-bold text-emerald-800 dark:text-emerald-300 flex items-center gap-1">
-                    <CheckCircle2 size={11} strokeWidth={1.75} /> Merited Public Service
+                  <span className="text-[9px] font-bold text-emerald-800 dark:text-emerald-300 flex items-center gap-1">
+                    <CheckCircle2 size={11} strokeWidth={1.75} /> Good Public Service
                   </span>
                 </div>
                 <h4 className="text-xs sm:text-sm text-emerald-950 dark:text-emerald-100 font-bold mt-0.5">
-                  Official Civic Merit Citation · Dispatch #{p.id.slice(-6).toUpperCase()}
+                  Service Praise · #{p.id.slice(-6).toUpperCase()}
                 </h4>
               </div>
             </div>
@@ -748,12 +747,12 @@ Inscribed permanently into CivicDuty Sovereign Accountability Ledger.`;
               className="text-[10px] font-mono font-bold text-emerald-800 dark:text-emerald-300 hover:underline flex items-center gap-1 shrink-0 p-1 cursor-pointer"
             >
               <HelpCircle size={13} />
-              <span>{showPraiseExplainer ? 'Hide Guide' : 'How It Works'}</span>
+              <span>{showPraiseExplainer ? 'Hide Guide' : 'How Praise Works'}</span>
             </button>
           </div>
 
           <p className="text-[11px] text-slate-700 dark:text-slate-300 leading-relaxed">
-            Formally certified dispatch acknowledging frontline professionalism, zero-bribery integrity, and emergency dedication. Commendations are recorded in the sovereign ledger and positively influence institutional compliance ratings.
+            Public thank-you recognizing helpful staff, honest service, and fast fixes. Praise is saved publicly and boosts an office&apos;s trust rating.
           </p>
 
           {/* Expandable "How Does a Praise Ticket Work?" Guide */}
@@ -865,10 +864,10 @@ Inscribed permanently into CivicDuty Sovereign Accountability Ledger.`;
                 <div className="space-y-0.5">
                   <div className="flex items-center gap-2 flex-wrap">
                     <span className="text-[10px] font-mono uppercase font-black px-2 py-0.5 rounded bg-teal-200 dark:bg-teal-900 text-teal-900 dark:text-teal-200">
-                      Linked Capital Works Tender
+                      Linked Public Project
                     </span>
                     <span className="text-[10px] font-mono text-slate-500 font-semibold">
-                      Docket #{linkedPrj.code || linkedPrj.tender || 'CONTRACT'}
+                      Ref #{linkedPrj.code || linkedPrj.tender || 'PROJECT'}
                     </span>
                   </div>
                   <h4 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white">
@@ -889,7 +888,7 @@ Inscribed permanently into CivicDuty Sovereign Accountability Ledger.`;
                 onClick={() => go('gov_projects')}
                 className="px-3 py-1.5 rounded-lg bg-teal-600 hover:bg-teal-500 text-white font-mono font-bold text-[10px] flex items-center gap-1.5 shadow-xs transition-colors shrink-0 cursor-pointer"
               >
-                <span>View Tender Docket</span>
+                <span>View Project</span>
                 <ChevronRight size={13} />
               </button>
             </div>
@@ -957,7 +956,7 @@ Inscribed permanently into CivicDuty Sovereign Accountability Ledger.`;
                   title="Verify and Print QR Code Docket"
                 >
                   <QrCode size={14} className="text-amber-500" />
-                  <span>QR Docket</span>
+                  <span>QR Code</span>
                 </button>
 
                 <button
@@ -978,7 +977,7 @@ Inscribed permanently into CivicDuty Sovereign Accountability Ledger.`;
                 {p.anonymous ? (
                   <>
                     <Lock size={10} strokeWidth={1.75} />
-                    <span>Protected Anonymous Citizen</span>
+                    <span>Anonymous Resident</span>
                   </>
                 ) : (
                   p.citizen_name
@@ -1025,7 +1024,7 @@ Inscribed permanently into CivicDuty Sovereign Accountability Ledger.`;
               className="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 border border-slate-200 dark:border-slate-700 text-xs font-mono font-bold flex items-center gap-1.5 cursor-pointer"
             >
               <Repeat2 size={13} className="text-emerald-600 dark:text-emerald-400" />
-              <span>Quote-Dispatch ({p.reposts || 0})</span>
+              <span>Quote Post ({p.reposts || 0})</span>
             </button>
 
             <button
@@ -1037,7 +1036,7 @@ Inscribed permanently into CivicDuty Sovereign Accountability Ledger.`;
               className="px-3 py-1.5 rounded-xl bg-amber-50 dark:bg-amber-950/40 hover:bg-amber-100 border border-amber-300 dark:border-amber-800 text-amber-900 dark:text-amber-300 text-xs font-mono font-bold flex items-center gap-1.5 cursor-pointer"
             >
               <FileCheck2 size={13} />
-              <span>+ Community Note</span>
+              <span>+ Context Note</span>
             </button>
 
             <button
@@ -1050,7 +1049,7 @@ Inscribed permanently into CivicDuty Sovereign Accountability Ledger.`;
               }`}
             >
               <Bookmark size={13} />
-              <span>{(bookmarks || []).includes(p.id) ? 'Bookmarked' : 'Bookmark'}</span>
+              <span>{(bookmarks || []).includes(p.id) ? 'Saved' : 'Save'}</span>
             </button>
 
             <button
@@ -1062,7 +1061,7 @@ Inscribed permanently into CivicDuty Sovereign Accountability Ledger.`;
               className="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-mono font-bold flex items-center gap-1.5 cursor-pointer"
             >
               <Share2 size={13} />
-              <span>Share / Safety</span>
+              <span>Share</span>
             </button>
 
             <button
@@ -1251,9 +1250,9 @@ Inscribed permanently into CivicDuty Sovereign Accountability Ledger.`;
             })()}
           </div>
 
-          {/* Master Dossier & Multi-Report Issue Compilation Engine */}
+          {/* Combined Witness Reports */}
           {!isPraise ? (
-          <div id="post-dossier-section" className="p-4 rounded-lg bg-white dark:bg-[#161a22] border border-[#e3e6ea] dark:border-[#262b36] border-l-4 border-l-indigo-500 space-y-3.5 scroll-mt-14">
+          <div id="post-dossier-section" className="p-4 rounded-xl bg-white dark:bg-[#161a22] border border-indigo-500/35 space-y-3.5 scroll-mt-14">
             <div className="flex items-start justify-between gap-2 flex-wrap">
               <div className="flex items-center gap-2.5">
                 <div className="w-9 h-9 rounded-lg bg-indigo-600 text-white flex items-center justify-center shrink-0 font-mono text-xs font-black">
@@ -1262,19 +1261,19 @@ Inscribed permanently into CivicDuty Sovereign Accountability Ledger.`;
                 <div>
                   <div className="flex items-center gap-1.5 flex-wrap">
                     <span className="text-[9px] font-mono font-bold uppercase px-2 py-0.5 rounded bg-indigo-600 text-white">
-                      Master Dossier Compilation Engine
+                      Witness Reports
                     </span>
                     <span className="text-[9px] font-mono font-bold px-2 py-0.5 rounded bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-700">
-                      {compiledCount} Compiled Citizen Report{compiledCount > 1 ? 's' : ''}
+                      {compiledCount} Combined Report{compiledCount > 1 ? 's' : ''}
                     </span>
                     {compiledCount >= 5 && (
                       <span className="text-[9px] font-mono font-bold px-2 py-0.5 rounded bg-rose-600 text-white uppercase">
-                        5+ Witness Critical Mass Auto-Escalated
+                        5+ Witnesses · Auto-Escalated
                       </span>
                     )}
                   </div>
                   <h4 className="text-xs sm:text-sm font-black text-slate-950 dark:text-white mt-0.5">
-                    Multi-Witness Evidence Locker &amp; Issue Clustering
+                    Combined Ground Reports
                   </h4>
                 </div>
               </div>
@@ -1286,13 +1285,13 @@ Inscribed permanently into CivicDuty Sovereign Accountability Ledger.`;
                     const digest = buildDossierDigestText(p, gov.tier3Short);
                     navigator.clipboard?.writeText(digest);
                     setCopiedDossierDigest(true);
-                    toast('Copied complete Master Dossier briefing & cryptographic ledger!', 'emerald');
+                    toast('Copied full summary!', 'emerald');
                     setTimeout(() => setCopiedDossierDigest(false), 2000);
                   }}
                   className="px-2.5 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-[#e3e6ea] dark:border-[#262b36] hover:border-emerald-500 text-slate-700 dark:text-slate-200 text-[10px] font-mono font-bold flex items-center gap-1 transition-all cursor-pointer"
                 >
                   {copiedDossierDigest ? <Check size={11} className="text-emerald-600" /> : <Copy size={11} />}
-                  <span>{copiedDossierDigest ? 'Copied Digest' : 'Digest'}</span>
+                  <span>{copiedDossierDigest ? 'Copied Summary' : 'Copy Summary'}</span>
                 </button>
                 <button
                   type="button"
@@ -1303,7 +1302,7 @@ Inscribed permanently into CivicDuty Sovereign Accountability Ledger.`;
                   className="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-[10px] font-mono font-black flex items-center gap-1 shadow-xs transition-all cursor-pointer"
                 >
                   <Plus size={12} />
-                  <span>Co-Sign &amp; Add My Report (+20 pts)</span>
+                  <span>+ Add Witness Report (+20 pts)</span>
                 </button>
                 {candidateDuplicatePosts.length > 0 && (
                   <button
@@ -1318,22 +1317,22 @@ Inscribed permanently into CivicDuty Sovereign Accountability Ledger.`;
                     className="px-2.5 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-indigo-300 dark:border-indigo-700 text-indigo-800 dark:text-indigo-300 hover:bg-indigo-50 dark:hover:bg-slate-800 text-[10px] font-mono font-bold flex items-center gap-1 transition-all cursor-pointer"
                   >
                     <Layers size={11} />
-                    <span>Merge Duplicate Ticket</span>
+                    <span>Combine Similar Post</span>
                   </button>
                 )}
               </div>
             </div>
 
-            {/* 5-Witness Critical Mass Progress Bar */}
+            {/* 5-Witness Auto-Escalation Bar */}
             <div className="p-2.5 rounded-xl bg-white/90 dark:bg-slate-900/90 border border-indigo-200/80 dark:border-indigo-900/60 space-y-1.5">
               <div className="flex items-center justify-between text-[10px] font-mono font-bold">
                 <span className="text-slate-700 dark:text-slate-300">
-                  Critical Mass Auto-Escalation Threshold ({Math.min(5, compiledCount)} / 5 Compiled Witnesses)
+                  Auto-Escalates at 5 Witnesses ({Math.min(5, compiledCount)} / 5 Reports)
                 </span>
                 <span className={compiledCount >= 5 ? 'text-rose-600 dark:text-rose-400 font-black' : 'text-indigo-700 dark:text-indigo-300 font-black'}>
                   {compiledCount >= 5
-                    ? `Threshold Reached — Auto-Escalated to ${gov.tier3Short} / Executive Desk`
-                    : `${5 - compiledCount} more witness report${5 - compiledCount > 1 ? 's' : ''} to trigger automatic Tier-3 escalation`}
+                    ? `Escalated to ${gov.tier3Short}`
+                    : `${5 - compiledCount} more report${5 - compiledCount > 1 ? 's' : ''} needed to auto-escalate`}
                 </span>
               </div>
               <div className="w-full h-2 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden">
@@ -1346,12 +1345,12 @@ Inscribed permanently into CivicDuty Sovereign Accountability Ledger.`;
               </div>
             </div>
 
-            {/* Drawer 1: Co-Sign & Add Corroborating Witness Report */}
+            {/* Drawer 1: Add Corroborating Witness Report */}
             {showCompileDrawer && (
               <div className="p-3.5 rounded-xl bg-white dark:bg-slate-900 border-2 border-indigo-400 dark:border-indigo-600 space-y-3 animate-fade-in">
                 <div className="flex items-center justify-between">
                   <span className="text-[10.5px] font-mono font-black uppercase text-indigo-900 dark:text-indigo-200">
-                    Attach Corroborating Witness Testimony to Master Dossier #{p.id.slice(-6).toUpperCase()}
+                    Add Witness Report to #{p.id.slice(-6).toUpperCase()}
                   </span>
                   <button
                     type="button"
@@ -1445,14 +1444,14 @@ Inscribed permanently into CivicDuty Sovereign Accountability Ledger.`;
                       checked={witnessAnon}
                       onChange={(e) => setWitnessAnon(e.target.checked)}
                     />
-                    <span>Mask my identity on public ledger</span>
+                    <span>Hide my name on public post</span>
                   </label>
 
                   <button
                     type="button"
                     onClick={() => {
                       if (!witnessBody.trim() && witnessMedia.length === 0) {
-                        toast('Enter your corroborating witness observation or attach evidence media', 'red');
+                        toast('Enter your witness observation or attach photo/file', 'red');
                         return;
                       }
                       const actor = user || ensureCitizenSession();
@@ -1465,7 +1464,7 @@ Inscribed permanently into CivicDuty Sovereign Accountability Ledger.`;
                         body:
                           witnessBody.trim() ||
                           witnessTitle.trim() ||
-                          `Attached ${witnessMedia.length} multimedia evidence file(s) from the site.`,
+                          `Attached ${witnessMedia.length} evidence file(s) from the site.`,
                         gps: acquiredGps || p.gps || null,
                         media: witnessMedia.length > 0 ? witnessMedia : undefined,
                         source: 'web',
@@ -1478,18 +1477,18 @@ Inscribed permanently into CivicDuty Sovereign Accountability Ledger.`;
                     className="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-[10.5px] font-mono font-black flex items-center gap-1.5 shadow-sm cursor-pointer"
                   >
                     <CheckCircle2 size={13} />
-                    <span>Compile Report Into Master Dossier (+20 Pts)</span>
+                    <span>Add Witness Report (+20 pts)</span>
                   </button>
                 </div>
               </div>
             )}
 
-            {/* Drawer 2: Merge Duplicate Ticket into This Master Dossier */}
+            {/* Drawer 2: Combine Similar Post */}
             {showMergeDrawer && (
               <div className="p-3.5 rounded-xl bg-white dark:bg-slate-900 border-2 border-teal-400 dark:border-teal-600 space-y-3 animate-fade-in">
                 <div className="flex items-center justify-between">
                   <span className="text-[10.5px] font-mono font-black uppercase text-teal-900 dark:text-teal-200">
-                    Consolidate Duplicate Report Into Master Dossier #{p.id.slice(-6).toUpperCase()}
+                    Combine Similar Post Into #{p.id.slice(-6).toUpperCase()}
                   </span>
                   <button
                     type="button"
@@ -1500,13 +1499,13 @@ Inscribed permanently into CivicDuty Sovereign Accountability Ledger.`;
                   </button>
                 </div>
                 <p className="text-[10.5px] text-slate-600 dark:text-slate-400">
-                  Select another open ticket below that reports the same underlying infrastructure breakdown. Merging preserves the original citizen&apos;s report, GPS pin, and upvotes inside this Master Dossier so the Accounting Officer resolves them together.
+                  Select another open post about the same issue. Combining keeps both residents&apos; locations, votes, and photos together so the office fixes them in one place.
                 </p>
                 <div className="flex flex-col sm:flex-row gap-2">
                   <SearchableSelect
-                    ariaLabel="Select Duplicate Report"
-                    searchPlaceholder="Search duplicate report by ID, dept, or author..."
-                    placeholder="Select duplicate report..."
+                    ariaLabel="Select Similar Post"
+                    searchPlaceholder="Search post by ID, office, or author..."
+                    placeholder="Select similar post..."
                     value={selectedDupId}
                     onChange={setSelectedDupId}
                     className="flex-1"
@@ -1528,7 +1527,7 @@ Inscribed permanently into CivicDuty Sovereign Accountability Ledger.`;
                     }}
                     className="px-4 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-500 text-white text-[10.5px] font-mono font-black shrink-0 cursor-pointer"
                   >
-                    Merge Into Dossier
+                    Combine Reports
                   </button>
                 </div>
               </div>
@@ -1549,7 +1548,7 @@ Inscribed permanently into CivicDuty Sovereign Accountability Ledger.`;
                 <div className="p-2.5 rounded-xl bg-emerald-500/8 dark:bg-emerald-500/12 border border-emerald-500/30 flex items-center justify-between gap-2 flex-wrap text-xs">
                   <div className="flex items-center gap-2 min-w-0">
                     <Award size={15} className="text-emerald-600 dark:text-emerald-400 shrink-0" />
-                    <span className="font-semibold text-slate-900 dark:text-white truncate">
+                    <span className="font-semibold text-slate-900 dark:text-white leading-snug">
                       Frontpage Featured #1: {rankedSubmissions[0].title}
                     </span>
                   </div>
@@ -1654,31 +1653,31 @@ Inscribed permanently into CivicDuty Sovereign Accountability Ledger.`;
 
               {(!p.compiled_reports || p.compiled_reports.length === 0) && (
                 <div className="text-[10.5px] text-slate-500 dark:text-slate-400 italic px-1">
-                  No secondary witness reports compiled yet. Click &ldquo;Co-Sign &amp; Add My Report (+20 pts)&rdquo; above if you also witnessed this issue.
+                  No extra witness reports yet. Click &ldquo;+ Add Witness Report (+20 pts)&rdquo; above if you also saw this issue.
                 </div>
               )}
             </div>
           </div>
         ) : (
           <div className="p-4 text-center font-mono text-xs text-slate-500">
-            Dossier aggregation is active for citizen grievances and public works issues.
+            Witness reports apply to service issues and public works.
           </div>
         )}
         </div>
       )}
 
-      {/* TAB 2: SOVEREIGN AUDIT, STATUTORY SLA & EXPENDITURE LEDGER */}
+      {/* TAB 2: PROGRESS, ESCALATION & BUDGET */}
       {activeDetailTab === 'audit' && (
         <div className="p-4 space-y-4 animate-fade-in">
-        {/* 48-Hour Response SLA Countdown HUD Box */}
+        {/* Response Countdown HUD Box */}
         <div id="post-ladder-section" className="p-3.5 rounded-2xl bg-slate-100/90 dark:bg-slate-950/80 border border-slate-300 dark:border-slate-800 space-y-2 scroll-mt-14">
           <div className="flex items-center justify-between text-[11px] font-black">
             <span className="text-slate-800 dark:text-slate-200 flex items-center gap-1.5">
               <Clock size={13} className="text-emerald-600 dark:text-emerald-400" />
-              <span>Statutory {slaLimit}h SLA Response Window</span>
+              <span>Response Target ({slaLimit}h)</span>
             </span>
             <span className={hoursLeft <= 0 && !isPraise && p.status !== 'resolved' ? 'text-rose-700 dark:text-rose-400 font-black' : 'text-emerald-700 dark:text-emerald-400 font-black'}>
-              {isPraise ? 'Commendation Acknowledged' : p.status === 'resolved' ? 'Statutory Goal Met' : hoursLeft > 0 ? `${hoursLeft.toFixed(1)}h Remaining` : 'Statutory SLA Breached'}
+              {isPraise ? 'Praise Saved' : p.status === 'resolved' ? 'Fixed' : hoursLeft > 0 ? `${hoursLeft.toFixed(1)}h left` : 'Overdue'}
             </span>
           </div>
 
@@ -1694,36 +1693,36 @@ Inscribed permanently into CivicDuty Sovereign Accountability Ledger.`;
 
           <div className="flex items-center justify-between text-[9.5px] mono text-slate-700 dark:text-slate-300 font-bold pt-1">
             <span>Elapsed: {hrsElapsed.toFixed(1)} hrs</span>
-            <span>Current Responsible Tier: <strong className="text-emerald-700 dark:text-emerald-400">{statutoryTiers.find(t => t.id === currentTier)?.title}</strong></span>
+            <span>Current Office: <strong className="text-emerald-700 dark:text-emerald-400">{statutoryTiers.find(t => t.id === currentTier)?.title}</strong></span>
           </div>
 
-          {/* Trigger Escalation Button if Overdue */}
+          {/* Escalate Button if Overdue */}
           {hoursLeft <= 0 && p.status !== 'resolved' && (
             <div className="pt-2 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2">
               <span className="text-[10px] text-rose-800 dark:text-rose-300 font-black">
-                Statutory deadline elapsed without verified field action.
+                Response deadline passed without action.
               </span>
               <button
                 onClick={() => triggerManualEscalation(p.id)}
-                className="px-3 py-1.5 bg-rose-700 hover:bg-rose-600 text-white rounded-xl text-[10px] font-black mono flex items-center gap-1.5 transition-all shadow-xs shrink-0 active:scale-95"
+                className="px-3 py-1.5 bg-rose-700 hover:bg-rose-600 text-white rounded-xl text-[10px] font-black mono flex items-center gap-1.5 transition-all shadow-xs shrink-0 active:scale-95 cursor-pointer"
               >
                 <Zap size={12} />
-                <span>Statutory Escalation</span>
+                <span>Escalate Now</span>
               </button>
             </div>
           )}
         </div>
 
-        {/* If Praise: National Honours & Integrity Merit Pathway. If Grievance: 4-Tier Automated Statutory Escalation Ladder */}
+        {/* Praise Recognition Steps OR 4-Step Escalation Ladder */}
         {isPraise ? (
           <div className="p-3.5 rounded-xl bg-white dark:bg-[#161a22] border border-[#e3e6ea] dark:border-[#262b36] space-y-3">
             <div className="flex items-center justify-between border-b border-[#e3e6ea] dark:border-[#262b36] pb-2">
               <span className="text-[10.5px] font-black uppercase tracking-wider text-emerald-950 dark:text-emerald-200 flex items-center gap-1.5">
                 <Award size={14} className="text-emerald-600 dark:text-emerald-400" />
-                <span>National Honours &amp; Integrity Merit Pathway</span>
+                <span>Praise &amp; Recognition Steps</span>
               </span>
               <span className="text-[9px] mono text-emerald-800 dark:text-emerald-300 font-bold bg-emerald-100 dark:bg-emerald-950 px-2 py-0.5 rounded-full border border-emerald-300 dark:border-emerald-800">
-                100% Green Signal
+                Praise Confirmed
               </span>
             </div>
 
@@ -1791,7 +1790,7 @@ Inscribed permanently into CivicDuty Sovereign Accountability Ledger.`;
             <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-2">
               <span className="text-[10.5px] font-black uppercase tracking-wider text-slate-900 dark:text-slate-100 flex items-center gap-1.5">
                 <TrendingUp size={13} className="text-emerald-600 dark:text-emerald-400" />
-                <span>Statutory 4-Tier Escalation Ladder</span>
+                <span>4-Step Escalation Ladder</span>
               </span>
               <span className="text-[9px] mono text-slate-600 dark:text-slate-400 font-bold">{gov.localGovLawTier3}</span>
             </div>
@@ -1815,7 +1814,7 @@ Inscribed permanently into CivicDuty Sovereign Accountability Ledger.`;
                     <div className="flex items-center gap-2.5">
                       <div className={`w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-black shrink-0 ${
                         isCurrent
-                          ? 'bg-amber-500 text-slate-950 font-black animate-pulse'
+                          ? 'bg-amber-500 text-slate-950 font-black'
                           : isPassed
                           ? 'bg-emerald-600 text-white'
                           : 'bg-slate-300 dark:bg-slate-800 text-slate-700 dark:text-slate-400'
@@ -1839,7 +1838,7 @@ Inscribed permanently into CivicDuty Sovereign Accountability Ledger.`;
                         ? 'bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300'
                         : 'bg-slate-100 dark:bg-slate-800 text-slate-500'
                     }`}>
-                      {isCurrent ? 'Active Jurisdiction' : isPassed ? 'Breached / Promoted' : 'Upcoming'}
+                      {isCurrent ? 'Handling Now' : isPassed ? 'Escalated' : 'Next in Line'}
                     </span>
                   </div>
                 );
@@ -1848,45 +1847,45 @@ Inscribed permanently into CivicDuty Sovereign Accountability Ledger.`;
           </div>
         )}
 
-        {/* Public Expenditure & Budget Transparency Linkage Panel */}
+        {/* Budget & Contractor Panel */}
         <div className="p-3.5 rounded-2xl bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-800 space-y-3">
           <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-2">
             <span className="text-[10.5px] font-black uppercase tracking-wider text-slate-900 dark:text-slate-100 flex items-center gap-1.5">
               <Coins size={13} className="text-amber-600 dark:text-amber-400" />
-              <span>Public Expenditure & Budget Transparency</span>
+              <span>Budget &amp; Contractor</span>
             </span>
             <span className="text-[8.5px] mono font-black px-1.5 py-0.2 rounded bg-emerald-100 dark:bg-emerald-950 text-emerald-900 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-700">
-              OPEN BUDGET LEDGER
+              OPEN BUDGET
             </span>
           </div>
 
           <div className="grid grid-cols-2 gap-3 text-[10px] mono">
             <div>
-              <span className="text-slate-600 dark:text-slate-400 block font-bold">Statutory Grant Line</span>
+              <span className="text-slate-600 dark:text-slate-400 block font-bold">Funding Source</span>
               <span className="text-slate-950 dark:text-white font-black text-[10.5px]">{budget.source}</span>
             </div>
             <div>
-              <span className="text-slate-600 dark:text-slate-400 block font-bold">Approved Allocation</span>
+              <span className="text-slate-600 dark:text-slate-400 block font-bold">Allocated</span>
               <span className="text-emerald-700 dark:text-emerald-400 font-black text-[11px]">
                 {budget.currency} {budget.allocated_amount.toLocaleString()}
               </span>
             </div>
             <div>
-              <span className="text-slate-600 dark:text-slate-400 block font-bold">Disbursed to Date</span>
+              <span className="text-slate-600 dark:text-slate-400 block font-bold">Spent</span>
               <span className="text-slate-900 dark:text-slate-200 font-bold">
                 {budget.currency} {budget.spent_amount.toLocaleString()}
               </span>
             </div>
             <div>
-              <span className="text-slate-600 dark:text-slate-400 block font-bold">Contractor / SACCO</span>
+              <span className="text-slate-600 dark:text-slate-400 block font-bold">Contractor</span>
               <span className="text-slate-900 dark:text-slate-200 font-bold">{budget.contractor_name}</span>
             </div>
           </div>
 
           <div className="pt-1">
             <div className="flex justify-between text-[9.5px] mono font-bold text-slate-700 dark:text-slate-300 mb-1">
-              <span>Milestone Execution Progress</span>
-              <span>{budget.milestone_progress}% Verified</span>
+              <span>Work Progress</span>
+              <span>{budget.milestone_progress}% Complete</span>
             </div>
             <div className="w-full h-2 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden">
               <div 
@@ -1897,21 +1896,21 @@ Inscribed permanently into CivicDuty Sovereign Accountability Ledger.`;
           </div>
         </div>
 
-        {/* Sovereign Crypto Seal Ledger Box */}
-        <div className="p-3 rounded-2xl bg-indigo-50/70 dark:bg-slate-950 border border-indigo-200 dark:border-indigo-900/60 flex items-center justify-between gap-2">
+        {/* Public Receipt Code Box */}
+        <div className="p-3 rounded-2xl bg-indigo-50/70 dark:bg-slate-950 border border-indigo-200 dark:border-indigo-900/60 flex flex-wrap items-center justify-between gap-2">
           <div className="space-y-0.5 min-w-0">
             <span className="text-[8.5px] mono font-black text-indigo-900 dark:text-indigo-400 uppercase tracking-widest block">
-              Cryptographically Sealed Ledger Hash (SHA-256)
+              Public Receipt Code
             </span>
-            <p className="text-[10px] mono font-black text-indigo-950 dark:text-indigo-200 truncate">
+            <p className="text-[10px] mono font-black text-indigo-950 dark:text-indigo-200 break-all">
               {cryptoSeal}
             </p>
           </div>
           <button
             onClick={handleVerifyLedgerClick}
-            className="px-3 py-1.5 rounded-xl bg-indigo-700 hover:bg-indigo-600 text-white text-[10px] font-black mono shrink-0 transition-all shadow-xs flex items-center gap-1"
+            className="px-3 py-1.5 rounded-xl bg-indigo-700 hover:bg-indigo-600 text-white text-[10px] font-black mono shrink-0 transition-all shadow-xs flex items-center gap-1 cursor-pointer"
           >
-            <span>Verify</span>
+            <span>Verify Receipt</span>
             <ExternalLink size={10} />
           </button>
         </div>
@@ -1934,18 +1933,18 @@ Inscribed permanently into CivicDuty Sovereign Accountability Ledger.`;
               return (
                 <div className="mx-4 mt-3 p-3.5 rounded-2xl bg-amber-50/60 dark:bg-amber-950/20 border border-dashed border-amber-300 dark:border-amber-800/60 flex items-center justify-between gap-2 flex-wrap">
                   <div className="flex items-center gap-2">
-                    <span className="w-2.5 h-2.5 rounded-full bg-amber-500 animate-pulse" />
+                    <span className="w-2.5 h-2.5 rounded-full bg-amber-500" />
                     <div>
                       <span className="text-xs font-mono font-bold text-amber-950 dark:text-amber-200 block">
-                        Awaiting Official Response from {d.name}
+                        Waiting for reply from {d.name}
                       </span>
                       <span className="text-[10px] text-slate-600 dark:text-slate-400">
-                        Public comments &amp; citizen witness notes are open below.
+                        Public comments &amp; neighbor updates are open below.
                       </span>
                     </div>
                   </div>
                   <span className="text-[10px] font-mono font-bold px-2.5 py-1 rounded-lg bg-white dark:bg-slate-900 border border-amber-300 dark:border-amber-800 text-amber-800 dark:text-amber-300">
-                    Statutory SLA: {hoursLeft > 0 ? `${hoursLeft.toFixed(1)}h remaining` : 'Breached SLA'}
+                    Target: {hoursLeft > 0 ? `${hoursLeft.toFixed(1)}h left` : 'Overdue'}
                   </span>
                 </div>
               );
@@ -1955,7 +1954,7 @@ Inscribed permanently into CivicDuty Sovereign Accountability Ledger.`;
                 <div className="flex items-center justify-between flex-wrap gap-2">
                   <span className="text-[10.5px] font-mono font-black uppercase text-amber-950 dark:text-amber-300 flex items-center gap-1.5">
                     <Lock size={12} className="text-amber-600 dark:text-amber-400" />
-                    <span>PINNED OFFICIAL DESK RESPONSE · {govComment.sender}</span>
+                    <span>OFFICIAL RESPONSE · {govComment.sender}</span>
                   </span>
                   <div className="flex items-center gap-1.5">
                     {govComment.status_tag && statusChip(govComment.status_tag)}
@@ -1976,7 +1975,7 @@ Inscribed permanently into CivicDuty Sovereign Accountability Ledger.`;
             );
           })()}
 
-      {/* CITIZEN VERIFICATION & MULTI-PARTY DISPUTE LOOP (72-HOUR REVIEW WINDOW) */}
+      {/* CITIZEN VERIFICATION & DISPUTE LOOP (72-HOUR WINDOW) */}
       {p.status === 'resolved' && (
         <div className="mx-4 my-4 p-4 rounded-3xl bg-emerald-50/90 dark:bg-slate-900 border-2 border-emerald-500/50 shadow-md space-y-3.5">
           <div className="flex items-center justify-between border-b border-emerald-200 dark:border-slate-800 pb-2.5">
@@ -1986,10 +1985,10 @@ Inscribed permanently into CivicDuty Sovereign Accountability Ledger.`;
               </div>
               <div>
                 <h4 className="text-xs sm:text-sm font-black text-emerald-950 dark:text-emerald-300 flex items-center gap-1.5">
-                  <span>BE HEARD · 72-Hour Citizen Ratification Loop</span>
+                  <span>BE HEARD · Confirm This Fix (72h Window)</span>
                 </h4>
                 <p className="text-[10px] text-slate-700 dark:text-slate-300 font-medium">
-                  Frontline service desk marked this issue as resolved. Citizen ratification is required to close the statutory SLA docket and release civic perks.
+                  {d.name} marked this issue as fixed. Residents have 72 hours to confirm the repair or re-open it.
                 </p>
               </div>
             </div>
@@ -1998,23 +1997,20 @@ Inscribed permanently into CivicDuty Sovereign Accountability Ledger.`;
             </span>
           </div>
 
-          {/* Live Ticking 72-Hour Clock HUD & Fast WhatsApp Rally */}
+          {/* 72-Hour Countdown & Ask Neighbors on WhatsApp */}
           <div className="p-3.5 rounded-2xl bg-white dark:bg-slate-950 border border-emerald-300 dark:border-emerald-800 shadow-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
             <div className="flex items-center gap-3">
               <div className="relative flex items-center justify-center w-10 h-10 rounded-xl bg-emerald-100 dark:bg-emerald-950/80 border border-emerald-300 dark:border-emerald-700 shrink-0">
                 <Clock className="text-emerald-700 dark:text-emerald-400" size={20} />
-                {ratifySecondsRemaining > 0 && (
-                  <span className="absolute -top-1 -right-1 w-3 h-3 rounded-full bg-amber-500 animate-ping" />
-                )}
               </div>
               <div>
                 <div className="text-[10px] font-mono uppercase tracking-wider text-slate-500 font-bold flex items-center gap-1.5 flex-wrap">
-                  <span>Ratification Window Countdown</span>
+                  <span>Time Left to Confirm</span>
                   <span className="px-1.5 py-0.2 rounded bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-300 text-[9px] font-black">
-                    STAGE 4 · BE HEARD
+                    STEP 4 · BE HEARD
                   </span>
                 </div>
-                <div className="text-base sm:text-lg font-mono font-black text-slate-900 dark:text-white flex items-center gap-1">
+                <div className="text-base sm:text-lg font-mono font-black text-slate-900 dark:text-white flex items-center gap-1 tabular-nums">
                   <span className="text-emerald-700 dark:text-emerald-400 font-black">
                     {padZero(ratifyHours)}h
                   </span>
@@ -2027,111 +2023,103 @@ Inscribed permanently into CivicDuty Sovereign Accountability Ledger.`;
                     {padZero(ratifySecs)}s
                   </span>
                   <span className="text-[10.5px] font-sans font-medium text-slate-500 ml-1.5 hidden sm:inline">
-                    remaining to verify or contest
+                    left to confirm or re-open
                   </span>
                 </div>
               </div>
             </div>
 
-            {/* Rally Community on WhatsApp */}
+            {/* Ask Neighbors on WhatsApp */}
             <button
               type="button"
               onClick={handleShareWhatsApp}
               className="w-full sm:w-auto px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-mono font-bold flex items-center justify-center gap-1.5 shadow-xs cursor-pointer transition active:scale-95 shrink-0"
-              title="Rally neighbors on WhatsApp to verify or dispute this fix"
+              title="Ask neighbors on WhatsApp to confirm or re-open this fix"
             >
               <MessageCircle size={14} />
-              <span>Rally on WhatsApp</span>
+              <span>Ask Neighbors on WhatsApp</span>
             </button>
-          </div>
-
-          {/* Embedded 5-Stage Statutory Pipeline Card */}
-          <div className="pt-1">
-            <StatutoryPipelineCard
-              activeStage={p.citizen_dispute_status === 'confirmed_by_community' ? 5 : 4}
-              variant="compact"
-            />
           </div>
 
           {p.citizen_dispute_status === 'confirmed_by_community' ? (
             <div className="p-3 rounded-2xl bg-emerald-100/80 dark:bg-emerald-950/60 border border-emerald-300 dark:border-emerald-700 text-emerald-950 dark:text-emerald-200 text-xs font-black flex items-center gap-2">
               <CheckCircle2 size={16} className="text-emerald-700 dark:text-emerald-400 shrink-0" />
-              <span>Community Confirmed: Field resolution verified and sealed on the sovereign ledger.</span>
+              <span>Confirmed Fixed: Residents verified the repair and earned reward points.</span>
             </div>
           ) : p.citizen_dispute_status === 'disputed_with_counter_evidence' ? (
             <div className="p-3 rounded-2xl bg-rose-100/80 dark:bg-rose-950/60 border border-rose-300 dark:border-rose-700 text-rose-950 dark:text-rose-200 text-xs font-black flex items-center gap-2">
               <AlertTriangle size={16} className="text-rose-700 dark:text-rose-400 shrink-0" />
-              <span>Disputed by Community: Re-opened and escalated directly to CAO Desk.</span>
+              <span>Re-Opened by Residents: Sent back for review and escalated to {gov.tier3Short}.</span>
             </div>
           ) : (
             <div className="space-y-3">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 <button
                   onClick={() => setShowRatifyModal(true)}
-                  className="w-full py-3 px-4 bg-emerald-700 hover:bg-emerald-600 text-white font-black text-xs rounded-2xl flex items-center justify-center gap-2 transition-all shadow-md active:scale-95"
+                  className="w-full py-3 px-4 bg-emerald-700 hover:bg-emerald-600 text-white font-black text-xs rounded-2xl flex items-center justify-center gap-2 transition-all shadow-md active:scale-95 cursor-pointer"
                 >
                   <CheckCircle2 size={15} />
-                  <span>Confirm Fix & Ratify (+25 XP)</span>
+                  <span>Yes, It&apos;s Fixed (+25 pts)</span>
                 </button>
 
                 <button
                   onClick={() => setShowDisputeForm(!showDisputeForm)}
-                  className="w-full py-3 px-4 bg-rose-100 dark:bg-rose-950/60 hover:bg-rose-200 border border-rose-300 dark:border-rose-700 text-rose-950 dark:text-rose-200 font-black text-xs rounded-2xl flex items-center justify-center gap-2 transition-all active:scale-95"
+                  className="w-full py-3 px-4 bg-rose-100 dark:bg-rose-950/60 hover:bg-rose-200 border border-rose-300 dark:border-rose-700 text-rose-950 dark:text-rose-200 font-black text-xs rounded-2xl flex items-center justify-center gap-2 transition-all active:scale-95 cursor-pointer"
                 >
                   <AlertTriangle size={15} />
-                  <span>Dispute / Re-open with Evidence</span>
+                  <span>Not Fixed — Re-open</span>
                 </button>
               </div>
 
-              {/* Dispute Form Inline Drawer */}
+              {/* Re-open Form Inline Drawer */}
               {showDisputeForm && (
                 <div className="p-3.5 rounded-2xl bg-white dark:bg-slate-950 border border-rose-300 dark:border-rose-800 space-y-3 a-fade">
                   <h5 className="text-xs font-black text-rose-950 dark:text-rose-200">
-                    File Dispute & Re-Open Report
+                    Re-Open This Issue
                   </h5>
                   <p className="text-[10px] text-slate-700 dark:text-slate-300 font-medium">
-                    Explain why the resolution is incomplete, defective, or incorrect. This will immediately revert the ticket to Overdue status and escalate to the {gov.tier3Short}.
+                    Explain why the work is still broken or incomplete. This marks the issue as overdue and notifies {gov.tier3Short}.
                   </p>
                   <textarea
                     rows={3}
                     value={disputeReason}
                     onChange={(e) => setDisputeReason(e.target.value)}
-                    placeholder="Describe specific defects or missing work (e.g. 'Pothole was only partially filled with loose gravel and already washed out')..."
+                    placeholder="Describe what is still wrong (e.g. 'Pothole was only filled with loose gravel and washed out')..."
                     className="w-full p-2.5 text-xs rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-slate-950 dark:text-white font-medium focus:outline-none focus:border-rose-500"
                   />
                   <div className="flex justify-end gap-2">
                     <button
                       onClick={() => setShowDisputeForm(false)}
-                      className="px-3 py-1.5 rounded-xl bg-slate-200 dark:bg-slate-800 text-slate-800 dark:text-slate-200 text-xs font-bold"
+                      className="px-3 py-1.5 rounded-xl bg-slate-200 dark:bg-slate-800 text-slate-800 dark:text-slate-200 text-xs font-bold cursor-pointer"
                     >
                       Cancel
                     </button>
                     <button
                       onClick={() => {
                         if (!disputeReason.trim()) {
-                          toast('Provide dispute reason', 'red');
+                          toast('Please describe what is still wrong', 'red');
                           return;
                         }
                         disputeResolution(p.id, disputeReason);
                         setShowDisputeForm(false);
                       }}
-                      className="px-4 py-1.5 rounded-xl bg-rose-700 hover:bg-rose-600 text-white text-xs font-black flex items-center gap-1.5 shadow-xs"
+                      className="px-4 py-1.5 rounded-xl bg-rose-700 hover:bg-rose-600 text-white text-xs font-black flex items-center gap-1.5 shadow-xs cursor-pointer"
                     >
                       <RotateCcw size={13} />
-                      <span>Submit Dispute</span>
+                      <span>Re-Open Issue</span>
                     </button>
                   </div>
                 </div>
               )}
 
-              {/* Ratify Modal / Confirmation Inline */}
+              {/* Confirm Fix Inline */}
               {showRatifyModal && (
                 <div className="p-3.5 rounded-2xl bg-white dark:bg-slate-950 border border-emerald-300 dark:border-emerald-800 space-y-3 a-fade">
                   <h5 className="text-xs font-black text-emerald-950 dark:text-emerald-200">
-                    Community Ratification &amp; On-Ground &ldquo;After&rdquo; Photo Seal
+                    Confirm This Fix
                   </h5>
                   <p className="text-[10px] text-slate-700 dark:text-slate-300 font-medium">
-                    I attest as an on-ground citizen that the reported infrastructure problem has been satisfactorily fixed. Attach an optional on-ground &ldquo;After&rdquo; photo to upgrade this ticket into a Before &amp; After showcase.
+                    Confirm that this issue has actually been fixed. You can also add an optional photo showing the repair.
                   </p>
                   <input
                     type="text"
@@ -2202,7 +2190,7 @@ Inscribed permanently into CivicDuty Sovereign Accountability Ledger.`;
                       className="px-4 py-1.5 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-black flex items-center gap-1.5 shadow-xs cursor-pointer"
                     >
                       <CheckCheck size={13} />
-                      <span>Seal Ratification{ratifyPhotoUrl ? ' + After Photo' : ''}</span>
+                      <span>Confirm Fix{ratifyPhotoUrl ? ' + After Photo' : ''}</span>
                     </button>
                   </div>
                 </div>
@@ -2232,10 +2220,10 @@ Inscribed permanently into CivicDuty Sovereign Accountability Ledger.`;
                 <div>
                   <h4 className="text-xs font-mono text-slate-800 dark:text-slate-200 uppercase tracking-widest font-black flex items-center gap-1.5">
                     <MessageSquare size={13} className="text-emerald-600 dark:text-emerald-400" />
-                    <span>Public Discussion &amp; Official Response</span>
+                    <span>Discussion &amp; Official Response</span>
                   </h4>
                   <p className="text-[10px] text-slate-500 font-mono mt-0.5">
-                    Sealed civic audit ledger · {allComments.length} record{allComments.length === 1 ? '' : 's'}
+                    Public thread · {allComments.length} post{allComments.length === 1 ? '' : 's'}
                   </p>
                 </div>
 
@@ -2311,13 +2299,13 @@ Inscribed permanently into CivicDuty Sovereign Accountability Ledger.`;
                   c.role === 'citizen' ? (
                     <div
                       key={c.id ? `${c.id}-${i}` : `comment-cit-${i}`}
-                      className="p-3.5 sm:p-4 rounded-2xl bg-white dark:bg-slate-900 space-y-2 border-l-4 border-l-emerald-600 border-y border-r border-slate-200 dark:border-slate-800 shadow-2xs"
+                      className="p-3.5 sm:p-4 rounded-2xl bg-white dark:bg-slate-900 space-y-2 border border-emerald-500/30 dark:border-emerald-800/60 shadow-2xs"
                     >
                       <div className="flex items-center justify-between flex-wrap gap-1">
                         <div className="flex items-center gap-1.5 flex-wrap">
                           <span className="text-[9.5px] font-mono font-black text-emerald-800 dark:text-emerald-400 uppercase tracking-wider flex items-center gap-1">
                             {c.anonymous ? <EyeOff size={10} className="text-emerald-700 dark:text-emerald-400" /> : null}
-                            {c.sender} · Citizen Observer
+                            {c.sender} · Resident
                           </span>
                           {c.location_badge && (
                             <span className="text-[8.5px] font-mono bg-slate-100 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 text-slate-800 dark:text-slate-200 px-2 py-0.5 rounded-md flex items-center gap-1 font-bold">
@@ -2354,7 +2342,7 @@ Inscribed permanently into CivicDuty Sovereign Accountability Ledger.`;
                       {c.media && c.media.length > 0 && (
                         <div className="pt-1">
                           <p className="text-[9px] font-mono text-slate-600 dark:text-slate-400 uppercase tracking-widest mb-1.5 font-bold">
-                            Attached Field Evidence
+                            Attached Photos &amp; Files
                           </p>
                           <MediaCard media={c.media} postId={p.id + '-cc' + i} onToast={(msg) => toast(msg)} />
                         </div>
@@ -2363,7 +2351,7 @@ Inscribed permanently into CivicDuty Sovereign Accountability Ledger.`;
                   ) : (
                     <div
                       key={c.id ? `${c.id}-${i}` : `comment-gov-${i}`}
-                      className="p-3.5 sm:p-4 rounded-2xl bg-amber-50/70 dark:bg-slate-900/90 space-y-2 border-l-4 border-l-amber-500 border-y border-r border-amber-200 dark:border-slate-800 shadow-2xs"
+                      className="p-3.5 sm:p-4 rounded-2xl bg-amber-50/70 dark:bg-slate-900/90 space-y-2 border border-amber-400/50 dark:border-amber-700/60 shadow-2xs"
                     >
                       <div className="flex items-center justify-between flex-wrap gap-1">
                         <span className="text-[9.5px] font-mono font-black text-amber-900 dark:text-amber-400 uppercase tracking-wider flex items-center gap-1">
@@ -2479,7 +2467,7 @@ Inscribed permanently into CivicDuty Sovereign Accountability Ledger.`;
               <button
                 type="button"
                 onClick={() => setComposerExpanded(true)}
-                className="flex-1 text-left px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 hover:border-emerald-400 transition cursor-pointer truncate"
+                className="flex-1 text-left px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 hover:border-emerald-400 transition cursor-pointer leading-snug"
               >
                 Add on-ground witness note or comment...
               </button>
@@ -2533,11 +2521,11 @@ Inscribed permanently into CivicDuty Sovereign Accountability Ledger.`;
               <div className="flex items-center justify-between gap-2 flex-wrap">
                 <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-slate-900 dark:text-slate-100 flex items-center gap-1.5">
                   <MessageSquare size={13} className="text-emerald-600 dark:text-emerald-400" />
-                  <span>Ground Witness Note &amp; Corroboration</span>
+                  <span>Add Comment or Ground Update</span>
                 </span>
                 <div className="flex items-center gap-2">
                   <span className="text-[10px] font-mono text-emerald-600 dark:text-emerald-400 font-bold bg-emerald-50 dark:bg-emerald-950/60 px-2 py-0.5 rounded-full border border-emerald-200 dark:border-emerald-800/60">
-                    +10 Citizen XP
+                    +10 pts
                   </span>
                   <button
                     type="button"
@@ -2679,10 +2667,10 @@ Inscribed permanently into CivicDuty Sovereign Accountability Ledger.`;
                       ? 'bg-amber-500/15 border-amber-500/40 text-amber-700 dark:text-amber-300'
                       : 'bg-slate-100 dark:bg-slate-800/90 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300'
                   }`}
-                  title="Toggle between Public Citizen identity and Protected Whistleblower mask"
+                  title="Switch between showing your name and posting anonymously"
                 >
                   {replyAnon ? <EyeOff size={12} /> : <Eye size={12} />}
-                  <span>{replyAnon ? 'Anonymous' : 'Public ID'}</span>
+                  <span>{replyAnon ? 'Post Anonymously' : 'Show Name'}</span>
                 </button>
               </div>
 
@@ -2712,7 +2700,7 @@ Inscribed permanently into CivicDuty Sovereign Accountability Ledger.`;
                       {m.type === 'voice' && <Mic size={11} className="text-amber-500" />}
                       {m.type === 'video' && <Video size={11} className="text-rose-500" />}
                       {m.type === 'doc' && <FileText size={11} className="text-indigo-500" />}
-                      <span className="truncate max-w-[100px]">{m.name}</span>
+                      <span className="break-all leading-snug">{m.name}</span>
                       <button
                         type="button"
                         onClick={() => setStagedMedia(stagedMedia.filter((_, i) => i !== idx))}
@@ -2739,8 +2727,8 @@ Inscribed permanently into CivicDuty Sovereign Accountability Ledger.`;
                   onClick={handlePostCitizenComment}
                   className="flex-1 bg-emerald-600 hover:bg-emerald-500 active:scale-[0.99] text-white font-bold rounded-xl py-2.5 text-xs uppercase tracking-wider font-mono transition-all cursor-pointer shadow-sm flex items-center justify-center gap-2"
                 >
-                  <span>Submit Ground Witness Note</span>
-                  <span className="text-[10px] opacity-80">(+10 XP)</span>
+                  <span>Post Comment</span>
+                  <span className="text-[10px] opacity-80">(+10 pts)</span>
                 </button>
               </div>
             </div>

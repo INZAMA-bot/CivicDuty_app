@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { useApp } from '../context/AppContext';
 import { GOV_CODES } from '../data/tiers';
 import { COUNTRIES } from '../data/countries';
@@ -27,6 +27,7 @@ import {
   CheckCircle2,
   X,
   Users,
+  AlertTriangle,
 } from 'lucide-react';
 import { UserSession } from '../types';
 
@@ -45,6 +46,8 @@ export const GovLoginView: React.FC = () => {
     showDemos,
     selectedCountry: ctxSelectedCountry,
     setSelectedCountry: setCtxSelectedCountry,
+    getCountrySectorMode,
+    isGovEnabled,
   } = useApp();
 
   const selectedCountry = ctxSelectedCountry || user?.country || 'UG';
@@ -54,6 +57,9 @@ export const GovLoginView: React.FC = () => {
   const [countrySearch, setCountrySearch] = useState('');
   const [showCountryPicker, setShowCountryPicker] = useState(false);
 
+  const sectorMode = getCountrySectorMode(selectedCountry as any);
+  const govEnabled = isGovEnabled(selectedCountry as any);
+
   // Track which escalation tier or specialized desk is currently selected
   const [selectedDeskKey, setSelectedDeskKey] = useState<string>('rank-2');
   // Per-desk access code state so multiple desks have their own independent input
@@ -61,9 +67,17 @@ export const GovLoginView: React.FC = () => {
   // Universal / Manual Access Code fallback
   const [manualCode, setManualCode] = useState('');
   const [error, setError] = useState('');
-  const [activeTab, setActiveTab] = useState<'hierarchy' | 'team_roster' | 'ministries' | 'providers' | 'manual'>('hierarchy');
+  const [activeTab, setActiveTab] = useState<'hierarchy' | 'team_roster' | 'ministries' | 'providers' | 'manual'>(() =>
+    isGovEnabled((ctxSelectedCountry || user?.country || 'UG') as any) ? 'hierarchy' : 'providers'
+  );
   const [providerSearch, setProviderSearch] = useState('');
   const [providerCategory, setProviderCategory] = useState<string>('all');
+
+  useEffect(() => {
+    if (!govEnabled && ['hierarchy', 'team_roster', 'ministries'].includes(activeTab)) {
+      setActiveTab('providers');
+    }
+  }, [govEnabled, selectedCountry]);
 
   const profile = useMemo(() => getCountryDesksProfile(selectedCountry), [selectedCountry]);
   const gov = useMemo(() => getCountryGovernanceSchema(selectedCountry), [selectedCountry]);
@@ -96,8 +110,8 @@ export const GovLoginView: React.FC = () => {
     if (expectedCodeForDesk && clean !== expectedCodeForDesk.toUpperCase()) {
       setError(
         showDemos
-          ? `Strict Warrant Lock: Access code "${clean}" does not match ${deskTitle || 'selected desk'}. Each account requires its own specific access code (${expectedCodeForDesk}).`
-          : `Strict Warrant Lock: Invalid access code "${clean}" for ${deskTitle || 'selected desk'}. Enter the exact warrant key issued to this account.`
+          ? `Wrong Code: Access code "${clean}" does not match ${deskTitle || 'selected desk'}. Each account uses its own specific code (${expectedCodeForDesk}).`
+          : `Wrong Code: Invalid access code "${clean}" for ${deskTitle || 'selected desk'}. Check the exact code for this account.`
       );
       return;
     }
@@ -111,7 +125,14 @@ export const GovLoginView: React.FC = () => {
       const mCountry = (dynamicMember as any).country || selectedCountry;
       if (mCountry !== selectedCountry) {
         setError(
-          `Strict Country Restriction: Warrant code "${clean}" is bound to ${COUNTRIES[mCountry as any]?.name || mCountry}. You cannot use another country's warrant in ${COUNTRIES[selectedCountry as any]?.name || selectedCountry}.`
+          `Wrong Country: Code "${clean}" belongs to ${COUNTRIES[mCountry as any]?.name || mCountry}. Switch to ${COUNTRIES[mCountry as any]?.name || mCountry} or enter a code for ${COUNTRIES[selectedCountry as any]?.name || selectedCountry}.`
+        );
+        return;
+      }
+      if (!isGovEnabled(mCountry as any) && dynamicMember.role !== 'read_only') {
+        const modeText = getCountrySectorMode(mCountry as any) === 'gov_lapsed' ? 'pending annual subscription renewal' : 'operating in Private Sector Only (B2B) mode';
+        setError(
+          `Government Desks Offline: ${COUNTRIES[mCountry as any]?.name || mCountry} is currently ${modeText}. Switch to Registered Service Desks or renew via the Partnership Hub.`
         );
         return;
       }
@@ -196,7 +217,22 @@ export const GovLoginView: React.FC = () => {
       const targetCountry = match.country || selectedCountry;
       if (targetCountry !== selectedCountry) {
         setError(
-          `Strict Country Restriction: Warrant code "${clean}" is bound to ${COUNTRIES[targetCountry as any]?.name || targetCountry}. Switch jurisdiction to ${COUNTRIES[targetCountry as any]?.name || targetCountry} or enter a valid ${COUNTRIES[selectedCountry as any]?.name || selectedCountry} warrant code.`
+          `Wrong Country: Code "${clean}" belongs to ${COUNTRIES[targetCountry as any]?.name || targetCountry}. Switch country to ${COUNTRIES[targetCountry as any]?.name || targetCountry} or enter a code for ${COUNTRIES[selectedCountry as any]?.name || selectedCountry}.`
+        );
+        return;
+      }
+      const isPrivateDeskLogin = match.entity_type === 'non_government_entity';
+      const isReadOnlyAudit =
+        clean.startsWith('AUDIT-RO-') ||
+        match.targetView === 'gov_audit' ||
+        match.role === 'read_only';
+      if (!isPrivateDeskLogin && !isReadOnlyAudit && !isGovEnabled(targetCountry as any)) {
+        const modeText =
+          getCountrySectorMode(targetCountry as any) === 'gov_lapsed'
+            ? 'pending annual national subscription renewal'
+            : 'operating in Private Sector Only (B2B) mode';
+        setError(
+          `Government Desk Offline: ${COUNTRIES[targetCountry as any]?.name || targetCountry} is currently ${modeText}. Private Service Desks & Read-Only Statutory Audit passes (AUDIT-RO-*) remain open.`
         );
         return;
       }
@@ -264,7 +300,13 @@ export const GovLoginView: React.FC = () => {
       const targetCountry = (matchedInvite?.country || codeCountry || selectedCountry) as any;
       if (targetCountry !== selectedCountry) {
         setError(
-          `Strict Country Restriction: Ministerial Warrant "${clean}" is bound to ${COUNTRIES[targetCountry]?.name || targetCountry}. You cannot access ${COUNTRIES[selectedCountry as any]?.name || selectedCountry} with a foreign warrant.`
+          `Wrong Country: Code "${clean}" belongs to ${COUNTRIES[targetCountry]?.name || targetCountry}. Switch country or use a code for ${COUNTRIES[selectedCountry as any]?.name || selectedCountry}.`
+        );
+        return;
+      }
+      if (!isGovEnabled(targetCountry as any) && matchedInvite?.role !== 'read_only' && !clean.startsWith('MIN-') && !clean.startsWith('STM-')) {
+        setError(
+          `Government Desk Offline: ${COUNTRIES[targetCountry]?.name || targetCountry} is operating in Private Sector Only mode until its national subscription activates.`
         );
         return;
       }
@@ -338,7 +380,7 @@ export const GovLoginView: React.FC = () => {
       const tokenCountry = parts[2] && COUNTRIES[parts[2] as any] ? parts[2] : selectedCountry;
       if (tokenCountry !== selectedCountry) {
         setError(
-          `Strict Country Restriction: Auditor Token "${clean}" is bound to ${COUNTRIES[tokenCountry as any]?.name || tokenCountry}.`
+          `Wrong Country: Auditor code "${clean}" belongs to ${COUNTRIES[tokenCountry as any]?.name || tokenCountry}.`
         );
         return;
       }
@@ -368,7 +410,7 @@ export const GovLoginView: React.FC = () => {
     setError(
       expectedCodeForDesk && showDemos
         ? `Invalid access code "${clean}". Tap "Auto-fill: ${expectedCodeForDesk}" to test this desk.`
-        : 'Invalid access code. Select your desk from the 5-Tier Escalation Hierarchy or check your issued code.'
+        : 'Invalid access code. Select your desk from the Government Tiers above or check your issued code.'
     );
   };
 
@@ -385,17 +427,17 @@ export const GovLoginView: React.FC = () => {
               </div>
               <div className="min-w-0">
                 <h1 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white tracking-tight leading-snug">
-                  Government &amp; Statutory Desk Authentication
+                  Official &amp; Service Desk Sign-In
                 </h1>
                 <p className="text-[11px] font-mono text-slate-500 dark:text-slate-400 mt-0.5 leading-normal">
-                  Select country · Tap your statutory desk · Enter access code
+                  Pick your country · Choose your desk · Enter access code
                 </p>
               </div>
             </div>
 
             <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20 text-[9.5px] font-mono font-semibold shrink-0">
               <Lock size={10} />
-              <span>SHA-256</span>
+              <span>Verified Access</span>
             </span>
           </div>
 
@@ -403,10 +445,10 @@ export const GovLoginView: React.FC = () => {
           <div className="pt-2.5 border-t border-[#e3e6ea] dark:border-[#262b36] flex items-center justify-between gap-3">
             <div className="min-w-0">
               <div className="text-[10.5px] font-mono font-semibold text-slate-700 dark:text-slate-300">
-                Sovereign Bilateral &amp; Modification Desk
+                Government Partnership &amp; Requests
               </div>
               <div className="text-[10px] font-mono text-slate-500 dark:text-slate-400">
-                Direct Gov ↔ CivicDuty accord &amp; 2-stage desk modifications
+                Official CivicDuty coordination &amp; desk change requests
               </div>
             </div>
 
@@ -428,7 +470,7 @@ export const GovLoginView: React.FC = () => {
           <div className="p-3.5 rounded-xl bg-[#f8f9fa] dark:bg-[#0e1116] border border-[#e3e6ea] dark:border-[#262b36] space-y-2.5">
             <div className="flex items-center justify-between gap-2">
               <label className="text-[10.5px] font-mono font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                Step 1 · Select Sovereign Jurisdiction
+                1. Choose Country
               </label>
               <button
                 type="button"
@@ -453,10 +495,10 @@ export const GovLoginView: React.FC = () => {
                   {profile.countryCode}
                 </span>
                 <div className="min-w-0">
-                  <div className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white truncate">
+                  <div className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white leading-snug">
                     {profile.countryName}
                   </div>
-                  <div className="text-[10px] font-mono text-slate-500 dark:text-slate-400 truncate">
+                  <div className="text-[10px] font-mono text-slate-500 dark:text-slate-400 leading-snug">
                     {profile.statutoryFramework}
                   </div>
                 </div>
@@ -505,7 +547,7 @@ export const GovLoginView: React.FC = () => {
                     className="w-full text-xs bg-transparent text-slate-900 dark:text-white focus:outline-none"
                   />
                 </div>
-                <div className="max-h-44 overflow-y-auto grid grid-cols-2 sm:grid-cols-3 gap-1.5 pr-1">
+                <div className="max-h-44 overflow-y-auto grid grid-cols-1 sm:grid-cols-3 gap-1.5 pr-1">
                   {filteredCountries.map((c) => (
                     <button
                       key={c.code}
@@ -515,7 +557,7 @@ export const GovLoginView: React.FC = () => {
                         setShowCountryPicker(false);
                         setError('');
                       }}
-                      className={`px-2.5 py-1.5 rounded-lg text-left text-[11px] font-mono truncate border transition-colors cursor-pointer ${
+                      className={`px-2.5 py-1.5 rounded-lg text-left text-[11px] font-mono leading-snug border transition-colors cursor-pointer ${
                         selectedCountry === c.code
                           ? 'bg-emerald-600 text-white border-emerald-700 font-bold'
                           : 'bg-white dark:bg-[#161a22] text-slate-700 dark:text-slate-300 border-[#e3e6ea] dark:border-[#262b36] hover:border-emerald-500/50'
@@ -529,32 +571,79 @@ export const GovLoginView: React.FC = () => {
             )}
           </div>
 
+          {/* B2G / B2B Sector Mode Banner when Government Accountability is Offline or Lapsed */}
+          {!govEnabled && (
+            <div
+              className={`p-3.5 rounded-xl border space-y-2.5 ${
+                sectorMode === 'gov_lapsed'
+                  ? 'bg-amber-500/10 border-amber-500/35 text-amber-900 dark:text-amber-200'
+                  : 'bg-indigo-500/10 border-indigo-500/35 text-indigo-900 dark:text-indigo-200'
+              }`}
+            >
+              <div className="flex items-start gap-2.5">
+                <AlertTriangle size={16} className="shrink-0 mt-0.5" />
+                <div className="min-w-0 space-y-1">
+                  <div className="text-xs sm:text-sm font-bold leading-snug">
+                    {sectorMode === 'gov_lapsed'
+                      ? `Government Subscription Pending Annual Renewal (${profile.countryName})`
+                      : `Private Sector Only Mode Active in ${profile.countryName}`}
+                  </div>
+                  <p className="text-[11px] leading-relaxed opacity-90">
+                    {sectorMode === 'gov_lapsed'
+                      ? 'Official government desk actions are paused pending annual renewal. Historical verification seals remain inspectable via Read-Only Audit, and Private Service Desks remain active.'
+                      : `Public agency accountability is currently switched off in ${profile.countryName} until the government subscribes. Citizens and local businesses continue using Private Service Desks below.`}
+                  </p>
+                </div>
+              </div>
+              <div className="flex items-center gap-2 flex-wrap">
+                <button
+                  type="button"
+                  onClick={() => setActiveTab('providers')}
+                  className="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-mono font-semibold cursor-pointer"
+                >
+                  Open Private Service Desks
+                </button>
+                <button
+                  type="button"
+                  onClick={() => go('gov_partnership')}
+                  className="px-3 py-1.5 rounded-lg bg-white dark:bg-[#161a22] border border-current/25 text-[11px] font-mono font-semibold cursor-pointer"
+                >
+                  {sectorMode === 'gov_lapsed' ? 'Renew Subscription →' : 'Gov Partnership Hub →'}
+                </button>
+              </div>
+            </div>
+          )}
+
           {/* STEP 2: Mode Tabs (5-Tier Escalation Hierarchy vs Sectoral Ministry Desks vs Direct Code) */}
           <div className="space-y-3">
             <div className="flex items-center justify-between gap-2">
               <label className="text-[10.5px] font-mono font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                Step 2 · Tap Your Respective Desk &amp; Enter Access Code
+                2. Pick Your {govEnabled ? 'Office or Business Desk' : 'Service Provider Desk'} &amp; Enter Code
               </label>
               <span className="text-[10px] font-mono text-emerald-600 dark:text-emerald-400 font-semibold">
-                {profile.countryName} Hierarchy
+                {profile.countryName} Directory
               </span>
             </div>
 
             <div className="flex border-b border-[#e3e6ea] dark:border-[#262b36] bg-[#f8f9fa] dark:bg-[#0e1116] rounded-t-xl overflow-x-auto scrollbar-none">
               {[
-                { id: 'hierarchy', label: '5-Tier Escalation Hierarchy', icon: Layers },
-                { id: 'team_roster', label: 'Statutory Team Roster (12 Desks)', icon: Users },
-                {
-                  id: 'ministries',
-                  label: `Accounting & Ministry Desks (${profile.accountingDesks.length})`,
-                  icon: Building,
-                },
+                ...(govEnabled
+                  ? [
+                      { id: 'hierarchy', label: 'Government Tiers (5 Levels)', icon: Layers },
+                      { id: 'team_roster', label: 'Sample Role Roster (12 Desks)', icon: Users },
+                      {
+                        id: 'ministries',
+                        label: `Ministries & Senior Offices (${profile.accountingDesks.length})`,
+                        icon: Building,
+                      },
+                    ]
+                  : []),
                 {
                   id: 'providers',
-                  label: `Private Provider Desks (${profile.verifiedProviders?.length || 0})`,
+                  label: `Registered Service Desks (${profile.verifiedProviders?.length || 0})`,
                   icon: ShieldCheck,
                 },
-                { id: 'manual', label: 'Direct Code Entry', icon: KeyRound },
+                { id: 'manual', label: govEnabled ? 'Direct Code Entry' : 'Provider / Audit Code', icon: KeyRound },
               ].map((t) => {
                 const Icon = t.icon;
                 const active = activeTab === t.id;
@@ -640,7 +729,7 @@ export const GovLoginView: React.FC = () => {
                         </div>
 
                         <div className="flex items-center gap-1 text-[10px] font-mono font-semibold text-emerald-600 dark:text-emerald-400 shrink-0 mt-1">
-                          <span>{isExpanded ? 'Selected' : 'Tap Desk'}</span>
+                          <span>{isExpanded ? 'Selected' : 'Open'}</span>
                           <ChevronRight
                             size={14}
                             className={isExpanded ? 'rotate-90 transition-transform' : 'transition-transform'}
@@ -697,7 +786,7 @@ export const GovLoginView: React.FC = () => {
                               }
                               className="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer shrink-0"
                             >
-                              <span>Sign In to Desk</span>
+                              <span>Sign In</span>
                               <ArrowRight size={13} />
                             </button>
                           </div>
@@ -715,7 +804,7 @@ export const GovLoginView: React.FC = () => {
                 <div className="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-800 dark:text-emerald-300 text-xs font-mono space-y-1">
                   <div className="font-bold flex items-center gap-1.5">
                     <ShieldCheck size={14} className="text-emerald-600" />
-                    <span>Statutory Team Roster · Accounting Officer &amp; Invited Staff Simulation</span>
+                    <span>Sample Role Roster · Try Any Role Level</span>
                   </div>
                   <p className="text-[11px] text-slate-600 dark:text-slate-300 font-sans">
                     Experience real interactions from grassroots village leadership to apex Permanent Secretary. Click any desk below to instantly experience their duties, notices, baraza broadcasts, and escalation chains.
@@ -908,10 +997,10 @@ export const GovLoginView: React.FC = () => {
                         <h4 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white">
                           {officer.title}
                         </h4>
-                        <div className="text-[11px] font-mono font-semibold text-emerald-700 dark:text-emerald-400 truncate">
+                        <div className="text-[11px] font-mono font-semibold text-emerald-700 dark:text-emerald-400 leading-snug">
                           {officer.official}
                         </div>
-                        <p className="text-[10.5px] text-slate-600 dark:text-slate-300 line-clamp-2 leading-relaxed">
+                        <p className="text-[10.5px] text-slate-600 dark:text-slate-300 leading-relaxed">
                           {officer.desc}
                         </p>
                       </div>
@@ -926,7 +1015,7 @@ export const GovLoginView: React.FC = () => {
                           onClick={() => authenticateWithCode(officer.code, officer.code, officer.title)}
                           className="px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-slate-100 text-white dark:text-slate-950 text-[10.5px] font-mono font-bold flex items-center gap-1 transition-colors cursor-pointer"
                         >
-                          <span>Mount Desk</span>
+                          <span>Open Desk</span>
                           <ArrowRight size={11} />
                         </button>
                       </div>
@@ -1028,7 +1117,7 @@ export const GovLoginView: React.FC = () => {
                               }
                               className="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer shrink-0"
                             >
-                              <span>Sign In as Minister (RO)</span>
+                              <span>Sign In (Read-Only)</span>
                               <ArrowRight size={13} />
                             </button>
                           </div>
@@ -1125,7 +1214,7 @@ export const GovLoginView: React.FC = () => {
                               onClick={() => authenticateWithCode(codeVal, desk.code, desk.title)}
                               className="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer shrink-0"
                             >
-                              <span>Sign In to Desk</span>
+                              <span>Sign In</span>
                               <ArrowRight size={13} />
                             </button>
                           </div>
@@ -1272,7 +1361,7 @@ export const GovLoginView: React.FC = () => {
                                 className="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-mono font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
                                 title={`Auto-fill code and mount ${item.orgName} desk`}
                               >
-                                <span>Mount Desk</span>
+                                <span>Open Desk</span>
                                 <ArrowRight size={12} />
                               </button>
                               <button
@@ -1355,7 +1444,7 @@ export const GovLoginView: React.FC = () => {
                     onClick={() => authenticateWithCode(manualCode)}
                     className="px-4 py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer shrink-0"
                   >
-                    <span>Authenticate Desk</span>
+                    <span>Sign In</span>
                     <ArrowRight size={14} />
                   </button>
                 </div>
@@ -1371,7 +1460,7 @@ export const GovLoginView: React.FC = () => {
             <div className="min-w-0">
               <div className="text-xs font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
                 <Handshake size={13} className="text-emerald-600 dark:text-emerald-400 shrink-0" />
-                <span>National Government Representative or Ministry Delegation?</span>
+                <span>National Government or Ministry Representative?</span>
               </div>
               <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 leading-snug">
                 Communicate directly with CivicDuty, review sovereign MOUs, or initiate national rollout onboarding.
@@ -1397,7 +1486,7 @@ export const GovLoginView: React.FC = () => {
               className="text-xs font-mono font-semibold text-emerald-600 dark:text-emerald-400 hover:underline flex items-center gap-1 cursor-pointer"
             >
               <ShieldCheck size={13} />
-              <span>Open Service Provider Gateway →</span>
+              <span>Open Business &amp; Service Desk Sign-In →</span>
             </button>
           </div>
         </div>

@@ -220,10 +220,10 @@ export const CdOpsOfficialDossiersPanel: React.FC = () => {
                           <Clock size={10} /> {doc.readTime}
                         </span>
                       </div>
-                      <h4 className="text-xs font-bold text-slate-900 dark:text-white leading-snug line-clamp-2">
+                      <h4 className="text-xs font-bold text-slate-900 dark:text-white leading-snug break-words">
                         {doc.title}
                       </h4>
-                      <p className="text-[10px] text-slate-500 dark:text-slate-400 line-clamp-2 leading-relaxed">
+                      <p className="text-[10px] text-slate-500 dark:text-slate-400 leading-relaxed break-words">
                         {doc.subtitle}
                       </p>
                     </div>

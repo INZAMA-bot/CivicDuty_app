@@ -192,10 +192,10 @@ export const CdOpsDispatchMatrix: React.FC = () => {
                   className="w-10 h-10 rounded-xl object-cover border border-slate-300 dark:border-slate-600 shrink-0"
                 />
                 <div className="min-w-0 flex-1">
-                  <h5 className="text-xs font-bold text-slate-900 dark:text-white truncate">
+                  <h5 className="text-xs font-bold text-slate-900 dark:text-white leading-snug break-words">
                     {staff.name}
                   </h5>
-                  <p className="text-[9.5px] text-slate-500 dark:text-slate-400 truncate">
+                  <p className="text-[9.5px] text-slate-500 dark:text-slate-400 leading-snug break-words">
                     {staff.role}
                   </p>
                   <div className="flex items-center gap-1.5 mt-1">

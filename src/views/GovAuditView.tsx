@@ -234,16 +234,16 @@ export const GovAuditView: React.FC = () => {
   );
 
   const deskNatureTitle = isSuperAdminOrNationalOversight
-    ? `National Sovereign Audit Ledger (${countryObj.name})`
+    ? `National Audit Log (${countryObj.name})`
     : isServiceProviderDesk
-    ? `Service Provider Desk Audit & SLA Ledger · ${user?.organization_name || d.name}`
-    : `Jurisdictional Accounting Officer Audit Ledger · ${user?.jurisdiction_label || user?.organization_name || d.name}`;
+    ? `Service Desk Audit Log · ${user?.organization_name || d.name}`
+    : `Office Audit Log · ${user?.jurisdiction_label || user?.organization_name || d.name}`;
 
   const deskNatureBadge = isSuperAdminOrNationalOversight
-    ? 'SUPERADMIN & NATIONAL OVERSIGHT (ALL DESKS)'
+    ? 'NATIONAL OVERSIGHT (ALL DESKS)'
     : isServiceProviderDesk
-    ? 'SERVICE PROVIDER DESK SCOPE (CUSTOMER SLA & ESCROW)'
-    : `ACCOUNTING OFFICER JURISDICTION (${(user?.scope || 'TERRITORIAL').toUpperCase()})`;
+    ? 'SERVICE DESK AUDIT LOG'
+    : `OFFICE AUDIT LOG (${(user?.scope || 'LOCAL').toUpperCase()})`;
 
   const countryAudit = useMemo(() => {
     const byCountry = audit.filter((entry) => (entry.country || 'UG') === countryCode);
@@ -471,7 +471,7 @@ Verification Status: IMMUTABLE AUDIT TRAIL VERIFIED (NON-REPUDIATION SECURED)
                   [{countryCode}] {countryObj.name} ({countryObj.node})
                 </span>
               </div>
-              <h1 className="text-base sm:text-xl font-bold text-slate-900 dark:text-white tracking-tight truncate">
+              <h1 className="text-base sm:text-xl font-bold text-slate-900 dark:text-white tracking-tight leading-snug break-words">
                 {deskNatureTitle}
               </h1>
             </div>
@@ -497,7 +497,7 @@ Verification Status: IMMUTABLE AUDIT TRAIL VERIFIED (NON-REPUDIATION SECURED)
               title="Generate a time-limited Read-Only Passcode for the Auditor General or Ombudsman"
             >
               <ShieldCheck size={13} className="text-emerald-600 dark:text-emerald-400" />
-              <span>{issuedAuditorToken ? `Pass: ${issuedAuditorToken}` : 'Issue Read-Only Auditor Token'}</span>
+              <span>{issuedAuditorToken ? `Pass: ${issuedAuditorToken}` : 'Create Read-Only Auditor Code'}</span>
             </button>
 
             <button
@@ -531,7 +531,7 @@ Verification Status: IMMUTABLE AUDIT TRAIL VERIFIED (NON-REPUDIATION SECURED)
               title="Download official signed forensic PDF evidence packet with SHA-256 digital signature"
             >
               <ShieldAlert size={13} className="text-emerald-400 dark:text-emerald-600" />
-              <span>Forensic PDF Dossier</span>
+              <span>Export Audit Report (PDF)</span>
             </button>
           </div>
         </div>
@@ -541,7 +541,7 @@ Verification Status: IMMUTABLE AUDIT TRAIL VERIFIED (NON-REPUDIATION SECURED)
             <div className="min-w-0">
               <div className="flex items-center gap-2">
                 <span className="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 font-mono text-[10px] font-bold">
-                  READ-ONLY SUBPOENA PASSCODE
+                  READ-ONLY AUDITOR PASSCODE
                 </span>
                 <code className="font-mono font-bold text-slate-900 dark:text-white">
                   {issuedAuditorToken}
@@ -561,7 +561,7 @@ Verification Status: IMMUTABLE AUDIT TRAIL VERIFIED (NON-REPUDIATION SECURED)
               }}
               className="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-mono font-semibold shrink-0 cursor-pointer"
             >
-              {copiedAuditorToken ? 'Copied Token' : 'Copy Token'}
+              {copiedAuditorToken ? 'Copied Code' : 'Copy Code'}
             </button>
           </div>
         )}
@@ -569,11 +569,11 @@ Verification Status: IMMUTABLE AUDIT TRAIL VERIFIED (NON-REPUDIATION SECURED)
         {/* 5-PAGE MULTI-TAB NAVIGATION */}
         <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-none pt-3 border-t border-[#e3e6ea] dark:border-[#262b36]">
           {[
-            { id: 'action_ledger', label: `1. Action Ledger (${countryAudit.length})`, icon: FileText },
-            { id: 'crypto_chain', label: '2. Cryptographic Proof', icon: Hash },
-            { id: 'statutory_dossier', label: '3. Legal & Whistleblower', icon: Scale },
-            { id: 'queries_trail', label: `4. Official Queries (${countryQueries.length})`, icon: ShieldAlert },
-            { id: 'telemetry', label: '5. Node Telemetry', icon: Activity },
+            { id: 'action_ledger', label: `1. Activity Log (${countryAudit.length})`, icon: FileText },
+            { id: 'crypto_chain', label: '2. Record Security Check', icon: Hash },
+            { id: 'statutory_dossier', label: '3. Laws & Whistleblower Shield', icon: Scale },
+            { id: 'queries_trail', label: `4. Formal Inquiries (${countryQueries.length})`, icon: ShieldAlert },
+            { id: 'telemetry', label: '5. Performance Overview', icon: Activity },
           ].map((tab) => {
             const Icon = tab.icon;
             const isActive = activePage === tab.id;
@@ -751,7 +751,7 @@ Verification Status: IMMUTABLE AUDIT TRAIL VERIFIED (NON-REPUDIATION SECURED)
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
                 <h3 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white">
-                  Cryptographic Merkle Chain &amp; Block Verification
+                  Tamper-Proof Record Check
                 </h3>
                 <p className="text-slate-500 text-xs mt-0.5">
                   Every civic interaction, status change, and administrative query generates an immutable SHA-256 state seal.
@@ -784,7 +784,7 @@ Verification Status: IMMUTABLE AUDIT TRAIL VERIFIED (NON-REPUDIATION SECURED)
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div className="p-3.5 bg-[#f8f9fa] dark:bg-[#0e1116] rounded-lg border border-[#e3e6ea] dark:border-[#262b36] space-y-1">
-                <span className="text-[10px] font-mono text-slate-500 uppercase block">Chain Block Height</span>
+                <span className="text-[10px] font-mono text-slate-500 uppercase block">Verified Records</span>
                 <span className="text-lg font-bold text-slate-900 dark:text-white font-mono block">
                   #{countryAudit.length + 1042}
                 </span>
@@ -792,19 +792,19 @@ Verification Status: IMMUTABLE AUDIT TRAIL VERIFIED (NON-REPUDIATION SECURED)
               </div>
 
               <div className="p-3.5 bg-[#f8f9fa] dark:bg-[#0e1116] rounded-lg border border-[#e3e6ea] dark:border-[#262b36] space-y-1">
-                <span className="text-[10px] font-mono text-slate-500 uppercase block">State Root Hash</span>
-                <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400 font-mono block truncate">
+                <span className="text-[10px] font-mono text-slate-500 uppercase block">Verification Stamp</span>
+                <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400 font-mono block break-all">
                   SHA256-ROOT-{countryCode}-7FA94E28B10C
                 </span>
-                <span className="text-[10.5px] text-slate-500 block">Salted cryptographic state</span>
+                <span className="text-[10.5px] text-slate-500 block">Unique record fingerprint</span>
               </div>
 
               <div className="p-3.5 bg-[#f8f9fa] dark:bg-[#0e1116] rounded-lg border border-[#e3e6ea] dark:border-[#262b36] space-y-1">
-                <span className="text-[10px] font-mono text-slate-500 uppercase block">Non-Repudiation Status</span>
+                <span className="text-[10px] font-mono text-slate-500 uppercase block">Audit Status</span>
                 <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400 uppercase block">
                   Auditor General Certified
                 </span>
-                <span className="text-[10.5px] text-slate-500 block">Forensic admissibility compliant</span>
+                <span className="text-[10.5px] text-slate-500 block">Auditor-ready records</span>
               </div>
             </div>
 
@@ -829,12 +829,12 @@ Verification Status: IMMUTABLE AUDIT TRAIL VERIFIED (NON-REPUDIATION SECURED)
                       key={e.id}
                       className="p-2.5 bg-[#f8f9fa] dark:bg-[#0e1116] rounded-lg border border-[#e3e6ea] dark:border-[#262b36] flex items-center justify-between gap-2 text-slate-700 dark:text-slate-300"
                     >
-                      <div className="flex items-center gap-2 min-w-0">
+                      <div className="flex items-start gap-2 min-w-0 flex-1">
                         <span className="text-emerald-600 dark:text-emerald-400 font-bold shrink-0">
                           BLK #{1042 - idx}
                         </span>
-                        <span className="text-slate-400">·</span>
-                        <span className="truncate">{h}</span>
+                        <span className="text-slate-400 shrink-0">·</span>
+                        <span className="break-all">{h}</span>
                       </div>
                       <button
                         onClick={() => {
@@ -843,7 +843,7 @@ Verification Status: IMMUTABLE AUDIT TRAIL VERIFIED (NON-REPUDIATION SECURED)
                         }}
                         className="text-emerald-600 dark:text-emerald-400 font-semibold hover:underline shrink-0 cursor-pointer"
                       >
-                        VERIFY_SEAL →
+                        Check Seal →
                       </button>
                     </div>
                   );
@@ -1150,7 +1150,7 @@ Verification Status: IMMUTABLE AUDIT TRAIL VERIFIED (NON-REPUDIATION SECURED)
                 </div>
                 <div>
                   <h4 className="text-sm font-bold text-slate-900 dark:text-white">
-                    Forensic Audit Record Inspector
+                    Audit Record Details
                   </h4>
                   <p className="text-[10.5px] font-mono text-emerald-600 dark:text-emerald-400">
                     ID: {selectedAuditEntry.id}

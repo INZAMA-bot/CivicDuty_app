@@ -40,6 +40,8 @@ import {
   Ticket,
   ArrowRight,
   Lock,
+  ChevronDown,
+  ChevronUp,
 } from 'lucide-react';
 import { getBranchesForDept } from '../data/enterpriseBranches';
 import { getStoredMerchantProducts } from '../data/merchantLoyaltyData';
@@ -49,7 +51,6 @@ import { AccountabilityDocket } from '../components/AccountabilityDocket';
 import { PostCardComponent } from '../components/PostCardComponent';
 import { RewardModal } from '../components/RewardModal';
 import { ProviderClaimModal } from '../components/ProviderClaimModal';
-import { CustomerDefectionNotice } from '../components/CustomerDefectionNotice';
 import { QrCodeModal } from '../components/QrCodeModal';
 import { MerchantLoyaltyStudio } from '../components/MerchantLoyaltyStudio';
 
@@ -88,6 +89,7 @@ export const DeptWallView: React.FC = () => {
   });
   const [activeSubTab, setActiveSubTab] = useState<'all' | 'unresolved' | 'resolved' | 'overdue'>('all');
   const [showOfficerRoster, setShowOfficerRoster] = useState(false);
+  const [showGrantLedger, setShowGrantLedger] = useState(false);
   const [showNudgeModal, setShowNudgeModal] = useState(false);
   const [nudgeXHandle, setNudgeXHandle] = useState('');
   const [focusedWallPostId, setFocusedWallPostId] = useState<string | null>(null);
@@ -460,7 +462,7 @@ export const DeptWallView: React.FC = () => {
             className="flex items-center gap-1 text-xs font-mono font-semibold text-slate-600 dark:text-slate-400 hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors cursor-pointer"
           >
             <ChevronLeft size={15} />
-            <span>Back to Service Registry</span>
+            <span>Back to Services</span>
           </button>
 
           <div className="flex items-center gap-1.5">
@@ -468,10 +470,10 @@ export const DeptWallView: React.FC = () => {
               type="button"
               onClick={() => setShowPlacardModal(true)}
               className="px-2.5 py-1.5 rounded-lg text-[10.5px] font-mono font-semibold bg-[#f8f9fa] hover:bg-[#f1f3f4] dark:bg-[#0e1116] dark:hover:bg-[#1e232d] text-slate-700 dark:text-slate-200 border border-[#e3e6ea] dark:border-[#262b36] flex items-center gap-1.5 cursor-pointer transition-colors"
-              title="Download or Print Counter QR Placard for Reception Desk"
+              title="Download or print counter QR code"
             >
               <QrCode size={13} className="text-amber-500" />
-              <span>QR Placard</span>
+              <span>QR Code</span>
             </button>
 
             <button
@@ -482,18 +484,18 @@ export const DeptWallView: React.FC = () => {
                 const isF = followedList.includes(did);
                 const updated = isF ? followedList.filter((x: string) => x !== did) : [...followedList, did];
                 setUser({ ...activeU, followed: updated });
-                toast(isF ? `Removed ${d.name} from My Stake` : `Added ${d.name} to My Stake`, 'emerald');
+                toast(isF ? `Unfollowed ${d.name}` : `Following ${d.name}`, 'emerald');
               }}
               className={`px-2.5 py-1.5 rounded-lg text-[10.5px] font-mono font-semibold border transition-colors flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer ${
                 (user?.followed || []).includes(did)
                   ? 'bg-amber-500/15 text-amber-800 dark:text-amber-300 border-amber-500/40'
                   : 'bg-[#f8f9fa] dark:bg-[#0e1116] text-slate-700 dark:text-slate-200 border-[#e3e6ea] dark:border-[#262b36] hover:border-amber-500/50'
               }`}
-              title={(user?.followed || []).includes(did) ? 'Pinned to your monitored stake watchlist' : 'Pin to your monitored stake watchlist'}
-              aria-label={(user?.followed || []).includes(did) ? `Remove ${d.name} from My Stake` : `Add ${d.name} to My Stake`}
+              title={(user?.followed || []).includes(did) ? 'Unfollow this service' : 'Follow this service'}
+              aria-label={(user?.followed || []).includes(did) ? `Unfollow ${d.name}` : `Follow ${d.name}`}
             >
               <Bookmark size={12} className={(user?.followed || []).includes(did) ? 'fill-current text-amber-500' : 'text-slate-400'} />
-              <span>{(user?.followed || []).includes(did) ? 'Staked' : '+ Stake'}</span>
+              <span>{(user?.followed || []).includes(did) ? 'Following' : '+ Follow'}</span>
             </button>
           </div>
         </div>
@@ -527,7 +529,7 @@ export const DeptWallView: React.FC = () => {
             <div className="flex-1 min-w-0 space-y-1">
               <div className="flex items-center gap-2 text-[10.5px] font-mono text-slate-500 dark:text-slate-400 flex-wrap">
                 <span className="text-emerald-600 dark:text-emerald-400 font-semibold uppercase">
-                  {isConsumer ? 'Verified Private Provider' : 'Sovereign Public Desk'}
+                  {isConsumer ? 'Local Service' : 'Public Office'}
                 </span>
                 {d.ministry && (
                   <>
@@ -537,7 +539,7 @@ export const DeptWallView: React.FC = () => {
                 )}
                 {isClaimed && (
                   <span className="px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20 text-[9.5px] font-semibold">
-                    CLAIMED DESK
+                    VERIFIED
                   </span>
                 )}
               </div>
@@ -577,16 +579,16 @@ export const DeptWallView: React.FC = () => {
           )}
         </div>
 
-        {/* Private-First Provider Claim & Subscription Status Banner */}
+        {/* Office / Service Status Banner */}
         {isConsumer ? (
           isClaimed ? (
             <div className="p-3 bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-300 dark:border-emerald-800 rounded-xl mb-4 flex items-center justify-between flex-wrap gap-2.5">
               <div className="flex items-center gap-2 flex-wrap">
                 <span className="chip ch-resolved text-[9px] font-black flex items-center gap-1">
-                  <CheckCircle2 size={11} /> Verified Founding Partner · {(claimRecord?.plan || 'DISTRICT').toUpperCase()} Plan
+                  <CheckCircle2 size={11} /> Verified Service
                 </span>
                 <span className="text-xs text-emerald-950 dark:text-emerald-200 font-semibold">
-                  Desk Lead: {claimRecord?.representativeName || accountingOfficer.name} · Guaranteed {d.sla || 24}h SLA Active
+                  Lead: {claimRecord?.representativeName || accountingOfficer.name} · {d.sla || 24}h Response Target
                 </span>
               </div>
               <div className="flex items-center gap-2 flex-wrap">
@@ -598,7 +600,7 @@ export const DeptWallView: React.FC = () => {
                       className="px-2.5 py-1 rounded-lg text-[10.5px] font-mono font-semibold bg-white dark:bg-[#161a22] border border-emerald-400 dark:border-emerald-700 text-emerald-800 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-900/40 flex items-center gap-1 cursor-pointer"
                     >
                       <Edit3 size={11} />
-                      <span>Edit Wall Profile &amp; Location</span>
+                      <span>Edit Page</span>
                     </button>
                     <button
                       type="button"
@@ -606,7 +608,7 @@ export const DeptWallView: React.FC = () => {
                       className="px-2.5 py-1 rounded-lg text-[10.5px] font-mono font-semibold bg-emerald-600 hover:bg-emerald-700 text-white flex items-center gap-1 transition-all cursor-pointer"
                     >
                       <Code size={12} />
-                      <span>Embed Trust Badge</span>
+                      <span>Trust Badge</span>
                     </button>
                     <button
                       type="button"
@@ -619,68 +621,55 @@ export const DeptWallView: React.FC = () => {
                 ) : (
                   <span className="px-2.5 py-1 rounded-lg text-[10px] font-mono font-semibold bg-white/80 dark:bg-emerald-900/30 text-emerald-800 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-700/60 flex items-center gap-1">
                     <CheckCircle2 size={11} className="text-emerald-600 dark:text-emerald-400" />
-                    <span>Official Sovereign Desk Active</span>
+                    <span>Active Desk</span>
                   </span>
                 )}
               </div>
             </div>
           ) : (
-            <div className="space-y-3 mb-4">
-              <div className="p-4 bg-amber-50/70 dark:bg-amber-950/20 border border-amber-300 dark:border-amber-700 rounded-lg space-y-3">
-                <div className="flex items-start justify-between flex-wrap gap-2.5">
-                  <div className="space-y-1 max-w-xl">
-                    <div className="flex items-center gap-2 flex-wrap">
-                      <span className="chip text-[9.5px] font-black bg-rose-100 text-rose-900 dark:bg-rose-950 dark:text-rose-300 border border-rose-300 dark:border-rose-700 flex items-center gap-1">
-                        <AlertTriangle size={12} className="text-rose-600" /> Unclaimed Entity Portal · Consumer Neglect Alert
-                      </span>
-                      <span className="text-[10px] font-mono font-bold text-amber-800 dark:text-amber-400">
-                        {deptPosts.length} Public Reports · 0% Response Rate
-                      </span>
-                    </div>
-                    <p className="text-xs text-slate-800 dark:text-slate-200 font-medium leading-relaxed">
-                      <strong>{d.name}</strong> has not yet activated their customer care response desk on CivicDuty. All private providers currently qualify for our <strong>100% Free 30-Day Founding Partner Trial ($0 Due Today)</strong>. Reports submitted below remain 100% public, visible, and indexed across all citizen feeds.
-                    </p>
-                  </div>
-
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <button
-                      onClick={openNudgeXModal}
-                      className="px-3 py-1.5 rounded-lg text-xs font-mono font-semibold bg-amber-500 hover:bg-amber-600 text-slate-950 flex items-center gap-1.5 transition-colors cursor-pointer"
-                      title="Attach X (@handle) & Nudge Brand Leadership"
-                    >
-                      <Megaphone size={13} />
-                      <span>Nudge Leadership on X ({nudgeCounts[did] || 0})</span>
-                    </button>
-
-                    <button
-                      onClick={() => setShowClaimModal(true)}
-                      className="px-3.5 py-2 rounded-xl text-xs mono font-black bg-emerald-700 hover:bg-emerald-600 text-white shadow-2xs flex items-center gap-1.5 active:scale-95 transition-all cursor-pointer"
-                    >
-                      <ShieldCheck size={13} />
-                      <span>Claim Free 30-Day Trial Desk</span>
-                    </button>
-                  </div>
+            <div className="p-3.5 bg-amber-50/70 dark:bg-amber-950/20 border border-amber-300 dark:border-amber-700 rounded-xl mb-4 flex items-start justify-between flex-wrap gap-2.5">
+              <div className="space-y-1 max-w-xl">
+                <div className="flex items-center gap-2 flex-wrap">
+                  <span className="chip text-[9.5px] font-black bg-amber-100 text-amber-900 dark:bg-amber-950 dark:text-amber-300 border border-amber-300 dark:border-amber-700 flex items-center gap-1">
+                    <AlertTriangle size={12} className="text-amber-600" /> Not Yet Joined
+                  </span>
+                  <span className="text-[10px] font-mono font-bold text-amber-800 dark:text-amber-400 tabular-nums">
+                    {deptPosts.length} Public Posts
+                  </span>
                 </div>
+                <p className="text-xs text-slate-800 dark:text-slate-200 font-medium leading-relaxed">
+                  <strong>{d.name}</strong> has not claimed their response desk yet. Reports and praise posted here remain public and tracked.
+                </p>
               </div>
 
-              {/* Customer Care Market Dynamics: Defection and Competitive Churn */}
-              <CustomerDefectionNotice
-                dept={d}
-                complianceRate={deptPosts.length > 0 ? Math.round((resolved / deptPosts.length) * 100) : 85}
-                unresolvedCount={live}
-                onClaimClick={() => setShowClaimModal(true)}
-                variant="banner"
-              />
+              <div className="flex items-center gap-2 flex-wrap">
+                <button
+                  onClick={openNudgeXModal}
+                  className="px-3 py-1.5 rounded-lg text-xs font-mono font-semibold bg-amber-500 hover:bg-amber-600 text-slate-950 flex items-center gap-1.5 transition-colors cursor-pointer"
+                  title="Attach X (@handle) & Nudge Leadership"
+                >
+                  <Megaphone size={13} />
+                  <span>Nudge on X ({nudgeCounts[did] || 0})</span>
+                </button>
+
+                <button
+                  onClick={() => setShowClaimModal(true)}
+                  className="px-3.5 py-2 rounded-xl text-xs mono font-black bg-emerald-700 hover:bg-emerald-600 text-white shadow-2xs flex items-center gap-1.5 active:scale-95 transition-all cursor-pointer"
+                >
+                  <ShieldCheck size={13} />
+                  <span>Claim Desk (Free Trial)</span>
+                </button>
+              </div>
             </div>
           )
         ) : isClaimed ? (
           <div className="p-3 bg-blue-50/70 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-800 rounded-2xl mb-4 flex items-center justify-between flex-wrap gap-2.5 text-xs shadow-2xs">
             <div className="flex items-center gap-2 flex-wrap min-w-0 flex-1">
               <span className="chip ch-gov text-[9px] font-black flex items-center gap-1">
-                <Landmark size={11} /> Sovereign Public Desk · State-Chartered &amp; Subscribed
+                <Landmark size={11} /> Public Office · Active
               </span>
               <span className="text-xs text-blue-950 dark:text-blue-200 font-medium">
-                Provisioned via National Treasury &amp; MoLG Statutory Vote Allocation · Whole-of-Government SLA Active
+                Verified office desk · Replies and fix tracking active
               </span>
             </div>
             <div className="flex items-center gap-2 flex-wrap">
@@ -690,49 +679,46 @@ export const DeptWallView: React.FC = () => {
                 className="px-2.5 py-1 rounded-lg text-[10.5px] font-mono font-semibold bg-blue-700 hover:bg-blue-800 text-white flex items-center gap-1 transition-all cursor-pointer"
               >
                 <FileText size={12} />
-                <span>MoLG National Rollout Docket</span>
+                <span>National Rollout</span>
               </button>
-              <span className="text-[10px] font-mono font-bold text-blue-800 dark:text-blue-300 px-2 py-0.5 rounded bg-blue-100 dark:bg-blue-900/60 border border-blue-300 dark:border-blue-700">
-                {d.sla || 48}h Statutory SLA
+              <span className="text-[10px] font-mono font-bold text-blue-800 dark:text-blue-300 px-2 py-0.5 rounded bg-blue-100 dark:bg-blue-900/60 border border-blue-300 dark:border-blue-700 tabular-nums">
+                {d.sla || 48}h Target
               </span>
             </div>
           </div>
         ) : (
-          <div className="p-4 bg-amber-50/70 dark:bg-amber-950/20 border border-amber-300 dark:border-amber-700 rounded-lg mb-4 space-y-3">
-            <div className="flex items-start justify-between flex-wrap gap-2.5">
-              <div className="space-y-1 max-w-xl">
-                <div className="flex items-center gap-2 flex-wrap">
-                  <span className="chip text-[9.5px] font-black bg-amber-100 text-amber-900 dark:bg-amber-950 dark:text-amber-300 border border-amber-300 dark:border-amber-700 flex items-center gap-1">
-                    <Landmark size={12} className="text-amber-600" /> Unsubscribed Government Desk · Executive Action Required
-                  </span>
-                  <span className="text-[10px] font-mono font-bold text-amber-800 dark:text-amber-400">
-                    {deptPosts.length} Citizen Reports Pending Official Subscription
-                  </span>
-                </div>
-                <p className="text-xs text-slate-800 dark:text-slate-200 font-medium leading-relaxed">
-                  The official supervisory desk for <strong>{d.name}</strong> has not activated their sovereign annual subscription yet. 
-                  <strong> Citizen reports remain active and public to all users</strong>, but official investigation responses, statutory audit sign-offs, and disciplinary desk routing will activate once the Accounting Officer / Mayor subscribes.
-                </p>
-              </div>
-
+          <div className="p-3.5 bg-amber-50/70 dark:bg-amber-950/20 border border-amber-300 dark:border-amber-700 rounded-xl mb-4 flex items-start justify-between flex-wrap gap-2.5">
+            <div className="space-y-1 max-w-xl">
               <div className="flex items-center gap-2 flex-wrap">
-                <button
-                  onClick={openNudgeXModal}
-                  className="px-3 py-1.5 rounded-lg text-xs font-mono font-semibold bg-amber-500 hover:bg-amber-600 text-slate-950 flex items-center gap-1.5 transition-colors cursor-pointer"
-                  title="Attach X (@handle) & Nudge Mayor / Accounting Officer"
-                >
-                  <Megaphone size={13} />
-                  <span>Nudge Official on X ({nudgeCounts[did] || 0})</span>
-                </button>
-
-                <button
-                  onClick={() => go('gov_billing')}
-                  className="px-3.5 py-2 rounded-xl text-xs mono font-black bg-blue-700 hover:bg-blue-800 text-white flex items-center gap-1.5 shadow-2xs active:scale-95 transition-all cursor-pointer"
-                >
-                  <Building2 size={13} />
-                  <span>Subscribe Government Desk</span>
-                </button>
+                <span className="chip text-[9.5px] font-black bg-amber-100 text-amber-900 dark:bg-amber-950 dark:text-amber-300 border border-amber-300 dark:border-amber-700 flex items-center gap-1">
+                  <Landmark size={12} className="text-amber-600" /> Office Not Yet Active
+                </span>
+                <span className="text-[10px] font-mono font-bold text-amber-800 dark:text-amber-400 tabular-nums">
+                  {deptPosts.length} Public Posts
+                </span>
               </div>
+              <p className="text-xs text-slate-800 dark:text-slate-200 font-medium leading-relaxed">
+                Official replies for <strong>{d.name}</strong> are not active yet, but all reports and praise posted here remain public.
+              </p>
+            </div>
+
+            <div className="flex items-center gap-2 flex-wrap">
+              <button
+                onClick={openNudgeXModal}
+                className="px-3 py-1.5 rounded-lg text-xs font-mono font-semibold bg-amber-500 hover:bg-amber-600 text-slate-950 flex items-center gap-1.5 transition-colors cursor-pointer"
+                title="Attach X (@handle) & Nudge Official"
+              >
+                <Megaphone size={13} />
+                <span>Nudge on X ({nudgeCounts[did] || 0})</span>
+              </button>
+
+              <button
+                onClick={() => go('gov_billing')}
+                className="px-3.5 py-2 rounded-xl text-xs mono font-black bg-blue-700 hover:bg-blue-800 text-white flex items-center gap-1.5 shadow-2xs active:scale-95 transition-all cursor-pointer"
+              >
+                <Building2 size={13} />
+                <span>Activate Office Desk</span>
+              </button>
             </div>
           </div>
         )}
@@ -747,13 +733,13 @@ export const DeptWallView: React.FC = () => {
                 </div>
                 <div>
                   <h3 className="text-xs font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
-                    <span>Nationwide Branches &amp; Nearest Outlets</span>
-                    <span className="px-1.5 py-0.2 rounded text-[9px] font-mono bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border border-emerald-500/25">
-                      {deptBranches.length} Outlets
+                    <span>Local Branches &amp; Counters</span>
+                    <span className="px-1.5 py-0.2 rounded text-[9px] font-mono bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border border-emerald-500/25 tabular-nums">
+                      {deptBranches.length} Locations
                     </span>
                   </h3>
                   <span className="text-[10px] text-slate-500 font-mono">
-                    Direct local manager hotlines &amp; guaranteed local resolution SLAs
+                    Direct branch manager phone &amp; response targets
                   </span>
                 </div>
               </div>
@@ -761,7 +747,7 @@ export const DeptWallView: React.FC = () => {
               {nearestBranch && (
                 <div className="flex items-center gap-1.5 text-[10px] font-mono px-2.5 py-1 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
                   <MapPin size={11} className="text-emerald-600 shrink-0" />
-                  <span>Nearest to your parish: <strong>{nearestBranch.name}</strong></span>
+                  <span>Nearest to you: <strong>{nearestBranch.name}</strong></span>
                 </div>
               )}
             </div>
@@ -809,8 +795,8 @@ export const DeptWallView: React.FC = () => {
                     <span className="px-2 py-0.5 rounded text-[9px] font-mono font-bold bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border border-emerald-500/30">
                       {activeBranch.status.toUpperCase()}
                     </span>
-                    <span className="px-2 py-0.5 rounded text-[9px] font-mono text-slate-600 dark:text-slate-400 bg-slate-200/60 dark:bg-slate-800">
-                      {activeBranch.slaHours}h SLA Guaranteed
+                    <span className="px-2 py-0.5 rounded text-[9px] font-mono text-slate-600 dark:text-slate-400 bg-slate-200/60 dark:bg-slate-800 tabular-nums">
+                      {activeBranch.slaHours}h Target
                     </span>
                   </div>
 
@@ -820,26 +806,26 @@ export const DeptWallView: React.FC = () => {
                   </p>
                 </div>
 
-                <div className="flex items-center gap-3 shrink-0 text-right">
+                <div className="flex items-center gap-3 shrink-0 text-right tabular-nums">
                   <div>
-                    <span className="text-[10px] font-mono text-slate-400 block uppercase">Customer CSAT</span>
+                    <span className="text-[10px] font-mono text-slate-400 block uppercase">Satisfaction</span>
                     <span className="text-sm font-black text-emerald-600 dark:text-emerald-400 font-mono">
                       {activeBranch.ratingScore}%
                     </span>
                   </div>
                   <div className="border-l border-[#e3e6ea] dark:border-[#262b36] pl-3">
-                    <span className="text-[10px] font-mono text-slate-400 block uppercase">Resolved</span>
+                    <span className="text-[10px] font-mono text-slate-400 block uppercase">Fixed</span>
                     <span className="text-sm font-black text-slate-800 dark:text-slate-200 font-mono">
-                      {activeBranch.resolvedTicketsCount} Tickets
+                      {activeBranch.resolvedTicketsCount}
                     </span>
                   </div>
                 </div>
               </div>
 
-              {/* Branch Manager Direct Contact & Shift Squads */}
+              {/* Branch Manager Direct Contact & Teams */}
               <div className="pt-2.5 border-t border-[#e3e6ea] dark:border-[#262b36] flex flex-col sm:flex-row sm:items-center justify-between gap-3 flex-wrap text-xs">
                 <div className="flex items-center gap-2 flex-wrap">
-                  <span className="text-slate-500 text-[11px] font-mono">Branch Manager:</span>
+                  <span className="text-slate-500 text-[11px] font-mono">Manager:</span>
                   <span className="font-bold text-slate-900 dark:text-white">{activeBranch.managerName}</span>
                   <a
                     href={`tel:${activeBranch.managerPhone}`}
@@ -852,7 +838,7 @@ export const DeptWallView: React.FC = () => {
 
                 {activeBranch.teams && activeBranch.teams.length > 0 && (
                   <div className="flex items-center gap-1.5 flex-wrap text-[10px] font-mono text-slate-600 dark:text-slate-400">
-                    <span className="text-slate-400">Shift Squads:</span>
+                    <span className="text-slate-400">Teams:</span>
                     {activeBranch.teams.slice(0, 3).map((tm) => (
                       <span key={tm.id} className="px-2 py-0.5 rounded bg-white dark:bg-[#161a22] border border-[#e3e6ea] dark:border-[#262b36]">
                         {tm.name} ({tm.memberCount})
@@ -883,7 +869,7 @@ export const DeptWallView: React.FC = () => {
             className="px-2.5 py-1 bg-white dark:bg-[#161a22] border border-[#e3e6ea] dark:border-[#262b36] hover:border-emerald-500 text-slate-800 dark:text-slate-200 rounded-lg font-semibold text-[10px] font-mono flex items-center gap-1 transition-colors cursor-pointer"
           >
             <UserCheck size={12} className="text-emerald-600 dark:text-emerald-400" />
-            <span>{showOfficerRoster ? 'Hide Officers' : 'Designated Officers Roster'}</span>
+            <span>{showOfficerRoster ? 'Hide Contacts' : 'Key Contacts & Teams'}</span>
           </button>
         </div>
 
@@ -893,9 +879,9 @@ export const DeptWallView: React.FC = () => {
             <div className="flex items-center justify-between border-b border-[#e3e6ea] dark:border-[#262b36] pb-2">
               <span className="text-xs font-bold uppercase tracking-wider text-slate-900 dark:text-white flex items-center gap-1.5">
                 <UserCheck size={14} className="text-emerald-600 dark:text-emerald-400" />
-                <span>Statutory Accounting Officer &amp; Designated Desks</span>
+                <span>Lead Contact &amp; Field Teams</span>
               </span>
-              <span className="text-[9.5px] font-mono text-slate-500">Public Audit Registry</span>
+              <span className="text-[9.5px] font-mono text-slate-500">Public Contacts</span>
             </div>
 
             <div className="p-3 rounded-lg bg-white dark:bg-[#161a22] border border-[#e3e6ea] dark:border-[#262b36] space-y-1 text-xs">
@@ -909,7 +895,7 @@ export const DeptWallView: React.FC = () => {
 
             <div className="space-y-1.5 pt-1">
               <span className="text-[9.5px] font-mono uppercase tracking-wider text-slate-500 font-semibold block">
-                Live On-Duty Field Inspection Teams
+                Active Field Teams
               </span>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                 {fieldRoster.map((f, i) => (
@@ -929,73 +915,86 @@ export const DeptWallView: React.FC = () => {
           </div>
         )}
 
-        {/* Public Expenditure & Fiscal Grant Docket */}
-        <div className="p-3.5 rounded-lg bg-[#f8f9fa] dark:bg-[#0e1116] border border-[#e3e6ea] dark:border-[#262b36] mb-3.5 space-y-2">
-          <div className="flex items-center justify-between border-b border-[#e3e6ea] dark:border-[#262b36] pb-1.5">
+        {/* Collapsible Public Budget & Grants Summary */}
+        <div className="p-3 rounded-lg bg-[#f8f9fa] dark:bg-[#0e1116] border border-[#e3e6ea] dark:border-[#262b36] mb-3.5 space-y-2.5">
+          <button
+            type="button"
+            onClick={() => setShowGrantLedger((v) => !v)}
+            className="w-full flex items-center justify-between gap-2 text-left cursor-pointer"
+          >
             <span className="text-xs font-bold uppercase tracking-wider text-slate-900 dark:text-white flex items-center gap-1.5">
               <Coins size={13} className="text-amber-600 dark:text-amber-400" />
-              <span>Public Capital Grant Ledger &amp; Disbursed Expenditure</span>
+              <span>Budget &amp; Public Grants</span>
             </span>
-            <span className="text-[9px] font-mono font-semibold px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20">
-              AUDIT VERIFIED
-            </span>
-          </div>
-
-          <div className="grid grid-cols-2 gap-3 text-[10.5px] font-mono">
-            <div>
-              <span className="text-slate-500 block">Grant Facility</span>
-              <span className="text-slate-900 dark:text-white font-semibold text-[11px]">{fiscalGrant.source}</span>
-            </div>
-            <div>
-              <span className="text-slate-500 block">Approved Budget</span>
-              <span className="text-emerald-700 dark:text-emerald-400 font-bold text-xs">
+            <div className="flex items-center gap-2 text-[10.5px] font-mono tabular-nums">
+              <span className="font-bold text-emerald-700 dark:text-emerald-400">
                 {fiscalGrant.currency} {fiscalGrant.totalAllocated.toLocaleString()}
               </span>
-            </div>
-            <div>
-              <span className="text-slate-500 block">Disbursed to Date</span>
-              <span className="text-slate-900 dark:text-slate-100 font-semibold">
-                {fiscalGrant.currency} {fiscalGrant.disbursed.toLocaleString()} ({Math.round((fiscalGrant.disbursed / fiscalGrant.totalAllocated) * 100)}%)
+              <span className="text-slate-400">·</span>
+              <span className="text-slate-500 dark:text-slate-400">
+                {Math.round((fiscalGrant.disbursed / fiscalGrant.totalAllocated) * 100)}% Spent
               </span>
+              {showGrantLedger ? <ChevronUp size={14} className="text-slate-400" /> : <ChevronDown size={14} className="text-slate-400" />}
             </div>
-            <div>
-              <span className="text-slate-500 block">Active Public Tenders</span>
-              <span className="text-slate-900 dark:text-slate-100 font-semibold">{deptProjects.length || 2} Works in Progress</span>
+          </button>
+
+          {showGrantLedger && (
+            <div className="grid grid-cols-2 gap-3 text-[10.5px] font-mono pt-2 border-t border-[#e3e6ea] dark:border-[#262b36] animate-fade-in">
+              <div>
+                <span className="text-slate-500 block">Funding Source</span>
+                <span className="text-slate-900 dark:text-white font-semibold text-[11px]">{fiscalGrant.source}</span>
+              </div>
+              <div>
+                <span className="text-slate-500 block">Approved Budget</span>
+                <span className="text-emerald-700 dark:text-emerald-400 font-bold text-xs tabular-nums">
+                  {fiscalGrant.currency} {fiscalGrant.totalAllocated.toLocaleString()}
+                </span>
+              </div>
+              <div>
+                <span className="text-slate-500 block">Spent to Date</span>
+                <span className="text-slate-900 dark:text-slate-100 font-semibold tabular-nums">
+                  {fiscalGrant.currency} {fiscalGrant.disbursed.toLocaleString()} ({Math.round((fiscalGrant.disbursed / fiscalGrant.totalAllocated) * 100)}%)
+                </span>
+              </div>
+              <div>
+                <span className="text-slate-500 block">Active Projects</span>
+                <span className="text-slate-900 dark:text-slate-100 font-semibold tabular-nums">{deptProjects.length || 2} Works in Progress</span>
+              </div>
             </div>
-          </div>
+          )}
         </div>
 
-        {/* Service Performance & Customer SLA Docket */}
+        {/* Service Performance & Response Target */}
         <AccountabilityDocket
-          leftLabel={`${deptPosts.length} Total Reports`}
-          leftSubLabel={isConsumer ? `${d.sla || 24}HR CUSTOMER CARE SLA` : `${d.sla || 48}HR STATUTORY SLA`}
+          leftLabel={`${deptPosts.length} Total Posts`}
+          leftSubLabel={`${d.sla || (isConsumer ? 24 : 48)}HR RESPONSE TARGET`}
           centerVal={live}
-          centerLabel="ACTIVE"
-          rightLabel={`${resPct}% Resolved`}
+          centerLabel="OPEN"
+          rightLabel={`${resPct}% Fixed`}
           rightSubLabel={`${resolved} Confirmed`}
           high={resPct >= 75}
         />
       </div>
 
-      {/* Main Tabs: Posts, Announcements, Public Projects & Tenders, Loyalty Vouchers */}
+      {/* Main Tabs: Posts, Projects, Notices, Perks & Offers */}
       <div className="border-t border-b border-slate-300 dark:border-slate-800 flex mt-3 bg-white dark:bg-slate-950 overflow-x-auto scrollbar-none">
         {[
-          { id: 'posts', label: `Public Reports (${deptPosts.length})` },
-          { id: 'projects', label: `Capital Projects & Tenders (${deptProjects.length})` },
-          { id: 'announcements', label: 'Gazette & Bulletins' },
+          { id: 'posts', label: `Posts (${deptPosts.length})` },
+          { id: 'projects', label: `Projects (${deptProjects.length})` },
+          { id: 'announcements', label: 'Notices' },
           {
             id: 'vouchers',
             label: isDeskOwner
               ? isConsumer
-                ? 'Merchant Studio & POS'
-                : 'Desk Perks & Vault Studio'
+                ? 'Merchant & Perks Studio'
+                : 'Perks & Vouchers Studio'
               : 'Perks & Offers',
           },
         ].map((t) => (
           <button
             key={t.id}
             onClick={() => setWallTab(t.id as any)}
-            className={`feed-tab flex-1 min-w-fit px-3.5 py-3 text-xs font-black mono whitespace-nowrap transition-all cursor-pointer ${
+            className={`feed-tab flex-1 min-w-fit px-3.5 py-3 text-xs font-black mono whitespace-nowrap transition-all cursor-pointer tabular-nums ${
               wallTab === t.id
                 ? 'border-b-2 border-emerald-600 text-emerald-800 dark:text-emerald-400 bg-emerald-50/50 dark:bg-slate-900'
                 : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
@@ -1019,20 +1018,20 @@ export const DeptWallView: React.FC = () => {
                 <Plus size={16} />
               </div>
               <span className="text-xs font-bold text-slate-600 dark:text-slate-400 flex-1 text-left">
-                Submit an on-ground incident to {d.name} desk...
+                Report a problem or praise {d.name}...
               </span>
               <span className="text-[10px] mono text-white bg-emerald-700 px-3 py-1 rounded-xl font-black shadow-xs">
-                FILE REPORT
+                SPEAK
               </span>
             </button>
           </div>
 
-          {/* Sub-Filters: All vs Unresolved vs Resolved vs Overdue */}
-          <div className="px-4 py-2 bg-white dark:bg-slate-950 border-b border-slate-200 dark:border-slate-800 flex items-center gap-1.5 overflow-x-auto text-[10.5px] mono font-bold">
+          {/* Sub-Filters */}
+          <div className="px-4 py-2 bg-white dark:bg-slate-950 border-b border-slate-200 dark:border-slate-800 flex items-center gap-1.5 overflow-x-auto text-[10.5px] mono font-bold tabular-nums">
             {[
               { id: 'all', label: `All (${deptPosts.length})` },
-              { id: 'unresolved', label: `Active (${live})` },
-              { id: 'resolved', label: `Resolved (${resolved})` },
+              { id: 'unresolved', label: `Open (${live})` },
+              { id: 'resolved', label: `Fixed (${resolved})` },
               { id: 'overdue', label: `Overdue (${overdue})` },
             ].map((sub) => (
               <button
@@ -1053,8 +1052,8 @@ export const DeptWallView: React.FC = () => {
           <div className="p-3 sm:p-4 space-y-4 bg-slate-100/70 dark:bg-[#090b10]">
             {filteredPosts.length === 0 ? (
               <div className="text-center py-16 text-xs text-slate-500 mono font-bold space-y-1">
-                <p>No reports currently matching filter.</p>
-                <p className="text-[10px] text-slate-400">All submissions are monitored under statutory 48-hour SLA.</p>
+                <p>No posts match this filter.</p>
+                <p className="text-[10px] text-slate-400">All posts have a {d.sla || 48}-hour response target.</p>
               </div>
             ) : (
               filteredPosts.map((p) => {
@@ -1089,19 +1088,19 @@ export const DeptWallView: React.FC = () => {
           </div>
         </div>
       ) : wallTab === 'projects' ? (
-        /* Capital Projects & Tenders Tab */
+        /* Public Projects Tab */
         <div className="p-4 space-y-3">
           <div className="flex items-center justify-between mb-1">
-            <p className="text-xs mono font-black text-slate-950 dark:text-white uppercase tracking-wider">
-              Active Public Works & Tenders ({deptProjects.length})
+            <p className="text-xs mono font-black text-slate-950 dark:text-white uppercase tracking-wider tabular-nums">
+              Active Public Projects ({deptProjects.length})
             </p>
-            <span className="text-[9px] mono text-slate-500 font-bold">PPDA Registered</span>
+            <span className="text-[9px] mono text-slate-500 font-bold">Public Works</span>
           </div>
 
           {deptProjects.length === 0 ? (
             <div className="p-6 text-center bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-800 rounded-3xl space-y-1">
-              <p className="text-xs font-black text-slate-800 dark:text-slate-200">No capital projects currently registered.</p>
-              <p className="text-[10px] text-slate-500">Upcoming works will be automatically synced with national PPDA gazette.</p>
+              <p className="text-xs font-black text-slate-800 dark:text-slate-200">No projects listed yet.</p>
+              <p className="text-[10px] text-slate-500">New public projects for this office will appear here.</p>
             </div>
           ) : (
             deptProjects.map((proj) => (
@@ -1122,13 +1121,13 @@ export const DeptWallView: React.FC = () => {
 
                 <div className="grid grid-cols-2 gap-2 text-[10px] mono text-slate-700 dark:text-slate-300 font-bold">
                   <div>Contractor: <strong className="text-slate-950 dark:text-white">{proj.contractor}</strong></div>
-                  <div>Contract Value: <strong className="text-emerald-700 dark:text-emerald-400">{proj.value}</strong></div>
+                  <div>Budget: <strong className="text-emerald-700 dark:text-emerald-400">{proj.value}</strong></div>
                 </div>
 
                 <div className="flex items-center justify-between text-[9px] mono text-slate-500 border-t border-slate-200 dark:border-slate-800 pt-2 font-bold">
-                  <span>Target Completion: {proj.completes}</span>
+                  <span>Target Finish: {proj.completes}</span>
                   <span className="text-emerald-700 dark:text-emerald-400 flex items-center gap-1 font-black">
-                    <span>Inspect Full Dossier</span>
+                    <span>View Project</span>
                     <ExternalLink size={10} />
                   </span>
                 </div>
@@ -1137,22 +1136,22 @@ export const DeptWallView: React.FC = () => {
           )}
         </div>
       ) : wallTab === 'announcements' ? (
-        /* Official Bulletins Tab */
+        /* Official Notices Tab */
         <div className="p-4 space-y-3">
           <div className="p-4 rounded-3xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-800 space-y-2.5 shadow-2xs">
             <div className="flex items-center justify-between">
-              <span className="chip ch-budget text-[9px]">Official Statutory Gazette</span>
+              <span className="chip ch-budget text-[9px]">Official Notice</span>
               <span className="text-[9px] mono text-slate-500 font-bold">August 2026</span>
             </div>
             <p className="text-sm font-black text-slate-950 dark:text-white">
-              {d.name} — Comprehensive Infrastructure & Works Bulletin
+              {d.name} — Service &amp; Maintenance Update
             </p>
             <p className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed font-medium">
-              Statutory quarter review complete. Emergency pothole patching and drain culvert repairs active across 14 municipal zones. Field crews dispatched under SLA oversight.
+              Quarterly service review complete. Emergency road patching and drainage culvert repairs are active across 14 local zones.
             </p>
             <div className="flex items-center justify-between pt-2 border-t border-slate-200 dark:border-slate-800 text-[9.5px] mono font-bold text-slate-600 dark:text-slate-400">
-              <span>Authorized: {accountingOfficer.name}</span>
-              <span className="chip ch-gov text-[8px]">Sovereign Signed</span>
+              <span>Signed by: {accountingOfficer.name}</span>
+              <span className="chip ch-gov text-[8px]">Official Sign-Off</span>
             </div>
           </div>
         </div>
@@ -1312,23 +1311,23 @@ export const DeptWallView: React.FC = () => {
                       className="p-3.5 rounded-xl bg-white dark:bg-[#161a22] border border-[#e3e6ea] dark:border-[#262b36] flex flex-col justify-between gap-3"
                     >
                       <div className="space-y-1.5">
-                        <div className="flex items-center justify-between gap-2 text-[11px] font-mono text-slate-500 dark:text-slate-400">
-                          <span className="font-bold text-emerald-700 dark:text-emerald-400 truncate">
+                        <div className="flex items-start justify-between gap-2 text-[11px] font-mono text-slate-500 dark:text-slate-400">
+                          <span className="font-bold text-emerald-700 dark:text-emerald-400 leading-snug">
                             {offer.merchantName}
                           </span>
                           <span className="shrink-0 font-bold text-slate-900 dark:text-white tabular-nums">
                             {offer.currency} {Number(offer.voucherCost || offer.basePrice).toLocaleString()}
                           </span>
                         </div>
-                        <div className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white">
+                        <div className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white leading-snug">
                           {offer.rewardHeadline || offer.title}
                         </div>
-                        <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed line-clamp-2">
+                        <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
                           {offer.rewardDescription}
                         </p>
-                        <div className="text-[11px] font-mono text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
-                          <MapPin size={12} className="shrink-0" />
-                          <span className="truncate">{offer.address || `${offer.parish}, ${offer.district}`}</span>
+                        <div className="text-[11px] font-mono text-slate-500 dark:text-slate-400 flex items-start gap-1.5">
+                          <MapPin size={12} className="shrink-0 mt-0.5" />
+                          <span className="leading-snug">{offer.address || `${offer.parish}, ${offer.district}`}</span>
                         </div>
                       </div>
                       <button

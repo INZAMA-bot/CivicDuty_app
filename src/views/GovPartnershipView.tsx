@@ -92,7 +92,7 @@ export const GovPartnershipView: React.FC = () => {
       ? `${currentPartnership.focalOfficer} (${currentPartnership.focalRole})`
       : activeCountry === 'UG'
       ? 'Permanent Secretary, Ministry of Local Government (PS MoLG)'
-      : `${countryObj?.name || activeCountry} National Node Head (Permanent Secretary)`;
+      : `${countryObj?.name || activeCountry} National Office Head (Permanent Secretary)`;
 
   // Filter feedback for currently selected country
   const countryFeedback = feedbackList.filter((f) => f.countryCode === activeCountry);
@@ -128,7 +128,7 @@ export const GovPartnershipView: React.FC = () => {
         (isSuperadmin ? 'Permanent Secretary (National Node Head)' : 'Chief Administrative Officer (CAO)'),
       senderOfficer:
         fOfficer.trim() ||
-        (isSuperadmin ? currentPartnership?.focalOfficer || 'National Superadmin' : 'Accounting Officer'),
+        (isSuperadmin ? currentPartnership?.focalOfficer || 'National Lead Admin' : 'Lead Officer'),
       subject: fSubject.trim(),
       message: fMessage.trim(),
       priority: fPriority,
@@ -138,9 +138,9 @@ export const GovPartnershipView: React.FC = () => {
       ...(isSuperadmin
         ? {
             endorsedBySuperadmin:
-              fOfficer.trim() || currentPartnership?.focalOfficer || 'National Node Head (PS MoLG)',
+              fOfficer.trim() || currentPartnership?.focalOfficer || 'National Office Head (PS MoLG)',
             endorsedAt: new Date().toISOString().replace('T', ' ').slice(0, 16),
-            superadminNotes: 'Originated directly from National Superadmin / Node Head.',
+            superadminNotes: 'Sent directly by National Lead Admin / Office Head.',
           }
         : {}),
     };
@@ -151,10 +151,10 @@ export const GovPartnershipView: React.FC = () => {
     setSubmittingFeedback(false);
 
     if (isSuperadmin) {
-      toast('National Superadmin Directive transmitted directly to CivicDuty Operatives (CD-Ops).', 'emerald');
+      toast('National Lead Admin request sent directly to the CivicDuty Team (CD-Ops).', 'emerald');
     } else {
       toast(
-        `Modification request routed to ${countryObj?.name || activeCountry} National Node Head for vetting.`,
+        `Update request sent to ${countryObj?.name || activeCountry} National Office Head for review.`,
         'emerald'
       );
       setActiveTab('clearinghouse');
@@ -164,7 +164,7 @@ export const GovPartnershipView: React.FC = () => {
   const handleApplyPartnership = (e: React.FormEvent) => {
     e.preventDefault();
     if (!appMinistry.trim() || !appOfficer.trim() || !appEmail.trim()) {
-      toast('Please complete all required fields for the sovereign partnership request.', 'red');
+      toast('Please complete all required fields for the government partnership request.', 'red');
       return;
     }
 
@@ -175,14 +175,14 @@ export const GovPartnershipView: React.FC = () => {
       countryName: countryObj?.name || activeCountry,
       leadMinistry: appMinistry.trim(),
       applicantName: appOfficer.trim(),
-      applicantTitle: appTitle.trim() || 'National Node Head / Permanent Secretary',
+      applicantTitle: appTitle.trim() || 'National Office Head / Permanent Secretary',
       officialEmail: appEmail.trim(),
       phone: appPhone.trim(),
       requestedScope: appScope.trim() || 'National and metropolitan citizen service monitoring rollout.',
       targetUnits: Number(appUnits) || 50,
       submittedAt: new Date().toISOString().replace('T', ' ').slice(0, 16),
       status: 'under_review',
-      notes: 'Submitted via Government Partnership & Bilateral Hub.',
+      notes: 'Submitted via Government Partnership Hub.',
     };
 
     const updated = [newApp, ...applications];
@@ -193,7 +193,7 @@ export const GovPartnershipView: React.FC = () => {
 
     setSubmittingApp(false);
     toast(
-      `Partnership accord request logged for ${countryObj?.name || activeCountry}! Ref: ${newApp.id}`,
+      `Partnership request logged for ${countryObj?.name || activeCountry}! Ref: ${newApp.id}`,
       'emerald'
     );
     setActiveTab('accord');
@@ -213,7 +213,7 @@ export const GovPartnershipView: React.FC = () => {
           </button>
 
           <span className="text-[10.5px] font-mono text-emerald-600 dark:text-emerald-400 font-semibold">
-            CivicDuty ↔ {countryObj?.name || activeCountry} Node Head
+            CivicDuty ↔ {countryObj?.name || activeCountry} Office Head
           </span>
         </div>
 
@@ -221,17 +221,17 @@ export const GovPartnershipView: React.FC = () => {
           <div className="space-y-1">
             <div className="text-[10.5px] font-mono uppercase tracking-wider text-emerald-600 dark:text-emerald-400 font-semibold flex items-center gap-1.5">
               <Handshake size={13} />
-              <span>Sovereign Partnership Hub &amp; 2-Stage Modification Protocol</span>
+              <span>Government Partnership Hub &amp; 2-Step Update Review</span>
             </div>
             <h1 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white tracking-tight">
-              Government Bilateral Communication &amp; App Modification Clearinghouse
+              Government Communication &amp; Platform Update Queue
             </h1>
             <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
-              Any Accounting Officer (CAO, Town Clerk, SAS, Sector Engineer) can request custom app modifications. Requests are routed to the country&apos;s <strong>National Node Head</strong> (e.g., Uganda PS MoLG), who either rejects them locally or endorses them to <strong>CivicDuty Operatives (CD-Ops)</strong>. CivicDuty interacts directly only with each country&apos;s National Superadmin.
+              Any Lead Officer (CAO, Town Clerk, SAS, Sector Engineer) can request custom workflow updates. Requests go to the country&apos;s <strong>National Office Head</strong> (e.g., Uganda PS MoLG), who either declines them locally or approves them for the <strong>CivicDuty Team (CD-Ops)</strong>. CivicDuty coordinates directly with each country&apos;s National Lead Admin.
             </p>
           </div>
 
-          {/* Quick Jurisdiction Selector */}
+          {/* Quick Country Selector */}
           <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-none pb-0.5">
             {(['UG', 'KE', 'NG', 'RW', 'GH', 'TZ', 'ZA', 'NL', 'GB', 'US'] as CountryCode[]).map((code) => {
               const c = COUNTRIES[code];
@@ -258,37 +258,37 @@ export const GovPartnershipView: React.FC = () => {
           <div className="p-3 rounded-lg bg-[#f8f9fa] dark:bg-[#0e1116] border border-[#e3e6ea] dark:border-[#262b36] grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
             <div className="p-2.5 rounded-lg bg-white dark:bg-[#161a22] border border-[#e3e6ea] dark:border-[#262b36] space-y-0.5">
               <div className="text-[10px] font-mono text-slate-500 font-semibold">
-                STAGE 1 · ACCOUNTING OFFICER
+                STEP 1 · LEAD OFFICER
               </div>
               <div className="font-bold text-slate-900 dark:text-white text-xs">
-                Request App Modification
+                Request App Update
               </div>
               <p className="text-[10.5px] text-slate-500 leading-snug">
-                CAOs, Town Clerks &amp; Sector Desks submit workflow/SLA modification needs.
+                CAOs, Town Clerks &amp; Sector Desks submit workflow or response-target update needs.
               </p>
             </div>
 
             <div className="p-2.5 rounded-lg bg-white dark:bg-[#161a22] border border-[#e3e6ea] dark:border-[#262b36] space-y-0.5">
               <div className="text-[10px] font-mono text-amber-600 dark:text-amber-400 font-semibold">
-                STAGE 2 · NATIONAL NODE HEAD
+                STEP 2 · NATIONAL OFFICE HEAD
               </div>
               <div className="font-bold text-slate-900 dark:text-white text-xs">
-                Vetting by PS MoLG / Superadmin
+                Review by PS MoLG / National Admin
               </div>
               <p className="text-[10.5px] text-slate-500 leading-snug">
-                Country Node Head rejects redundant requests or endorses valid ones.
+                Country Office Head declines duplicate requests or approves valid ones.
               </p>
             </div>
 
             <div className="p-2.5 rounded-lg bg-white dark:bg-[#161a22] border border-emerald-500/30 space-y-0.5">
               <div className="text-[10px] font-mono text-emerald-600 dark:text-emerald-400 font-semibold">
-                STAGE 3 · CIVICDUTY CD-OPS
+                STEP 3 · CIVICDUTY TEAM (CD-OPS)
               </div>
               <div className="font-bold text-slate-900 dark:text-white text-xs">
-                Direct Bilateral Execution
+                Direct Delivery
               </div>
               <p className="text-[10.5px] text-slate-500 leading-snug">
-                CD-Ops communicates strictly with the National Superadmin &amp; deploys updates.
+                CD-Ops coordinates directly with the National Lead Admin &amp; rolls out updates.
               </p>
             </div>
           </div>
@@ -303,10 +303,10 @@ export const GovPartnershipView: React.FC = () => {
                   </span>
                   <div>
                     <div className="text-xs font-bold text-slate-900 dark:text-white">
-                      {currentPartnership.countryName} Sovereign Accord · Active Bilateral Pact
+                      {currentPartnership.countryName} Government Partnership · Active Agreement
                     </div>
                     <div className="text-[10.5px] font-mono text-slate-500">
-                      National Superadmin: {currentPartnership.focalOfficer} ({currentPartnership.focalRole})
+                      National Lead Admin: {currentPartnership.focalOfficer} ({currentPartnership.focalRole})
                     </div>
                   </div>
                 </div>
@@ -319,19 +319,19 @@ export const GovPartnershipView: React.FC = () => {
                   <ArrowRight size={12} />
                 </button>
               </div>
-              <div className="text-[10.5px] font-mono text-slate-500 flex items-center gap-1.5 pt-2 border-t border-[#e3e6ea] dark:border-[#262b36]">
-                <Server size={12} className="text-emerald-600 dark:text-emerald-400 shrink-0" />
-                <span className="truncate">{currentPartnership.sovereignDataSovereignty}</span>
+              <div className="text-[10.5px] font-mono text-slate-500 flex items-start gap-1.5 pt-2 border-t border-[#e3e6ea] dark:border-[#262b36]">
+                <Server size={12} className="text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
+                <span className="leading-snug break-words">{currentPartnership.sovereignDataSovereignty}</span>
               </div>
             </div>
           ) : (
             <div className="p-3.5 rounded-xl bg-[#f8f9fa] dark:bg-[#0e1116] border border-[#e3e6ea] dark:border-[#262b36] flex items-center justify-between gap-3">
               <div>
                 <div className="text-xs font-bold text-slate-900 dark:text-white">
-                  {countryObj?.name || activeCountry} · Sovereign Onboarding Candidate
+                  {countryObj?.name || activeCountry} · National Onboarding Candidate
                 </div>
                 <div className="text-[11px] text-slate-500">
-                  Formalize a national MoU to designate your country&apos;s National Superadmin Node Head.
+                  Submit a formal partnership request to designate your country&apos;s National Office Head.
                 </div>
               </div>
               <button
@@ -339,7 +339,7 @@ export const GovPartnershipView: React.FC = () => {
                 onClick={() => setActiveTab('apply')}
                 className="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-mono font-semibold shrink-0 cursor-pointer"
               >
-                Request Accord
+                Request Partnership
               </button>
             </div>
           )}
@@ -347,14 +347,14 @@ export const GovPartnershipView: React.FC = () => {
           {/* Navigation Tabs */}
           <div className="flex border-b border-[#e3e6ea] dark:border-[#262b36] overflow-x-auto scrollbar-none">
             {[
-              { id: 'modifications', label: '1. Submit Modification', icon: MessageSquare },
+              { id: 'modifications', label: '1. Submit Update Request', icon: MessageSquare },
               {
                 id: 'clearinghouse',
-                label: `2. Node Head Clearinghouse (${pendingNodeHeadVetting.length})`,
+                label: `2. Review Queue (${pendingNodeHeadVetting.length})`,
                 icon: Layers,
               },
-              { id: 'accord', label: '3. Sovereign Accord', icon: Shield },
-              { id: 'apply', label: '4. Formal MoU Application', icon: Handshake },
+              { id: 'accord', label: '3. Partnership Terms', icon: Shield },
+              { id: 'apply', label: '4. Partnership Application', icon: Handshake },
             ].map((tab) => {
               const Icon = tab.icon;
               const active = activeTab === tab.id;
@@ -389,7 +389,7 @@ export const GovPartnershipView: React.FC = () => {
                     <span>Submit App Modification Request or National Directive</span>
                   </span>
                   <span className="text-[10.5px] font-mono text-slate-500">
-                    Jurisdiction: {countryObj?.name || activeCountry}
+                    Country: {countryObj?.name || activeCountry}
                   </span>
                 </div>
 
@@ -409,10 +409,10 @@ export const GovPartnershipView: React.FC = () => {
                       }`}
                     >
                       <div className="text-xs font-bold text-slate-900 dark:text-white">
-                        Accounting Officer (CAO, Town Clerk, SAS, Sector)
+                        Lead Officer (CAO, Town Clerk, SAS, Sector)
                       </div>
                       <div className="text-[10.5px] font-mono text-emerald-600 dark:text-emerald-400 mt-0.5">
-                        → Routed to {countryObj?.name || activeCountry} National Node Head (PS MoLG)
+                        → Sent to {countryObj?.name || activeCountry} National Office Head (PS MoLG)
                       </div>
                     </button>
 
@@ -426,10 +426,10 @@ export const GovPartnershipView: React.FC = () => {
                       }`}
                     >
                       <div className="text-xs font-bold text-slate-900 dark:text-white">
-                        National Node Head / Superadmin (e.g. PS MoLG)
+                        National Office Head / Lead Admin (e.g. PS MoLG)
                       </div>
                       <div className="text-[10.5px] font-mono text-amber-600 dark:text-amber-400 mt-0.5">
-                        → Transmitted Directly to CivicDuty Operatives (CD-Ops)
+                        → Sent Directly to CivicDuty Team (CD-Ops)
                       </div>
                     </button>
                   </div>
@@ -455,7 +455,7 @@ export const GovPartnershipView: React.FC = () => {
 
                   <div>
                     <label className="text-[10px] font-mono text-slate-500 uppercase block font-semibold mb-1">
-                      Officer Name &amp; Statutory Title
+                      Officer Name &amp; Official Title
                     </label>
                     <input
                       type="text"
@@ -498,8 +498,8 @@ export const GovPartnershipView: React.FC = () => {
                       triggerClassName="bg-white dark:bg-[#161a22] rounded-lg px-2.5 py-2 font-mono"
                       options={[
                         { value: 'routine', label: 'Routine Modification' },
-                        { value: 'urgent', label: 'Urgent SLA Calibration' },
-                        { value: 'statutory_directive', label: 'Statutory Mandate' },
+                        { value: 'urgent', label: 'Urgent Target Update' },
+                        { value: 'statutory_directive', label: 'Official Directive' },
                       ]}
                     />
                   </div>
@@ -513,7 +513,7 @@ export const GovPartnershipView: React.FC = () => {
                     rows={3}
                     value={fMessage}
                     onChange={(e) => setFMessage(e.target.value)}
-                    placeholder="Describe the exact form field, SLA timer, escalation rule, or departmental modification needed for your accounting desk..."
+                    placeholder="Describe the form field, response target, escalation rule, or department update needed for your desk..."
                     className="w-full bg-white dark:bg-[#161a22] border border-[#e3e6ea] dark:border-[#262b36] rounded-lg p-3 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-emerald-500"
                     required
                   />
@@ -525,7 +525,7 @@ export const GovPartnershipView: React.FC = () => {
                     <span>
                       {senderTier === 'accounting_officer'
                         ? `Destination: ${nationalNodeHeadLabel}`
-                        : 'Destination: CivicDuty Operatives (CD-Ops)'}
+                        : 'Destination: CivicDuty Team (CD-Ops)'}
                     </span>
                   </span>
                   <button
@@ -536,21 +536,21 @@ export const GovPartnershipView: React.FC = () => {
                     <Send size={12} />
                     <span>
                       {senderTier === 'accounting_officer'
-                        ? 'Submit to National Node Head (PS MoLG)'
-                        : 'Transmit Directly to CivicDuty CD-Ops'}
+                        ? 'Submit to National Office Head (PS MoLG)'
+                        : 'Send Directly to CivicDuty Team'}
                     </span>
                   </button>
                 </div>
               </form>
 
-              {/* Vetted Bilateral Directives Stream (Stage 3: Escalated to CD-Ops) */}
+              {/* Vetted Directives Stream (Stage 3: Escalated to CD-Ops) */}
               <div className="space-y-2.5">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-mono font-bold uppercase text-slate-700 dark:text-slate-300">
-                    National Superadmin ↔ CD-Ops Bilateral Ledger ({escalatedToCdOpsList.length})
+                    National Lead Admin ↔ CivicDuty Team Log ({escalatedToCdOpsList.length})
                   </span>
                   <span className="text-[10px] font-mono text-emerald-600 dark:text-emerald-400">
-                    Endorsed by National Node Head
+                    Approved by National Office Head
                   </span>
                 </div>
 
@@ -565,10 +565,10 @@ export const GovPartnershipView: React.FC = () => {
                         <span>·</span>
                         <span className="text-emerald-600 dark:text-emerald-400 font-semibold">
                           {item.clearanceStage === 'rejected_by_superadmin'
-                            ? 'Rejected by National Node Head'
+                            ? 'Declined by National Office Head'
                             : item.endorsedBySuperadmin
-                            ? `Endorsed by ${item.endorsedBySuperadmin}`
-                            : 'National Superadmin Directive'}
+                            ? `Approved by ${item.endorsedBySuperadmin}`
+                            : 'National Lead Admin Request'}
                         </span>
                       </div>
                       <span className="text-slate-500">{item.timestamp}</span>
@@ -599,12 +599,12 @@ export const GovPartnershipView: React.FC = () => {
                       </div>
                     ) : item.clearanceStage === 'rejected_by_superadmin' ? (
                       <div className="text-[10.5px] font-mono text-rose-600 dark:text-rose-400 bg-rose-500/10 p-2 rounded-lg border border-rose-500/25">
-                        Closed at National Node Head level: {item.superadminNotes}
+                        Closed by National Office Head: {item.superadminNotes}
                       </div>
                     ) : (
                       <div className="text-[10.5px] font-mono text-amber-600 dark:text-amber-400 flex items-center gap-1.5 bg-white dark:bg-[#161a22] p-2 rounded-lg border border-[#e3e6ea] dark:border-[#262b36]">
                         <Clock size={11} />
-                        <span>Endorsed by National Node Head · In CivicDuty CD-Ops Engineering Queue</span>
+                        <span>Approved by National Office Head · In CivicDuty Engineering Queue</span>
                       </div>
                     )}
                   </div>
@@ -613,16 +613,16 @@ export const GovPartnershipView: React.FC = () => {
             </div>
           )}
 
-          {/* TAB 2: NATIONAL NODE HEAD CLEARINGHOUSE (PS MoLG Vetting Queue) */}
+          {/* TAB 2: NATIONAL OFFICE REVIEW QUEUE (PS MoLG Vetting Queue) */}
           {activeTab === 'clearinghouse' && (
             <div className="space-y-3">
               <div className="p-3.5 rounded-xl bg-[#f8f9fa] dark:bg-[#0e1116] border border-[#e3e6ea] dark:border-[#262b36] space-y-1">
                 <div className="text-xs font-mono font-bold text-amber-600 dark:text-amber-400 flex items-center gap-1.5">
                   <Landmark size={13} />
-                  <span>Stage 2 · National Node Head Clearinghouse ({countryObj?.name || activeCountry})</span>
+                  <span>Step 2 · National Office Review Queue ({countryObj?.name || activeCountry})</span>
                 </div>
                 <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-                  Designated National Superadmin: <strong>{nationalNodeHeadLabel}</strong>. Accounting Officer modification requests arrive here first. Review each request below and either <strong>Reject</strong> it or <strong>Endorse &amp; Submit to CivicDuty Operatives (CD-Ops)</strong>.
+                  Designated National Lead Admin: <strong>{nationalNodeHeadLabel}</strong>. Lead Officer update requests arrive here first. Review each request below and either <strong>Decline</strong> it or <strong>Approve &amp; Send to CivicDuty Team (CD-Ops)</strong>.
                 </p>
               </div>
 
@@ -630,10 +630,10 @@ export const GovPartnershipView: React.FC = () => {
                 <div className="p-8 rounded-xl bg-[#f8f9fa] dark:bg-[#0e1116] border border-[#e3e6ea] dark:border-[#262b36] text-center space-y-2">
                   <CheckCircle2 size={24} className="mx-auto text-emerald-500" />
                   <div className="text-xs font-bold text-slate-900 dark:text-white">
-                    All Accounting Officer Requests Vetted
+                    All Officer Requests Reviewed
                   </div>
                   <p className="text-[11px] text-slate-500 max-w-sm mx-auto">
-                    There are no pending modification requests waiting for {countryObj?.name || activeCountry}&apos;s National Node Head. Submit a test request on Tab 1 as an Accounting Officer to see it appear here.
+                    There are no pending update requests waiting for {countryObj?.name || activeCountry}&apos;s National Office Head. Submit a test request on Tab 1 as a Lead Officer to see it appear here.
                   </p>
                 </div>
               ) : (
@@ -644,7 +644,7 @@ export const GovPartnershipView: React.FC = () => {
                   >
                     <div className="flex items-center justify-between gap-2 flex-wrap text-[10.5px] font-mono">
                       <span className="font-bold text-amber-600 dark:text-amber-400">
-                        {req.id} · AWAITING NATIONAL NODE HEAD DECISION
+                        {req.id} · AWAITING NATIONAL OFFICE DECISION
                       </span>
                       <span className="text-slate-500">{req.timestamp}</span>
                     </div>
@@ -654,7 +654,7 @@ export const GovPartnershipView: React.FC = () => {
                         {req.subject}
                       </h4>
                       <div className="text-[11px] font-mono text-slate-500 mt-0.5">
-                        Submitted by Accounting Officer: <strong>{req.senderOfficer}</strong> ({req.senderTitle} · {req.senderMinistry})
+                        Submitted by Lead Officer: <strong>{req.senderOfficer}</strong> ({req.senderTitle} · {req.senderMinistry})
                       </div>
                       <p className="text-xs text-slate-700 dark:text-slate-300 mt-2 p-3 rounded-lg bg-white dark:bg-[#161a22] border border-[#e3e6ea] dark:border-[#262b36] leading-relaxed">
                         {req.message}
@@ -672,13 +672,13 @@ export const GovPartnershipView: React.FC = () => {
                             rejectModificationBySuperadmin(
                               req.id,
                               nationalNodeHeadLabel,
-                              'Rejected by National Node Head — existing statutory form fields cover this requirement.'
+                              'Declined by National Office Head — existing form fields cover this requirement.'
                             )
                           }
                           className="px-3 py-1.5 rounded-lg border border-rose-500/30 bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 dark:text-rose-400 text-xs font-mono font-semibold flex items-center gap-1 cursor-pointer"
                         >
                           <XCircle size={13} />
-                          <span>Reject Request</span>
+                          <span>Decline Request</span>
                         </button>
                         <button
                           type="button"
@@ -686,14 +686,14 @@ export const GovPartnershipView: React.FC = () => {
                             endorseModificationForCdOps(
                               req.id,
                               nationalNodeHeadLabel,
-                              `Vetted and approved by ${nationalNodeHeadLabel} for CivicDuty CD-Ops implementation.`
+                              `Reviewed and approved by ${nationalNodeHeadLabel} for CivicDuty implementation.`
                             );
                             setActiveTab('modifications');
                           }}
                           className="px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-mono font-semibold flex items-center gap-1.5 cursor-pointer"
                         >
                           <CheckCircle2 size={13} />
-                          <span>Endorse &amp; Submit to CivicDuty CD-Ops →</span>
+                          <span>Approve &amp; Send to CivicDuty Team →</span>
                         </button>
                       </div>
                     </div>
@@ -703,25 +703,25 @@ export const GovPartnershipView: React.FC = () => {
             </div>
           )}
 
-          {/* TAB 3: SOVEREIGN ACCORD & DATA SOVEREIGNTY */}
+          {/* TAB 3: PARTNERSHIP TERMS & DATA HOSTING */}
           {activeTab === 'accord' && (
             <div className="space-y-3 text-xs">
               {[
                 {
-                  title: '1. Single National Superadmin Point of Contact',
-                  body: 'To preserve constitutional order and prevent fragmented software changes across hundreds of districts, CivicDuty Operatives (CD-Ops) only execute platform modifications endorsed by each nation’s designated National Superadmin (e.g., Permanent Secretary, Ministry of Local Government).',
+                  title: '1. Single National Lead Admin Contact',
+                  body: 'To keep operations organized and avoid fragmented software updates across hundreds of districts, the CivicDuty Team (CD-Ops) only rolls out platform changes approved by each nation’s designated National Lead Admin (e.g., Permanent Secretary, Ministry of Local Government).',
                 },
                 {
-                  title: '2. National Data Sovereignty Guarantees',
-                  body: 'All telemetry, audit logs, and citizen grievances are hosted in compliant national data centers (e.g., NITA-U in Uganda, Konza in Kenya, Galaxy Backbone in Nigeria, e-GA in Tanzania).',
+                  title: '2. National Data Hosting Guarantees',
+                  body: 'All service metrics, audit logs, and citizen reports are hosted in compliant national data centers (e.g., NITA-U in Uganda, Konza in Kenya, Galaxy Backbone in Nigeria, e-GA in Tanzania).',
                 },
                 {
                   title: '3. Zero-Cost USSD Citizen Channel (*3030#)',
-                  body: 'Every sovereign partnership includes a zero-rated telecom bridge so citizens in rural and urban areas report water outages, impassable roads, and extortion without internet bundles.',
+                  body: 'Every government partnership includes a toll-free mobile code so residents in rural and urban areas can report water outages, damaged roads, and unfair treatment without internet bundles.',
                 },
                 {
-                  title: '4. Public Finance Management Act (PFMA) Automatic Escalation',
-                  body: 'Reports automatically escalate across the 5 statutory tiers: from grassroots Parish Chiefs up to Sub-County SAS, District CAOs, Agency MDs, and Permanent Secretaries.',
+                  title: '4. Automatic 5-Level Escalation',
+                  body: 'Reports automatically escalate across all 5 service levels: from local Parish Chiefs up to Sub-County SAS, District CAOs, Agency Directors, and Permanent Secretaries.',
                 },
               ].map((item, idx) => (
                 <div
@@ -743,7 +743,7 @@ export const GovPartnershipView: React.FC = () => {
             >
               <div className="flex items-center justify-between border-b border-[#e3e6ea] dark:border-[#262b36] pb-2">
                 <span className="text-xs font-bold uppercase text-slate-900 dark:text-white font-mono">
-                  Sovereign Partnership Application · {countryObj?.name || activeCountry}
+                  Government Partnership Application · {countryObj?.name || activeCountry}
                 </span>
                 <span className="text-[10px] font-mono text-slate-500">ISO: {activeCountry}</span>
               </div>
@@ -751,7 +751,7 @@ export const GovPartnershipView: React.FC = () => {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 <div>
                   <label className="text-[10px] font-mono text-slate-500 uppercase block font-semibold mb-1">
-                    Lead Ministry (National Node Head) *
+                    Lead Ministry (National Office Head) *
                   </label>
                   <input
                     type="text"
@@ -765,7 +765,7 @@ export const GovPartnershipView: React.FC = () => {
 
                 <div>
                   <label className="text-[10px] font-mono text-slate-500 uppercase block font-semibold mb-1">
-                    National Superadmin Officer Name *
+                    National Lead Admin Name *
                   </label>
                   <input
                     type="text"
@@ -781,7 +781,7 @@ export const GovPartnershipView: React.FC = () => {
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                 <div>
                   <label className="text-[10px] font-mono text-slate-500 uppercase block font-semibold mb-1">
-                    Statutory Title
+                    Official Title
                   </label>
                   <input
                     type="text"
@@ -856,7 +856,7 @@ export const GovPartnershipView: React.FC = () => {
                   className="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-mono font-semibold flex items-center gap-1.5 cursor-pointer"
                 >
                   <Handshake size={13} />
-                  <span>{submittingApp ? 'Submitting...' : 'Submit Sovereign Accord Request'}</span>
+                  <span>{submittingApp ? 'Submitting...' : 'Submit Partnership Request'}</span>
                 </button>
               </div>
             </form>

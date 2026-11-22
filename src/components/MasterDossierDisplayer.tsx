@@ -191,9 +191,9 @@ export const MasterDossierDisplayer: React.FC<MasterDossierDisplayerProps> = ({
         aria-label="Minimized Master Dossier"
         className="px-4 py-3 rounded-xl bg-white dark:bg-[#161a22] border border-[#e3e6ea] dark:border-[#262b36] flex items-center justify-between gap-3 shadow-2xs"
       >
-        <div className="min-w-0 flex items-center gap-2 text-xs">
-          <Layers size={15} className="text-emerald-600 dark:text-emerald-400 shrink-0" />
-          <span className="font-semibold text-slate-800 dark:text-slate-200 truncate">
+        <div className="min-w-0 flex items-start sm:items-center gap-2 text-xs">
+          <Layers size={15} className="text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5 sm:mt-0" />
+          <span className="font-semibold text-slate-800 dark:text-slate-200 leading-snug">
             Master Dossier Hidden: {stripDecorativeEmojis(activeDossier.title)}
           </span>
         </div>
@@ -219,7 +219,7 @@ export const MasterDossierDisplayer: React.FC<MasterDossierDisplayerProps> = ({
         <div className="min-w-0 space-y-0.5">
           <div className="flex items-center gap-2 text-sm font-bold text-slate-900 dark:text-white tracking-tight">
             <Layers size={16} className="text-emerald-600 dark:text-emerald-400 shrink-0" />
-            <h2 className="truncate">Frontpage Master Dossier</h2>
+            <h2 className="leading-snug">Frontpage Master Dossier</h2>
           </div>
           <div className="flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400 flex-wrap tabular-nums">
             <span>{gov.countryName}</span>
@@ -383,8 +383,8 @@ export const MasterDossierDisplayer: React.FC<MasterDossierDisplayerProps> = ({
                     onError={() => setImgFailed(true)}
                   />
                 </div>
-                <div className="px-3 py-2 bg-[#0e1116] text-xs text-slate-300 flex items-center justify-between gap-2">
-                  <span className="truncate">
+                <div className="px-3 py-2 bg-[#0e1116] text-xs text-slate-300 flex flex-wrap items-center justify-between gap-2">
+                  <span className="leading-snug">
                     {featuredStory.media?.[0]?.caption ||
                       activeDossier.media?.[0]?.caption ||
                       `Verified field evidence · ${activeDossier.location}`}

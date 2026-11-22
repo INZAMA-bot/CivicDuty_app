@@ -76,7 +76,7 @@ export const GovBillingView: React.FC = () => {
   if (!user || !['node_admin', 'platform_admin'].includes(user.role)) {
     return (
       <div className="p-6 max-w-md mx-auto mt-10 rounded-2xl bg-white dark:bg-[#161a22] border border-[#e3e6ea] dark:border-[#262b36] text-center space-y-3 shadow-xs">
-        <p className="text-xs font-mono text-slate-600 dark:text-slate-300">Authorized Accounting Officer Access Required</p>
+        <p className="text-xs font-mono text-slate-600 dark:text-slate-300">Authorized Lead Officer Access Required</p>
         <button
           type="button"
           onClick={() => go('ob2')}
@@ -169,7 +169,7 @@ export const GovBillingView: React.FC = () => {
       <div>
         <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/10 text-amber-500 text-xs font-black uppercase tracking-wider mb-2">
           <DollarSign size={13} />
-          Sovereign Billing &amp; Payment Rails Gateway
+          Treasury Billing &amp; Payment Options
         </div>
         <h2 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white tracking-tight">
           {d.name} · Treasury Billing &amp; Production Integrations
@@ -252,7 +252,7 @@ export const GovBillingView: React.FC = () => {
           <NoteBox
             tone="emerald"
             title="Public Service Delivery Guarantee"
-            text={`Citizen reporting, disciplinary dockets, and supervisory telemetry are never throttled during reconciliation cycles under ${gov.countryName} fiscal management regulations.`}
+            text={`Citizen reporting, follow-up records, and performance metrics are never paused during billing cycles under ${gov.countryName} public finance rules.`}
           />
         </div>
       )}
@@ -317,7 +317,7 @@ export const GovBillingView: React.FC = () => {
           <div className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-5 space-y-4 shadow-sm">
             <div>
               <h3 className="text-sm font-black uppercase tracking-wider text-slate-900 dark:text-white">
-                Live Sovereign Checkout &amp; Mobile Money Terminal
+                Live Checkout &amp; Mobile Money Payment
               </h3>
               <p className="text-xs text-slate-500 mt-0.5">
                 Execute live or sandbox payments across Pan-African mobile money and international cards.
@@ -526,7 +526,7 @@ export const GovBillingView: React.FC = () => {
                 <div className="flex items-center gap-2">
                   <CheckCircle size={20} className="text-emerald-400" />
                   <span className="font-black text-sm uppercase tracking-wider text-emerald-300">
-                    Payment Settled &amp; Cryptographically Sealed
+                    Payment Confirmed &amp; Recorded
                   </span>
                 </div>
                 <span className="text-xs font-mono font-bold px-2 py-0.5 bg-emerald-500/20 text-emerald-300 rounded-md">
@@ -563,7 +563,7 @@ export const GovBillingView: React.FC = () => {
                   className="px-4 py-2 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black rounded-xl text-xs inline-flex items-center gap-1.5 transition-all"
                 >
                   <Download size={14} />
-                  <span>View &amp; Print Official Sovereign Receipt</span>
+                  <span>View &amp; Print Official Receipt</span>
                 </a>
               </div>
             </div>
@@ -677,7 +677,7 @@ export const GovBillingView: React.FC = () => {
                     <span>Uganda Corporate Registration &amp; Wealth Architecture</span>
                   </div>
                   <h3 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white">
-                    From Local Startup to Sovereign Tech Monopoly
+                    From Local Launch to National Infrastructure Platform
                   </h3>
                   <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 max-w-2xl leading-relaxed">
                     The definitive playbook to incorporate <strong>CivicDuty Technologies Uganda Ltd</strong> at URSB, activate enterprise mobile money rails (MTN MoMo, Airtel, Flutterwave), execute a zero-budget grassroots launch, and construct an enduring multi-million-dollar wealth engine.
@@ -809,7 +809,7 @@ export const GovBillingView: React.FC = () => {
                 <span>3. The Wealth Creation Masterclass: Building a Multimillion-Dollar Tech Enterprise</span>
               </div>
               <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-                Charities beg for grants; category-defining tech companies build sovereign monopolies with recurring subscription cashflow. Here is how CivicDuty creates lasting, generational wealth for you as the founder:
+                Charities depend on grants; lasting software companies build national platforms with recurring subscription revenue. Here is how CivicDuty creates durable, compounding value:
               </p>
 
               <div className="space-y-3 pt-2">
@@ -871,7 +871,7 @@ export const GovBillingView: React.FC = () => {
                   <div className="space-y-1">
                     <div className="flex items-center justify-between">
                       <span className="font-black text-xs text-slate-900 dark:text-white uppercase tracking-wider">
-                        Revenue Stream D: Pan-African Sovereign Scaling
+                        Revenue Stream D: Pan-African National Scaling
                       </span>
                       <span className="text-xs font-mono font-black text-purple-600 dark:text-purple-400">10 African Nations = $12M+ ARR</span>
                     </div>
@@ -904,13 +904,13 @@ export const GovBillingView: React.FC = () => {
                 <div className="space-y-2">
                   <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/20 text-amber-600 dark:text-amber-400 text-xs font-black uppercase tracking-wider">
                     <ShieldCheck size={14} />
-                    <span>{gov.countryName} Sovereign Incorporation &amp; Launch Playbook</span>
+                    <span>{gov.countryName} National Incorporation &amp; Launch Guide</span>
                   </div>
                   <h3 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white">
-                    CivicDuty {gov.countryName} Rollout &amp; Sovereign SaaS Architecture
+                    CivicDuty {gov.countryName} Rollout &amp; National SaaS Architecture
                   </h3>
                   <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 max-w-2xl leading-relaxed">
-                    Jurisdiction-specific operational roadmap to establish <strong>CivicDuty Technologies ({gov.countryName})</strong>, clear local statutory payment and data-protection gates in <strong>{countryCurrency}</strong>, and scale B2G civic accountability across {gov.billingContext.authorityCountDesc}.
+                    Country-specific rollout roadmap to establish <strong>CivicDuty Technologies ({gov.countryName})</strong>, complete local payment and data-protection registration in <strong>{countryCurrency}</strong>, and scale B2G service accountability across {gov.billingContext.authorityCountDesc}.
                   </p>
                 </div>
                 <div className="hidden sm:flex p-3 rounded-2xl bg-amber-500/10 text-amber-500 border border-amber-500/20">
@@ -965,7 +965,7 @@ export const GovBillingView: React.FC = () => {
                     National Media &amp; League Indexes
                   </div>
                   <p className="text-slate-600 dark:text-slate-300">
-                    Syndicate SLA resolution leaderboards across <strong>{gov.billingContext.mediaChannels}</strong> and publish monthly league tables via <strong>{gov.billingContext.indexPressNames}</strong>.
+                    Share response-speed leaderboards across <strong>{gov.billingContext.mediaChannels}</strong> and publish monthly league tables via <strong>{gov.billingContext.indexPressNames}</strong>.
                   </p>
                 </div>
               </div>
@@ -975,7 +975,7 @@ export const GovBillingView: React.FC = () => {
             <div className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-6 space-y-3 shadow-sm">
               <div className="flex items-center gap-2 text-slate-900 dark:text-white font-black text-base uppercase tracking-wider">
                 <TrendingUp size={20} className="text-amber-500" />
-                <span>3. Sovereign Revenue Model ({gov.countryName} · {countryCurrency})</span>
+                <span>3. National Revenue Model ({gov.countryName} · {countryCurrency})</span>
               </div>
               <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/80 flex items-start justify-between gap-4">
                 <div className="space-y-1">
@@ -992,7 +992,7 @@ export const GovBillingView: React.FC = () => {
                   Enterprise ESG Escrow &amp; Mobility API
                 </div>
                 <p className="text-xs text-slate-600 dark:text-slate-300">
-                  Corporate sponsors (<strong>{gov.billingContext.corporateSponsors}</strong>) fund verified citizen action perks (8–15% clearing fee), while fleet partners (<strong>{gov.billingContext.mobilityPartners}</strong>) subscribe to real-time infrastructure hazard telemetry.
+                  Corporate sponsors (<strong>{gov.billingContext.corporateSponsors}</strong>) fund verified citizen action perks (8–15% clearing fee), while fleet partners (<strong>{gov.billingContext.mobilityPartners}</strong>) subscribe to real-time road and service hazard updates.
                 </p>
               </div>
             </div>

@@ -16,7 +16,7 @@ export const Footer: React.FC<FooterProps> = ({ isSplash = false }) => {
   return (
     <footer
       className={`w-full border-t border-[#e3e6ea] dark:border-[#262b36] bg-white dark:bg-[#161a22] text-slate-600 dark:text-slate-400 transition-colors ${
-        isSplash ? 'mt-6 py-4 px-3.5 sm:px-6' : 'mt-auto pt-4 pb-24 md:pb-5 px-3.5 sm:px-6'
+        isSplash ? 'mt-6 pt-5 pb-24 sm:pb-6 px-3.5 sm:px-6' : 'mt-auto pt-4 pb-28 md:pb-6 px-3.5 sm:px-6'
       }`}
     >
       <div className="max-w-5xl mx-auto space-y-3">
@@ -32,7 +32,7 @@ export const Footer: React.FC<FooterProps> = ({ isSplash = false }) => {
             </span>
           </div>
           <p className="text-[11px] text-slate-500 dark:text-slate-400">
-            {t('mottoSub') || 'Sovereign Public Service Accountability & Statutory SLA Platform'}
+            {t('mottoSub') || 'Free Community Public Service Platform'}
           </p>
         </div>
 
@@ -75,7 +75,7 @@ export const Footer: React.FC<FooterProps> = ({ isSplash = false }) => {
           <div className="flex items-center gap-3 text-[10.5px]">
             <span className="flex items-center gap-1 text-slate-500 dark:text-slate-400">
               <ShieldCheck size={12} strokeWidth={1.75} className="text-emerald-600 dark:text-emerald-400" />
-              <span>SHA-256 Public Ledger</span>
+              <span>Verified Public Record</span>
             </span>
             <span className="text-slate-300 dark:text-slate-700" aria-hidden="true">·</span>
             <button

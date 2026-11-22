@@ -457,8 +457,8 @@ export const DossierMultimediaUploader: React.FC<DossierMultimediaUploaderProps>
               )}
 
               <div className="min-w-0 flex-1 space-y-1">
-                <div className="flex items-center justify-between gap-2 text-[11px]">
-                  <span className="font-semibold text-slate-900 dark:text-slate-100 truncate">
+                <div className="flex items-start justify-between gap-2 text-[11px]">
+                  <span className="font-semibold text-slate-900 dark:text-slate-100 break-words leading-snug">
                     {item.name || item.caption || `${item.type.toUpperCase()} attachment`}
                   </span>
                   <span className="font-mono text-[10px] text-slate-500 shrink-0 tabular-nums">

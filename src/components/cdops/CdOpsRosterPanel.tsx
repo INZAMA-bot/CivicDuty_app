@@ -191,13 +191,13 @@ export const CdOpsRosterPanel: React.FC = () => {
               </div>
 
               <div className="space-y-1.5 text-[10.5px] mono text-slate-600 dark:text-slate-400 border-t border-slate-100 dark:border-slate-800/80 pt-2.5">
-                <div className="flex items-center gap-1.5">
-                  <MapPin size={12} className="text-amber-600 shrink-0" />
-                  <span className="truncate">Duty Station: {staff.dutyStation}</span>
+                <div className="flex items-start gap-1.5">
+                  <MapPin size={12} className="text-amber-600 shrink-0 mt-0.5" />
+                  <span className="leading-snug break-words">Duty Station: {staff.dutyStation}</span>
                 </div>
-                <div className="flex items-center gap-1.5">
-                  <Mail size={12} className="text-slate-400 shrink-0" />
-                  <span className="truncate">{staff.email}</span>
+                <div className="flex items-start gap-1.5">
+                  <Mail size={12} className="text-slate-400 shrink-0 mt-0.5" />
+                  <span className="break-all">{staff.email}</span>
                 </div>
                 {staff.phone && (
                   <div className="flex items-center gap-1.5">

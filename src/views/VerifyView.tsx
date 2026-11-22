@@ -199,7 +199,7 @@ export const VerifyView: React.FC = () => {
 
           <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-emerald-500/10 border border-emerald-500/25 text-emerald-700 dark:text-emerald-300 text-[10px] font-mono font-semibold">
             <ShieldCheck size={13} />
-            <span>SHA-256 Cryptographic Engine</span>
+            <span>Official Verification</span>
           </div>
         </div>
 
@@ -208,11 +208,11 @@ export const VerifyView: React.FC = () => {
             <ShieldCheck size={22} />
           </div>
           <div className="space-y-1">
-            <h1 className="text-base sm:text-lg font-bold font-mono uppercase tracking-tight text-slate-900 dark:text-white">
-              Sovereign Verification Portal
+            <h1 className="text-base sm:text-lg font-bold tracking-tight text-slate-900 dark:text-white">
+              Verify a Record or Receipt
             </h1>
             <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-              Public, transparent cryptographic verification of citizen certificates, public work tenders, and statutory tax vouchers.
+              Check any post receipt, public project code, civic certificate, or perk voucher.
             </p>
           </div>
         </div>
@@ -222,7 +222,7 @@ export const VerifyView: React.FC = () => {
       <div className="p-4 border border-[#e3e6ea] dark:border-[#262b36] bg-white dark:bg-[#161a22] rounded-xl space-y-3">
         <div className="flex items-center justify-between gap-2 flex-wrap">
           <label className="block text-[10px] font-mono font-semibold uppercase text-slate-500 dark:text-slate-400 tracking-wider">
-            Enter Audit Hash, Ticket ID, Work Code or Scan QR Seal
+            Enter Reference Code, Project ID, Receipt Code, or Scan QR
           </label>
           <button
             type="button"
@@ -234,7 +234,7 @@ export const VerifyView: React.FC = () => {
             }`}
           >
             {scannerOpen ? <X size={12} /> : <Camera size={12} />}
-            <span>{scannerOpen ? 'Close QR Scanner' : 'Scan QR Seal'}</span>
+            <span>{scannerOpen ? 'Close Scanner' : 'Scan QR Code'}</span>
           </button>
         </div>
 
@@ -243,13 +243,13 @@ export const VerifyView: React.FC = () => {
           <div className="p-3.5 rounded-xl bg-[#f8f9fa] dark:bg-[#0e1116] border border-[#e3e6ea] dark:border-[#262b36] space-y-3 animate-fade-in">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <ScanLine size={15} className="text-emerald-600 dark:text-emerald-400 animate-pulse" />
-                <span className="text-xs font-bold font-mono text-slate-900 dark:text-slate-100">
-                  Optical SHA-256 QR Seal Scanner
+                <ScanLine size={15} className="text-emerald-600 dark:text-emerald-400" />
+                <span className="text-xs font-bold text-slate-900 dark:text-slate-100">
+                  QR Code Scanner
                 </span>
               </div>
               <span className="text-[9.5px] font-mono px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20">
-                {cameraActive ? 'CAMERA LIVE' : 'OPTICAL READY'}
+                {cameraActive ? 'CAMERA LIVE' : 'READY'}
               </span>
             </div>
 
@@ -257,30 +257,30 @@ export const VerifyView: React.FC = () => {
               <div className="relative rounded-lg overflow-hidden bg-slate-950 aspect-video max-h-52 mx-auto flex items-center justify-center border border-emerald-500/40">
                 <video ref={videoRef} autoPlay playsInline muted className="w-full h-full object-cover" />
                 <div className="absolute inset-6 border-2 border-dashed border-emerald-400/80 rounded-lg pointer-events-none flex items-center justify-center">
-                  <span className="px-2 py-0.5 rounded bg-slate-950/80 text-[10px] font-mono text-emerald-300">
-                    Align Official CivicDuty QR Seal within frame
-                  </span>
-                </div>
+                <span className="px-2 py-0.5 rounded bg-slate-950/80 text-[10px] font-mono text-emerald-300">
+                  Align QR code inside the frame
+                </span>
               </div>
-            ) : (
-              <div className="p-3 rounded-lg bg-white dark:bg-[#161a22] border border-dashed border-[#e3e6ea] dark:border-[#262b36] text-center space-y-1.5">
-                <QrCode size={26} className="mx-auto text-emerald-600 dark:text-emerald-400" />
-                <div className="text-[11px] font-semibold text-slate-800 dark:text-slate-200">
-                  Point camera at any Printed Certificate, Tender Signboard, or Tax Perk QR Code
-                </div>
-                {cameraError && (
-                  <div className="text-[10px] font-mono text-amber-600 dark:text-amber-400">
-                    {cameraError}
-                  </div>
-                )}
+            </div>
+          ) : (
+            <div className="p-3 rounded-lg bg-white dark:bg-[#161a22] border border-dashed border-[#e3e6ea] dark:border-[#262b36] text-center space-y-1.5">
+              <QrCode size={26} className="mx-auto text-emerald-600 dark:text-emerald-400" />
+              <div className="text-[11px] font-semibold text-slate-800 dark:text-slate-200">
+                Point camera at any CivicDuty QR code on a certificate, signboard, or voucher
               </div>
-            )}
+              {cameraError && (
+                <div className="text-[10px] font-mono text-amber-600 dark:text-amber-400">
+                  {cameraError}
+                </div>
+              )}
+            </div>
+          )}
 
-            <div className="space-y-1.5">
-              <div className="text-[9.5px] font-mono uppercase tracking-wider text-slate-500 dark:text-slate-400 font-semibold flex items-center gap-1">
-                <ScanLine size={11} className="text-emerald-600 dark:text-emerald-400" />
-                <span>Instant Optical QR Scan Presets (Field Verification):</span>
-              </div>
+          <div className="space-y-1.5">
+            <div className="text-[9.5px] font-mono uppercase tracking-wider text-slate-500 dark:text-slate-400 font-semibold flex items-center gap-1">
+              <ScanLine size={11} className="text-emerald-600 dark:text-emerald-400" />
+              <span>Try a Sample QR Code:</span>
+            </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
                 {[
                   { code: 'UG-CERT-8841', label: 'Citizen Merit Certificate QR' },
@@ -295,7 +295,7 @@ export const VerifyView: React.FC = () => {
                     className="p-2 rounded-lg bg-white dark:bg-[#161a22] hover:border-emerald-500/40 border border-[#e3e6ea] dark:border-[#262b36] flex items-center justify-between text-left transition-colors cursor-pointer"
                   >
                     <div className="min-w-0">
-                      <div className="text-[11px] font-semibold text-slate-900 dark:text-slate-100 truncate">
+                      <div className="text-[11px] font-semibold text-slate-900 dark:text-slate-100 leading-snug">
                         {item.label}
                       </div>
                       <div className="text-[9.5px] font-mono text-emerald-600 dark:text-emerald-400">
@@ -322,7 +322,7 @@ export const VerifyView: React.FC = () => {
             />
           </div>
           <button
-            onClick={() => toast('Cryptographic proof verified on national ledger', 'emerald')}
+            onClick={() => toast('Record verified!', 'emerald')}
             className="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-mono font-semibold rounded-lg uppercase tracking-wider transition-colors cursor-pointer"
           >
             Verify
@@ -344,7 +344,7 @@ export const VerifyView: React.FC = () => {
         </div>
       </div>
 
-      {/* Official Cryptographic Certificate Document Extract */}
+      {/* Verified Record Card */}
       <div className="p-4 sm:p-5 border border-[#e3e6ea] dark:border-[#262b36] bg-white dark:bg-[#161a22] rounded-xl relative overflow-hidden space-y-4">
         {/* Header Ribbon */}
         <div className="flex items-center justify-between border-b border-[#e3e6ea] dark:border-[#262b36] pb-3 flex-wrap gap-2">
@@ -353,11 +353,11 @@ export const VerifyView: React.FC = () => {
               {validation.country}
             </span>
             <div>
-              <div className="text-xs font-bold font-mono uppercase tracking-wider text-slate-900 dark:text-white">
-                {country.name} · SOVEREIGN CIVIC REGISTRY
+              <div className="text-xs font-bold uppercase tracking-wider text-slate-900 dark:text-white">
+                {country.name} · Official Civic Record
               </div>
               <div className="text-[9.5px] font-mono text-slate-500 dark:text-slate-400 uppercase tracking-wider font-semibold">
-                IMMUTABLE PUBLIC AUDIT RECORD
+                Public Verification
               </div>
             </div>
           </div>
@@ -370,7 +370,7 @@ export const VerifyView: React.FC = () => {
         {/* Document Title */}
         <div className="py-1 space-y-1">
           <span className="text-[9.5px] font-mono uppercase tracking-wider text-emerald-600 dark:text-emerald-400 font-semibold">
-            Document Record
+            Record Summary
           </span>
           <h2 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white leading-snug">
             {validation.title}
@@ -386,8 +386,8 @@ export const VerifyView: React.FC = () => {
             <Lock size={12} />
             <span>{validation.status}</span>
           </div>
-          <div className="text-[10px] font-mono text-slate-500 dark:text-slate-400 truncate">
-            SHA-256: {validation.hash}
+          <div className="text-[10px] font-mono text-slate-500 dark:text-slate-400 break-all">
+            Receipt Code: {validation.hash}
           </div>
         </div>
 
@@ -405,14 +405,14 @@ export const VerifyView: React.FC = () => {
           ))}
         </div>
 
-        {/* Block Height & Issuing Authority */}
-        <div className="border-t border-[#e3e6ea] dark:border-[#262b36] pt-3 flex items-center justify-between text-[10px] font-mono text-slate-500 dark:text-slate-400">
+        {/* Record Block & Date */}
+        <div className="border-t border-[#e3e6ea] dark:border-[#262b36] pt-3 flex items-center justify-between text-[10px] font-mono text-slate-500 dark:text-slate-400 tabular-nums">
           <div>
-            <span>Ledger Block: </span>
+            <span>Record ID: </span>
             <strong className="text-slate-900 dark:text-slate-100">{validation.blockHeight}</strong>
           </div>
           <div>
-            <span>Timestamp: </span>
+            <span>Checked: </span>
             <strong className="text-slate-900 dark:text-slate-100">{new Date().toLocaleDateString()}</strong>
           </div>
         </div>
@@ -424,26 +424,26 @@ export const VerifyView: React.FC = () => {
             className="flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg border border-[#e3e6ea] dark:border-[#262b36] bg-[#f8f9fa] dark:bg-[#0e1116] hover:bg-[#f1f3f4] dark:hover:bg-[#1e232d] text-slate-800 dark:text-slate-200 text-[10.5px] font-mono font-semibold uppercase tracking-wider transition-colors cursor-pointer"
           >
             <QrCode size={13} className="text-emerald-600 dark:text-emerald-400" />
-            <span>Show QR Seal</span>
+            <span>Show QR Code</span>
           </button>
           <button
             onClick={() => window.print()}
             className="flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg border border-[#e3e6ea] dark:border-[#262b36] bg-[#f8f9fa] dark:bg-[#0e1116] hover:bg-[#f1f3f4] dark:hover:bg-[#1e232d] text-slate-800 dark:text-slate-200 text-[10.5px] font-mono font-semibold uppercase tracking-wider transition-colors cursor-pointer"
           >
             <Printer size={13} />
-            <span>Print Extract</span>
+            <span>Print Receipt</span>
           </button>
           <button
             onClick={() => {
               if (navigator.clipboard) {
                 navigator.clipboard.writeText(window.location.href);
               }
-              toast('Verification link copied to clipboard!', 'emerald');
+              toast('Verification link copied!', 'emerald');
             }}
             className="flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[10.5px] font-mono font-semibold uppercase tracking-wider transition-colors cursor-pointer"
           >
             <ExternalLink size={13} />
-            <span>Share Seal</span>
+            <span>Copy Link</span>
           </button>
         </div>
       </div>

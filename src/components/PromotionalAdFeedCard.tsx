@@ -253,10 +253,10 @@ export const PromotionalAdFeedCard: React.FC<PromotionalAdFeedCardProps> = ({
       >
         {/* Header + CAD/Photo View Switcher */}
         <div className="space-y-2">
-          <div className="flex items-center justify-between gap-2 flex-wrap">
-            <div className="flex items-center gap-2 min-w-0">
+          <div className="flex items-start sm:items-center justify-between gap-2 flex-wrap">
+            <div className="flex items-center gap-2 min-w-0 flex-1">
               <TrafficLightLogo size="sm" />
-              <span className="text-[10.5px] font-mono font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400 truncate">
+              <span className="text-[10.5px] font-mono font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400 leading-snug">
                 {resolvedMode === 'transit_painting'
                   ? '1. Transit Fleet Painting Proposal'
                   : '2. Frontline Scouts Campaign'}
@@ -464,16 +464,16 @@ export const PromotionalAdFeedCard: React.FC<PromotionalAdFeedCardProps> = ({
             </div>
 
             {/* Dark Bottom Frame Footer Strip (Zero Overlap on Photo) */}
-            <div className="px-3 py-2.5 bg-[#0e1116] border-t border-white/10 flex items-center justify-between gap-2 text-white">
+            <div className="px-3 py-2.5 bg-[#0e1116] border-t border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-white">
               <div className="min-w-0">
                 <div className="text-[10px] font-mono font-bold text-emerald-400 uppercase tracking-wider">
                   Citizen-Government Interface
                 </div>
-                <div className="text-xs font-semibold truncate text-slate-200">
+                <div className="text-xs font-semibold text-slate-200 leading-snug">
                   {activeAd.title}
                 </div>
               </div>
-              <span className="text-[10px] font-mono font-black px-2 py-1 rounded bg-emerald-600 text-white shadow-xs shrink-0">
+              <span className="text-[10px] font-mono font-black px-2 py-1 rounded bg-emerald-600 text-white shadow-xs shrink-0 self-start sm:self-center">
                 DIAL {transitSpec.ussdCode}
               </span>
             </div>
@@ -491,15 +491,15 @@ export const PromotionalAdFeedCard: React.FC<PromotionalAdFeedCardProps> = ({
         {/* Title, Tagline & Action Row */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pt-0.5">
           <div className="min-w-0 flex-1 space-y-0.5">
-            <h4 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white leading-snug line-clamp-2">
+            <h4 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white leading-snug">
               {activeAd.title}
             </h4>
-            <p className="text-[10.5px] font-mono text-emerald-700 dark:text-emerald-400 font-semibold line-clamp-1">
+            <p className="text-[10.5px] font-mono text-emerald-700 dark:text-emerald-400 font-semibold leading-snug">
               {activeAd.tagline}
             </p>
           </div>
 
-          <div className="flex items-center gap-1.5 shrink-0 self-start sm:self-center">
+          <div className="flex flex-wrap items-center gap-1.5 shrink-0 self-start sm:self-center">
             <button
               type="button"
               onClick={handleDownloadPoster}

@@ -361,14 +361,14 @@ export const MerchantLoyaltyStudio: React.FC<MerchantLoyaltyStudioProps> = ({
             <div>
               <div className="flex items-center gap-2">
                 <h3 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white">
-                  Merchant Loyalty &amp; Voucher Marketplace ("Loyalty-as-a-Service")
+                  Merchant Perks &amp; Voucher Studio
                 </h3>
                 <span className="px-2 py-0.5 rounded-full text-[9px] font-mono font-bold bg-emerald-500/20 text-emerald-800 dark:text-emerald-300 border border-emerald-500/30">
-                  2% Capped Fee · 98% Escrow
+                  2% Fee · 98% Payout to Business
                 </span>
               </div>
               <p className="text-[11px] font-mono text-slate-600 dark:text-slate-300">
-                Service providers create vouchers for their products. Vouchers are bought into Vaults, CivicDuty earns a 2% fee, and 98% is paid to the merchant upon customer redemption at the shop.
+                Create special offers or vouchers for your shop. Sponsors buy them into Rewards Vaults — CivicDuty takes a 2% fee, and 98% is paid to your business when customers redeem in person.
               </p>
             </div>
           </div>
@@ -385,7 +385,7 @@ export const MerchantLoyaltyStudio: React.FC<MerchantLoyaltyStudioProps> = ({
               }`}
             >
               <Plus size={13} />
-              <span>Create Voucher</span>
+              <span>Publish Offer</span>
             </button>
             <button
               type="button"
@@ -397,7 +397,7 @@ export const MerchantLoyaltyStudio: React.FC<MerchantLoyaltyStudioProps> = ({
               }`}
             >
               <ScanLine size={13} />
-              <span>POS Redeem &amp; Payout</span>
+              <span>Redeem at Counter</span>
             </button>
             <button
               type="button"
@@ -409,7 +409,7 @@ export const MerchantLoyaltyStudio: React.FC<MerchantLoyaltyStudioProps> = ({
               }`}
             >
               <ShoppingBag size={13} />
-              <span>Catalog ({filteredCatalog.length})</span>
+              <span>Saved Offers ({filteredCatalog.length})</span>
             </button>
           </div>
         </div>
@@ -426,8 +426,8 @@ export const MerchantLoyaltyStudio: React.FC<MerchantLoyaltyStudioProps> = ({
                   <Store size={14} className="text-emerald-600 dark:text-emerald-400" />
                   <span>1. Business Identity &amp; Physical Location</span>
                 </span>
-                <span className="text-[10px] font-mono text-emerald-600 dark:text-emerald-400">
-                  📍 Parish Matching for Posters
+                <span className="text-[10px] font-mono text-emerald-600 dark:text-emerald-400 flex items-center gap-1">
+                  <MapPin size={11} /><span>Local Ward Matching</span>
                 </span>
               </div>
 
@@ -543,11 +543,11 @@ export const MerchantLoyaltyStudio: React.FC<MerchantLoyaltyStudioProps> = ({
                       placeholder="Select reward type..."
                       searchPlaceholder="Search reward types..."
                       options={[
-                        { value: 'discount', label: '🏷️ Discount (e.g. 20% off braiding)' },
-                        { value: 'freebie', label: '🎁 Freebie (e.g. Buy haircut get free wash)' },
-                        { value: 'bogo', label: '🔄 BOGO (Buy 1 get 1 free)' },
-                        { value: 'gift', label: '🛍️ Gift (Buy product X, get prize/product Y free)' },
-                        { value: 'cashback', label: `💰 Cashback (Spend ${sampleServicePrice.compact} get ${sampleCashbackReturn.compact})` },
+                        { value: 'discount', label: 'Discount (e.g. 20% off braiding)' },
+                        { value: 'freebie', label: 'Free Add-On (e.g. Buy haircut, get free wash)' },
+                        { value: 'bogo', label: 'Buy 1 Get 1 Free' },
+                        { value: 'gift', label: 'Free Gift (Buy product X, get reward Y free)' },
+                        { value: 'cashback', label: `Cashback (Spend ${sampleServicePrice.compact}, get ${sampleCashbackReturn.compact} back)` },
                       ]}
                       triggerClassName="bg-[#f8f9fa] dark:bg-[#0e1116] font-semibold"
                     />
@@ -695,7 +695,7 @@ export const MerchantLoyaltyStudio: React.FC<MerchantLoyaltyStudioProps> = ({
                       {currency} {calculatedVoucherCost.toLocaleString()}
                     </span>
                   </div>
-                  <div className="text-[10px] text-slate-500 line-clamp-2">
+                  <div className="text-[10px] text-slate-500 leading-snug">
                     {rewardDescription}
                   </div>
                 </div>
@@ -727,7 +727,7 @@ export const MerchantLoyaltyStudio: React.FC<MerchantLoyaltyStudioProps> = ({
                       <Coins size={12} />
                       <span>Financial Split (2% Capped Fee)</span>
                     </span>
-                    <span className="text-[10px]">Vault Settlement</span>
+                    <span className="text-[10px]">Escrow Payout</span>
                   </div>
 
                   <div className="flex items-center justify-between text-slate-600 dark:text-slate-300 text-[10.5px]">
@@ -754,7 +754,7 @@ export const MerchantLoyaltyStudio: React.FC<MerchantLoyaltyStudioProps> = ({
                   className="w-full py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-mono font-bold text-xs flex items-center justify-center gap-2 shadow-xs transition-colors cursor-pointer"
                 >
                   <Plus size={14} />
-                  <span>Publish Voucher to Vault Marketplace</span>
+                  <span>Publish Offer to Rewards Vault</span>
                 </button>
               </div>
             </div>
@@ -769,7 +769,7 @@ export const MerchantLoyaltyStudio: React.FC<MerchantLoyaltyStudioProps> = ({
             <div className="border-b border-[#e3e6ea] dark:border-[#262b36] pb-2">
               <h4 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
                 <ScanLine size={16} className="text-emerald-600 dark:text-emerald-400" />
-                <span>Point-of-Sale (POS) Voucher Scanner &amp; Payout Release</span>
+                <span>Redeem Customer Voucher at Counter</span>
               </h4>
               <p className="text-[11px] font-mono text-slate-500">
                 Customer presents SMS, printed placard, or QR code. Validate here to mark used and trigger instant 98% escrow payout to your Mobile Money/Bank.
@@ -789,7 +789,7 @@ export const MerchantLoyaltyStudio: React.FC<MerchantLoyaltyStudioProps> = ({
 
               <div className="flex items-center gap-2 text-[10px] font-mono text-slate-400 py-0.5">
                 <div className="flex-1 h-px bg-[#e3e6ea] dark:bg-[#262b36]" />
-                <span>OR MANUAL USSD / SERIAL LOOKUP</span>
+                <span>OR ENTER CODE OR SERIAL NUMBER</span>
                 <div className="flex-1 h-px bg-[#e3e6ea] dark:bg-[#262b36]" />
               </div>
 
@@ -926,7 +926,7 @@ export const MerchantLoyaltyStudio: React.FC<MerchantLoyaltyStudioProps> = ({
         <div className="space-y-3">
           <div className="flex items-center justify-between">
             <span className="text-xs font-mono font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">
-              Active Service Provider Products &amp; Loyalty Vouchers ({filteredCatalog.length})
+              Saved Offers &amp; Loyalty Vouchers ({filteredCatalog.length})
             </span>
             <span className="text-[10.5px] font-mono text-emerald-600">
               Filtered for {selectedCountry} ({currency})
@@ -951,16 +951,16 @@ export const MerchantLoyaltyStudio: React.FC<MerchantLoyaltyStudioProps> = ({
 
                   <div>
                     <div className="text-[10px] font-mono text-slate-500">{prod.merchantName}</div>
-                    <div className="font-bold text-slate-900 dark:text-white line-clamp-1">{prod.rewardHeadline}</div>
+                    <div className="font-bold text-slate-900 dark:text-white leading-snug">{prod.rewardHeadline}</div>
                   </div>
 
-                  <p className="text-[10.5px] text-slate-600 dark:text-slate-300 line-clamp-2 leading-snug">
+                  <p className="text-[10.5px] text-slate-600 dark:text-slate-300 leading-snug">
                     {prod.rewardDescription}
                   </p>
 
                   <div className="text-[10px] font-mono text-slate-500 flex items-center gap-1 pt-1">
                     <MapPin size={11} className="text-emerald-600 shrink-0" />
-                    <span className="truncate">{prod.parish} · {prod.district}</span>
+                    <span className="leading-snug">{prod.parish} · {prod.district}</span>
                   </div>
                 </div>
 

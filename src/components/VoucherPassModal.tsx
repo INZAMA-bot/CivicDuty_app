@@ -80,7 +80,7 @@ export const VoucherPassModal: React.FC<VoucherPassModalProps> = ({
               <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-purple-600 dark:text-purple-400 block">
                 Citizen Perks Pass
               </span>
-              <h3 className="text-xs font-bold text-slate-900 dark:text-white truncate max-w-[200px]">
+              <h3 className="text-xs font-bold text-slate-900 dark:text-white leading-snug">
                 {voucher.brand}
               </h3>
             </div>
@@ -100,14 +100,14 @@ export const VoucherPassModal: React.FC<VoucherPassModalProps> = ({
           {/* Status Badge */}
           <div className="flex items-center justify-center">
             {isRedeemed ? (
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-mono font-bold bg-slate-100 dark:bg-slate-800 text-slate-500 border border-slate-300 dark:border-slate-700">
-                <CheckCircle2 size={13} className="text-slate-500" />
-                <span>Already Redeemed In-Store</span>
+              <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500">
+                <CheckCircle2 size={14} className="text-slate-500" />
+                <span>Already Used at Shop</span>
               </span>
             ) : (
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-mono font-bold bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 shadow-2xs">
-                <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-                <span>Ready for In-Store Scan &amp; USSD Dial</span>
+              <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-700 dark:text-emerald-400">
+                <CheckCircle2 size={14} className="text-emerald-600 dark:text-emerald-400" />
+                <span>Ready to Show at Shop or Dial Offline</span>
               </span>
             )}
           </div>
@@ -236,10 +236,10 @@ export const VoucherPassModal: React.FC<VoucherPassModalProps> = ({
         </div>
 
         {/* Modal Footer */}
-        <div className="p-3 bg-[#f8f9fa] dark:bg-[#0e1116] border-t border-[#e3e6ea] dark:border-[#262b36] flex items-center justify-between text-[10px] font-mono text-slate-500">
-          <span className="flex items-center gap-1">
-            <ShieldCheck size={12} className="text-emerald-500" />
-            <span>SHA-256 Escrow Sealed</span>
+        <div className="p-3 bg-[#f8f9fa] dark:bg-[#0e1116] border-t border-[#e3e6ea] dark:border-[#262b36] flex items-center justify-between text-[11px] text-slate-500">
+          <span className="flex items-center gap-1.5">
+            <ShieldCheck size={13} className="text-emerald-600 dark:text-emerald-400" />
+            <span>Verified Voucher Pass</span>
           </span>
           <button
             type="button"

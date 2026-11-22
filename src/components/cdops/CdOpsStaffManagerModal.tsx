@@ -240,15 +240,15 @@ export const CdOpsStaffManagerModal: React.FC<Props> = ({
                         : 'border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 bg-slate-50/50 dark:bg-slate-900/50'
                     }`}
                   >
-                    <div className="flex items-center justify-between gap-1 mb-1">
-                      <span className="font-bold text-slate-900 dark:text-white line-clamp-1">
+                    <div className="flex flex-wrap items-center justify-between gap-1 mb-1">
+                      <span className="font-bold text-slate-900 dark:text-white leading-snug break-words">
                         {rDef.title}
                       </span>
-                      <span className="text-[8px] mono px-1.5 py-0.2 rounded font-bold uppercase bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
+                      <span className="text-[8px] mono px-1.5 py-0.2 rounded font-bold uppercase bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300 shrink-0">
                         {rDef.badge}
                       </span>
                     </div>
-                    <p className="text-[10px] text-slate-500 dark:text-slate-400 line-clamp-2 leading-tight">
+                    <p className="text-[10px] text-slate-500 dark:text-slate-400 leading-snug break-words">
                       {rDef.description}
                     </p>
                   </button>

@@ -103,7 +103,7 @@ export const SiteDepotBranchesCard: React.FC<SiteDepotBranchesCardProps> = ({ pr
                   </span>
                 </div>
 
-                <p className="text-[10px] text-slate-500 dark:text-slate-400 line-clamp-2">
+                <p className="text-[10px] text-slate-500 dark:text-slate-400 leading-relaxed">
                   <strong>Scope:</strong> {d.scope}
                 </p>
 

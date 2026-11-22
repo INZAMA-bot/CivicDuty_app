@@ -47,10 +47,10 @@ export const PsOpmAnalyticsView: React.FC = () => {
             <ArrowLeft size={12} /> Back to Government Workspace
           </button>
           <h2 className="text-[22px] font-black text-slate-900 dark:text-white tracking-tight leading-tight">
-            Executive Tier Analytics &amp; Performance Telemetry
+            Executive Analytics &amp; Response Metrics
           </h2>
           <p className="text-[11px] mono text-slate-600 dark:text-zinc-400 mt-0.5">
-            Sovereign Administrative Supervision · Resolution Turnaround, Backlog &amp; Statutory SLA Compliance
+            National Office Supervision · Resolution Speed, Backlog &amp; Response Targets
           </p>
         </div>
 
@@ -80,8 +80,8 @@ export const PsOpmAnalyticsView: React.FC = () => {
 
       <NoteBox
         tone="teal"
-        title="Statutory Escalation & Administrative Query Rules"
-        text="Administrative units exceeding the 48-hour statutory turnaround limit trigger automated alerts on executive dashboards. Supervisor node heads are empowered to issue formal statutory administrative queries or deploy rapid technical teams."
+        title="Official Escalation & Review Rules"
+        text="Offices exceeding the 48-hour response target trigger automatic alerts on executive dashboards. Senior office heads can send formal follow-up queries or dispatch rapid response teams."
       />
     </div>
   );

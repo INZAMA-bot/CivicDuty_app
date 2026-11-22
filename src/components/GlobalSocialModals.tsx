@@ -606,14 +606,14 @@ export const GlobalSocialModals: React.FC = () => {
                               : 'bg-white dark:bg-slate-900 border-slate-200/80 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800/50'
                           }`}
                         >
-                          <div className="flex items-center justify-between gap-1">
-                            <span className="text-xs font-black truncate flex items-center gap-1">
+                          <div className="flex flex-wrap items-center justify-between gap-1">
+                            <span className="text-xs font-black flex items-center gap-1 leading-snug">
                               <span>{th.participant_name}</span>
                               {th.participant_verified && <ShieldCheck size={12} className="text-emerald-500 shrink-0" />}
                             </span>
-                            <span className="text-[9px] font-mono text-slate-400">{th.participant_handle}</span>
+                            <span className="text-[9px] font-mono text-slate-400 shrink-0">{th.participant_handle}</span>
                           </div>
-                          <div className="text-[10px] text-slate-500 dark:text-slate-400 truncate mt-0.5">
+                          <div className="text-[10px] text-slate-500 dark:text-slate-400 leading-snug mt-0.5">
                             {lastMsg ? lastMsg.body : th.participant_role}
                           </div>
                         </button>
@@ -632,11 +632,11 @@ export const GlobalSocialModals: React.FC = () => {
                             className="p-2.5 rounded-2xl bg-emerald-50/50 dark:bg-emerald-950/20 border border-emerald-500/20 flex items-center justify-between gap-2"
                           >
                             <div className="min-w-0">
-                              <div className="text-xs font-bold text-slate-900 dark:text-white truncate flex items-center gap-1">
+                              <div className="text-xs font-bold text-slate-900 dark:text-white flex items-center gap-1 leading-snug">
                                 <span>{c.name}</span>
                                 {c.verified && <ShieldCheck size={11} className="text-emerald-500 shrink-0" />}
                               </div>
-                              <div className="text-[9.5px] font-mono text-slate-500 truncate">{c.role}</div>
+                              <div className="text-[9.5px] font-mono text-slate-500 leading-snug">{c.role}</div>
                             </div>
                             <button
                               type="button"
@@ -676,11 +676,11 @@ export const GlobalSocialModals: React.FC = () => {
                       <span>Inbox</span>
                     </button>
                     <div className="min-w-0">
-                      <div className="text-xs font-black flex items-center gap-1.5 truncate">
-                        <span className="truncate">{currentThread.participant_name}</span>
+                      <div className="text-xs font-black flex flex-wrap items-center gap-1.5 leading-snug">
+                        <span>{currentThread.participant_name}</span>
                         <span className="text-[10px] font-mono text-slate-500 hidden sm:inline">{currentThread.participant_handle}</span>
                       </div>
-                      <div className="text-[9.5px] sm:text-[10px] text-emerald-700 dark:text-emerald-400 font-mono truncate">
+                      <div className="text-[9.5px] sm:text-[10px] text-emerald-700 dark:text-emerald-400 font-mono leading-snug">
                         {currentThread.participant_role}
                       </div>
                     </div>
@@ -727,7 +727,7 @@ export const GlobalSocialModals: React.FC = () => {
                                   <FileText size={13} className="shrink-0" />
                                 )}
                                 <div className="min-w-0 flex-1">
-                                  <div className="font-semibold truncate">{att.name}</div>
+                                  <div className="font-semibold break-all leading-snug">{att.name}</div>
                                   <div className="text-[9px] opacity-80 uppercase">{att.type} · {att.size}</div>
                                 </div>
                               </div>
@@ -1043,7 +1043,7 @@ export const GlobalSocialModals: React.FC = () => {
                     #{p.id.slice(-6).toUpperCase()} · {getDept(p.country, p.dept).name}
                   </div>
                   <div className="text-xs font-black">{p.title}</div>
-                  <p className="text-[11px] text-slate-600 dark:text-slate-400 line-clamp-2">{p.body}</p>
+                  <p className="text-[11px] text-slate-600 dark:text-slate-400 leading-relaxed">{p.body}</p>
                 </div>
               ))
             )}
@@ -1112,7 +1112,7 @@ export const GlobalSocialModals: React.FC = () => {
                 {dept.name} · #{p.id.slice(-6).toUpperCase()} · {p.citizen_name}
               </div>
               <div className="text-xs font-black">{p.title}</div>
-              <p className="text-[11px] text-slate-600 dark:text-slate-400 line-clamp-2">{p.body}</p>
+              <p className="text-[11px] text-slate-600 dark:text-slate-400 leading-relaxed">{p.body}</p>
             </div>
 
             {socialModalTab === 'share' && (
@@ -1459,7 +1459,7 @@ export const GlobalSocialModals: React.FC = () => {
                 <span>{formatBroadcastTimer(broadcastDurationSec)} · REC</span>
               </span>
 
-              <span className="text-[11px] font-mono text-slate-600 dark:text-slate-400 truncate">
+              <span className="text-[11px] font-mono text-slate-600 dark:text-slate-400 leading-snug">
                 {th.country} · {cInfo.name} · <strong className="text-emerald-700 dark:text-emerald-400">{th.topic_tag}</strong>
               </span>
             </div>
@@ -1613,7 +1613,7 @@ export const GlobalSocialModals: React.FC = () => {
                   <span className="text-[9px] font-mono uppercase font-bold text-amber-700 dark:text-amber-300 block">
                     PINNED STAGE EVIDENCE · {th.pinned_evidence_badge || 'Citizen Field Proof'}
                   </span>
-                  <p className="text-xs font-semibold text-slate-900 dark:text-slate-100 truncate">
+                  <p className="text-xs font-semibold text-slate-900 dark:text-slate-100 leading-snug">
                     {th.pinned_evidence_title}
                   </p>
                 </div>
@@ -1680,11 +1680,11 @@ export const GlobalSocialModals: React.FC = () => {
                       className="p-2 rounded-lg bg-slate-950 border border-slate-800 flex items-center justify-between gap-2 text-xs"
                     >
                       <div className="min-w-0">
-                        <div className="font-bold truncate text-[11px] text-white flex items-center gap-1.5">
+                        <div className="font-bold text-[11px] text-white flex items-center gap-1.5 leading-snug">
                           <Hand size={11} className="text-amber-400 shrink-0" />
                           <span>{h.userName}</span>
                         </div>
-                        <div className="text-[9px] font-mono text-slate-400 truncate">
+                        <div className="text-[9px] font-mono text-slate-400 leading-snug">
                           {h.userRole} · Status: <span className="text-emerald-400 font-semibold">{h.status}</span>
                         </div>
                       </div>
@@ -1832,8 +1832,8 @@ export const GlobalSocialModals: React.FC = () => {
                           )}
                         </div>
 
-                        <div className="flex items-center justify-between text-[9px] font-mono text-slate-300 z-10 bg-black/60 px-2 py-1 rounded">
-                          <span className="truncate font-semibold">{sp.name}</span>
+                        <div className="flex items-center justify-between gap-1 text-[9px] font-mono text-slate-300 z-10 bg-black/60 px-2 py-1 rounded">
+                          <span className="font-semibold leading-tight">{sp.name}</span>
                           <span className="text-emerald-400 flex items-center gap-0.5 shrink-0">
                             <Video size={9} /> Live
                           </span>
@@ -1867,14 +1867,14 @@ export const GlobalSocialModals: React.FC = () => {
                           </div>
                         )}
 
-                        <div className="text-[11px] font-semibold text-slate-900 dark:text-slate-100 truncate">
+                        <div className="text-[11px] font-semibold text-slate-900 dark:text-slate-100 leading-snug">
                           {sp.name}
                         </div>
                       </div>
                     )}
 
-                    <div className="px-2.5 py-1.5 bg-white dark:bg-[#161a22] border-t border-[#e3e6ea] dark:border-[#262b36] flex items-center justify-between text-[9px] font-mono">
-                      <span className="text-slate-500 dark:text-slate-400 truncate">{sp.role}</span>
+                    <div className="px-2.5 py-1.5 bg-white dark:bg-[#161a22] border-t border-[#e3e6ea] dark:border-[#262b36] flex flex-wrap items-center justify-between gap-1 text-[9px] font-mono">
+                      <span className="text-slate-500 dark:text-slate-400 leading-snug">{sp.role}</span>
                       <span
                         className={`font-semibold flex items-center gap-0.5 shrink-0 ${
                           isSpeaking ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-400'
@@ -2240,7 +2240,7 @@ export const GlobalSocialModals: React.FC = () => {
               <label className="text-[10px] font-mono uppercase font-semibold text-slate-500 dark:text-slate-400 block mb-1.5">
                 Select Broadcast Mode (Video or Audio)
               </label>
-              <div className="grid grid-cols-3 gap-1.5">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-1.5">
                 {[
                   { id: 'video_stage', label: 'HD Video Stage', sub: 'Multi-Speaker Cam', icon: Video },
                   { id: 'field_cam', label: 'Field Site Cam', sub: 'On-Site Inspection', icon: Camera },
@@ -2261,7 +2261,7 @@ export const GlobalSocialModals: React.FC = () => {
                     >
                       <Icon size={13} className={isSel ? 'text-emerald-600 dark:text-emerald-400 mb-1' : 'mb-1'} />
                       <div className="text-[10px] font-mono font-bold leading-tight">{m.label}</div>
-                      <div className="text-[8.5px] font-mono text-slate-400 truncate mt-0.5">{m.sub}</div>
+                      <div className="text-[8.5px] font-mono text-slate-400 leading-snug mt-0.5">{m.sub}</div>
                     </button>
                   );
                 })}
@@ -2379,20 +2379,20 @@ export const GlobalSocialModals: React.FC = () => {
             <span className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-rose-500 border-2 border-slate-900 animate-pulse" />
           </div>
           <div className="min-w-0 flex-1">
-            <div className="flex items-center gap-1.5">
+            <div className="flex flex-wrap items-center gap-1.5">
               <span className="text-[8.5px] font-mono font-bold uppercase tracking-wider text-rose-400 flex items-center gap-1">
                 <span className="w-1.5 h-1.5 rounded-full bg-rose-500" />
                 LIVE BARAZA
               </span>
               <span className="text-slate-500">·</span>
-              <span className="text-[9px] font-mono text-emerald-400 font-semibold truncate">
+              <span className="text-[9px] font-mono text-emerald-400 font-semibold">
                 {th.listeners_count} listening
               </span>
             </div>
-            <p className="text-xs font-bold text-white truncate group-hover:text-emerald-300 transition-colors">
+            <p className="text-xs font-bold text-white leading-snug group-hover:text-emerald-300 transition-colors">
               {th.title}
             </p>
-            <p className="text-[10px] text-slate-400 font-mono truncate">
+            <p className="text-[10px] text-slate-400 font-mono leading-snug">
               Host: {th.host_name}
             </p>
           </div>

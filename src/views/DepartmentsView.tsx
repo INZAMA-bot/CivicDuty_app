@@ -33,6 +33,7 @@ import {
   ChevronDown,
   ChevronUp,
   HardHat,
+  LocateFixed,
 } from 'lucide-react';
 import { DeptIcon } from '../components/DeptIcon';
 import { ProviderClaimModal } from '../components/ProviderClaimModal';
@@ -41,10 +42,16 @@ import { CustomerDefectionNotice } from '../components/CustomerDefectionNotice';
 import { CountrySelector } from '../components/CountrySelector';
 import { getCountryBranding } from '../data/countryBranding';
 import { SearchableSelect } from '../components/SearchableSelect';
+import {
+  distanceKm,
+  formatDistance,
+  getEntityCoordinates,
+  isGovernmentDept,
+} from '../utils/geolocation';
 
 const CATEGORY_TABS: { id: 'all' | EntityCategory | 'mystake'; label: string; icon: any; color: string }[] = [
-  { id: 'all', label: 'All Providers', icon: Building2, color: 'text-slate-700 dark:text-slate-300' },
-  { id: 'mystake', label: 'My Stakes', icon: Bookmark, color: 'text-amber-600 dark:text-amber-400' },
+  { id: 'all', label: 'All Services', icon: Building2, color: 'text-slate-700 dark:text-slate-300' },
+  { id: 'mystake', label: 'Following', icon: Bookmark, color: 'text-amber-600 dark:text-amber-400' },
   { id: 'education', label: 'Schools & Unis', icon: GraduationCap, color: 'text-emerald-600 dark:text-emerald-400' },
   { id: 'health', label: 'Hospitals & Clinics', icon: HeartPulse, color: 'text-rose-600 dark:text-rose-400' },
   { id: 'hospitality', label: 'Dining & Foods', icon: Utensils, color: 'text-orange-600 dark:text-orange-400' },
@@ -70,11 +77,16 @@ export const DepartmentsView: React.FC = () => {
     isEntityClaimed,
     getClaimedEntity,
     openGuide,
+    isGovEnabled,
+    getCountrySectorMode,
+    userGeo,
+    geoLoading,
+    requestUserGeo,
   } = useApp();
   const [search, setSearch] = useState('');
   const [selectedLane, setSelectedLane] = useState<'all' | 'civic' | 'consumer'>('all');
   const [selectedCategory, setSelectedCategory] = useState<'all' | EntityCategory | 'mystake'>('all');
-  const [sortBy, setSortBy] = useState<'trust' | 'sla' | 'posts' | 'name'>('trust');
+  const [sortBy, setSortBy] = useState<'trust' | 'closest' | 'sla' | 'posts' | 'name'>('trust');
   const [showRegisterModal, setShowRegisterModal] = useState(false);
   const [showClaimModal, setShowClaimModal] = useState(false);
   const [claimModalDept, setClaimModalDept] = useState<Department | null>(null);
@@ -91,10 +103,36 @@ export const DepartmentsView: React.FC = () => {
 
   const activeUser = user || ensureCitizenSession();
   const country = activeUser.country || 'UG';
+  const govEnabled = isGovEnabled(country);
+  const sectorMode = getCountrySectorMode(country);
   const branding = getCountryBranding(country);
   const baseDepts = allDepts(country);
-  const depts = useMemo(() => [...customDepts, ...baseDepts], [customDepts, baseDepts]);
+  const depts = useMemo(() => {
+    const combined = [...customDepts, ...baseDepts];
+    return govEnabled ? combined : combined.filter((d) => !isGovernmentDept(d));
+  }, [customDepts, baseDepts, govEnabled]);
   const followed = activeUser.followed || [];
+
+  const deptDistances = useMemo<Record<string, number>>(() => {
+    if (!userGeo) return {};
+    const map: Record<string, number> = {};
+    depts.forEach((d) => {
+      const coords = getEntityCoordinates(d, country);
+      map[d.id] = distanceKm(userGeo.lat, userGeo.lng, coords.lat, coords.lng);
+    });
+    return map;
+  }, [depts, country, userGeo]);
+
+  const handleToggleNearMeGps = async () => {
+    if (!userGeo) {
+      const coords = await requestUserGeo();
+      if (coords) {
+        setSortBy('closest');
+      }
+      return;
+    }
+    setSortBy((prev) => (prev === 'closest' ? 'trust' : 'closest'));
+  };
 
   const getDeptMetrics = (d: Department) => {
     const dPosts = posts.filter((p) => p.dept === d.id && p.country === country);
@@ -160,10 +198,10 @@ export const DepartmentsView: React.FC = () => {
     let newFollowed = [...followed];
     if (newFollowed.includes(id)) {
       newFollowed = newFollowed.filter((item) => item !== id);
-      toast('Removed from your monitored stake', 'amber');
+      toast('Removed from Following', 'amber');
     } else {
       newFollowed.push(id);
-      toast('Pinned to your monitored stake watchlist', 'emerald');
+      toast('Added to Following', 'emerald');
     }
     setUser({ ...activeUser, followed: newFollowed });
   };
@@ -209,7 +247,7 @@ export const DepartmentsView: React.FC = () => {
         (d.sector && d.sector.toLowerCase().includes(search.toLowerCase())) ||
         (d.location && d.location.toLowerCase().includes(search.toLowerCase()));
 
-      const matchLane = selectedLane === 'all' || d.lane === selectedLane;
+      const matchLane = !govEnabled ? true : selectedLane === 'all' || d.lane === selectedLane;
 
       let matchCategory = true;
       if (selectedCategory === 'mystake') {
@@ -221,6 +259,9 @@ export const DepartmentsView: React.FC = () => {
       return matchSearch && matchLane && matchCategory;
     })
     .sort((a, b) => {
+      if (sortBy === 'closest' && userGeo) {
+        return (deptDistances[a.id] ?? 9999) - (deptDistances[b.id] ?? 9999);
+      }
       if (sortBy === 'trust') {
         return (b.trustScore || 85) - (a.trustScore || 85);
       }
@@ -241,18 +282,26 @@ export const DepartmentsView: React.FC = () => {
           <div className="min-w-0 flex-1">
             <div className="text-[10px] font-mono uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-0.5 flex items-center gap-1.5 flex-wrap">
               <span className="text-emerald-600 dark:text-emerald-400 font-semibold">
-                Sovereign &amp; Service Directory
+                {govEnabled
+                  ? 'Services & Offices'
+                  : sectorMode === 'gov_lapsed'
+                  ? 'Private Services · Gov Renewal Pending'
+                  : 'Private Sector Only (B2B)'}
               </span>
               <span>·</span>
-              <span>{COUNTRIES[country]?.name || 'National'} Node</span>
+              <span>{COUNTRIES[country]?.name || 'National'}</span>
               <span>·</span>
-              <span>{depts.length} Monitored</span>
+              <span className="tabular-nums">{depts.length} Listed</span>
             </div>
             <h1 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white tracking-tight">
-              {COUNTRIES[country]?.name} Service Registry
+              {govEnabled
+                ? `${COUNTRIES[country]?.name} Public Offices & Services`
+                : `${COUNTRIES[country]?.name} Verified Services & Businesses`}
             </h1>
             <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5 leading-relaxed">
-              Statutory ministries, municipal utilities, schools, hospitals, transport SACCOs, and financial desks.
+              {govEnabled
+                ? 'Find public offices, utilities, schools, clinics, transit groups, and local businesses.'
+                : 'Discover verified local businesses, schools, clinics, banks, dining, and service desks nearest you.'}
             </p>
           </div>
 
@@ -277,18 +326,20 @@ export const DepartmentsView: React.FC = () => {
               <Landmark size={13} className="text-amber-600 dark:text-amber-400" />
               <span>Partnership Hub</span>
             </button>
-            <button
-              type="button"
-              onClick={() => go('gov_projects')}
-              className="px-2.5 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-mono font-semibold text-xs flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
-              title="Inspect geotagged public works & ongoing civil contracts near you"
-            >
-              <HardHat size={13} />
-              <span>
-                Public Works Near Me (
-                {projects.filter((p) => (!p.country || p.country === country) && p.visibilityScope !== 'private_facility').length})
-              </span>
-            </button>
+            {govEnabled && (
+              <button
+                type="button"
+                onClick={() => go('gov_projects')}
+                className="px-2.5 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-mono font-semibold text-xs flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                title="Inspect geotagged public works & ongoing civil contracts near you"
+              >
+                <HardHat size={13} />
+                <span>
+                  Public Works Near Me (
+                  {projects.filter((p) => (!p.country || p.country === country) && p.visibilityScope !== 'private_facility').length})
+                </span>
+              </button>
+            )}
             <button
               type="button"
               onClick={() => go('entity_register')}
@@ -310,15 +361,12 @@ export const DepartmentsView: React.FC = () => {
               className="flex items-center gap-2 text-left text-xs font-medium text-slate-700 dark:text-slate-300 hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors cursor-pointer min-w-0"
             >
               <ShieldCheck size={13} className="text-emerald-600 dark:text-emerald-400 shrink-0" />
-              <span className="truncate font-semibold">{branding.advertisingCampaign.campaignTitle}</span>
-              <span className="text-[10.5px] font-mono text-rose-600 dark:text-rose-400 hidden sm:inline">
-                · {branding.advertisingCampaign.churnStatistic}
-              </span>
+              <span className="font-semibold leading-snug">For Service Owners &amp; Offices · Claim Your Desk</span>
               {showMarketAudit ? <ChevronUp size={13} className="shrink-0" /> : <ChevronDown size={13} className="shrink-0" />}
             </button>
 
-            <span className="text-[10px] font-mono text-slate-500 dark:text-slate-400">
-              {followed.length} Staked · {branding.currency}
+            <span className="text-[10px] font-mono text-slate-500 dark:text-slate-400 tabular-nums">
+              {followed.length} Following · {branding.currency}
             </span>
           </div>
 
@@ -358,14 +406,18 @@ export const DepartmentsView: React.FC = () => {
       {/* Search & Sector Filter Studio Bar */}
       <div className="bg-white dark:bg-[#161a22] border border-[#e3e6ea] dark:border-[#262b36] rounded-xl p-3 space-y-2.5">
         {/* Search Input + Sort Control on Single Clean Row */}
-        <div className="flex items-center gap-2">
-          <div className="flex-1 flex items-center gap-2 bg-[#f8f9fa] dark:bg-[#0e1116] border border-[#e3e6ea] dark:border-[#262b36] rounded-lg px-3 py-2">
+        <div className="flex items-center gap-2 flex-wrap sm:flex-nowrap">
+          <div className="flex-1 min-w-[180px] flex items-center gap-2 bg-[#f8f9fa] dark:bg-[#0e1116] border border-[#e3e6ea] dark:border-[#262b36] rounded-lg px-3 py-2">
             <Search size={14} className="text-slate-400 shrink-0" />
             <input
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search school, hospital, bank, SACCO, utility, or ministry..."
+              placeholder={
+                govEnabled
+                  ? 'Search school, hospital, bank, SACCO, utility, or ministry...'
+                  : 'Search school, hospital, dining, bank, telecom, or area...'
+              }
               className="w-full text-xs bg-transparent text-slate-900 dark:text-white focus:outline-none placeholder:text-slate-400"
             />
             {search && (
@@ -381,19 +433,55 @@ export const DepartmentsView: React.FC = () => {
 
           <button
             type="button"
+            onClick={handleToggleNearMeGps}
+            disabled={geoLoading}
+            className={`px-2.5 py-2 rounded-lg text-[10.5px] font-mono font-semibold whitespace-nowrap border flex items-center gap-1.5 transition-colors cursor-pointer shrink-0 ${
+              sortBy === 'closest' && userGeo
+                ? 'bg-emerald-600 text-white border-emerald-600'
+                : 'bg-[#f8f9fa] dark:bg-[#0e1116] border-[#e3e6ea] dark:border-[#262b36] text-slate-800 dark:text-slate-200 hover:border-emerald-500'
+            }`}
+            title="Use device GPS to sort nearest verified providers"
+          >
+            <LocateFixed size={13} className={geoLoading ? 'animate-spin' : ''} />
+            <span>{geoLoading ? 'Locating...' : sortBy === 'closest' && userGeo ? 'Near Me (GPS)' : 'Near Me'}</span>
+          </button>
+
+          <button
+            type="button"
             onClick={() =>
-              setSortBy(sortBy === 'trust' ? 'sla' : sortBy === 'sla' ? 'posts' : sortBy === 'posts' ? 'name' : 'trust')
+              setSortBy(
+                sortBy === 'trust'
+                  ? userGeo
+                    ? 'closest'
+                    : 'sla'
+                  : sortBy === 'closest'
+                  ? 'sla'
+                  : sortBy === 'sla'
+                  ? 'posts'
+                  : sortBy === 'posts'
+                  ? 'name'
+                  : 'trust'
+              )
             }
             className="px-2.5 py-2 bg-[#f8f9fa] dark:bg-[#0e1116] border border-[#e3e6ea] dark:border-[#262b36] text-slate-800 dark:text-slate-200 rounded-lg text-[10.5px] font-mono font-semibold whitespace-nowrap hover:border-emerald-500 transition-colors cursor-pointer shrink-0"
             title="Cycle sort order"
           >
-            Sort: {sortBy === 'trust' ? 'Trust' : sortBy === 'sla' ? 'SLA %' : sortBy === 'posts' ? 'Reports' : 'A–Z'}
+            Sort:{' '}
+            {sortBy === 'closest'
+              ? 'Closest'
+              : sortBy === 'trust'
+              ? 'Trust'
+              : sortBy === 'sla'
+              ? 'SLA %'
+              : sortBy === 'posts'
+              ? 'Reports'
+              : 'A–Z'}
           </button>
         </div>
 
         {/* Category Filter Tabs Scrollbar */}
         <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 no-scrollbar">
-          {CATEGORY_TABS.map((tab) => {
+          {CATEGORY_TABS.filter((tab) => (govEnabled ? true : tab.id !== 'government')).map((tab) => {
             const Icon = tab.icon;
             const isSelected = selectedCategory === tab.id;
             const isStakeTab = tab.id === 'mystake';
@@ -438,26 +526,32 @@ export const DepartmentsView: React.FC = () => {
 
         {/* Segmented Sector Filter Strip */}
         <div className="flex items-center justify-between gap-2 pt-1 border-t border-[#e3e6ea] dark:border-[#262b36] flex-wrap">
-          <div className="flex items-center gap-1">
-            {[
-              { id: 'all', label: 'All Sectors' },
-              { id: 'civic', label: 'Statutory Desks' },
-              { id: 'consumer', label: 'Consumer Providers' },
-            ].map((lane) => (
-              <button
-                type="button"
-                key={lane.id}
-                onClick={() => setSelectedLane(lane.id as any)}
-                className={`px-2.5 py-1 rounded-md text-[10.5px] font-mono font-semibold transition-colors cursor-pointer ${
-                  selectedLane === lane.id
-                    ? 'bg-slate-900 dark:bg-white text-white dark:text-slate-950'
-                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
-                }`}
-              >
-                {lane.label}
-              </button>
-            ))}
-          </div>
+          {govEnabled ? (
+            <div className="flex items-center gap-1">
+              {[
+                { id: 'all', label: 'All' },
+                { id: 'civic', label: 'Public Offices' },
+                { id: 'consumer', label: 'Private Services' },
+              ].map((lane) => (
+                <button
+                  type="button"
+                  key={lane.id}
+                  onClick={() => setSelectedLane(lane.id as any)}
+                  className={`px-2.5 py-1 rounded-md text-[10.5px] font-mono font-semibold transition-colors cursor-pointer ${
+                    selectedLane === lane.id
+                      ? 'bg-slate-900 dark:bg-white text-white dark:text-slate-950'
+                      : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                  }`}
+                >
+                  {lane.label}
+                </button>
+              ))}
+            </div>
+          ) : (
+            <div className="text-[10.5px] font-mono font-semibold text-indigo-700 dark:text-indigo-400">
+              Showing Private Sector &amp; Community Services Only
+            </div>
+          )}
 
           <button
             type="button"
@@ -465,7 +559,7 @@ export const DepartmentsView: React.FC = () => {
             className="text-[10.5px] font-mono font-medium text-emerald-600 dark:text-emerald-400 hover:underline flex items-center gap-1 cursor-pointer"
           >
             <HelpCircle size={11} />
-            <span>Statutory vs Private Guide</span>
+            <span>Public vs Private Guide</span>
           </button>
         </div>
       </div>
@@ -476,11 +570,11 @@ export const DepartmentsView: React.FC = () => {
           <div className="p-8 text-center bg-white dark:bg-[#161a22] border border-[#e3e6ea] dark:border-[#262b36] rounded-xl space-y-3">
             <Building2 size={32} className="mx-auto text-slate-400" />
             <div>
-              <p className="text-sm font-bold text-slate-900 dark:text-slate-100">No service provider found</p>
+              <p className="text-sm font-bold text-slate-900 dark:text-slate-100">No service or office found</p>
               <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 max-w-md mx-auto leading-relaxed">
                 {selectedCategory === 'mystake'
-                  ? "You haven't pinned any schools, hospitals, or desks to your stake watchlist yet. Tap '+ Stake' on any provider card to monitor it."
-                  : 'You can register this provider to immediately track service standards and file verified reports.'}
+                  ? "You aren't following any schools, clinics, or offices yet. Tap '+ Follow' on any card to keep it here."
+                  : 'You can add this service to track service quality and share feedback.'}
               </p>
             </div>
             <button
@@ -527,27 +621,27 @@ export const DepartmentsView: React.FC = () => {
                       <h3 className="text-sm sm:text-[15px] font-bold text-slate-900 dark:text-white group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors leading-snug">
                         {d.name}
                       </h3>
-                      <p className="text-xs text-slate-600 dark:text-slate-400 line-clamp-1">
+                      <p className="text-xs text-slate-600 dark:text-slate-400 leading-snug">
                         {d.full}
                       </p>
 
                       {/* Clean Unboxed Typographic Metadata Strip (Zero-Pill Discipline) */}
                       <div className="flex items-center gap-1.5 flex-wrap text-[10.5px] font-mono text-slate-500 dark:text-slate-400 pt-0.5">
                         <span className="uppercase font-semibold text-slate-700 dark:text-slate-300">
-                          {d.category || (isConsumer ? 'Private' : 'Sovereign')}
+                          {d.category || (isConsumer ? 'Private' : 'Public')}
                         </span>
                         <span>·</span>
                         {!isPrivateEntity ? (
                           <span className={isClaimed ? 'text-emerald-600 dark:text-emerald-400 font-medium' : 'text-amber-600 dark:text-amber-400'}>
-                            {isClaimed ? 'Sovereign Subscribed' : 'Sovereign Desk'}
+                            {isClaimed ? 'Verified Office' : 'Public Office'}
                           </span>
                         ) : isClaimed ? (
                           <span className="text-emerald-600 dark:text-emerald-400 font-medium">
-                            Verified ({claimRecord?.plan?.toUpperCase() || 'PRO'})
+                            Verified Service
                           </span>
                         ) : (
                           <span className="text-rose-600 dark:text-rose-400 font-medium">
-                            Unclaimed Desk
+                            Not Yet Joined
                           </span>
                         )}
                         {d.location && (
@@ -559,11 +653,20 @@ export const DepartmentsView: React.FC = () => {
                             </span>
                           </>
                         )}
+                        {userGeo && typeof deptDistances[d.id] === 'number' && (
+                          <>
+                            <span>·</span>
+                            <span className="inline-flex items-center gap-0.5 text-emerald-700 dark:text-emerald-400 font-semibold tabular-nums">
+                              <LocateFixed size={10} className="shrink-0" />
+                              <span>{formatDistance(deptDistances[d.id])}</span>
+                            </span>
+                          </>
+                        )}
                       </div>
                     </div>
                   </div>
 
-                  {/* Compact Non-Congesting Stake Toggle Button */}
+                  {/* Compact Follow Toggle Button */}
                   <button
                     type="button"
                     onClick={(e) => {
@@ -575,10 +678,10 @@ export const DepartmentsView: React.FC = () => {
                         ? 'bg-amber-500/15 text-amber-800 dark:text-amber-300 border-amber-500/40 hover:bg-amber-500/25'
                         : 'bg-[#f8f9fa] dark:bg-[#0e1116] text-slate-600 dark:text-slate-300 border-[#e3e6ea] dark:border-[#262b36] hover:border-amber-500/50 hover:text-amber-700 dark:hover:text-amber-300'
                     }`}
-                    title={isF ? 'Pinned to your monitored stake watchlist' : 'Pin to your monitored stake watchlist'}
+                    title={isF ? 'Remove from Following' : 'Follow this office or service'}
                   >
                     <Bookmark size={11} className={isF ? 'fill-current text-amber-500' : 'text-slate-400'} />
-                    <span>{isF ? 'Staked' : '+ Stake'}</span>
+                    <span>{isF ? 'Following' : '+ Follow'}</span>
                   </button>
                 </div>
 
@@ -600,9 +703,9 @@ export const DepartmentsView: React.FC = () => {
                     </span>
                   </div>
 
-                  <div className="flex items-center gap-2 text-[10px] text-slate-500 dark:text-slate-400 truncate max-w-full sm:max-w-[260px]">
-                    <UserCheck size={11} className="text-emerald-600 dark:text-emerald-400 shrink-0" />
-                    <span className="truncate">{m.leadership}</span>
+                  <div className="flex items-start gap-2 text-[10px] text-slate-500 dark:text-slate-400 min-w-0">
+                    <UserCheck size={11} className="text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
+                    <span className="leading-snug">{m.leadership}</span>
                   </div>
                 </div>
 
@@ -623,9 +726,7 @@ export const DepartmentsView: React.FC = () => {
                 {/* Row 3: Uncluttered Bottom Action Strip */}
                 <div className="pt-1 flex items-center justify-between gap-2 flex-wrap">
                   <div className="flex items-center gap-2 text-[10px] font-mono text-slate-500 dark:text-slate-400">
-                    <span>USSD {m.ussdCode}</span>
-                    <span>·</span>
-                    <span>{m.tollFree}</span>
+                    <span>Help: {m.tollFree}</span>
                   </div>
 
                   <div className="flex items-center gap-1.5 ml-auto">
@@ -636,7 +737,7 @@ export const DepartmentsView: React.FC = () => {
                         setPlacardDept(d);
                       }}
                       className="p-1.5 rounded-lg text-slate-500 hover:text-slate-900 dark:hover:text-white bg-[#f8f9fa] dark:bg-[#0e1116] border border-[#e3e6ea] dark:border-[#262b36] transition-colors cursor-pointer"
-                      title="Counter QR Placard"
+                      title="Counter QR Code"
                     >
                       <QrCode size={13} />
                     </button>
@@ -657,7 +758,7 @@ export const DepartmentsView: React.FC = () => {
 
                     {isPrivateEntity && (d.is_main_branch === false || Boolean(d.parent_dept_id) || Boolean(d.is_branch) || d.id.includes('-branch-')) && (
                       <span className="px-2 py-1 text-[9.5px] font-mono font-medium text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-slate-800/60 rounded-md border border-slate-200 dark:border-slate-800">
-                        Child Branch · Paid by Main Branch
+                        Branch Office
                       </span>
                     )}
 
@@ -670,7 +771,7 @@ export const DepartmentsView: React.FC = () => {
                       }}
                       className="px-2.5 py-1.5 rounded-lg text-[10.5px] font-mono font-semibold bg-emerald-600 hover:bg-emerald-700 text-white transition-colors cursor-pointer"
                     >
-                      + File Report
+                      Speak / Post
                     </button>
 
                     <button
@@ -680,9 +781,9 @@ export const DepartmentsView: React.FC = () => {
                         setActiveDeptCountry(country);
                         go('dept_wall');
                       }}
-                      className="px-2.5 py-1.5 rounded-lg text-[10.5px] font-mono font-semibold bg-[#f8f9fa] dark:bg-[#0e1116] border border-[#e3e6ea] dark:border-[#262b36] hover:border-slate-400 text-slate-800 dark:text-slate-200 flex items-center gap-1 transition-colors cursor-pointer"
+                      className="px-2.5 py-1.5 rounded-lg text-[10.5px] font-mono font-semibold bg-[#f8f9fa] dark:bg-[#0e1116] border border-[#e3e6ea] dark:border-[#262b36] hover:border-slate-400 text-slate-800 dark:text-slate-200 flex items-center gap-1 transition-colors cursor-pointer tabular-nums"
                     >
-                      <span>Wall ({m.postCount})</span>
+                      <span>Posts ({m.postCount})</span>
                       <ChevronRight size={12} />
                     </button>
                   </div>
@@ -699,8 +800,8 @@ export const DepartmentsView: React.FC = () => {
           <div className="w-full max-w-lg bg-white dark:bg-[#161a22] border border-[#e3e6ea] dark:border-[#262b36] rounded-2xl p-5 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between border-b border-[#e3e6ea] dark:border-[#262b36] pb-3">
               <div>
-                <h3 className="text-sm font-bold text-slate-900 dark:text-white">Register a Service Provider</h3>
-                <p className="text-[11px] text-slate-500">Add any school, clinic, eatery, SACCO, or desk to monitor</p>
+                <h3 className="text-sm font-bold text-slate-900 dark:text-white">Add a Service or Office</h3>
+                <p className="text-[11px] text-slate-500">Add a school, clinic, business, or office to track</p>
               </div>
               <button
                 type="button"
@@ -726,7 +827,7 @@ export const DepartmentsView: React.FC = () => {
                     { id: 'housing', label: 'Mall / Market' },
                     { id: 'utility', label: 'Utility / Power' },
                     { id: 'cso', label: 'CSO / Watchdog' },
-                    { id: 'government', label: 'Gov Desk' },
+                    ...(govEnabled ? [{ id: 'government', label: 'Gov Office' }] : []),
                   ].map((cat) => (
                     <button
                       type="button"
@@ -747,7 +848,7 @@ export const DepartmentsView: React.FC = () => {
 
               <div>
                 <label className="block font-semibold text-slate-800 dark:text-slate-200 mb-1">
-                  Provider / Business Name *
+                  Provider / Office Name *
                 </label>
                 <input
                   type="text"
@@ -761,7 +862,7 @@ export const DepartmentsView: React.FC = () => {
 
               <div>
                 <label className="block font-semibold text-slate-800 dark:text-slate-200 mb-1">
-                  Official Full Title / Branch
+                  Full Name / Branch
                 </label>
                 <input
                   type="text"
@@ -775,7 +876,7 @@ export const DepartmentsView: React.FC = () => {
               <div className="grid grid-cols-2 gap-2">
                 <div>
                   <label className="block font-semibold text-slate-800 dark:text-slate-200 mb-1">
-                    Location / Parish / Street
+                    Area / Street
                   </label>
                   <input
                     type="text"
@@ -788,18 +889,18 @@ export const DepartmentsView: React.FC = () => {
 
                 <div>
                   <label className="block font-semibold text-slate-800 dark:text-slate-200 mb-1">
-                    Expected SLA (Hours)
+                    Response Target (Hours)
                   </label>
                   <SearchableSelect
-                    ariaLabel="Expected SLA (Hours)"
-                    searchPlaceholder="Search SLA hours..."
+                    ariaLabel="Response Target (Hours)"
+                    searchPlaceholder="Search hours..."
                     value={String(newDeptSla)}
                     onChange={(val) => setNewDeptSla(Number(val))}
                     triggerClassName="p-2.5 rounded-lg bg-[#f8f9fa] dark:bg-[#0e1116]"
                     options={[
-                      { value: '24', label: '24 Hours (Emergency / Health)' },
-                      { value: '48', label: '48 Hours (Standard SLA)' },
-                      { value: '72', label: '72 Hours (Administrative)' },
+                      { value: '24', label: '24 Hours (Urgent / Health)' },
+                      { value: '48', label: '48 Hours (Standard)' },
+                      { value: '72', label: '72 Hours (General)' },
                     ]}
                   />
                 </div>
@@ -815,7 +916,7 @@ export const DepartmentsView: React.FC = () => {
                   className="w-full sm:w-auto text-[11px] font-mono font-semibold text-emerald-600 dark:text-emerald-400 hover:underline flex items-center justify-center sm:justify-start gap-1 cursor-pointer"
                 >
                   <ExternalLink size={12} />
-                  <span>Full Multi-Tier Registration Portal</span>
+                  <span>Full Organization Sign-Up</span>
                 </button>
                 <div className="flex items-center gap-2 w-full sm:w-auto justify-end">
                   <button
@@ -829,7 +930,7 @@ export const DepartmentsView: React.FC = () => {
                     type="submit"
                     className="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-mono font-semibold flex items-center gap-1.5 cursor-pointer"
                   >
-                    <Check size={14} /> Register Entity
+                    <Check size={14} /> Save &amp; Add
                   </button>
                 </div>
               </div>

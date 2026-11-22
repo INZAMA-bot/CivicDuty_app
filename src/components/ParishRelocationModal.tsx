@@ -155,9 +155,9 @@ export const ParishRelocationModal: React.FC<ParishRelocationModalProps> = ({
           {/* Current Parish Badge */}
           <div className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 space-y-1">
             <span className="text-[9.5px] uppercase font-bold text-slate-400 block">Current Registered Neighborhood:</span>
-            <div className="text-sm sm:text-base font-black text-emerald-700 dark:text-emerald-400 flex items-center gap-1.5 truncate">
-              <MapPin size={16} className="shrink-0" />
-              <span className="truncate">{currentParish}</span>
+            <div className="text-sm sm:text-base font-black text-emerald-700 dark:text-emerald-400 flex items-start gap-1.5">
+              <MapPin size={16} className="shrink-0 mt-0.5" />
+              <span className="leading-snug break-words">{currentParish}</span>
             </div>
             <p className="text-[10px] text-slate-500 pt-0.5 leading-relaxed">
               Your &quot;Near Me&quot; civic feed and XP shop redemptions are locked to this registered parish.

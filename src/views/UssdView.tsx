@@ -18,13 +18,16 @@ import { Post, CountryCode } from '../types';
 import { COUNTRIES, allDepts } from '../data/countries';
 import { getCountryGovernanceSchema } from '../data/countryGovernance';
 import { SearchableSelect } from '../components/SearchableSelect';
+import { isGovernmentDept } from '../utils/geolocation';
 
 export const UssdView: React.FC = () => {
-  const { user, selectedCountry, setSelectedCountry, go, toast, addPost, posts, setActivePost } = useApp();
+  const { user, selectedCountry, setSelectedCountry, go, toast, addPost, posts, setActivePost, isGovEnabled, getCountrySectorMode } = useApp();
   const activeCountry = (user?.country || selectedCountry || 'UG') as CountryCode;
   const countryInfo = COUNTRIES[activeCountry] || COUNTRIES.UG;
   const gov = getCountryGovernanceSchema(activeCountry);
   const isUg = activeCountry === 'UG';
+  const govEnabled = isGovEnabled(activeCountry);
+  const sectorMode = getCountrySectorMode(activeCountry);
   const [session, setSession] = useState<boolean>(false);
   const [screenText, setScreenText] = useState<string>('');
   const [inputVal, setInputVal] = useState<string>('');
@@ -56,12 +59,18 @@ export const UssdView: React.FC = () => {
     }
   ]);
 
-  const startDial = (code: string = '*3030#') => {
+  const startDial = (_code: string = '*3030#') => {
     setSession(true);
     setStep(1);
-    setScreenText(
-      `${countryInfo.name.toUpperCase()} CIVICDUTY USSD (*3030#)\n1. Report Infrastructure Issue\n2. Track Ticket Status\n3. Community Grant / Ward Grievance\n4. Confirm / Ratify Fix\n5. Anti-Corruption Whistleblower\n0. Exit`
-    );
+    if (govEnabled) {
+      setScreenText(
+        `${countryInfo.name.toUpperCase()} CIVICDUTY (*3030#)\n1. Report a Problem\n2. Check Post Status\n3. Community Fund Issue\n4. Confirm a Fix\n5. Report Bribery\n0. Exit`
+      );
+    } else {
+      setScreenText(
+        `${countryInfo.name.toUpperCase()} PRIVATE DESK (*3030#)\n1. Rate / Report a Business\n2. Track Service Ticket\n3. Verify Loyalty Voucher\n4. Praise Great Service\n0. Exit`
+      );
+    }
   };
 
   const handleKeypadPress = (digit: string) => {
@@ -81,19 +90,31 @@ export const UssdView: React.FC = () => {
     if (step === 1) {
       if (val === '1') {
         setStep(2);
-        setScreenText('SELECT CATEGORY:\n1. Road / Pothole\n2. Water / Borehole\n3. Power Outage\n4. Health Clinic\n5. Primary School\n0. Back');
+        setScreenText(
+          govEnabled
+            ? 'SELECT CATEGORY:\n1. Road / Pothole\n2. Water / Borehole\n3. Power Outage\n4. Health Clinic\n5. Primary School\n0. Back'
+            : 'SELECT SERVICE SECTOR:\n1. Clinic / Hospital\n2. School / University\n3. Bank / Telecom\n4. Shop / Restaurant\n5. Transport / Utility\n0. Back'
+        );
       } else if (val === '2') {
         setStep(10);
-        setScreenText('TRACK TICKET:\nEnter your Ticket ID\n(e.g. KLA-102 or UG-902):');
+        setScreenText(`TRACK TICKET:\nEnter your Ticket ID\n(e.g. USSD-4412 or ${gov.codePrefix}-102):`);
       } else if (val === '3') {
         setStep(20);
-        setScreenText('PARISH DEVELOPMENT MODEL (PDM):\nSelect Grievance Type:\n1. SACCO Fund Delayed\n2. Beneficiary Vetting Fraud\n3. Enterprise Inputs Substandard\n0. Back');
+        setScreenText(
+          govEnabled
+            ? 'PARISH DEVELOPMENT MODEL (PDM):\nSelect Grievance Type:\n1. SACCO Fund Delayed\n2. Beneficiary Vetting Fraud\n3. Enterprise Inputs Substandard\n0. Back'
+            : 'VERIFY LOYALTY VOUCHER:\nSelect Provider Perk Type:\n1. Clinic Discount Pass\n2. Retail / Cafe Voucher\n3. Transit Commuter Perks\n0. Back'
+        );
       } else if (val === '4') {
         setStep(30);
-        setScreenText('COMMUNITY RATIFICATION:\nEnter Ticket ID to confirm work completed on-ground:');
-      } else if (val === '5') {
+        setScreenText(
+          govEnabled
+            ? 'CONFIRM FIX:\nEnter Post ID to confirm work is complete:'
+            : 'PRAISE GREAT SERVICE:\nEnter Business & Note\n(e.g. City Clinic - fast triage):'
+        );
+      } else if (val === '5' && govEnabled) {
         setStep(40);
-        setScreenText('ANTI-CORRUPTION WHISTLEBLOWER:\nProtected under Whistleblower Act.\nDescribe extortion / bribery details:');
+        setScreenText('REPORT BRIBERY (PROTECTED):\nYour identity stays hidden.\nDescribe what happened:');
       } else if (val === '0') {
         setSession(false);
         setStep(0);
@@ -101,23 +122,44 @@ export const UssdView: React.FC = () => {
         toast('Invalid option number', 'amber');
       }
     } else if (step === 2) {
+      if (val === '0') {
+        startDial('*3030#');
+        setInputVal('');
+        return;
+      }
       // Category selected
-      const catMap: Record<string, string> = {
-        '1': 'pothole',
-        '2': 'water',
-        '3': 'power',
-        '4': 'health',
-        '5': 'education'
-      };
+      const catMap: Record<string, string> = govEnabled
+        ? {
+            '1': 'pothole',
+            '2': 'water',
+            '3': 'power',
+            '4': 'health',
+            '5': 'education',
+          }
+        : {
+            '1': 'health',
+            '2': 'education',
+            '3': 'finance',
+            '4': 'hospitality',
+            '5': 'transport',
+          };
       const cat = catMap[val] || 'other';
       setUssdCategory(cat);
       setStep(3);
-      setScreenText('ENTER YOUR LOCATION:\nType District & Parish name\n(e.g. Wakiso, Nansana West):');
+      setScreenText(
+        govEnabled
+          ? 'ENTER YOUR LOCATION:\nType District & Parish name\n(e.g. Wakiso, Nansana West):'
+          : 'ENTER PROVIDER & AREA:\nType Business Name & Area\n(e.g. City Clinic, Central):'
+      );
     } else if (step === 3) {
       // Location entered
       setUssdParish(val);
       setStep(4);
-      setScreenText('DESCRIBE THE PROBLEM:\nShort text (e.g. Deep crater near market entrance):');
+      setScreenText(
+        govEnabled
+          ? 'DESCRIBE THE PROBLEM:\nShort text (e.g. Deep crater near market entrance):'
+          : 'DESCRIBE SERVICE ISSUE:\nShort text (e.g. Billing delay or queue issue):'
+      );
     } else if (step === 4) {
       // Description entered -> Finalize report and create real post in the app!
       const finalDesc = val;
@@ -125,31 +167,50 @@ export const UssdView: React.FC = () => {
       const newId = 'USSD-' + Math.floor(1000 + Math.random() * 9000);
       setCreatedTicketId(newId);
 
-      const countryDepts = allDepts(activeCountry);
-      const targetDept =
-        countryDepts.find((d) =>
+      const allCountryDepts = allDepts(activeCountry);
+      const eligibleDepts = govEnabled
+        ? allCountryDepts
+        : allCountryDepts.filter((d) => !isGovernmentDept(d));
+      const targetDeptObj =
+        eligibleDepts.find((d) =>
           ussdCategory === 'water'
             ? d.id.includes('water') || d.id.includes('nwsc')
             : ussdCategory === 'power'
             ? d.id.includes('power') || d.id.includes('umeme') || d.id.includes('kplc')
-            : d.lane === 'civic'
-        )?.id || `${activeCountry.toLowerCase()}_gov`;
+            : ussdCategory === 'health'
+            ? d.category === 'health'
+            : ussdCategory === 'education'
+            ? d.category === 'education'
+            : ussdCategory === 'finance'
+            ? d.category === 'finance'
+            : ussdCategory === 'hospitality'
+            ? d.category === 'hospitality'
+            : ussdCategory === 'transport'
+            ? d.category === 'transport'
+            : govEnabled
+            ? d.lane === 'civic'
+            : d.lane === 'consumer'
+        ) || eligibleDepts[0];
+      const targetDept =
+        targetDeptObj?.id || (govEnabled ? `${activeCountry.toLowerCase()}_gov` : `${activeCountry.toLowerCase()}_health`);
+      const resolvedLane: 'civic' | 'consumer' =
+        govEnabled && targetDeptObj && isGovernmentDept(targetDeptObj) ? 'civic' : 'consumer';
 
       const newPost: Post = {
         id: newId,
         country: activeCountry,
         dept: targetDept,
-        lane: 'civic',
+        lane: resolvedLane,
         territory: {
           district: `${countryInfo.name} District`,
-          subcounty: 'Municipal Desk',
-          parish: ussdParish || 'Ward Field Unit'
+          subcounty: govEnabled ? 'Municipal Desk' : 'Service Area',
+          parish: ussdParish || 'Ward Field Unit',
         },
         citizen_id: 'usr-ussd-anon',
         citizen_name: 'USSD Feature Phone Reporter',
         citizen_rank: 'Observer',
         anonymous: true,
-        category: (ussdCategory as any) || 'pothole',
+        category: (ussdCategory as any) || (govEnabled ? 'pothole' : 'other'),
         title: `[USSD *3030#] ${ussdCategory.toUpperCase()} Report in ${ussdParish}`,
         body: finalDesc,
         location: ussdParish,
@@ -177,18 +238,21 @@ export const UssdView: React.FC = () => {
       }).catch(() => {});
 
       // Add SMS Notification
+      const slaHrs = targetDeptObj?.sla || 48;
       const newSms = {
         id: 'sms-' + Date.now(),
         sender: `CIVICDUTY-${gov.codePrefix}`,
         time: 'Just now',
-        text: `REPORT CONFIRMED: #${newId} registered. Statutory 48h SLA response deadline is active. Dial *3030# > 2 to track status anytime.`,
-        ticketId: newId
+        text: `REPORT CONFIRMED: #${newId} registered with ${targetDeptObj?.name || 'Service Desk'}. ${slaHrs}h response target active. Dial *3030# > 2 to track anytime.`,
+        ticketId: newId,
       };
       setSmsMessages(prev => [newSms, ...prev]);
 
       setStep(5);
       setScreenText(
-        `[OK] SUCCESS! Report Registered.\nTicket ID: ${newId}\nResponsible: ${gov.tier1Short} & Works Desk\nTarget SLA: 48 Hours\nConfirmation SMS sent to your phone.`
+        `[OK] SUCCESS! Report Registered.\nTicket ID: ${newId}\nResponsible: ${
+          govEnabled ? `${gov.tier1Short} & Works Desk` : targetDeptObj?.name || 'Verified Service Desk'
+        }\nTarget SLA: ${slaHrs} Hours\nConfirmation SMS sent to your phone.`
       );
       toast(`USSD Ticket #${newId} Registered and Published!`, 'emerald');
     } else if (step === 10) {
@@ -197,31 +261,81 @@ export const UssdView: React.FC = () => {
       if (found) {
         setStep(11);
         setScreenText(
-          `STATUS FOR #${found.id}:\nTitle: ${found.title.slice(0, 30)}...\nStatus: ${found.status.toUpperCase()}\nResponses: ${(found.comments || []).length} official updates.\nPress 0 to exit.`
+          `STATUS FOR #${found.id}:\nTitle: ${found.title.slice(0, 30)}...\nStatus: ${found.status.toUpperCase()}\nResponses: ${(found.comments || []).length} updates.\nPress 0 to exit.`
         );
       } else {
         setScreenText(`Ticket #${val} not found.\nCheck reference code and retry.\nPress 0 to exit.`);
         setStep(11);
       }
     } else if (step === 20) {
-      // Fiscal Program Grievance
-      const pId = `${gov.codePrefix}-` + Math.floor(1000 + Math.random() * 9000);
-      setStep(21);
-      setScreenText(`[OK] ${gov.fiscalProgramName} Grievance #${pId} Logged.\nTransmitted to ${gov.superadminMinistryShort} Secretariat & ${gov.tier3Short}.\nReference SMS sent.`);
-      const newSms = {
-        id: 'sms-' + Date.now(),
-        sender: isUg ? 'PDM-SECRETARIAT' : `${gov.superadminMinistryShort.toUpperCase()}-FUNDS`,
-        time: 'Just now',
-        text: `${gov.fiscalProgramName} Grievance #${pId} received. Routed to ${gov.tier3Short}. Tracking active.`,
-        ticketId: pId
-      };
-      setSmsMessages(prev => [newSms, ...prev]);
+      if (val === '0') {
+        startDial('*3030#');
+        setInputVal('');
+        return;
+      }
+      if (govEnabled) {
+        const pId = `${gov.codePrefix}-` + Math.floor(1000 + Math.random() * 9000);
+        setStep(21);
+        setScreenText(`[OK] ${gov.fiscalProgramName} Grievance #${pId} Logged.\nTransmitted to ${gov.superadminMinistryShort} Secretariat & ${gov.tier3Short}.\nReference SMS sent.`);
+        const newSms = {
+          id: 'sms-' + Date.now(),
+          sender: isUg ? 'PDM-SECRETARIAT' : `${gov.superadminMinistryShort.toUpperCase()}-FUNDS`,
+          time: 'Just now',
+          text: `${gov.fiscalProgramName} Grievance #${pId} received. Routed to ${gov.tier3Short}. Tracking active.`,
+          ticketId: pId,
+        };
+        setSmsMessages(prev => [newSms, ...prev]);
+      } else {
+        const vCode = `PERK-${Math.floor(1000 + Math.random() * 9000)}`;
+        const perkLabel = val === '1' ? 'Clinic Discount Pass' : val === '2' ? 'Retail / Cafe Voucher' : 'Transit Commuter Perk';
+        setStep(21);
+        setScreenText(`[OK] ${perkLabel} Verified.\nVoucher Code: ${vCode}\nShow this SMS at any participating provider desk.\nPress 0 to exit.`);
+        setSmsMessages((prev) => [
+          {
+            id: 'sms-' + Date.now(),
+            sender: `PERKS-${gov.codePrefix}`,
+            time: 'Just now',
+            text: `LOYALTY VOUCHER ${vCode} (${perkLabel}) is ACTIVE for redemption at partner providers.`,
+          },
+          ...prev,
+        ]);
+      }
     } else if (step === 30) {
-      // Ratification
-      setStep(31);
-      setScreenText(`[OK] Ratification Recorded for Ticket #${val}.\nSovereign crypto signature created.\nThank you for verifying your community!`);
-    } else if (step === 40) {
-      // Anti-corruption
+      if (govEnabled) {
+        setStep(31);
+        setScreenText(`[OK] Ratification Recorded for Ticket #${val}.\nSovereign crypto signature created.\nThank you for verifying your community!`);
+      } else {
+        const eligibleDepts = allDepts(activeCountry).filter((d) => !isGovernmentDept(d));
+        const provider = eligibleDepts[0];
+        const pId = 'USSD-PR-' + Math.floor(1000 + Math.random() * 9000);
+        addPost({
+          id: pId,
+          country: activeCountry,
+          dept: provider?.id || `${activeCountry.toLowerCase()}_health`,
+          lane: 'consumer',
+          territory: { district: `${countryInfo.name} District`, subcounty: 'Service Area', parish: 'Local Branch' },
+          citizen_id: 'usr-ussd-anon',
+          citizen_name: 'USSD Feature Phone Reporter',
+          citizen_rank: 'Observer',
+          anonymous: true,
+          category: 'praise',
+          title: `[USSD *3030#] Service Commendation`,
+          body: val,
+          location: countryInfo.name,
+          source: 'ussd',
+          media: [],
+          status: 'resolved',
+          gov_status: 'resolved',
+          citizen_satisfied: true,
+          created_at: new Date().toISOString(),
+          comments: [],
+          upvotes: 1,
+        });
+        setStep(31);
+        setScreenText(`[OK] Service Commendation Logged!\nRef: #${pId}\nShared to Verified Providers feed.\nPress 0 to exit.`);
+        toast(`Commendation #${pId} published!`, 'emerald');
+      }
+    } else if (step === 40 && govEnabled) {
       const cId = 'IGG-SEC-' + Math.floor(1000 + Math.random() * 9000);
       setStep(41);
       setScreenText(`[SEALED] Whistleblower Report #${cId} Sealed.\nEncrypted and transferred directly to Inspectorate of Government.\nIdentity strictly concealed.`);
@@ -239,7 +353,7 @@ export const UssdView: React.FC = () => {
           onClick={() => go('feed')}
           className="flex items-center gap-1 text-xs font-mono font-semibold text-slate-600 dark:text-slate-400 hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors cursor-pointer"
         >
-          <ChevronLeft size={14} /> Back to Dashboard
+          <ChevronLeft size={14} /> Back to Feed
         </button>
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
@@ -247,13 +361,20 @@ export const UssdView: React.FC = () => {
               <span className="px-1.5 py-0.5 rounded bg-[#f8f9fa] dark:bg-[#0e1116] border border-[#e3e6ea] dark:border-[#262b36] text-[10px] font-mono font-bold">
                 {activeCountry}
               </span>
-              <span>{countryInfo.name} USSD *3030# &amp; Offline SMS Gateway</span>
+              <span>{countryInfo.name} Offline Reporting (*3030# &amp; SMS)</span>
               <span className="text-[9px] font-mono font-semibold px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/25">
-                ZERO-DATA
+                NO INTERNET NEEDED
               </span>
+              {!govEnabled && (
+                <span className="text-[9px] font-mono font-semibold px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-700 dark:text-amber-300 border border-amber-500/25">
+                  {sectorMode === 'gov_lapsed' ? 'GOV RENEWAL PENDING · B2B ACTIVE' : 'PRIVATE SECTOR ONLY (B2B)'}
+                </span>
+              )}
             </h2>
             <p className="text-xs text-slate-600 dark:text-slate-400 mt-1">
-              Inclusive access for citizens across all {Object.keys(COUNTRIES).length} global nations using standard GSM feature phones without internet.
+              {govEnabled
+                ? `Report issues and get updates on any basic phone without mobile data across ${Object.keys(COUNTRIES).length} countries.`
+                : `Rate private providers, track service tickets, and redeem loyalty perks on any basic phone in ${countryInfo.name}.`}
             </p>
           </div>
           <div className="min-w-[210px]">
@@ -290,19 +411,19 @@ export const UssdView: React.FC = () => {
           }`}
         >
           <Smartphone size={14} />
-          <span>Interactive Feature Phone</span>
+          <span>Phone Simulator</span>
         </button>
 
         <button
           onClick={() => setActiveTab('SMS_INBOX')}
-          className={`flex-1 py-2 px-3 rounded-lg text-xs font-mono font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${
+          className={`flex-1 py-2 px-3 rounded-lg text-xs font-mono font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer tabular-nums ${
             activeTab === 'SMS_INBOX'
               ? 'bg-white dark:bg-[#161a22] text-slate-900 dark:text-white border border-[#e3e6ea] dark:border-[#262b36] shadow-2xs'
               : 'text-slate-600 dark:text-slate-400'
           }`}
         >
           <MessageSquare size={14} />
-          <span>SMS Gateway ({smsMessages.length})</span>
+          <span>SMS Updates ({smsMessages.length})</span>
         </button>
       </div>
 
@@ -344,7 +465,7 @@ export const UssdView: React.FC = () => {
                     <div className="pt-2 border-t border-emerald-800/60 flex items-center gap-1 text-xs">
                       <span className="text-emerald-500 font-bold">&gt;</span>
                       <span className="text-white font-bold">{inputVal}</span>
-                      <span className="w-1.5 h-3.5 bg-emerald-400 inline-block animate-pulse" />
+                      <span className="w-1.5 h-3.5 bg-emerald-400 inline-block" />
                     </div>
                   )}
                 </div>
@@ -416,10 +537,10 @@ export const UssdView: React.FC = () => {
           <div className="p-4 rounded-xl bg-white dark:bg-[#161a22] border border-[#e3e6ea] dark:border-[#262b36] space-y-1.5">
             <h4 className="text-xs font-bold text-slate-900 dark:text-white uppercase tracking-wider font-mono flex items-center gap-1.5">
               <MessageSquare size={13} className="text-emerald-600 dark:text-emerald-400" />
-              <span>Simulated SMS Gateway Notifications</span>
+              <span>SMS Updates Preview</span>
             </h4>
             <p className="text-xs text-slate-600 dark:text-slate-400">
-              Citizens receive automated SMS alerts for every ticket milestone, SLA deadline reminder, and resolution notice.
+              Citizens receive free SMS updates for every report, response deadline, and confirmed fix.
             </p>
           </div>
 
@@ -450,7 +571,7 @@ export const UssdView: React.FC = () => {
                       }}
                       className="text-[10.5px] font-semibold font-mono text-emerald-600 dark:text-emerald-400 hover:underline flex items-center gap-1 cursor-pointer"
                     >
-                      <span>View Ticket Dossier</span>
+                      <span>View Post</span>
                       <ExternalLink size={10} />
                     </button>
                   </div>

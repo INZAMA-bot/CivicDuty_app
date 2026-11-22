@@ -80,8 +80,8 @@ export const MinisterialCommandView: React.FC = () => {
   );
   const [iggRequirement, setIggRequirement] = useState(
     isUg
-      ? 'Issue Section 19 statutory subpoena to ringleaders and interdict implicated Town Agents.'
-      : `Issue statutory subpoena via ${gov.ombudsman.shortName} and interdict implicated ${gov.tier1Short} officers.`
+      ? 'Issue formal summons to ringleaders and interdict implicated Town Agents.'
+      : `Issue formal summons via ${gov.ombudsman.shortName} and suspend implicated ${gov.tier1Short} officers.`
   );
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -94,8 +94,8 @@ export const MinisterialCommandView: React.FC = () => {
     );
     setIggRequirement(
       isUg
-        ? 'Issue Section 19 statutory subpoena to ringleaders and interdict implicated Town Agents.'
-        : `Issue statutory subpoena via ${gov.ombudsman.shortName} and interdict implicated ${gov.tier1Short} officers.`
+        ? 'Issue formal summons to ringleaders and interdict implicated Town Agents.'
+        : `Issue formal summons via ${gov.ombudsman.shortName} and suspend implicated ${gov.tier1Short} officers.`
     );
   }, [activeCountry, isUg, gov]);
 
@@ -204,7 +204,7 @@ export const MinisterialCommandView: React.FC = () => {
             <div className="flex items-center gap-2.5 flex-wrap">
               <span className="px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 text-xs font-black uppercase tracking-wider border border-emerald-500/40 flex items-center gap-1.5">
                 <Scale className="w-3.5 h-3.5 text-emerald-400" />
-                Apex Political Command · {gov.countryName}
+                Ministerial Leadership Desk · {gov.countryName}
               </span>
               <span className="text-xs font-mono text-emerald-300/80 bg-slate-900/60 px-2.5 py-0.5 rounded-md border border-slate-700">
                 {gov.constitutionalAuthority}
@@ -216,10 +216,10 @@ export const MinisterialCommandView: React.FC = () => {
               )}
             </div>
             <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-white flex items-center gap-2">
-              <span>Cabinet Ministerial Command &amp; Anti-Graft Oversight</span>
+              <span>Cabinet Minister &amp; Anti-Corruption Oversight</span>
             </h1>
             <p className="text-xs sm:text-sm text-slate-300 max-w-3xl leading-relaxed">
-              Executive political command of the {gov.superadminMinistry}. Formulate policy, institute rapid anti-extortion taskforces, protect {gov.fiscalProgramName} tranches, and escalate statutory queries directly to {gov.superadminTitle} and {gov.ombudsman.name}.
+              Executive policy desk of the {gov.superadminMinistry}. Set policy, deploy rapid anti-extortion taskforces, protect {gov.fiscalProgramName} funds, and send official follow-ups directly to {gov.superadminTitle} and {gov.ombudsman.name}.
             </p>
           </div>
 
@@ -228,7 +228,7 @@ export const MinisterialCommandView: React.FC = () => {
             <button
               onClick={() => go('ps_molg_rollout')}
               className="inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold border border-slate-600 transition-colors shadow-sm"
-              title="View National Territorial Accounting Officer Desk"
+              title="View National Lead Officer Desk"
             >
               <Building2 className="w-4 h-4 text-emerald-400" />
               <span>{gov.superadminMinistryShort} Desk ({gov.superadminVoteLabel})</span>
@@ -259,7 +259,7 @@ export const MinisterialCommandView: React.FC = () => {
                   : 'bg-slate-800/80 text-slate-300 hover:bg-slate-700 border border-slate-700'
               }`}
             >
-              <div className="w-2 h-2 rounded-full bg-emerald-300 animate-pulse" />
+              <div className="w-2 h-2 rounded-full bg-emerald-300" />
               <span>{gov.cabinetMinisterName} (Cabinet Minister)</span>
             </button>
 
@@ -274,13 +274,13 @@ export const MinisterialCommandView: React.FC = () => {
                   : 'bg-slate-800/80 text-slate-300 hover:bg-slate-700 border border-slate-700'
               }`}
             >
-              <div className="w-2 h-2 rounded-full bg-purple-300 animate-pulse" />
+              <div className="w-2 h-2 rounded-full bg-purple-300" />
               <span>{gov.stateMinisterName} ({isUg ? 'State Minister' : 'Deputy Minister'})</span>
             </button>
           </div>
 
           <div className="flex items-center gap-2 text-xs font-mono text-emerald-400/90">
-            <span>Credential Code:</span>
+            <span>Access Code:</span>
             <code className="bg-black/60 px-2 py-0.5 rounded border border-emerald-500/30 font-bold">
               {ministerInfo.code}
             </code>
@@ -288,24 +288,24 @@ export const MinisterialCommandView: React.FC = () => {
         </div>
       </div>
 
-      {/* Constitutional Separation of Powers Guardrail Bar */}
-      <div className="bg-amber-50 dark:bg-amber-950/25 border-l-4 border-amber-500 p-4 rounded-xl text-xs space-y-2 text-amber-900 dark:text-amber-200">
+      {/* Clear Roles & Guardrails Bar */}
+      <div className="bg-amber-50 dark:bg-amber-950/25 border border-amber-500/40 p-4 rounded-xl text-xs space-y-2 text-amber-900 dark:text-amber-200">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2 font-black text-amber-800 dark:text-amber-300 text-sm">
             <Scale className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0" />
-            <span>Constitutional Separation of Powers ({gov.cabinetMandateCitation})</span>
+            <span>Clear Roles &amp; Guardrails ({gov.cabinetMandateCitation})</span>
           </div>
           <button
             onClick={() => setActiveTab('constitution')}
             className="text-[11px] font-bold underline hover:text-amber-600 dark:hover:text-amber-100"
           >
-            Review Legal Separation Matrix &rarr;
+            Review Responsibilities Matrix &rarr;
           </button>
         </div>
         <p className="leading-relaxed text-slate-700 dark:text-slate-300">
-          <strong>Ministers hold Political Command &amp; Policy Authority</strong>: Formulating legislation, defending budgets in Parliament, dispatching anti-extortion taskforces, and issuing formal statutory directives.
-          <strong> {gov.superadminTitle} holds Statutory Accounting Authority</strong>: Sole signatory for {gov.superadminVoteLabel} warrants, fund releases, contract approvals, and civil service disciplinary actions under {gov.fiscalAct}.
-          Directives issued from this desk automatically register in the {gov.superadminMinistryShort} Accounting Officer and {gov.ombudsman.shortName} queues.
+          <strong>Ministers hold Policy &amp; Oversight Authority</strong>: Setting policy, defending budgets in Parliament, dispatching anti-extortion taskforces, and issuing formal ministerial directives.
+          <strong> {gov.superadminTitle} holds Financial &amp; Administrative Authority</strong>: Sole signatory for {gov.superadminVoteLabel} payment approvals, fund releases, contract approvals, and staff disciplinary actions under {gov.fiscalAct}.
+          Directives issued from this desk automatically go to the {gov.superadminMinistryShort} Lead Officer and {gov.ombudsman.shortName} queues.
         </p>
       </div>
 
@@ -313,10 +313,10 @@ export const MinisterialCommandView: React.FC = () => {
       <div className="flex items-center gap-2 border-b border-slate-200 dark:border-slate-800 overflow-x-auto pb-1">
         {[
           { id: 'taskforce', label: 'Anti-Extortion & Taskforces', icon: Zap, count: 0 },
-          { id: 'directives', label: 'Ministerial Directives Ledger', icon: FileText, count: ministerialDirectives.length },
+          { id: 'directives', label: 'Ministerial Directives Log', icon: FileText, count: ministerialDirectives.length },
           { id: 'cabinet_roster', label: 'Cabinet Ministers Roster', icon: Users, count: enrolledSectorMinisters.length },
-          { id: 'whistleblower', label: 'Grassroots Whistleblower Telemetry', icon: Radio, count: officialQueries.length },
-          { id: 'constitution', label: 'Constitutional Matrix', icon: Scale, count: 0 },
+          { id: 'whistleblower', label: 'Grassroots Whistleblower Reports', icon: Radio, count: officialQueries.length },
+          { id: 'constitution', label: 'Roles Matrix', icon: Scale, count: 0 },
         ].map((tab) => {
           const Icon = tab.icon;
           const isActive = activeTab === tab.id;
@@ -352,10 +352,10 @@ export const MinisterialCommandView: React.FC = () => {
                 Ministerial Executive Action
               </span>
               <h2 className="text-lg font-black text-slate-900 dark:text-white flex items-center gap-2">
-                <span>Promulgate Statutory Ministerial Directive</span>
+                <span>Issue Ministerial Directive</span>
               </h2>
               <p className="text-xs text-slate-500 dark:text-slate-400">
-                Promulgates an executive directive with cryptographic audit seal and auto-routes formal queries to {gov.superadminTitle} (Administrative) and {gov.ombudsman.shortName} (Constitutional).
+                Issues an official directive with a tamper-proof audit record and sends follow-ups directly to {gov.superadminTitle} (Administrative) and {gov.ombudsman.shortName} (Independent Oversight).
               </p>
             </div>
 
@@ -430,7 +430,7 @@ export const MinisterialCommandView: React.FC = () => {
 
               <div>
                 <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
-                  Directive Subject / Statutory Mandate
+                  Directive Subject / Focus Area
                 </label>
                 <input
                   type="text"
@@ -443,13 +443,13 @@ export const MinisterialCommandView: React.FC = () => {
 
               <div>
                 <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
-                  Executive Instructions to Field Scouts &amp; Municipal Staff
+                  Instructions to Field Scouts &amp; Municipal Staff
                 </label>
                 <textarea
                   value={instructions}
                   onChange={(e) => setInstructions(e.target.value)}
                   rows={2}
-                  placeholder={`Provide precise terms of reference for taskforce officers or ${gov.tier1Short.toLowerCase()} monitors...`}
+                  placeholder={`Provide clear steps for taskforce officers or ${gov.tier1Short.toLowerCase()} monitors...`}
                   className="w-full p-2.5 rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-700 text-xs text-slate-900 dark:text-slate-100 font-medium"
                 />
               </div>
@@ -458,7 +458,7 @@ export const MinisterialCommandView: React.FC = () => {
                 <div>
                   <div className="flex items-center gap-1.5 text-xs font-bold text-slate-800 dark:text-slate-200 mb-1">
                     <Building2 className="w-3.5 h-3.5 text-emerald-600" />
-                    <span>Statutory Demand to {gov.superadminMinistryShort} ({gov.superadminVoteLabel})</span>
+                    <span>Action Required by {gov.superadminMinistryShort} ({gov.superadminVoteLabel})</span>
                   </div>
                   <input
                     type="text"
@@ -466,13 +466,13 @@ export const MinisterialCommandView: React.FC = () => {
                     onChange={(e) => setPsRequirement(e.target.value)}
                     className="w-full p-2 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[11px] text-slate-900 dark:text-slate-100"
                   />
-                  <span className="text-[10px] text-slate-500">Auto-routes to {gov.superadminHolder}</span>
+                  <span className="text-[10px] text-slate-500">Sent to {gov.superadminHolder}</span>
                 </div>
 
                 <div>
                   <div className="flex items-center gap-1.5 text-xs font-bold text-slate-800 dark:text-slate-200 mb-1">
                     <ShieldAlert className="w-3.5 h-3.5 text-rose-600" />
-                    <span>Statutory Demand to {gov.ombudsman.shortName}</span>
+                    <span>Escalation Notice to {gov.ombudsman.shortName}</span>
                   </div>
                   <input
                     type="text"
@@ -480,14 +480,14 @@ export const MinisterialCommandView: React.FC = () => {
                     onChange={(e) => setIggRequirement(e.target.value)}
                     className="w-full p-2 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[11px] text-slate-900 dark:text-slate-100"
                   />
-                  <span className="text-[10px] text-slate-500">Auto-routes to {gov.ombudsman.headName}</span>
+                  <span className="text-[10px] text-slate-500">Sent to {gov.ombudsman.headName}</span>
                 </div>
               </div>
 
               <div className="pt-2 flex items-center justify-between">
                 <div className="text-[11px] text-slate-500 flex items-center gap-1.5">
                   <Lock className="w-3.5 h-3.5 text-emerald-600" />
-                  <span>Stamps SHA-256 Non-Repudiation Hash</span>
+                  <span>Records Tamper-Proof Verification Seal</span>
                 </div>
                 <button
                   type="submit"
@@ -529,10 +529,10 @@ export const MinisterialCommandView: React.FC = () => {
             <div className="p-4 rounded-2xl bg-slate-900 text-white space-y-3 border border-slate-800">
               <div className="flex items-center gap-2 text-xs font-bold text-amber-400">
                 <Scale className="w-4 h-4" />
-                <span>Test Constitutional Separation Guardrails</span>
+                <span>Test Role Guardrails</span>
               </div>
               <p className="text-[11.5px] text-slate-300 leading-relaxed">
-                Under {gov.fiscalAct}, political ministers cannot sign financial warrants, disburse treasury tranches, or execute civil service appointments directly. Click below to test the guardrail:
+                Under {gov.fiscalAct}, political ministers cannot sign payment approvals, release treasury funds, or hire and transfer civil service staff directly. Click below to test the guardrail:
               </p>
 
               <div className="space-y-2">
@@ -565,19 +565,19 @@ export const MinisterialCommandView: React.FC = () => {
                   Hon. Raphael Magyezi Handover
                 </div>
                 <p className="text-slate-600 dark:text-slate-400 text-[11px] leading-relaxed">
-                  Former Minister Raphael Magyezi served from Dec 2019 to May 2026. His directive that outgoing local council terms ended 12 May 2026 is preserved in the statutory archive. Hon. Balaam and Hon. Justine Nameere formally assumed full executive reins on 26 May 2026.
+                  Former Minister Raphael Magyezi served from Dec 2019 to May 2026. His directive that outgoing local council terms ended 12 May 2026 is preserved in the official archive. Hon. Balaam and Hon. Justine Nameere formally assumed office on 26 May 2026.
                 </p>
               </div>
             ) : (
               <div className="p-4 rounded-2xl bg-white dark:bg-[#161a22] border border-slate-200 dark:border-slate-800 text-xs space-y-2">
                 <span className="text-[10px] font-mono font-bold text-slate-500 uppercase tracking-wider">
-                  Sovereign Governance Custody
+                  Official Record Archive
                 </span>
                 <div className="font-bold text-slate-900 dark:text-white">
                   {gov.countryName} Administrative Separation Archive
                 </div>
                 <p className="text-slate-600 dark:text-slate-400 text-[11px] leading-relaxed">
-                  All policy circulars issued by {gov.cabinetMinisterName} and accounting executions by {gov.superadminHolder} ({gov.superadminVoteLabel}) are logged immutably for {gov.ombudsman.shortName} review.
+                  All policy circulars issued by {gov.cabinetMinisterName} and financial actions by {gov.superadminHolder} ({gov.superadminVoteLabel}) are permanently logged for {gov.ombudsman.shortName} review.
                 </p>
               </div>
             )}
@@ -585,13 +585,13 @@ export const MinisterialCommandView: React.FC = () => {
         </div>
       )}
 
-      {/* TAB 2: MINISTERIAL DIRECTIVES LEDGER */}
+      {/* TAB 2: MINISTERIAL DIRECTIVES LOG */}
       {activeTab === 'directives' && (
         <div className="bg-white dark:bg-[#161a22] rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-200 dark:border-slate-800 pb-3">
             <div>
               <span className="text-[10px] font-mono uppercase tracking-wider text-emerald-600 dark:text-emerald-400 font-bold">
-                Promulgated Directives Ledger
+                Issued Directives Log
               </span>
               <h2 className="text-lg font-black text-slate-900 dark:text-white">
                 Active Ministerial Directives ({filteredDirectives.length})
@@ -669,12 +669,12 @@ export const MinisterialCommandView: React.FC = () => {
                           auditorCode: d.ministerDeskCode,
                           targetScope: d.targetJurisdiction,
                         });
-                        toast(`Forensic PDF Dossier generated for ${d.directiveRef}`, 'emerald');
+                        toast(`Official PDF Report generated for ${d.directiveRef}`, 'emerald');
                       }}
                       className="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-bold flex items-center gap-1 transition-colors"
                     >
                       <Download className="w-3 h-3" />
-                      <span>PDF Dossier</span>
+                      <span>PDF Report</span>
                     </button>
                   </div>
                 </div>
@@ -691,14 +691,14 @@ export const MinisterialCommandView: React.FC = () => {
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-2 text-xs pt-1">
                   <div className="p-2 rounded-lg bg-emerald-50/60 dark:bg-emerald-950/20 border border-emerald-200 dark:border-emerald-800/40">
                     <span className="text-[10px] font-bold text-emerald-800 dark:text-emerald-300 block mb-0.5">
-                      Statutory Demand to {gov.superadminMinistryShort} Accounting Officer:
+                      Action Required by {gov.superadminMinistryShort} Lead Officer:
                     </span>
                     <span className="text-slate-700 dark:text-slate-300 text-[11px]">{d.psActionRequired}</span>
                   </div>
 
                   <div className="p-2 rounded-lg bg-rose-50/60 dark:bg-rose-950/20 border border-rose-200 dark:border-rose-800/40">
                     <span className="text-[10px] font-bold text-rose-800 dark:text-rose-300 block mb-0.5">
-                      Constitutional Subpoena Demand to {gov.ombudsman.shortName}:
+                      Escalation Notice to {gov.ombudsman.shortName}:
                     </span>
                     <span className="text-slate-700 dark:text-slate-300 text-[11px]">{d.iggActionRequired}</span>
                   </div>
@@ -710,7 +710,7 @@ export const MinisterialCommandView: React.FC = () => {
                     <div className="flex items-center justify-between text-[10px] font-mono font-bold text-purple-900 dark:text-purple-300">
                       <span className="flex items-center gap-1.5 uppercase tracking-wider">
                         <FileCheck2 size={13} className="text-purple-600 dark:text-purple-400" />
-                        <span>Statutory Milestone Compliance Ledger ({d.complianceReports.length})</span>
+                        <span>Milestone Compliance Log ({d.complianceReports.length})</span>
                       </span>
                       <span className="text-emerald-700 dark:text-emerald-400">
                         Two-Way Verification Active
@@ -755,9 +755,9 @@ export const MinisterialCommandView: React.FC = () => {
                 )}
 
                 {d.auditSealSha256 && (
-                  <div className="text-[10px] font-mono text-slate-400 dark:text-slate-500 truncate flex items-center gap-1.5 pt-1">
-                    <Lock className="w-3 h-3 text-emerald-600 dark:text-emerald-400 shrink-0" />
-                    <span>Cryptographic Seal SHA-256: {d.auditSealSha256}</span>
+                  <div className="text-[10px] font-mono text-slate-400 dark:text-slate-500 flex items-start gap-1.5 pt-1 break-all">
+                    <Lock className="w-3 h-3 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
+                    <span>Verification Seal (SHA-256): {d.auditSealSha256}</span>
                   </div>
                 )}
               </div>
@@ -778,7 +778,7 @@ export const MinisterialCommandView: React.FC = () => {
                 Government of {gov.countryName} Cabinet Roster ({enrolledSectorMinisters.length})
               </h2>
               <p className="text-xs text-slate-500 dark:text-slate-400">
-                All ministers in sister ministries are enrolled via their respective Permanent Secretaries to maintain statutory accounting sovereignty.
+                All ministers in sister ministries are onboarded through their respective Permanent Secretaries to keep clear financial accountability.
               </p>
             </div>
 
@@ -848,13 +848,13 @@ export const MinisterialCommandView: React.FC = () => {
         <div className="bg-white dark:bg-[#161a22] rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
           <div className="border-b border-slate-200 dark:border-slate-800 pb-3">
             <span className="text-[10px] font-mono uppercase tracking-wider text-rose-600 dark:text-rose-400 font-bold">
-              Citizen Frontline Telemetry
+              Citizen Frontline Reports
             </span>
             <h2 className="text-lg font-black text-slate-900 dark:text-white">
-              Official Supervisory Queries &amp; Citizen Dossiers ({officialQueries.length})
+              Official Follow-Ups &amp; Citizen Reports ({officialQueries.length})
             </h2>
             <p className="text-xs text-slate-500 dark:text-slate-400">
-              Grassroots reports and statutory queries escalating from {gov.tier1Plural}, Frontline Scouts, and {gov.tier3Plural} across {gov.countryName}.
+              Grassroots reports and official follow-ups escalating from {gov.tier1Plural}, Frontline Scouts, and {gov.tier3Plural} across {gov.countryName}.
             </p>
           </div>
 
@@ -879,7 +879,7 @@ export const MinisterialCommandView: React.FC = () => {
                   <h4 className="text-xs font-bold text-slate-900 dark:text-white">
                     {q.subject}
                   </h4>
-                  <p className="text-[11px] text-slate-600 dark:text-slate-300 line-clamp-1">
+                  <p className="text-[11px] text-slate-600 dark:text-slate-300 leading-snug break-words">
                     {q.grounds}
                   </p>
                 </div>
@@ -914,13 +914,13 @@ export const MinisterialCommandView: React.FC = () => {
         <div className="bg-white dark:bg-[#161a22] rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm space-y-6">
           <div className="border-b border-slate-200 dark:border-slate-800 pb-3">
             <span className="text-[10px] font-mono uppercase tracking-wider text-emerald-600 dark:text-emerald-400 font-bold">
-              Legal Architecture
+              Role Responsibilities
             </span>
             <h2 className="text-lg font-black text-slate-900 dark:text-white">
-              Statutory Division of Authority in {gov.countryName}
+              Division of Responsibilities in {gov.countryName}
             </h2>
             <p className="text-xs text-slate-500 dark:text-slate-400">
-              Comparative analysis of power separation between Cabinet Ministers, Accounting Officers ({gov.superadminTitle}), and {gov.ombudsman.name}.
+              Clear separation between Cabinet Ministers, Lead Officers ({gov.superadminTitle}), and {gov.ombudsman.name}.
             </p>
           </div>
 
@@ -942,28 +942,28 @@ export const MinisterialCommandView: React.FC = () => {
               </thead>
               <tbody className="divide-y divide-slate-200/60 dark:divide-slate-800/60 text-slate-700 dark:text-slate-300">
                 <tr>
-                  <td className="py-3 px-3 font-bold">Constitutional Basis</td>
-                  <td className="py-3 px-3"><strong>{gov.cabinetMandateCitation}</strong> (Political &amp; Policy Direction)</td>
-                  <td className="py-3 px-3"><strong>{gov.constitutionalAuthority}</strong> ({gov.superadminVoteLabel} Accounting Officer)</td>
+                  <td className="py-3 px-3 font-bold">Mandate Basis</td>
+                  <td className="py-3 px-3"><strong>{gov.cabinetMandateCitation}</strong> (Policy &amp; Public Direction)</td>
+                  <td className="py-3 px-3"><strong>{gov.constitutionalAuthority}</strong> ({gov.superadminVoteLabel} Lead Officer)</td>
                   <td className="py-3 px-3"><strong>{gov.ombudsman.constitutionalBasis}</strong> (Independent Watchdog)</td>
                 </tr>
                 <tr>
                   <td className="py-3 px-3 font-bold">Financial Authority</td>
-                  <td className="py-3 px-3 text-rose-600 dark:text-rose-400 font-bold">NO direct warrant signing or cash release (Prohibited under {gov.fiscalAct})</td>
-                  <td className="py-3 px-3 text-emerald-600 dark:text-emerald-400 font-bold">SOLE legal signatory for {gov.superadminVoteLabel} warrants, {gov.fiscalProgramName} grants, and procurements</td>
-                  <td className="py-3 px-3">Can order freezing of accounts under {gov.ombudsman.shortName} statutory powers</td>
+                  <td className="py-3 px-3 text-rose-600 dark:text-rose-400 font-bold">NO direct payment signing or cash release (Blocked under {gov.fiscalAct})</td>
+                  <td className="py-3 px-3 text-emerald-600 dark:text-emerald-400 font-bold">SOLE legal signatory for {gov.superadminVoteLabel} approvals, {gov.fiscalProgramName} grants, and procurements</td>
+                  <td className="py-3 px-3">Can order account freezes under {gov.ombudsman.shortName} oversight powers</td>
                 </tr>
                 <tr>
-                  <td className="py-3 px-3 font-bold">Civil Service Hierarchy</td>
-                  <td className="py-3 px-3">No direct hire/fire powers (Governed by Public Service Commission)</td>
-                  <td className="py-3 px-3">Supervises {gov.tier3Plural}, {gov.tier2Plural}, {gov.tier1Plural}; initiates disciplinary actions</td>
-                  <td className="py-3 px-3">Can recommend or order interdiction and prosecution of public officers</td>
+                  <td className="py-3 px-3 font-bold">Civil Service Oversight</td>
+                  <td className="py-3 px-3">No direct hire/fire powers (Managed by Public Service Commission)</td>
+                  <td className="py-3 px-3">Supervises {gov.tier3Plural}, {gov.tier2Plural}, {gov.tier1Plural}; starts disciplinary reviews</td>
+                  <td className="py-3 px-3">Can recommend or order suspension and prosecution of officials</td>
                 </tr>
                 <tr>
                   <td className="py-3 px-3 font-bold">CivicDuty Actions</td>
-                  <td className="py-3 px-3">Promulgate Directives, Dispatch Political Taskforces, Review Whistleblower Dossiers</td>
-                  <td className="py-3 px-3">Approve Milestone Disbursements, Monitor {gov.tier3Short} SLAs, Provision Sub-National Nodes</td>
-                  <td className="py-3 px-3">Issue Subpoenas, Prosecute Extortion, Enforce Wealth Declarations</td>
+                  <td className="py-3 px-3">Issue Directives, Dispatch Taskforces, Review Whistleblower Reports</td>
+                  <td className="py-3 px-3">Approve Milestone Releases, Track {gov.tier3Short} Response Targets, Onboard Regional Offices</td>
+                  <td className="py-3 px-3">Issue Formal Summons, Investigate Extortion, Audit Asset Declarations</td>
                 </tr>
               </tbody>
             </table>
@@ -971,7 +971,7 @@ export const MinisterialCommandView: React.FC = () => {
         </div>
       )}
 
-      {/* CONSTITUTIONAL GUARDRAIL INTERACTIVE MODAL */}
+      {/* ROLE GUARDRAIL INTERACTIVE MODAL */}
       {guardrailModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm animate-in fade-in duration-200">
           <div className="bg-white dark:bg-[#161a22] border-2 border-amber-500 rounded-3xl max-w-lg w-full p-6 shadow-2xl space-y-4">
@@ -981,7 +981,7 @@ export const MinisterialCommandView: React.FC = () => {
               </div>
               <div>
                 <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400">
-                  Constitutional Guardrail Enforced
+                  Role Guardrail Active
                 </span>
                 <h3 className="text-lg font-black text-slate-900 dark:text-white">
                   Action Restricted: {guardrailActionName}
@@ -990,13 +990,13 @@ export const MinisterialCommandView: React.FC = () => {
             </div>
 
             <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-              Under <strong>{gov.constitutionalAuthority}</strong> and <strong>{gov.fiscalAct}</strong>, direct execution of treasury warrants, {gov.superadminVoteLabel} releases, and civil service personnel appointments are strictly reserved for the <strong>{gov.superadminTitle}</strong>.
+              Under <strong>{gov.constitutionalAuthority}</strong> and <strong>{gov.fiscalAct}</strong>, direct execution of treasury approvals, {gov.superadminVoteLabel} fund releases, and civil service staffing actions are reserved for the <strong>{gov.superadminTitle}</strong>.
             </p>
 
             <div className="p-3.5 rounded-xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800 text-xs text-amber-900 dark:text-amber-200 space-y-1">
-              <span className="font-bold">Lawful Ministerial Recourse:</span>
+              <span className="font-bold">Proper Ministerial Action:</span>
               <p>
-                As a Cabinet Minister, you may issue a <strong>Ministerial Directive</strong> commanding the Permanent Secretary to freeze tranches or institute an administrative inquiry.
+                As a Cabinet Minister, you can issue a <strong>Ministerial Directive</strong> instructing the Permanent Secretary to freeze funds or open a formal review.
               </p>
             </div>
 
@@ -1006,19 +1006,19 @@ export const MinisterialCommandView: React.FC = () => {
                 onClick={() => setGuardrailModalOpen(false)}
                 className="px-4 py-2 rounded-xl bg-slate-200 dark:bg-slate-800 text-slate-800 dark:text-slate-200 text-xs font-bold hover:bg-slate-300 dark:hover:bg-slate-700 transition-colors"
               >
-                Acknowledge Guardrail
+                Close
               </button>
               <button
                 type="button"
                 onClick={() => {
                   setGuardrailModalOpen(false);
                   setActiveTab('taskforce');
-                  setDirectiveSubject(`Statutory Directive on ${guardrailActionName}`);
-                  toast('Redirected to Lawful Ministerial Directive dispatch', 'emerald');
+                  setDirectiveSubject(`Official Directive on ${guardrailActionName}`);
+                  toast('Opened Ministerial Directive form', 'emerald');
                 }}
                 className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition-colors"
               >
-                Issue Lawful Directive
+                Issue Official Directive
               </button>
             </div>
           </div>

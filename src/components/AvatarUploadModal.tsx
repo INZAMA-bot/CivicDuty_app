@@ -137,7 +137,7 @@ export const AvatarUploadModal: React.FC<AvatarUploadModalProps> = ({
               )}
             </div>
             <div className="min-w-0 flex-1">
-              <div className="text-xs font-semibold text-slate-900 dark:text-white truncate">{userName}</div>
+              <div className="text-xs font-semibold text-slate-900 dark:text-white leading-snug break-words">{userName}</div>
               <div className="text-[10.5px] text-slate-500 dark:text-slate-400 mt-0.5 leading-snug">
                 {previewUrl ? 'Custom photo active' : 'Default anonymous monogram active'}
               </div>
