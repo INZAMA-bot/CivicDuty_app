@@ -20,12 +20,10 @@ import {
   LayoutGrid,
   Image as ImageIcon,
   CheckCircle2,
-  ShieldCheck,
   ChevronDown,
   ChevronUp,
   Globe,
   Copy,
-  Zap,
 } from 'lucide-react';
 
 interface MediaCardProps {
@@ -57,7 +55,6 @@ export const MediaCard: React.FC<MediaCardProps> = ({ media, postId, countryCode
 
   const [expandedDocIdx, setExpandedDocIdx] = useState<number | null>(null);
   const [fullscreenDoc, setFullscreenDoc] = useState<MediaItem | null>(null);
-  const [docViewMode, setDocViewMode] = useState<Record<number, 'abstract' | 'pdf'>>({});
 
   const [audioState, setAudioState] = useState<{ playing: boolean; progress: number; speed: number }>({
     playing: false,
@@ -786,242 +783,127 @@ export const MediaCard: React.FC<MediaCardProps> = ({ media, postId, countryCode
         );
       })()}
 
-      {/* 4. DOCUMENT ATTACHMENT CARD & PLAIN-LANGUAGE VIEWER */}
+      {/* 4. DOCUMENT ATTACHMENT (MINIMAL ROW) */}
       {docs.map((m, i) => {
         const isExpanded = expandedDocIdx === i;
-        const rawDocName = m.name || `Public_Record_${postId.slice(-4).toUpperCase()}.pdf`;
-        const cleanBaseName = rawDocName.replace(/\.(pdf|docx?|xlsx?|csv|txt)$/i, '');
+        const rawDocName = m.name || `Document_${postId.slice(-4).toUpperCase()}.pdf`;
+        const cleanBaseName = rawDocName.replace(/\.(pdf|docx?|xlsx?|csv|txt|png|jpe?g|webp)$/i, '');
         const humanDocTitle = cleanBaseName
           .replace(/[_-]+/g, ' ')
           .replace(/\b\w/g, (ch) => ch.toUpperCase());
         const fileExt = (rawDocName.match(/\.([a-z0-9]+)$/i)?.[1] || 'PDF').toUpperCase();
-        const activeDocMode = docViewMode[i] || 'abstract';
 
         return (
           <div
             key={i}
-            className="rounded-xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-900/80"
+            className="rounded-xl overflow-hidden border border-[#e3e6ea] dark:border-[#262b36] bg-white dark:bg-[#161a22]"
           >
-            <div className="p-3.5 sm:p-4 space-y-3">
-              <div className="flex items-start gap-3 min-w-0">
-                <div className="w-10 h-10 rounded-xl bg-amber-500/12 border border-amber-500/25 text-amber-700 dark:text-amber-400 flex items-center justify-center shrink-0">
-                  <FileText size={19} />
+            <div className="px-3.5 py-2.5 flex items-center justify-between gap-3">
+              <button
+                type="button"
+                onClick={() => setExpandedDocIdx(isExpanded ? null : i)}
+                className="flex items-center gap-3 min-w-0 flex-1 text-left cursor-pointer group"
+              >
+                <div className="w-9 h-9 rounded-lg bg-[#f8f9fa] dark:bg-[#0e1116] border border-[#e3e6ea] dark:border-[#262b36] text-slate-600 dark:text-slate-300 flex items-center justify-center shrink-0">
+                  <FileText size={16} />
                 </div>
-                <div className="min-w-0 flex-1 space-y-1">
-                  <h4 className="text-sm font-semibold text-slate-900 dark:text-white leading-snug break-words">
+                <div className="min-w-0 flex-1">
+                  <div className="text-[13px] font-medium text-slate-900 dark:text-white leading-snug truncate group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors">
                     {humanDocTitle}
-                  </h4>
-                  <div className="text-xs text-slate-500 dark:text-slate-400 flex items-center gap-1.5 flex-wrap">
-                    <span className="text-emerald-700 dark:text-emerald-400 font-medium inline-flex items-center gap-1">
-                      <ShieldCheck size={12} />
-                      <span>Verified Document</span>
-                    </span>
-                    <span aria-hidden="true">·</span>
-                    <span>{fileExt}</span>
-                    <span aria-hidden="true">·</span>
-                    <span className="tabular-nums">{m.size || '1.2 MB'}</span>
-                    <span aria-hidden="true">·</span>
-                    <span>Ready offline</span>
+                  </div>
+                  <div className="text-[11px] text-slate-500 dark:text-slate-400 tabular-nums mt-0.5">
+                    {fileExt} · {m.size || '1.2 MB'}
                   </div>
                 </div>
-              </div>
+              </button>
 
-              <div className="flex items-center gap-2 flex-wrap">
+              <div className="flex items-center gap-1.5 shrink-0">
                 <button
                   type="button"
-                  onClick={() => {
-                    setDocViewMode((prev) => ({ ...prev, [i]: 'abstract' }));
-                    setExpandedDocIdx(isExpanded && activeDocMode === 'abstract' ? null : i);
-                  }}
-                  className={`min-h-[40px] px-3.5 py-2 rounded-lg text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition-colors whitespace-nowrap ${
-                    isExpanded && activeDocMode === 'abstract'
-                      ? 'bg-amber-600 text-white'
-                      : 'bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-100 hover:border-amber-500'
-                  }`}
-                >
-                  <Zap size={13} />
-                  <span>Key Facts</span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => {
-                    setDocViewMode((prev) => ({ ...prev, [i]: 'pdf' }));
-                    setExpandedDocIdx(isExpanded && activeDocMode === 'pdf' ? null : i);
-                  }}
-                  className={`min-h-[40px] px-3.5 py-2 rounded-lg text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition-colors whitespace-nowrap ${
-                    isExpanded && activeDocMode === 'pdf'
-                      ? 'bg-emerald-600 text-white'
-                      : 'bg-slate-900 dark:bg-white text-white dark:text-slate-950 hover:opacity-90'
-                  }`}
+                  onClick={() => setExpandedDocIdx(isExpanded ? null : i)}
+                  className="min-h-[34px] px-3 py-1.5 rounded-lg border border-[#e3e6ea] dark:border-[#262b36] bg-[#f8f9fa] dark:bg-[#0e1116] hover:border-slate-400 dark:hover:border-slate-600 text-xs font-medium text-slate-800 dark:text-slate-100 inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap transition-colors"
                 >
                   <Eye size={13} />
-                  <span>{isExpanded && activeDocMode === 'pdf' ? 'Close File' : `Open ${fileExt}`}</span>
+                  <span>{isExpanded ? 'Close' : 'View'}</span>
                 </button>
-
-                <button
-                  type="button"
-                  onClick={() => setFullscreenDoc(m)}
-                  aria-label="Open full screen viewer"
-                  title="Expand full screen"
-                  className="min-h-[40px] min-w-[40px] px-2.5 py-2 rounded-lg bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white flex items-center justify-center cursor-pointer transition-colors"
-                >
-                  <Maximize2 size={14} />
-                </button>
+                {m.url && (
+                  <a
+                    href={m.url}
+                    download={rawDocName}
+                    aria-label={`Download ${humanDocTitle}`}
+                    title="Download file"
+                    className="min-h-[34px] min-w-[34px] rounded-lg border border-[#e3e6ea] dark:border-[#262b36] bg-[#f8f9fa] dark:bg-[#0e1116] hover:border-slate-400 dark:hover:border-slate-600 text-slate-600 dark:text-slate-300 flex items-center justify-center cursor-pointer transition-colors"
+                  >
+                    <Download size={14} />
+                  </a>
+                )}
               </div>
             </div>
 
-            {/* Inline Plain-Language Summary & File Viewer */}
             {isExpanded && (
-              <div className="p-3.5 sm:p-4 bg-white dark:bg-slate-950 border-t border-slate-200 dark:border-slate-800 space-y-3 animate-fade-in">
-                <div className="flex items-center justify-between gap-2 flex-wrap pb-2.5 border-b border-slate-200 dark:border-slate-800">
-                  <div className="inline-flex p-0.5 rounded-lg bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
-                    <button
-                      type="button"
-                      onClick={() => setDocViewMode((prev) => ({ ...prev, [i]: 'abstract' }))}
-                      className={`px-3 py-1.5 rounded-md text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
-                        activeDocMode === 'abstract'
-                          ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-2xs'
-                          : 'text-slate-600 dark:text-slate-400'
-                      }`}
-                    >
-                      Key Facts
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setDocViewMode((prev) => ({ ...prev, [i]: 'pdf' }))}
-                      className={`px-3 py-1.5 rounded-md text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
-                        activeDocMode === 'pdf'
-                          ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-2xs'
-                          : 'text-slate-600 dark:text-slate-400'
-                      }`}
-                    >
-                      Full {fileExt}
-                    </button>
-                  </div>
-
-                  <span className="text-[11px] text-slate-500 dark:text-slate-400">
-                    Original file: {rawDocName}
-                  </span>
-                </div>
-
-                {activeDocMode === 'abstract' ? (
-                  <div className="space-y-3 text-xs">
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-slate-800 dark:text-slate-200">
-                      <div>
-                        <div className="text-[11px] text-slate-500 dark:text-slate-400">Document</div>
-                        <div className="font-semibold text-sm text-slate-950 dark:text-white mt-0.5">{humanDocTitle}</div>
-                      </div>
-                      <div>
-                        <div className="text-[11px] text-slate-500 dark:text-slate-400">Issued By</div>
-                        <div className="font-semibold text-sm text-emerald-700 dark:text-emerald-400 mt-0.5">
-                          Works &amp; Procurement Office
-                        </div>
-                      </div>
-                      <div>
-                        <div className="text-[11px] text-slate-500 dark:text-slate-400">What It Covers</div>
-                        <div className="text-xs font-medium mt-0.5">
-                          Official contract terms, approved budget &amp; work deadlines
-                        </div>
-                      </div>
-                      <div>
-                        <div className="text-[11px] text-slate-500 dark:text-slate-400">Offline Access</div>
-                        <div className="text-xs font-medium text-emerald-700 dark:text-emerald-400 mt-0.5">
-                          Saved on device (works without data)
-                        </div>
+              <div className="px-3.5 py-3 bg-[#f8f9fa] dark:bg-[#0e1116] border-t border-[#e3e6ea] dark:border-[#262b36] space-y-2.5 animate-fade-in">
+                {m.url ? (
+                  isImageDoc(m) ? (
+                    <div className="space-y-2">
+                      <img
+                        src={m.url}
+                        alt={humanDocTitle}
+                        className="w-full max-h-80 object-contain rounded-lg border border-[#e3e6ea] dark:border-[#262b36] bg-white dark:bg-[#161a22]"
+                      />
+                      <div className="flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400">
+                        <span className="truncate">{rawDocName}</span>
+                        <button
+                          type="button"
+                          onClick={() => setFullscreenDoc(m)}
+                          className="text-emerald-700 dark:text-emerald-400 font-medium hover:underline cursor-pointer shrink-0 ml-2"
+                        >
+                          Full screen
+                        </button>
                       </div>
                     </div>
-
-                    <div className="p-3 rounded-lg bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs text-slate-700 dark:text-slate-300 leading-relaxed">
-                      <strong className="text-slate-900 dark:text-white">Plain Summary:</strong> Official record attached to report #{postId.slice(-6).toUpperCase()}. Shows who approved the work, what standards were promised, and what residents can check on site.
-                    </div>
-                  </div>
-                ) : (
-                  m.url ? (
-                    isImageDoc(m) ? (
-                      <div className="space-y-2 p-2.5 bg-slate-950 rounded-xl text-center border border-slate-800">
-                        <img
-                          src={m.url}
-                          alt={humanDocTitle}
-                          className="max-w-full max-h-96 object-contain mx-auto rounded-lg shadow-md"
-                        />
-                        <div className="flex justify-between items-center flex-wrap gap-2 pt-2 px-1 text-slate-300">
-                          <span className="text-xs flex items-center gap-1.5 text-emerald-400">
-                            <CheckCircle2 size={13} /> Scanned paper copy ({m.size || 'Cached'})
-                          </span>
-                          <a
-                            href={m.url}
-                            download={rawDocName}
-                            className="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
-                          >
-                            <Download size={13} />
-                            <span>Save Image</span>
-                          </a>
-                        </div>
-                      </div>
-                    ) : (
-                      <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-3">
-                        <div className="flex items-center justify-between flex-wrap gap-2">
-                          <div className="flex items-center gap-2 min-w-0">
-                            <FileText size={16} className="text-amber-600 dark:text-amber-400 shrink-0" />
-                            <span className="text-xs font-semibold text-slate-900 dark:text-white leading-snug break-words">
-                              {humanDocTitle}
-                            </span>
+                  ) : (
+                    <div className="space-y-2.5">
+                      <div className="hidden sm:block">
+                        <object
+                          data={m.url}
+                          type="application/pdf"
+                          className="w-full h-72 rounded-lg border border-[#e3e6ea] dark:border-[#262b36] bg-white"
+                        >
+                          <div className="p-3 text-center text-xs text-slate-500">
+                            Preview unavailable here. Open the file below.
                           </div>
-                          <span className="text-[11px] font-medium text-emerald-700 dark:text-emerald-400 inline-flex items-center gap-1">
-                            <ShieldCheck size={12} /> Verified File
-                          </span>
-                        </div>
-
-                        <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-                          Attached to report #{postId.slice(-6).toUpperCase()}. Open it with your phone&apos;s PDF reader or download a copy below.
-                        </p>
-
-                        <div className="flex items-center gap-2 flex-wrap">
+                        </object>
+                      </div>
+                      <div className="flex items-center justify-between gap-2 flex-wrap">
+                        <span className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
+                          {rawDocName}
+                        </span>
+                        <div className="flex items-center gap-2">
                           <a
                             href={m.url}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="flex-1 min-w-[150px] py-2 px-3 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold flex items-center justify-center gap-1.5 transition cursor-pointer"
+                            className="px-3 py-1.5 rounded-lg bg-slate-900 dark:bg-white text-white dark:text-slate-950 text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer"
                           >
-                            <Eye size={13} />
-                            <span>Open PDF</span>
+                            <Eye size={12} />
+                            <span>Open {fileExt}</span>
                           </a>
                           <a
                             href={m.url}
                             download={rawDocName}
-                            className="py-2 px-3 rounded-lg bg-slate-900 dark:bg-white text-white dark:text-slate-950 text-xs font-semibold flex items-center justify-center gap-1.5 transition cursor-pointer"
+                            className="px-3 py-1.5 rounded-lg border border-[#e3e6ea] dark:border-[#262b36] bg-white dark:bg-[#161a22] text-slate-700 dark:text-slate-200 text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer"
                           >
-                            <Download size={13} />
-                            <span>Save ({m.size || fileExt})</span>
+                            <Download size={12} />
+                            <span>Save</span>
                           </a>
                         </div>
-
-                        <div className="hidden sm:block pt-1">
-                          <object
-                            data={m.url}
-                            type="application/pdf"
-                            className="w-full h-72 rounded-lg border border-slate-200 dark:border-slate-800 bg-white"
-                          >
-                            <div className="p-3 text-center text-xs text-slate-400">
-                              Tap &ldquo;Open PDF&rdquo; above to read the full document.
-                            </div>
-                          </object>
-                        </div>
-                      </div>
-                    )
-                  ) : (
-                    <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-2 text-xs">
-                      <div className="font-semibold text-slate-900 dark:text-white">{humanDocTitle}</div>
-                      <p className="text-slate-600 dark:text-slate-300 leading-relaxed">
-                        This notice is verified and attached to report <strong>#{postId.slice(-6).toUpperCase()}</strong>.
-                        Its full {m.size || '1.2 MB'} file reference is saved offline so citizens can inspect what was approved even on slow connections.
-                      </p>
-                      <div className="text-[11px] text-slate-500 dark:text-slate-400 pt-1 border-t border-slate-200 dark:border-slate-800">
-                        File: {rawDocName} · {m.size || '1.2 MB'} · Verified public attachment
                       </div>
                     </div>
                   )
+                ) : (
+                  <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                    File attached to report #{postId.slice(-6).toUpperCase()} ({rawDocName}, {m.size || '1.2 MB'}). No downloadable file link was uploaded for this offline summary.
+                  </p>
                 )}
               </div>
             )}
@@ -1216,83 +1098,43 @@ export const MediaCard: React.FC<MediaCardProps> = ({ media, postId, countryCode
                   </div>
                 </div>
               ) : (
-                <div className="p-4 sm:p-5 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 space-y-4 max-h-[75vh] overflow-y-auto">
-                  <div className="flex items-center justify-between flex-wrap gap-2 border-b border-slate-200 dark:border-slate-800 pb-3">
-                    <div className="flex items-center gap-2.5 min-w-0">
-                      <ShieldCheck size={20} className="text-emerald-600 dark:text-emerald-400 shrink-0" />
-                      <div className="min-w-0">
-                        <span className="text-sm font-bold text-slate-900 dark:text-white leading-snug block">
-                          {(fullscreenDoc.name || 'Public Record')
-                            .replace(/\.(pdf|docx?|xlsx?|csv|txt)$/i, '')
-                            .replace(/[_-]+/g, ' ')
-                            .replace(/\b\w/g, (ch) => ch.toUpperCase())}
-                        </span>
-                        <span className="text-xs text-slate-500 dark:text-slate-400 block">
-                          Verified Document · {fullscreenDoc.size || '1.2 MB'} · Ready offline
-                        </span>
+                <div className="space-y-3">
+                  <div className="hidden sm:block">
+                    <object
+                      data={fullscreenDoc.url}
+                      type="application/pdf"
+                      className="w-full h-[60vh] rounded-xl border border-[#e3e6ea] dark:border-[#262b36] bg-white"
+                    >
+                      <div className="p-4 text-center text-xs text-slate-500">
+                        Use &ldquo;Open File&rdquo; below to read in your PDF viewer.
                       </div>
-                    </div>
+                    </object>
                   </div>
-
-                  <div className="p-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-2 text-xs text-slate-800 dark:text-slate-200">
-                    <div className="font-semibold text-sm text-slate-950 dark:text-white">
-                      Plain Summary
-                    </div>
-                    <p className="leading-relaxed text-slate-700 dark:text-slate-300">
-                      Official record attached to report #{postId.slice(-6).toUpperCase()}. Confirms what work was approved, who is responsible, and what residents can verify on site.
-                    </p>
-                  </div>
-
                   <div className="flex items-center gap-2 flex-wrap">
                     <a
                       href={fullscreenDoc.url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="flex-1 min-w-[160px] py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs flex items-center justify-center gap-2 transition cursor-pointer"
+                      className="flex-1 min-w-[160px] py-2.5 px-4 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-950 font-medium text-xs flex items-center justify-center gap-2 transition cursor-pointer"
                     >
-                      <Eye size={15} />
-                      <span>Open Full File</span>
+                      <Eye size={14} />
+                      <span>Open File</span>
                     </a>
-
                     <a
                       href={fullscreenDoc.url}
-                      download={fullscreenDoc.name || 'Public_Document.pdf'}
-                      className="py-2.5 px-4 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-950 font-semibold text-xs flex items-center justify-center gap-1.5 transition cursor-pointer"
+                      download={fullscreenDoc.name || 'Document.pdf'}
+                      className="py-2.5 px-4 rounded-xl border border-[#e3e6ea] dark:border-[#262b36] bg-[#f8f9fa] dark:bg-[#0e1116] text-slate-800 dark:text-slate-200 font-medium text-xs flex items-center justify-center gap-1.5 transition cursor-pointer"
                     >
-                      <Download size={15} />
-                      <span>Save Copy</span>
+                      <Download size={14} />
+                      <span>Save</span>
                     </a>
-                  </div>
-
-                  <div className="hidden sm:block pt-1">
-                    <object
-                      data={fullscreenDoc.url}
-                      type="application/pdf"
-                      className="w-full h-72 rounded-xl border border-slate-200 dark:border-slate-800 bg-white"
-                    >
-                      <div className="p-4 text-center text-xs text-slate-400">
-                        Use &ldquo;Open Full File&rdquo; above to read in your PDF viewer.
-                      </div>
-                    </object>
                   </div>
                 </div>
               )
             ) : (
-              <div className="p-5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 space-y-2.5 text-xs text-slate-800 dark:text-slate-200">
-                <div className="text-xs font-medium text-emerald-700 dark:text-emerald-400 flex items-center gap-1.5">
-                  <ShieldCheck size={14} />
-                  <span>Verified Document · Report #{postId.slice(-6).toUpperCase()}</span>
-                </div>
-                <h4 className="text-base font-bold">
-                  {(fullscreenDoc.name || 'Public Document')
-                    .replace(/\.(pdf|docx?|xlsx?|csv|txt)$/i, '')
-                    .replace(/[_-]+/g, ' ')
-                    .replace(/\b\w/g, (ch) => ch.toUpperCase())}
-                </h4>
-                <p className="leading-relaxed text-slate-600 dark:text-slate-300">
-                  This official document is attached to report #{postId.slice(-6).toUpperCase()} so local residents and reviewers can verify approved project details even with slow internet.
-                </p>
-              </div>
+              <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                File attached to report #{postId.slice(-6).toUpperCase()} ({fullscreenDoc.name || 'Document'}, {fullscreenDoc.size || '1.2 MB'}).
+              </p>
             )}
           </div>
         </div>

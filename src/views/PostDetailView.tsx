@@ -1977,124 +1977,110 @@ Inscribed permanently into CivicDuty Sovereign Accountability Ledger.`;
 
       {/* CITIZEN VERIFICATION & DISPUTE LOOP (72-HOUR WINDOW) */}
       {p.status === 'resolved' && (
-        <div className="mx-4 my-4 p-4 rounded-3xl bg-emerald-50/90 dark:bg-slate-900 border-2 border-emerald-500/50 shadow-md space-y-3.5">
-          <div className="flex items-center justify-between border-b border-emerald-200 dark:border-slate-800 pb-2.5">
-            <div className="flex items-center gap-2">
-              <div className="w-7 h-7 rounded-xl bg-emerald-600 text-white flex items-center justify-center shadow-xs">
+        <div className="mx-4 my-4 p-4 rounded-xl bg-white dark:bg-[#161a22] border border-[#e3e6ea] dark:border-[#262b36] space-y-3.5">
+          <div className="flex items-start justify-between gap-3 flex-wrap">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <div className="w-8 h-8 rounded-lg bg-[#f8f9fa] dark:bg-[#0e1116] border border-[#e3e6ea] dark:border-[#262b36] text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
                 <CheckCheck size={16} />
               </div>
-              <div>
-                <h4 className="text-xs sm:text-sm font-black text-emerald-950 dark:text-emerald-300 flex items-center gap-1.5">
-                  <span>BE HEARD · Confirm This Fix (72h Window)</span>
+              <div className="min-w-0">
+                <h4 className="text-sm font-semibold text-slate-900 dark:text-white leading-tight flex items-center gap-1.5 flex-wrap">
+                  <span>Confirm this fix</span>
+                  <span className="text-xs font-medium text-slate-400 dark:text-slate-500">· Be Heard</span>
                 </h4>
-                <p className="text-[10px] text-slate-700 dark:text-slate-300 font-medium">
-                  {d.name} marked this issue as fixed. Residents have 72 hours to confirm the repair or re-open it.
-                </p>
-              </div>
-            </div>
-            <span className="text-[8.5px] mono font-black px-2 py-0.5 rounded-full bg-emerald-200 dark:bg-emerald-950 text-emerald-950 dark:text-emerald-300 border border-emerald-400">
-              BE HEARD
-            </span>
-          </div>
-
-          {/* 72-Hour Countdown & Ask Neighbors on WhatsApp */}
-          <div className="p-3.5 rounded-2xl bg-white dark:bg-slate-950 border border-emerald-300 dark:border-emerald-800 shadow-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
-            <div className="flex items-center gap-3">
-              <div className="relative flex items-center justify-center w-10 h-10 rounded-xl bg-emerald-100 dark:bg-emerald-950/80 border border-emerald-300 dark:border-emerald-700 shrink-0">
-                <Clock className="text-emerald-700 dark:text-emerald-400" size={20} />
-              </div>
-              <div>
-                <div className="text-[10px] font-mono uppercase tracking-wider text-slate-500 font-bold flex items-center gap-1.5 flex-wrap">
-                  <span>Time Left to Confirm</span>
-                  <span className="px-1.5 py-0.2 rounded bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-300 text-[9px] font-black">
-                    STEP 4 · BE HEARD
-                  </span>
-                </div>
-                <div className="text-base sm:text-lg font-mono font-black text-slate-900 dark:text-white flex items-center gap-1 tabular-nums">
-                  <span className="text-emerald-700 dark:text-emerald-400 font-black">
-                    {padZero(ratifyHours)}h
-                  </span>
-                  <span className="text-slate-400">:</span>
-                  <span className="text-emerald-700 dark:text-emerald-400 font-black">
-                    {padZero(ratifyMins)}m
-                  </span>
-                  <span className="text-slate-400">:</span>
-                  <span className="text-amber-600 dark:text-amber-400 font-black">
-                    {padZero(ratifySecs)}s
-                  </span>
-                  <span className="text-[10.5px] font-sans font-medium text-slate-500 ml-1.5 hidden sm:inline">
-                    left to confirm or re-open
-                  </span>
-                </div>
               </div>
             </div>
 
-            {/* Ask Neighbors on WhatsApp */}
-            <button
-              type="button"
-              onClick={handleShareWhatsApp}
-              className="w-full sm:w-auto px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-mono font-bold flex items-center justify-center gap-1.5 shadow-xs cursor-pointer transition active:scale-95 shrink-0"
-              title="Ask neighbors on WhatsApp to confirm or re-open this fix"
-            >
-              <MessageCircle size={14} />
-              <span>Ask Neighbors on WhatsApp</span>
-            </button>
+            <div className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-600 dark:text-slate-300 tabular-nums pt-0.5">
+              <Clock size={13} className="text-amber-600 dark:text-amber-400 shrink-0" />
+              <span className="font-mono font-semibold text-slate-900 dark:text-white">
+                {padZero(ratifyHours)}h:{padZero(ratifyMins)}m:{padZero(ratifySecs)}s
+              </span>
+              <span className="text-slate-400 dark:text-slate-500">left</span>
+            </div>
           </div>
+
+          <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+            {d.name} marked this issue as fixed. Residents have 72 hours to confirm the repair on the ground or re-open it.
+          </p>
 
           {p.citizen_dispute_status === 'confirmed_by_community' ? (
-            <div className="p-3 rounded-2xl bg-emerald-100/80 dark:bg-emerald-950/60 border border-emerald-300 dark:border-emerald-700 text-emerald-950 dark:text-emerald-200 text-xs font-black flex items-center gap-2">
-              <CheckCircle2 size={16} className="text-emerald-700 dark:text-emerald-400 shrink-0" />
-              <span>Confirmed Fixed: Residents verified the repair and earned reward points.</span>
+            <div className="px-3.5 py-2.5 rounded-lg bg-[#f8f9fa] dark:bg-[#0e1116] border border-emerald-500/30 text-emerald-700 dark:text-emerald-300 text-xs font-medium flex items-center gap-2">
+              <CheckCircle2 size={15} className="shrink-0" />
+              <span>Confirmed fixed: Residents verified the repair and earned reward points.</span>
             </div>
           ) : p.citizen_dispute_status === 'disputed_with_counter_evidence' ? (
-            <div className="p-3 rounded-2xl bg-rose-100/80 dark:bg-rose-950/60 border border-rose-300 dark:border-rose-700 text-rose-950 dark:text-rose-200 text-xs font-black flex items-center gap-2">
-              <AlertTriangle size={16} className="text-rose-700 dark:text-rose-400 shrink-0" />
-              <span>Re-Opened by Residents: Sent back for review and escalated to {gov.tier3Short}.</span>
+            <div className="px-3.5 py-2.5 rounded-lg bg-[#f8f9fa] dark:bg-[#0e1116] border border-rose-500/30 text-rose-700 dark:text-rose-300 text-xs font-medium flex items-center gap-2">
+              <AlertTriangle size={15} className="shrink-0" />
+              <span>Re-opened by residents: Sent back for review and escalated to {gov.tier3Short}.</span>
             </div>
           ) : (
             <div className="space-y-3">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div className="grid grid-cols-1 min-[420px]:grid-cols-2 gap-2">
                 <button
-                  onClick={() => setShowRatifyModal(true)}
-                  className="w-full py-3 px-4 bg-emerald-700 hover:bg-emerald-600 text-white font-black text-xs rounded-2xl flex items-center justify-center gap-2 transition-all shadow-md active:scale-95 cursor-pointer"
+                  type="button"
+                  onClick={() => {
+                    setShowDisputeForm(false);
+                    setShowRatifyModal(!showRatifyModal);
+                  }}
+                  className="min-h-[40px] w-full py-2 px-4 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs rounded-lg inline-flex items-center justify-center gap-1.5 whitespace-nowrap transition-colors cursor-pointer"
                 >
-                  <CheckCircle2 size={15} />
+                  <CheckCircle2 size={14} />
                   <span>Yes, It&apos;s Fixed (+25 pts)</span>
                 </button>
 
                 <button
-                  onClick={() => setShowDisputeForm(!showDisputeForm)}
-                  className="w-full py-3 px-4 bg-rose-100 dark:bg-rose-950/60 hover:bg-rose-200 border border-rose-300 dark:border-rose-700 text-rose-950 dark:text-rose-200 font-black text-xs rounded-2xl flex items-center justify-center gap-2 transition-all active:scale-95 cursor-pointer"
+                  type="button"
+                  onClick={() => {
+                    setShowRatifyModal(false);
+                    setShowDisputeForm(!showDisputeForm);
+                  }}
+                  className="min-h-[40px] w-full py-2 px-4 bg-[#f8f9fa] dark:bg-[#0e1116] hover:bg-rose-50 dark:hover:bg-rose-950/30 border border-[#e3e6ea] dark:border-[#262b36] hover:border-rose-300 dark:hover:border-rose-800 text-rose-700 dark:text-rose-300 font-semibold text-xs rounded-lg inline-flex items-center justify-center gap-1.5 whitespace-nowrap transition-colors cursor-pointer"
                 >
-                  <AlertTriangle size={15} />
+                  <AlertTriangle size={14} />
                   <span>Not Fixed — Re-open</span>
+                </button>
+              </div>
+
+              <div className="flex items-center justify-between gap-2 pt-2.5 border-t border-[#e3e6ea] dark:border-[#262b36] text-xs text-slate-500 dark:text-slate-400">
+                <span>72-hour verification window</span>
+                <button
+                  type="button"
+                  onClick={handleShareWhatsApp}
+                  className="font-medium text-emerald-700 dark:text-emerald-400 hover:underline inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer"
+                  title="Ask neighbors on WhatsApp to confirm or re-open this fix"
+                >
+                  <MessageCircle size={13} />
+                  <span>Ask neighbors on WhatsApp</span>
                 </button>
               </div>
 
               {/* Re-open Form Inline Drawer */}
               {showDisputeForm && (
-                <div className="p-3.5 rounded-2xl bg-white dark:bg-slate-950 border border-rose-300 dark:border-rose-800 space-y-3 a-fade">
-                  <h5 className="text-xs font-black text-rose-950 dark:text-rose-200">
-                    Re-Open This Issue
+                <div className="p-3.5 rounded-lg bg-[#f8f9fa] dark:bg-[#0e1116] border border-[#e3e6ea] dark:border-[#262b36] space-y-2.5 a-fade">
+                  <h5 className="text-xs font-semibold text-slate-900 dark:text-white">
+                    Re-open this issue
                   </h5>
-                  <p className="text-[10px] text-slate-700 dark:text-slate-300 font-medium">
+                  <p className="text-xs text-slate-600 dark:text-slate-300">
                     Explain why the work is still broken or incomplete. This marks the issue as overdue and notifies {gov.tier3Short}.
                   </p>
                   <textarea
                     rows={3}
                     value={disputeReason}
                     onChange={(e) => setDisputeReason(e.target.value)}
-                    placeholder="Describe what is still wrong (e.g. 'Pothole was only filled with loose gravel and washed out')..."
-                    className="w-full p-2.5 text-xs rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-slate-950 dark:text-white font-medium focus:outline-none focus:border-rose-500"
+                    placeholder="Describe what is still wrong (e.g. Pothole was only filled with loose gravel and washed out)..."
+                    className="w-full p-2.5 text-xs rounded-lg border border-[#e3e6ea] dark:border-[#262b36] bg-white dark:bg-[#161a22] text-slate-950 dark:text-white focus:outline-none focus:border-rose-500"
                   />
                   <div className="flex justify-end gap-2">
                     <button
+                      type="button"
                       onClick={() => setShowDisputeForm(false)}
-                      className="px-3 py-1.5 rounded-xl bg-slate-200 dark:bg-slate-800 text-slate-800 dark:text-slate-200 text-xs font-bold cursor-pointer"
+                      className="px-3 py-1.5 rounded-lg border border-[#e3e6ea] dark:border-[#262b36] bg-white dark:bg-[#161a22] text-slate-600 dark:text-slate-300 text-xs font-medium cursor-pointer"
                     >
                       Cancel
                     </button>
                     <button
+                      type="button"
                       onClick={() => {
                         if (!disputeReason.trim()) {
                           toast('Please describe what is still wrong', 'red');
@@ -2103,10 +2089,10 @@ Inscribed permanently into CivicDuty Sovereign Accountability Ledger.`;
                         disputeResolution(p.id, disputeReason);
                         setShowDisputeForm(false);
                       }}
-                      className="px-4 py-1.5 rounded-xl bg-rose-700 hover:bg-rose-600 text-white text-xs font-black flex items-center gap-1.5 shadow-xs cursor-pointer"
+                      className="px-4 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
                     >
                       <RotateCcw size={13} />
-                      <span>Re-Open Issue</span>
+                      <span>Re-open issue</span>
                     </button>
                   </div>
                 </div>
@@ -2114,32 +2100,32 @@ Inscribed permanently into CivicDuty Sovereign Accountability Ledger.`;
 
               {/* Confirm Fix Inline */}
               {showRatifyModal && (
-                <div className="p-3.5 rounded-2xl bg-white dark:bg-slate-950 border border-emerald-300 dark:border-emerald-800 space-y-3 a-fade">
-                  <h5 className="text-xs font-black text-emerald-950 dark:text-emerald-200">
-                    Confirm This Fix
+                <div className="p-3.5 rounded-lg bg-[#f8f9fa] dark:bg-[#0e1116] border border-[#e3e6ea] dark:border-[#262b36] space-y-3 a-fade">
+                  <h5 className="text-xs font-semibold text-slate-900 dark:text-white">
+                    Confirm this fix
                   </h5>
-                  <p className="text-[10px] text-slate-700 dark:text-slate-300 font-medium">
-                    Confirm that this issue has actually been fixed. You can also add an optional photo showing the repair.
+                  <p className="text-xs text-slate-600 dark:text-slate-300">
+                    Confirm that this issue has actually been fixed. You can also attach an optional photo showing the repair.
                   </p>
                   <input
                     type="text"
                     value={ratifyNotes}
                     onChange={(e) => setRatifyNotes(e.target.value)}
-                    placeholder="Verification note (e.g. 'Water flowing properly from borehole now')..."
-                    className="w-full p-2.5 text-xs rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-slate-950 dark:text-white font-medium focus:outline-none focus:border-emerald-500"
+                    placeholder="Verification note (e.g. Water flowing properly from borehole now)..."
+                    className="w-full p-2.5 text-xs rounded-lg border border-[#e3e6ea] dark:border-[#262b36] bg-white dark:bg-[#161a22] text-slate-950 dark:text-white focus:outline-none focus:border-emerald-500"
                   />
 
                   {/* Citizen On-Ground After Photo Upload */}
-                  <div className="p-2.5 rounded-xl bg-emerald-50/50 dark:bg-slate-900 border border-emerald-200 dark:border-slate-800 space-y-2">
+                  <div className="p-2.5 rounded-lg bg-white dark:bg-[#161a22] border border-[#e3e6ea] dark:border-[#262b36] space-y-2">
                     <div className="flex items-center justify-between gap-2 flex-wrap">
-                      <span className="text-[10px] font-mono font-bold text-emerald-900 dark:text-emerald-300 flex items-center gap-1.5">
-                        <ImageIcon size={12} />
-                        <span>Attach Ground-Ratified &ldquo;After&rdquo; Photo (Optional)</span>
+                      <span className="text-xs font-medium text-slate-700 dark:text-slate-300 inline-flex items-center gap-1.5">
+                        <ImageIcon size={13} className="text-slate-500" />
+                        <span>Attach photo of the fix (optional)</span>
                       </span>
                       <div className="flex items-center gap-1.5">
-                        <label className="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-[10px] font-mono font-bold flex items-center gap-1 cursor-pointer">
+                        <label className="px-2.5 py-1 rounded-lg border border-[#e3e6ea] dark:border-[#262b36] bg-[#f8f9fa] dark:bg-[#0e1116] hover:border-slate-400 text-slate-800 dark:text-slate-100 text-xs font-medium inline-flex items-center gap-1 cursor-pointer">
                           <Upload size={11} />
-                          <span>Upload Photo</span>
+                          <span>Upload photo</span>
                           <input
                             type="file"
                             accept="image/*"
@@ -2157,7 +2143,7 @@ Inscribed permanently into CivicDuty Sovereign Accountability Ledger.`;
                           <button
                             type="button"
                             onClick={() => setRatifyPhotoUrl('')}
-                            className="px-2 py-1 rounded-lg bg-rose-100 dark:bg-rose-950 text-rose-700 dark:text-rose-300 text-[10px] font-mono font-bold cursor-pointer"
+                            className="px-2 py-1 rounded-lg border border-[#e3e6ea] dark:border-[#262b36] text-rose-600 dark:text-rose-400 text-xs font-medium cursor-pointer"
                           >
                             Remove
                           </button>
@@ -2165,10 +2151,10 @@ Inscribed permanently into CivicDuty Sovereign Accountability Ledger.`;
                       </div>
                     </div>
                     {ratifyPhotoUrl && (
-                      <div className="relative h-28 rounded-lg overflow-hidden border border-emerald-400">
+                      <div className="relative h-28 rounded-lg overflow-hidden border border-[#e3e6ea] dark:border-[#262b36]">
                         <img src={ratifyPhotoUrl} alt="Citizen After Proof" className="w-full h-full object-cover" />
-                        <span className="absolute bottom-1.5 left-1.5 px-2 py-0.5 rounded bg-emerald-900/90 text-white text-[9px] font-mono font-bold">
-                          AFTER · Citizen Ground-Ratified Fix
+                        <span className="absolute bottom-1.5 left-1.5 px-2 py-0.5 rounded bg-slate-900/85 text-white text-[10px] font-medium">
+                          Citizen verified photo
                         </span>
                       </div>
                     )}
@@ -2176,21 +2162,23 @@ Inscribed permanently into CivicDuty Sovereign Accountability Ledger.`;
 
                   <div className="flex justify-end gap-2">
                     <button
+                      type="button"
                       onClick={() => setShowRatifyModal(false)}
-                      className="px-3 py-1.5 rounded-xl bg-slate-200 dark:bg-slate-800 text-slate-800 dark:text-slate-200 text-xs font-bold cursor-pointer"
+                      className="px-3 py-1.5 rounded-lg border border-[#e3e6ea] dark:border-[#262b36] bg-white dark:bg-[#161a22] text-slate-600 dark:text-slate-300 text-xs font-medium cursor-pointer"
                     >
                       Cancel
                     </button>
                     <button
+                      type="button"
                       onClick={() => {
                         ratifyResolution(p.id, ratifyNotes, ratifyPhotoUrl || undefined);
                         setRatifyPhotoUrl('');
                         setShowRatifyModal(false);
                       }}
-                      className="px-4 py-1.5 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-black flex items-center gap-1.5 shadow-xs cursor-pointer"
+                      className="px-4 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
                     >
                       <CheckCheck size={13} />
-                      <span>Confirm Fix{ratifyPhotoUrl ? ' + After Photo' : ''}</span>
+                      <span>Confirm fix{ratifyPhotoUrl ? ' + photo' : ''}</span>
                     </button>
                   </div>
                 </div>

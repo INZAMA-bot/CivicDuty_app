@@ -930,100 +930,106 @@ export const PostCardComponent: React.FC<PostCardComponentProps> = ({
         {post.status === 'resolved' && (
           <div
             onClick={(e) => e.stopPropagation()}
-            className="p-3.5 rounded-2xl bg-emerald-50/90 dark:bg-[#11191f] border border-emerald-500/40 space-y-2.5 shadow-xs animate-fade-in"
+            className="p-3.5 sm:p-4 rounded-xl bg-white dark:bg-[#161a22] border border-[#e3e6ea] dark:border-[#262b36] space-y-3 animate-fade-in"
           >
-            <div className="flex items-center justify-between gap-2 flex-wrap">
-              <div className="flex items-center gap-2">
-                <div className="w-6 h-6 rounded-lg bg-emerald-600 text-white flex items-center justify-center font-bold text-xs shrink-0 shadow-xs">
-                  <CheckCheck size={14} />
+            <div className="flex items-start justify-between gap-3">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <div className="w-7 h-7 rounded-lg bg-[#f8f9fa] dark:bg-[#0e1116] border border-[#e3e6ea] dark:border-[#262b36] text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+                  <CheckCheck size={15} />
                 </div>
-                <div>
-                  <div className="text-[11px] font-mono font-black uppercase text-emerald-950 dark:text-emerald-300 flex items-center gap-1.5">
-                    <span>BE HEARD · Confirm This Fix</span>
-                  </div>
-                  <div className="text-[10.5px] text-slate-600 dark:text-slate-300">
-                    The office marked this as fixed. Please confirm if it&apos;s done on the ground.
+                <div className="min-w-0">
+                  <div className="text-[13px] font-semibold text-slate-900 dark:text-white leading-tight flex items-center gap-1.5 flex-wrap">
+                    <span>Confirm this fix</span>
+                    <span className="text-[11px] font-medium text-slate-400 dark:text-slate-500">· Be Heard</span>
                   </div>
                 </div>
               </div>
-              <span className="text-[9px] font-mono font-bold px-2 py-0.5 rounded-full bg-emerald-200 dark:bg-emerald-950 text-emerald-900 dark:text-emerald-300 border border-emerald-400 shrink-0">
-                72H WINDOW
-              </span>
+              {ratifyTimeRemaining && (
+                <div className="text-[11px] font-medium text-slate-500 dark:text-slate-400 inline-flex items-center gap-1 shrink-0 tabular-nums pt-0.5">
+                  <Clock size={12} className="text-amber-600 dark:text-amber-400 shrink-0" />
+                  <span>{ratifyTimeRemaining} left</span>
+                </div>
+              )}
             </div>
 
-            {ratifyTimeRemaining && (
-              <div className="flex items-center justify-between p-2 rounded-xl bg-amber-500/10 dark:bg-amber-950/40 border border-amber-500/30 font-mono text-[10px] text-amber-900 dark:text-amber-300">
-                <span className="flex items-center gap-1.5 font-bold">
-                  <Clock size={12} className="text-amber-600 shrink-0" />
-                  <span><strong>{ratifyTimeRemaining}</strong> left to confirm or re-open</span>
-                </span>
-                <button
-                  type="button"
-                  onClick={handleShareWhatsApp}
-                  className="px-2 py-0.5 rounded bg-emerald-600 text-white font-sans font-bold text-[9.5px] hover:bg-emerald-500 flex items-center gap-1 cursor-pointer transition shadow-2xs"
-                  title="Ask neighbors on WhatsApp to check this fix"
-                >
-                  <MessageCircle size={10} />
-                  <span>Ask Neighbors</span>
-                </button>
-              </div>
-            )}
+            <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+              The office marked this as fixed. Please confirm whether it&apos;s done on the ground.
+            </p>
 
             {post.citizen_dispute_status === 'confirmed_by_community' ? (
-              <div className="p-2.5 rounded-xl bg-emerald-100/90 dark:bg-emerald-950/70 border border-emerald-300 dark:border-emerald-700 text-emerald-950 dark:text-emerald-200 text-xs font-bold flex items-center gap-2">
-                <CheckCircle2 size={14} className="text-emerald-700 dark:text-emerald-400 shrink-0" />
-                <span>Confirmed by Residents: Fix verified on the ground.</span>
+              <div className="px-3 py-2.5 rounded-lg bg-[#f8f9fa] dark:bg-[#0e1116] border border-emerald-500/30 text-emerald-700 dark:text-emerald-300 text-xs font-medium flex items-center gap-2">
+                <CheckCircle2 size={14} className="shrink-0" />
+                <span>Confirmed by residents: Fix verified on the ground.</span>
               </div>
             ) : post.citizen_dispute_status === 'disputed_with_counter_evidence' ? (
-              <div className="p-2.5 rounded-xl bg-rose-100/90 dark:bg-rose-950/70 border border-rose-300 dark:border-rose-700 text-rose-950 dark:text-rose-200 text-xs font-bold flex items-center gap-2">
-                <AlertTriangle size={14} className="text-rose-700 dark:text-rose-400 shrink-0" />
-                <span>Re-opened by Residents: Escalated to higher supervisors.</span>
+              <div className="px-3 py-2.5 rounded-lg bg-[#f8f9fa] dark:bg-[#0e1116] border border-rose-500/30 text-rose-700 dark:text-rose-300 text-xs font-medium flex items-center gap-2">
+                <AlertTriangle size={14} className="shrink-0" />
+                <span>Re-opened by residents: Escalated to higher supervisors.</span>
               </div>
             ) : (
-              <div className="space-y-2">
+              <div className="space-y-2.5">
                 {user && ['node_admin', 'spokesperson', 'read_only', 'platform_admin'].includes(user.role) ? (
-                  <div className="p-2 rounded-lg bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-[10px] font-mono text-slate-600 dark:text-slate-400">
-                    <strong>Office Notice:</strong> Waiting for local residents to confirm this fix.
+                  <div className="px-3 py-2 rounded-lg bg-[#f8f9fa] dark:bg-[#0e1116] border border-[#e3e6ea] dark:border-[#262b36] text-xs text-slate-600 dark:text-slate-400">
+                    Waiting for local residents to confirm this fix within the 72-hour window.
                   </div>
                 ) : (
-                  <div className="flex items-center gap-2 flex-wrap">
+                  <div className="grid grid-cols-1 min-[420px]:grid-cols-2 gap-2">
                     <button
                       type="button"
-                      onClick={() => setShowRatifyInline(!showRatifyInline)}
-                      className="flex-1 py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-mono font-bold text-xs flex items-center justify-center gap-1.5 transition shadow-xs cursor-pointer"
+                      onClick={() => {
+                        setShowDisputeInline(false);
+                        setShowRatifyInline(!showRatifyInline);
+                      }}
+                      className="min-h-[40px] px-3.5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold inline-flex items-center justify-center gap-1.5 whitespace-nowrap transition-colors cursor-pointer"
                     >
-                      <CheckCircle2 size={13} />
+                      <CheckCircle2 size={14} />
                       <span>Yes, It&apos;s Fixed (+25 pts)</span>
                     </button>
                     <button
                       type="button"
-                      onClick={() => setShowDisputeInline(!showDisputeInline)}
-                      className="py-2 px-3 rounded-xl bg-rose-100 dark:bg-rose-950/60 hover:bg-rose-200 border border-rose-300 dark:border-rose-800 text-rose-900 dark:text-rose-200 font-mono font-bold text-xs flex items-center justify-center gap-1.5 transition cursor-pointer"
+                      onClick={() => {
+                        setShowRatifyInline(false);
+                        setShowDisputeInline(!showDisputeInline);
+                      }}
+                      className="min-h-[40px] px-3.5 py-2 rounded-lg bg-[#f8f9fa] dark:bg-[#0e1116] hover:bg-rose-50 dark:hover:bg-rose-950/30 border border-[#e3e6ea] dark:border-[#262b36] hover:border-rose-300 dark:hover:border-rose-800 text-rose-700 dark:text-rose-300 text-xs font-semibold inline-flex items-center justify-center gap-1.5 whitespace-nowrap transition-colors cursor-pointer"
                     >
-                      <AlertTriangle size={13} />
+                      <AlertTriangle size={14} />
                       <span>Not Fixed — Re-open</span>
                     </button>
                   </div>
                 )}
 
+                <div className="flex items-center justify-between gap-2 pt-2 border-t border-[#e3e6ea] dark:border-[#262b36] text-[11px] text-slate-500 dark:text-slate-400">
+                  <span>72-hour verification window</span>
+                  <button
+                    type="button"
+                    onClick={handleShareWhatsApp}
+                    className="font-medium text-emerald-700 dark:text-emerald-400 hover:underline inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer"
+                    title="Ask neighbors on WhatsApp to check this fix"
+                  >
+                    <MessageCircle size={12} />
+                    <span>Ask neighbors on WhatsApp</span>
+                  </button>
+                </div>
+
                 {/* Inline Confirm Fix Form */}
                 {showRatifyInline && (
-                  <div className="p-3 rounded-xl bg-white dark:bg-slate-950 border border-emerald-300 dark:border-emerald-800 space-y-2 animate-fade-in text-xs">
-                    <div className="font-bold text-slate-900 dark:text-white text-[11px]">
+                  <div className="p-3 rounded-lg bg-[#f8f9fa] dark:bg-[#0e1116] border border-[#e3e6ea] dark:border-[#262b36] space-y-2.5 animate-fade-in text-xs">
+                    <div className="font-medium text-slate-900 dark:text-white">
                       Confirm the work was completed properly:
                     </div>
                     <input
                       type="text"
                       value={ratifyNotes}
                       onChange={(e) => setRatifyNotes(e.target.value)}
-                      placeholder="e.g. 'Checked in person: road repaired / water running'..."
-                      className="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-xs text-slate-900 dark:text-white"
+                      placeholder="e.g. Checked in person: road repaired / water running..."
+                      className="w-full px-3 py-2 rounded-lg border border-[#e3e6ea] dark:border-[#262b36] bg-white dark:bg-[#161a22] text-xs text-slate-900 dark:text-white focus:outline-none focus:border-emerald-500"
                     />
                     <div className="flex justify-end gap-2">
                       <button
                         type="button"
                         onClick={() => setShowRatifyInline(false)}
-                        className="px-2.5 py-1 rounded-lg text-slate-500 text-[11px] font-mono cursor-pointer"
+                        className="px-3 py-1.5 rounded-lg border border-[#e3e6ea] dark:border-[#262b36] bg-white dark:bg-[#161a22] text-slate-600 dark:text-slate-300 text-xs font-medium cursor-pointer"
                       >
                         Cancel
                       </button>
@@ -1033,7 +1039,7 @@ export const PostCardComponent: React.FC<PostCardComponentProps> = ({
                           ratifyResolution(post.id, ratifyNotes || 'Confirmed fixed on the ground by resident.');
                           setShowRatifyInline(false);
                         }}
-                        className="px-3 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-mono font-bold text-xs cursor-pointer shadow-xs"
+                        className="px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs cursor-pointer"
                       >
                         Confirm Fix (+25 pts)
                       </button>
@@ -1043,22 +1049,22 @@ export const PostCardComponent: React.FC<PostCardComponentProps> = ({
 
                 {/* Inline Re-open Form */}
                 {showDisputeInline && (
-                  <div className="p-3 rounded-xl bg-white dark:bg-slate-950 border border-rose-300 dark:border-rose-800 space-y-2 animate-fade-in text-xs">
-                    <div className="font-bold text-rose-950 dark:text-rose-200 text-[11px]">
+                  <div className="p-3 rounded-lg bg-[#f8f9fa] dark:bg-[#0e1116] border border-[#e3e6ea] dark:border-[#262b36] space-y-2.5 animate-fade-in text-xs">
+                    <div className="font-medium text-slate-900 dark:text-white">
                       What is still broken or incomplete?
                     </div>
                     <textarea
                       rows={2}
                       value={disputeNotes}
                       onChange={(e) => setDisputeNotes(e.target.value)}
-                      placeholder="Describe what is still wrong (e.g. 'Only filled with loose gravel, already washed out')..."
-                      className="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-xs text-slate-900 dark:text-white"
+                      placeholder="Describe what is still wrong (e.g. Only filled with loose gravel, already washed out)..."
+                      className="w-full px-3 py-2 rounded-lg border border-[#e3e6ea] dark:border-[#262b36] bg-white dark:bg-[#161a22] text-xs text-slate-900 dark:text-white focus:outline-none focus:border-rose-500"
                     />
                     <div className="flex justify-end gap-2">
                       <button
                         type="button"
                         onClick={() => setShowDisputeInline(false)}
-                        className="px-2.5 py-1 rounded-lg text-slate-500 text-[11px] font-mono cursor-pointer"
+                        className="px-3 py-1.5 rounded-lg border border-[#e3e6ea] dark:border-[#262b36] bg-white dark:bg-[#161a22] text-slate-600 dark:text-slate-300 text-xs font-medium cursor-pointer"
                       >
                         Cancel
                       </button>
@@ -1072,7 +1078,7 @@ export const PostCardComponent: React.FC<PostCardComponentProps> = ({
                           disputeResolution(post.id, disputeNotes);
                           setShowDisputeInline(false);
                         }}
-                        className="px-3 py-1 rounded-lg bg-rose-600 hover:bg-rose-500 text-white font-mono font-bold text-xs cursor-pointer shadow-xs"
+                        className="px-3.5 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white font-semibold text-xs cursor-pointer"
                       >
                         Submit &amp; Re-open
                       </button>
