@@ -100,6 +100,9 @@ export const FeedView: React.FC = () => {
     userGeo,
     geoLoading,
     requestUserGeo,
+    language,
+    setLanguage,
+    isCdOpsExempt,
   } = useApp();
 
   const [gisViewMode, setGisViewMode] = useState<'LIST' | 'MAP'>('LIST');
@@ -167,11 +170,8 @@ export const FeedView: React.FC = () => {
   const activePromotionalAds = (promotionalAds || []).filter((a) => a.published);
 
   const activeUser = user || ensureCitizenSession();
-  const isGovFeedUser = Boolean(
-    user && ['node_admin', 'spokesperson', 'read_only', 'platform_admin'].includes(user.role)
-  );
   const activeJurisdiction = (
-    isGovFeedUser ? activeUser.country : selectedCountry || activeUser.country || 'UG'
+    user && !isCdOpsExempt ? user.country : selectedCountry || activeUser.country || 'UG'
   ).toUpperCase() as CountryCode;
   const activeCountryName = COUNTRIES[activeJurisdiction]?.name || activeJurisdiction;
   const gov = getCountryGovernanceSchema(activeJurisdiction);
@@ -532,7 +532,7 @@ export const FeedView: React.FC = () => {
             }`}
           >
             <Users size={16} className={feedTab === 'following' ? 'text-emerald-500' : 'text-slate-400'} />
-            <span>FOLLOWING</span>
+            <span>{t('following') || 'FOLLOWING'}</span>
             {feedTab === 'following' && (
               <span className="absolute bottom-0 left-0 right-0 h-[2.5px] bg-emerald-500 rounded-t-full" />
             )}
@@ -549,7 +549,7 @@ export const FeedView: React.FC = () => {
             }`}
           >
             <TrendingUp size={16} className={feedTab === 'trending' ? 'text-emerald-500' : 'text-slate-400'} />
-            <span>TRENDING</span>
+            <span>{t('trending') || 'TRENDING'}</span>
             {feedTab === 'trending' && (
               <span className="absolute bottom-0 left-0 right-0 h-[2.5px] bg-emerald-500 rounded-t-full" />
             )}
@@ -566,13 +566,34 @@ export const FeedView: React.FC = () => {
             }`}
           >
             <Radio size={16} className={feedTab === 'near_me' ? 'text-emerald-500' : 'text-slate-400'} />
-            <span>NEAR ME</span>
+            <span>{t('nearMe') || 'NEAR ME'}</span>
             {feedTab === 'near_me' && (
               <span className="absolute bottom-0 left-0 right-0 h-[2.5px] bg-emerald-500 rounded-t-full" />
             )}
           </button>
         </div>
       </div>
+
+      {/* 1-Tap Local Language Prompt for Citizens in Rwanda */}
+      {activeJurisdiction === 'RW' && language !== 'RW' && (
+        <div className="px-3 sm:px-4 py-2 bg-emerald-50 dark:bg-emerald-950/35 border-b border-emerald-500/30 flex items-center justify-between gap-2 flex-wrap">
+          <div className="flex items-center gap-2 text-xs text-emerald-900 dark:text-emerald-200">
+            <span className="font-semibold">
+              Uvuga Ikinyarwanda? Hindura ururimi rwa CivicDuty mu Kinyarwanda
+            </span>
+          </div>
+          <button
+            type="button"
+            onClick={() => {
+              setLanguage('RW');
+              toast('Ururimi rwahinduwe mu Kinyarwanda (RW)', 'emerald');
+            }}
+            className="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-mono font-semibold cursor-pointer shrink-0"
+          >
+            Hindura · Ikinyarwanda (RW)
+          </button>
+        </div>
+      )}
 
       {/* 2. DISPATCH CONTROLS & SOVEREIGN SIGNAL FILTER (SCROLLS NATURALLY WITH FEED - NEVER BLOCKS POST VIEWING) */}
       <div className="bg-white dark:bg-[#161a22] border-b border-[#e3e6ea] dark:border-[#262b36] relative z-10 transition-colors">
@@ -584,7 +605,10 @@ export const FeedView: React.FC = () => {
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder={govEnabled ? 'Search issues, praise, offices, or areas...' : 'Search clinics, schools, banks, shops, or areas...'}
+              placeholder={
+                t('searchReports') ||
+                (govEnabled ? 'Search issues, praise, offices, or areas...' : 'Search clinics, schools, banks, shops, or areas...')
+              }
               className="w-full text-xs text-slate-900 dark:text-white placeholder:text-slate-400 bg-transparent focus:outline-none font-sans"
             />
             {searchQuery && (
@@ -610,7 +634,7 @@ export const FeedView: React.FC = () => {
             title={filtersExpanded ? 'Hide stage & office filters' : 'Filter by stage, office, or sample posts'}
           >
             <SlidersHorizontal size={13} className={filtersExpanded ? 'text-emerald-500' : 'text-slate-400'} />
-            <span className="hidden sm:inline">Filter</span>
+            <span className="hidden sm:inline">{t('filterBtn') || 'Filter'}</span>
             {(trafficSignalFilter !== 'all' || selectedDeptFilter) && (
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
             )}
@@ -628,7 +652,7 @@ export const FeedView: React.FC = () => {
             title="Switch between feed list and map view"
           >
             <Layers size={14} className={gisViewMode === 'MAP' ? 'text-white' : 'text-emerald-500'} />
-            <span>{gisViewMode === 'MAP' ? 'List View' : 'Map View'}</span>
+            <span>{gisViewMode === 'MAP' ? (t('listBtn') || 'List View') : (t('mapBtn') || 'Map View')}</span>
           </button>
         </div>
 
@@ -760,7 +784,7 @@ export const FeedView: React.FC = () => {
               title="View public projects and roadworks near you"
             >
               <HardHat size={12} className="text-amber-600 dark:text-amber-400" />
-              <span>Works Near Me</span>
+              <span>{t('worksNearMe') || 'Works Near Me'}</span>
             </button>
           )}
         </div>
@@ -1005,7 +1029,7 @@ export const FeedView: React.FC = () => {
                 title="Switch between list view and map view"
               >
                 <Layers size={12} />
-                <span>{gisViewMode === 'MAP' ? 'List View' : 'Map View'}</span>
+                <span>{gisViewMode === 'MAP' ? (t('listBtn') || 'List View') : (t('mapBtn') || 'Map View')}</span>
               </button>
             </div>
           </div>

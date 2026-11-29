@@ -32,7 +32,7 @@ import {
 } from '../types';
 import { INITIAL_ENROLLED_SECTOR_MINISTERS, INITIAL_MINISTERIAL_DIRECTIVES } from '../data/initialMinisterialData';
 import { INITIAL_PROMOTIONAL_ADS, getCountryPromotionalAds, CAMPAIGN_ASSET_VERSION } from '../data/promotionalAds';
-import { getDynamicCountryDemos } from '../data/countryDemos';
+import { getDynamicCountryDemos, getDynamicConsumerDemos } from '../data/countryDemos';
 import { getRegionEvidenceMedia, isUgandaLegacyMediaUrl } from '../data/countryCurrency';
 import {
   INITIAL_AUDIT,
@@ -146,6 +146,8 @@ interface AppContextType {
   setActiveDeptCountry: (c: CountryCode | null) => void;
   selectedCountry: CountryCode;
   setSelectedCountry: (c: CountryCode) => void;
+  isCdOpsExempt: boolean;
+  signOutToCountryGate: (targetCountry?: CountryCode, nextView?: ViewType) => void;
   selectedMinistryId: string | null;
   setSelectedMinistryId: (id: string | null) => void;
   activeProject: Project | null;
@@ -555,40 +557,20 @@ const generateUniqueAuditId = (): string => {
 export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [user, setUser] = useState<UserSession | null>(() => {
     try {
-      const savedCountry = localStorage.getItem('cd_selected_country') as CountryCode | null;
-      const detected = detectVisitorCountryCode();
-      const validSavedCountry =
-        savedCountry && COUNTRIES[savedCountry]
-          ? savedCountry
-          : COUNTRIES[detected]
-          ? detected
-          : 'UG';
       const saved = localStorage.getItem('cd_user');
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        if (parsed) {
-          if (parsed.dept === 'molg' && parsed.organization_name === 'Local Gov (LG) · District') {
-            delete parsed.organization_name;
-          }
-          if (parsed.role === 'citizen' && savedCountry && COUNTRIES[savedCountry] && parsed.country !== savedCountry) {
-            return {
-              ...parsed,
-              country: savedCountry,
-              nodeTag: COUNTRIES[savedCountry]?.node || `${savedCountry}_NODE_01`,
-            };
-          }
-          return parsed;
-        }
+      if (!saved || saved === 'null') {
+        return null;
       }
-      return {
-        ...DEFAULT_CITIZEN_USER,
-        id: `usr-9028-${validSavedCountry}`,
-        country: validSavedCountry,
-        nodeTag: COUNTRIES[validSavedCountry]?.node || DEFAULT_CITIZEN_USER.nodeTag,
-        followed: allDepts(validSavedCountry).slice(0, 4).map((d) => d.id),
-      };
+      const parsed = JSON.parse(saved);
+      if (parsed && typeof parsed === 'object') {
+        if (parsed.dept === 'molg' && parsed.organization_name === 'Local Gov (LG) · District') {
+          delete parsed.organization_name;
+        }
+        return parsed;
+      }
+      return null;
     } catch {
-      return DEFAULT_CITIZEN_USER;
+      return null;
     }
   });
 
@@ -613,21 +595,14 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     if (typeof window !== 'undefined') {
       const pathname = window.location.pathname.replace(/\/+$/, '').toLowerCase() || '/';
       const hash = window.location.hash.replace('#', '');
-      // Public citizen routes open to all (pathname or hash):
-      if (pathname === '/feed' || hash === 'feed') return 'feed';
-      if (pathname === '/subscription-confirmed' || pathname === '/confirmed') return 'entity_done';
-      if (pathname === '/perks') return 'perk_vault';
-      if (pathname === '/works') return 'gov_projects';
-      if (pathname === '/departments') return 'depts';
-      if (pathname === '/speak') return 'compose';
-      if (pathname === '/profile') return 'profile';
-      if (pathname === '/verify') return 'verify';
-      if (pathname === '/register') return 'entity_register';
-      if (pathname === '/subscribe') return 'entity_gateway';
-      if (pathname === '/partnership') return 'gov_partnership';
-      if (pathname === '/ussd') return 'ussd';
-      if (pathname === '/docs' || hash === 'docs') return 'docs';
-      if (hash.startsWith('track-') || hash.startsWith('post-')) return 'post_detail';
+      const hasCommittedUser = (() => {
+        try {
+          const s = localStorage.getItem('cd_user');
+          return Boolean(s && s !== 'null' && JSON.parse(s));
+        } catch {
+          return false;
+        }
+      })();
       // Administrative consoles requiring master key authorization:
       if (isPlatformUnlocked()) {
         if (hash === 'advertising' || hash === 'branding' || hash === 'transit_preview' || hash === 'livery') return 'transit_preview';
@@ -635,10 +610,43 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         if (hash === 'gov_inbox') return 'gov_inbox';
         if (hash === 'ministerial_command') return 'ministerial_command';
       }
+      // Public non-workspace routes open prior to onboarding:
+      if (pathname === '/subscription-confirmed' || pathname === '/confirmed') return 'entity_done';
+      if (pathname === '/verify') return 'verify';
+      if (pathname === '/register') return 'entity_register';
+      if (pathname === '/subscribe') return 'entity_gateway';
+      if (pathname === '/partnership') return 'gov_partnership';
+      if (pathname === '/ussd') return 'ussd';
+      if (pathname === '/docs' || hash === 'docs') return 'docs';
+
+      // Workspace routes strictly require country commitment via onboarding/sign-in first:
+      const wantsWorkspace =
+        pathname === '/feed' ||
+        hash === 'feed' ||
+        pathname === '/perks' ||
+        pathname === '/works' ||
+        pathname === '/departments' ||
+        pathname === '/speak' ||
+        pathname === '/profile' ||
+        hash.startsWith('track-') ||
+        hash.startsWith('post-');
+      if (wantsWorkspace) {
+        if (!hasCommittedUser) return 'ob1';
+        if (pathname === '/feed' || hash === 'feed') return 'feed';
+        if (pathname === '/perks') return 'perk_vault';
+        if (pathname === '/works') return 'gov_projects';
+        if (pathname === '/departments') return 'depts';
+        if (pathname === '/speak') return 'compose';
+        if (pathname === '/profile') return 'profile';
+        if (hash.startsWith('track-') || hash.startsWith('post-')) return 'post_detail';
+      }
     }
     return 'splash';
   });
   const [prevView, setPrevView] = useState<ViewType>('splash');
+  const isCdOpsExempt = Boolean(
+    isPlatformUnlocked() && (['company_management', 'cd_ops'].includes(view) || user?.role === 'platform_admin')
+  );
 
   const [posts, setPosts] = useState<Post[]>(() => {
     try {
@@ -1069,6 +1077,13 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     } catch {}
   };
 
+  useEffect(() => {
+    if (typeof document !== 'undefined') {
+      document.documentElement.lang = language.toLowerCase();
+      document.documentElement.dir = language === 'AR' ? 'rtl' : 'ltr';
+    }
+  }, [language]);
+
   const t = (key: keyof Translations): string => {
     return TRANSLATIONS[language]?.[key] || TRANSLATIONS.EN[key] || '';
   };
@@ -1173,12 +1188,16 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
             p.id.slice(-6).toUpperCase() === idSlice
         );
         if (found) {
-          setActivePost(found);
-          setView('post_detail');
+          if (!user) {
+            setView('ob1');
+          } else {
+            setActivePost(found);
+            setView('post_detail');
+          }
         }
       }
     }
-  }, [posts]);
+  }, [posts, user?.id]);
   const [activeDept, setActiveDept] = useState<string | null>(null);
   const [activeDeptCountry, setActiveDeptCountry] = useState<CountryCode | null>(null);
   const [guideModalOpen, setGuideModalOpen] = useState<boolean>(false);
@@ -1206,6 +1225,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   };
   const [selectedCountry, setSelectedCountryState] = useState<CountryCode>(() => {
     try {
+      if (user?.country && COUNTRIES[user.country] && user.role !== 'platform_admin') {
+        return user.country;
+      }
       const saved = localStorage.getItem('cd_selected_country') as CountryCode | null;
       if (saved && COUNTRIES[saved]) return saved;
       if (user?.country && COUNTRIES[user.country]) return user.country;
@@ -1395,6 +1417,13 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   };
 
   const setSelectedCountry = (c: CountryCode) => {
+    if (user && !isCdOpsExempt && user.country !== c) {
+      toast(
+        `Account locked to ${COUNTRIES[user.country]?.name || user.country} (${user.country}). Sign out to onboard into another country.`,
+        'amber'
+      );
+      return;
+    }
     const prevCode = selectedCountry;
     setSelectedCountryState(c);
     setActiveDeptCountry(c);
@@ -1402,26 +1431,6 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     if (defaultFollowed[0]) {
       setActiveDept(defaultFollowed[0]);
     }
-    setUser((prev) => {
-      if (!prev) {
-        return {
-          ...DEFAULT_CITIZEN_USER,
-          id: `usr-9028-${c}`,
-          country: c,
-          nodeTag: COUNTRIES[c]?.node || `${c}_NODE_01`,
-          followed: defaultFollowed,
-        };
-      }
-      if (prev.role === 'citizen') {
-        return {
-          ...prev,
-          country: c,
-          nodeTag: COUNTRIES[c]?.node || `${c}_NODE_01`,
-          followed: prev.country !== c ? defaultFollowed : prev.followed,
-        };
-      }
-      return prev;
-    });
     try {
       localStorage.setItem('cd_selected_country', c);
     } catch {}
@@ -1447,7 +1456,11 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   // Persist state to local storage
   useEffect(() => {
     try {
-      localStorage.setItem('cd_user', JSON.stringify(user));
+      if (user) {
+        localStorage.setItem('cd_user', JSON.stringify(user));
+      } else {
+        localStorage.removeItem('cd_user');
+      }
     } catch {}
   }, [user]);
 
@@ -1460,7 +1473,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   // Real-time Cloud Firestore subscription for the active territory + Dynamic Country Demo seeding
   useEffect(() => {
     // Ensure any selected country has illustrative demo showcases if none exist yet
-    const activeCountry = user?.country || selectedCountry;
+    const activeCountry = (user && !isCdOpsExempt) ? user.country : selectedCountry;
     setPosts((prev) => {
       const hasCountryDemos = prev.some((p) => p.country === activeCountry);
       if (!hasCountryDemos) {
@@ -1472,7 +1485,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       return prev;
     });
 
-    const unsubscribe = subscribeToPostsFromCloud(selectedCountry, (cloudPosts) => {
+    const unsubscribe = subscribeToPostsFromCloud(activeCountry, (cloudPosts) => {
       if (!cloudPosts || cloudPosts.length === 0) return;
       const seedMap = new Map(INITIAL_POSTS.map((sp) => [sp.id, sp]));
       let deletedIds: string[] = [];
@@ -1716,31 +1729,94 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   };
 
   const ensureCitizenSession = (): UserSession => {
-    const targetCountry = selectedCountry || user?.country || DEFAULT_CITIZEN_USER.country;
     if (user) {
-      if (user.role === 'citizen' && user.country !== targetCountry) {
-        return {
-          ...user,
-          country: targetCountry,
-          nodeTag: COUNTRIES[targetCountry]?.node || `${targetCountry}_NODE_01`,
-        };
-      }
       return user;
     }
+    const targetCountry = selectedCountry || DEFAULT_CITIZEN_USER.country;
+    const countryProfile = profiles[`usr-9028-${targetCountry}`];
     return {
       ...DEFAULT_CITIZEN_USER,
       id: `usr-9028-${targetCountry}`,
+      name: countryProfile?.name || DEFAULT_CITIZEN_USER.name,
       country: targetCountry,
       nodeTag: COUNTRIES[targetCountry]?.node || DEFAULT_CITIZEN_USER.nodeTag,
-      followed: allDepts(targetCountry).slice(0, 4).map((d) => d.id),
+      followed: countryProfile?.followed?.length
+        ? countryProfile.followed
+        : allDepts(targetCountry).slice(0, 4).map((d) => d.id),
     };
   };
 
-  const go = (v: ViewType) => {
-    if (['feed', 'depts', 'compose', 'profile', 'post_detail', 'dept_wall', 'gov_projects', 'project'].includes(v)) {
-      if (!user || (user.role === 'citizen' && user.country !== selectedCountry)) {
-        setUser(ensureCitizenSession());
+  const signOutToCountryGate = (targetCountry?: CountryCode, nextView: ViewType = 'splash') => {
+    setUser(null);
+    try {
+      localStorage.removeItem('cd_user');
+    } catch {}
+    setActivePost(null);
+    setActiveProject(null);
+    setActiveDept(null);
+    if (targetCountry && COUNTRIES[targetCountry]) {
+      setSelectedCountryState(targetCountry);
+      setActiveDeptCountry(targetCountry);
+      const defaultFollowed = allDepts(targetCountry).slice(0, 4).map((d) => d.id);
+      if (defaultFollowed[0]) {
+        setActiveDept(defaultFollowed[0]);
       }
+      try {
+        localStorage.setItem('cd_selected_country', targetCountry);
+      } catch {}
+    }
+    setPrevView(view);
+    setView(nextView);
+    if (typeof window !== 'undefined') {
+      const nextPath = VIEW_TO_PATH[nextView] || '/';
+      try {
+        window.history.replaceState(null, '', nextPath);
+      } catch {}
+      try {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } catch {
+        try {
+          window.scrollTo(0, 0);
+        } catch {}
+      }
+    }
+    if (targetCountry && COUNTRIES[targetCountry]) {
+      toast(
+        `Signed out · Complete ${COUNTRIES[targetCountry].name} (${targetCountry}) onboarding to continue`,
+        'emerald'
+      );
+    } else {
+      toast('Signed out · Choose and onboard into a country to continue', 'emerald');
+    }
+  };
+
+  const WORKSPACE_VIEWS: ViewType[] = [
+    'feed',
+    'depts',
+    'dept_wall',
+    'compose',
+    'profile',
+    'post_detail',
+    'gov_projects',
+    'project',
+    'perk_vault',
+  ];
+
+  const go = (v: ViewType) => {
+    if (WORKSPACE_VIEWS.includes(v) && !user) {
+      toast('Choose & confirm your country first to enter CivicDuty', 'amber');
+      setPrevView(view);
+      setView('ob1');
+      if (typeof window !== 'undefined') {
+        try {
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        } catch {
+          try {
+            window.scrollTo(0, 0);
+          } catch {}
+        }
+      }
+      return;
     }
     if (v === 'ussd') {
       trackVisitorInteraction('ussd_launch', `Opened USSD Simulator (${selectedCountry})`, selectedCountry, {
@@ -2993,6 +3069,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       officer_name: data.officer_name,
     };
     setUser(session);
+    setSelectedCountryState(data.country);
+    try {
+      localStorage.setItem('cd_selected_country', data.country);
+    } catch {}
 
     // Guaranteed ticket screen population: if this desk has no tickets in local state yet, merge from INITIAL_POSTS or seed a commissioning ticket
     setPosts((prev) => {
@@ -3017,8 +3097,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           citizen_rank: 'Sentinel',
           anonymous: false,
           category: 'other',
-          title: `Statutory Commissioning: ${data.organization_name || d.name} Desk Mounted Live`,
-          body: `Official notice of commissioning for ${data.organization_name || d.name}. Desk lead ${data.officer_name || session.real_title_short} has activated sovereign citizen engagement. SLA response target benchmarked at 24 hours pursuant to National Quality Standards.`,
+          title: `Service Desk Activated: ${data.organization_name || d.name} is Now Live`,
+          body: `Customer care notice for ${data.organization_name || d.name}. Desk lead ${data.officer_name || session.real_title_short} has activated public feedback and issue resolution, committed to a 24-hour customer care response target.`,
           location: data.scope || `${data.country} Commercial Precinct`,
           gps: { lat: '0.3136', lng: '32.5811' },
           source: 'web',
@@ -3244,8 +3324,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           citizen_rank: 'Sentinel',
           anonymous: false,
           category: 'other',
-          title: `Statutory Commissioning: ${activeOrgName} Desk Mounted Live`,
-          body: `Official notice of commissioning for ${activeOrgName}. Desk lead ${data.officer_name || activeProfTitle} (${activeProfTitle}) has activated sovereign citizen engagement. SLA response target benchmarked at 24 hours pursuant to National Quality Standards.`,
+          title: `Service Desk Activated: ${activeOrgName} is Now Live`,
+          body: `Customer care notice for ${activeOrgName}. Desk lead ${data.officer_name || activeProfTitle} (${activeProfTitle}) has activated public customer reviews and support resolution, committed to a 24-hour response target.`,
           location: data.scope || `${data.country} Commercial Precinct`,
           gps: { lat: '0.3136', lng: '32.5811' },
           source: 'web',
@@ -3366,10 +3446,24 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   };
 
   const claimEntity = (data: Omit<ClaimedEntityRecord, 'claimedAt' | 'verified'>) => {
+    const existingClaim = claimedEntities[data.deptId];
+    if (
+      existingClaim &&
+      existingClaim.verified &&
+      existingClaim.officialEmail &&
+      existingClaim.officialEmail.toLowerCase() !== data.officialEmail.toLowerCase() &&
+      !data.verification_token
+    ) {
+      toast(`${data.businessName} is already verified under another authorized owner contact.`, 'amber');
+      return;
+    }
+
     const record: ClaimedEntityRecord = {
       ...data,
       claimedAt: new Date().toISOString().slice(0, 10),
       verified: true,
+      verification_status: data.verification_token ? 'otp_verified' : data.verification_status || 'verified_owner',
+      verification_channel: data.verification_channel || (data.verification_token ? 'email' : 'manual'),
     };
 
     // Asynchronously synchronize commercial desk claim to Cloud Firestore
@@ -4825,6 +4919,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         setActiveDeptCountry,
         selectedCountry,
         setSelectedCountry,
+        isCdOpsExempt,
+        signOutToCountryGate,
         selectedMinistryId,
         setSelectedMinistryId,
         activeProject,

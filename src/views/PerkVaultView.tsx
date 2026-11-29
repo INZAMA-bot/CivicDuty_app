@@ -66,6 +66,7 @@ import {
   ArrowRight,
   Clock,
   RotateCcw,
+  Lock,
 } from 'lucide-react';
 
 export interface RankedJurisdictionCitizen {
@@ -362,18 +363,21 @@ export const PerkVaultView: React.FC = () => {
     perkTab,
     setPerkTab,
     openDeskPerksVaults,
+    isCdOpsExempt,
+    t,
   } = useApp();
 
+  const isJurisdictionLocked = Boolean(user && !isCdOpsExempt);
   const [selectedCountry, setSelectedCountry] = useState<CountryCode>(
     (user?.country || ctxCountry || 'UG') as CountryCode
   );
 
   useEffect(() => {
-    const nextC = (user?.country || ctxCountry || 'UG') as CountryCode;
+    const nextC = ((isJurisdictionLocked && user?.country) ? user.country : (user?.country || ctxCountry || 'UG')) as CountryCode;
     if (nextC && nextC !== selectedCountry) {
       setSelectedCountry(nextC);
     }
-  }, [user?.country, ctxCountry, selectedCountry]);
+  }, [user?.country, ctxCountry, selectedCountry, isJurisdictionLocked]);
 
   const perkProfile = useMemo(() => getCountryPerkProfile(selectedCountry), [selectedCountry]);
   const lowestMeta = useMemo(() => getLowestUnitVaultMeta(selectedCountry), [selectedCountry]);
@@ -425,6 +429,14 @@ export const PerkVaultView: React.FC = () => {
       return null;
     }
   });
+
+  useEffect(() => {
+    try {
+      setLastXpRedeemIso(localStorage.getItem(`cd_last_xp_redeem_${user?.id || 'usr-9028-UG'}`));
+    } catch {
+      setLastXpRedeemIso(null);
+    }
+  }, [user?.id]);
 
   // How Perks Work dismissible guide state
   const [showHowItWorks, setShowHowItWorks] = useState<boolean>(() => {
@@ -1354,7 +1366,7 @@ export const PerkVaultView: React.FC = () => {
             <div>
               <h1 className="text-lg sm:text-xl font-bold tracking-tight text-slate-950 dark:text-white flex items-center gap-2">
                 <Gift size={20} className="text-emerald-600 dark:text-emerald-400 shrink-0" />
-                <span>Rewards &amp; Perks</span>
+                <span>{t('perksRewards') || 'Rewards & Perks'}</span>
               </h1>
               <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mt-0.5">
                 Turn your verified reports into shop discounts, airtime, fuel, water, or neighborhood group prizes.
@@ -1377,20 +1389,30 @@ export const PerkVaultView: React.FC = () => {
                 </span>
               </div>
 
-              <SearchableSelect
-                value={selectedCountry}
-                onChange={(val) => setSelectedCountry(val as CountryCode)}
-                ariaLabel="Country selector"
-                placeholder="Select country..."
-                searchPlaceholder="Search countries..."
-                options={Object.entries(COUNTRIES).map(([code, c]) => ({
-                  value: code,
-                  label: `${c.flag} ${c.name}`,
-                  keywords: `${code} ${c.name}`,
-                }))}
-                className="w-40 sm:w-44"
-                triggerClassName="px-2.5 py-2 bg-[#f8f9fa] dark:bg-[#0e1116]"
-              />
+              {isJurisdictionLocked ? (
+                <div
+                  className="min-h-[40px] px-3 py-1.5 rounded-xl bg-[#f8f9fa] dark:bg-[#0e1116] border border-[#e3e6ea] dark:border-[#262b36] flex items-center gap-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200 whitespace-nowrap"
+                  title={t('lockedCountry')}
+                >
+                  <Lock size={12} className="text-emerald-600 dark:text-emerald-400 shrink-0" />
+                  <span>{COUNTRIES[selectedCountry]?.flag} {COUNTRIES[selectedCountry]?.name} ({selectedCountry})</span>
+                </div>
+              ) : (
+                <SearchableSelect
+                  value={selectedCountry}
+                  onChange={(val) => setSelectedCountry(val as CountryCode)}
+                  ariaLabel="Country selector"
+                  placeholder="Select country..."
+                  searchPlaceholder="Search countries..."
+                  options={Object.entries(COUNTRIES).map(([code, c]) => ({
+                    value: code,
+                    label: `${c.flag} ${c.name}`,
+                    keywords: `${code} ${c.name}`,
+                  }))}
+                  className="w-40 sm:w-44"
+                  triggerClassName="px-2.5 py-2 bg-[#f8f9fa] dark:bg-[#0e1116]"
+                />
+              )}
             </div>
           </div>
 
@@ -1426,17 +1448,17 @@ export const PerkVaultView: React.FC = () => {
             {[
               {
                 id: 'citizen_wallet' as const,
-                label: `My Vouchers (${citizenWalletVouchers.length})`,
+                label: `${t('myVouchers') || 'My Vouchers'} (${citizenWalletVouchers.length})`,
                 icon: Wallet,
               },
               {
                 id: 'redeem_xp' as const,
-                label: 'Spend Points',
+                label: t('spendPoints') || 'Spend Points',
                 icon: Store,
               },
               {
                 id: 'community_pools' as const,
-                label: 'Local Groups & Top 3',
+                label: t('localGroups') || 'Local Groups & Top 3',
                 icon: Users,
               },
             ].map((tab) => {

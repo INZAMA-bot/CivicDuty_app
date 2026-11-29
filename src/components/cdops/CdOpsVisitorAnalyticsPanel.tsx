@@ -451,15 +451,20 @@ export const CdOpsVisitorAnalyticsPanel: React.FC = () => {
             <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
               Toggle Government (B2G) ON or switch unsubscribed nations to <strong>B2B Only</strong> / <strong>Gov Lapsed</strong>. Promoting a nation to <strong>LIVE</strong> purges all test posts.
             </p>
-            <div className="flex items-center gap-2 flex-wrap mt-2 text-[10.5px] font-mono">
-              <span className="px-2 py-0.5 rounded bg-emerald-500/10 border border-emerald-500/25 text-emerald-700 dark:text-emerald-300 font-semibold tabular-nums">
-                B2G + B2B Live: {sectorStats.fullSovereign}
+            <div className="flex items-center gap-3 flex-wrap mt-2 text-[11px] font-mono text-slate-600 dark:text-slate-300 tabular-nums">
+              <span className="inline-flex items-center gap-1.5">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+                <span>B2G + B2B Live: <strong className="text-slate-900 dark:text-white">{sectorStats.fullSovereign}</strong></span>
               </span>
-              <span className="px-2 py-0.5 rounded bg-indigo-500/10 border border-indigo-500/25 text-indigo-700 dark:text-indigo-300 font-semibold tabular-nums">
-                Private Only (B2B): {sectorStats.privateOnly}
+              <span className="text-slate-300 dark:text-slate-700">·</span>
+              <span className="inline-flex items-center gap-1.5">
+                <span className="w-1.5 h-1.5 rounded-full bg-sky-500" />
+                <span>Private Only (B2B): <strong className="text-slate-900 dark:text-white">{sectorStats.privateOnly}</strong></span>
               </span>
-              <span className="px-2 py-0.5 rounded bg-amber-500/10 border border-amber-500/25 text-amber-700 dark:text-amber-300 font-semibold tabular-nums">
-                Gov Lapsed: {sectorStats.govLapsed}
+              <span className="text-slate-300 dark:text-slate-700">·</span>
+              <span className="inline-flex items-center gap-1.5">
+                <span className="w-1.5 h-1.5 rounded-full bg-amber-500" />
+                <span>Gov Lapsed: <strong className="text-slate-900 dark:text-white">{sectorStats.govLapsed}</strong></span>
               </span>
             </div>
           </div>
@@ -517,27 +522,34 @@ export const CdOpsVisitorAnalyticsPanel: React.FC = () => {
                     )}
                   </td>
                   <td className="py-2.5 px-2 whitespace-nowrap">
-                    <div className="inline-flex items-center rounded-lg border border-[#e3e6ea] dark:border-[#262b36] bg-[#f8f9fa] dark:bg-[#0e1116] p-0.5 gap-0.5">
+                    <div
+                      role="radiogroup"
+                      aria-label={`Sector mode for ${row.name}`}
+                      className="inline-flex items-center rounded-lg border border-[#e3e6ea] dark:border-[#262b36] bg-[#f1f3f4] dark:bg-[#0e1116] p-0.5 gap-0.5"
+                    >
                       {(
                         [
-                          { id: 'full_sovereign', label: 'B2G+B2B', activeCls: 'bg-emerald-600 text-white' },
-                          { id: 'private_sector_only', label: 'B2B Only', activeCls: 'bg-indigo-600 text-white' },
-                          { id: 'gov_lapsed', label: 'Lapsed', activeCls: 'bg-amber-600 text-white' },
-                        ] as Array<{ id: CountrySectorMode; label: string; activeCls: string }>
+                          { id: 'full_sovereign', label: 'B2G+B2B', dotCls: 'bg-emerald-500' },
+                          { id: 'private_sector_only', label: 'B2B Only', dotCls: 'bg-sky-500' },
+                          { id: 'gov_lapsed', label: 'Lapsed', dotCls: 'bg-amber-500' },
+                        ] as Array<{ id: CountrySectorMode; label: string; dotCls: string }>
                       ).map((opt) => {
                         const isActive = row.sectorMode === opt.id;
                         return (
                           <button
                             key={opt.id}
                             type="button"
+                            role="radio"
+                            aria-checked={isActive}
                             onClick={() => setCountrySectorMode(row.code, opt.id)}
-                            className={`px-1.5 py-0.5 rounded text-[9.5px] font-bold transition-colors cursor-pointer ${
+                            className={`inline-flex items-center gap-1.5 px-2 py-1 rounded-md text-[10.5px] font-medium whitespace-nowrap shrink-0 transition-all duration-150 cursor-pointer ${
                               isActive
-                                ? opt.activeCls
-                                : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                                ? 'bg-white dark:bg-[#1c212c] text-slate-900 dark:text-white border border-[#dadce0] dark:border-[#303746] shadow-2xs font-semibold'
+                                : 'border border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                             }`}
                           >
-                            {opt.label}
+                            {isActive && <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${opt.dotCls}`} />}
+                            <span>{opt.label}</span>
                           </button>
                         );
                       })}

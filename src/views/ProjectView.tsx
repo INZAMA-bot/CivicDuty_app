@@ -62,9 +62,10 @@ import {
 import { saveFiscalVoucherToCloud } from '../services/firestoreSync';
 import { getCountryCapacityPresets } from '../data/tiers';
 import { getProjectCoverageSummary, resolveUserProjectPerspective } from '../utils/projectCoverage';
+import { CountryRestrictedCard } from '../components/CountryRestrictedCard';
 
 export const ProjectView: React.FC = () => {
-  const { activeProject, projects, posts, user, go, setActiveProject, updateProject, toast, addPost } = useApp();
+  const { activeProject, projects, posts, user, go, setActiveProject, updateProject, toast, addPost, isCdOpsExempt } = useApp();
 
   const proj = activeProject || projects[0];
   const countryCode = proj?.country || user?.country || 'UG';
@@ -689,6 +690,10 @@ export const ProjectView: React.FC = () => {
     setNewWallMilestoneDate('');
     toast('Milestone added to contract wall!', 'emerald');
   };
+
+  if (user && !isCdOpsExempt && proj?.country && proj.country !== user.country) {
+    return <CountryRestrictedCard targetCountry={proj.country} resourceLabel="project" />;
+  }
 
   return (
     <div className="p-4 space-y-4 animate-fade-in pb-16 text-slate-800 dark:text-slate-100">

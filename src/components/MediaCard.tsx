@@ -56,16 +56,27 @@ export const MediaCard: React.FC<MediaCardProps> = ({ media, postId, countryCode
   const [expandedDocIdx, setExpandedDocIdx] = useState<number | null>(null);
   const [fullscreenDoc, setFullscreenDoc] = useState<MediaItem | null>(null);
 
-  const [audioState, setAudioState] = useState<{ playing: boolean; progress: number; speed: number }>({
+  const [audioState, setAudioState] = useState<{
+    playing: boolean;
+    progress: number;
+    currentSec: number;
+    durationSec: number;
+    speed: number;
+  }>({
     playing: false,
     progress: 0,
+    currentSec: 0,
+    durationSec: 0,
     speed: 1,
   });
 
-  const [voiceLang, setVoiceLang] = useState<LanguageCode>('EN');
-  const [showVoiceTranslation, setShowVoiceTranslation] = useState<boolean>(false);
+  const [voiceLang, setVoiceLang] = useState<'ORIG' | LanguageCode>('ORIG');
   const [translationsCache, setTranslationsCache] = useState<Record<string, string>>({});
+  const [translationError, setTranslationError] = useState<string | null>(null);
   const [isTranslating, setIsTranslating] = useState<boolean>(false);
+  const [isGeneratingTts, setIsGeneratingTts] = useState<boolean>(false);
+  const [ttsPlaying, setTtsPlaying] = useState<boolean>(false);
+  const ttsAudioRef = useRef<HTMLAudioElement | null>(null);
 
   const [failedMediaUrls, setFailedMediaUrls] = useState<Record<string, string>>({});
 
@@ -154,13 +165,14 @@ export const MediaCard: React.FC<MediaCardProps> = ({ media, postId, countryCode
   const audioElementRef = useRef<HTMLAudioElement | null>(null);
 
   const effectiveVoice = {
-    duration: postVoiceNote?.duration || mediaVoice?.duration || '1:12',
-    language: postVoiceNote?.language || mediaVoice?.caption || 'Vernacular Field Audio',
+    duration: postVoiceNote?.duration || mediaVoice?.duration || '0:38',
+    language: postVoiceNote?.language || mediaVoice?.caption || 'Field Voice Testimony',
+    sourceLang: postVoiceNote?.source_lang || 'auto',
     transcript:
       postVoiceNote?.transcript ||
       (mediaVoice?.name && mediaVoice.name !== 'Live Witness Voice Testimony'
-        ? `Audio Evidence: ${mediaVoice.name}`
-        : '“Verified citizen field audio testimony attached to this dispatch. Full voice waveform and statutory transcript archived on the public ledger.”'),
+        ? mediaVoice.name
+        : ''),
     audio_url: postVoiceNote?.audio_url || mediaVoice?.url,
     waveform:
       mediaVoice?.waveform || [
@@ -168,39 +180,73 @@ export const MediaCard: React.FC<MediaCardProps> = ({ media, postId, countryCode
       ],
   };
 
-  useEffect(() => {
-    if (!audioState.playing || effectiveVoice.audio_url) return;
-    const interval = setInterval(() => {
-      setAudioState((prev) => {
-        if (prev.progress >= 100) {
-          clearInterval(interval);
-          return { ...prev, playing: false, progress: 0 };
-        }
-        return { ...prev, progress: Math.min(100, prev.progress + 1.5 * prev.speed) };
-      });
-    }, 80);
-    return () => clearInterval(interval);
-  }, [audioState.playing, audioState.speed, effectiveVoice.audio_url]);
+  const hasRealAudio = Boolean(effectiveVoice.audio_url);
+
+  const parseDurationStrToSec = (str: string) => {
+    const parts = str.split(':').map((n) => parseInt(n, 10));
+    if (parts.length === 2 && !isNaN(parts[0]) && !isNaN(parts[1])) {
+      return parts[0] * 60 + parts[1];
+    }
+    return 0;
+  };
+
+  const formatAudioSec = (sec: number) => {
+    const safe = Math.max(0, Math.floor(sec));
+    const m = Math.floor(safe / 60);
+    const s = safe % 60;
+    return `${m}:${String(s).padStart(2, '0')}`;
+  };
 
   useEffect(() => {
-    if (voiceLang === 'EN' || !effectiveVoice.transcript) return;
-    const cleanKey = `${voiceLang}_${effectiveVoice.transcript.slice(0, 48)}`;
-    if (translationsCache[cleanKey]) return;
+    return () => {
+      if (audioElementRef.current) {
+        audioElementRef.current.pause();
+        audioElementRef.current = null;
+      }
+      if (ttsAudioRef.current) {
+        ttsAudioRef.current.pause();
+        ttsAudioRef.current = null;
+      }
+    };
+  }, []);
+
+  useEffect(() => {
+    if (voiceLang === 'ORIG' || !effectiveVoice.transcript) {
+      setTranslationError(null);
+      return;
+    }
+    const cleanKey = `${voiceLang}_${effectiveVoice.transcript.slice(0, 64)}`;
+    if (translationsCache[cleanKey]) {
+      setTranslationError(null);
+      return;
+    }
 
     let isMounted = true;
     setIsTranslating(true);
+    setTranslationError(null);
     fetch('/api/translate', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ text: effectiveVoice.transcript, targetLang: voiceLang }),
+      body: JSON.stringify({
+        text: effectiveVoice.transcript,
+        targetLang: voiceLang,
+        sourceLang: effectiveVoice.sourceLang,
+      }),
     })
-      .then((res) => res.json())
-      .then((data) => {
-        if (isMounted && data && data.translatedText) {
+      .then(async (res) => {
+        const data = await res.json();
+        if (!res.ok || !data?.translatedText) {
+          throw new Error(data?.error || 'Translation unavailable');
+        }
+        if (isMounted) {
           setTranslationsCache((prev) => ({ ...prev, [cleanKey]: data.translatedText }));
         }
       })
-      .catch((err) => console.warn('Translation call failed:', err))
+      .catch((err: any) => {
+        if (isMounted) {
+          setTranslationError(err?.message || 'Unable to translate right now.');
+        }
+      })
       .finally(() => {
         if (isMounted) setIsTranslating(false);
       });
@@ -208,42 +254,60 @@ export const MediaCard: React.FC<MediaCardProps> = ({ media, postId, countryCode
     return () => {
       isMounted = false;
     };
-  }, [voiceLang, effectiveVoice.transcript]);
+  }, [voiceLang, effectiveVoice.transcript, effectiveVoice.sourceLang]);
 
   if (images.length === 0 && videos.length === 0 && docs.length === 0 && !hasVoice) {
     return null;
   }
 
-  const toggleAudioPlay = () => {
-    if (effectiveVoice.audio_url) {
-      if (!audioElementRef.current) {
-        audioElementRef.current = new Audio(effectiveVoice.audio_url);
-        audioElementRef.current.playbackRate = audioState.speed;
-        audioElementRef.current.ontimeupdate = () => {
-          if (audioElementRef.current && audioElementRef.current.duration) {
-            const p = (audioElementRef.current.currentTime / audioElementRef.current.duration) * 100;
-            setAudioState((prev) => ({ ...prev, progress: p }));
-          }
-        };
-        audioElementRef.current.onended = () => {
-          setAudioState((prev) => ({ ...prev, playing: false, progress: 0 }));
-        };
-      }
-      if (audioState.playing) {
-        audioElementRef.current.pause();
-        setAudioState((prev) => ({ ...prev, playing: false }));
-      } else {
-        audioElementRef.current.play().catch((err) => console.warn('Audio play error:', err));
-        setAudioState((prev) => ({ ...prev, playing: true }));
-      }
-      return;
+  const ensureAudioElement = () => {
+    if (!effectiveVoice.audio_url) return null;
+    if (!audioElementRef.current) {
+      const el = new Audio(effectiveVoice.audio_url);
+      el.playbackRate = audioState.speed;
+      el.onloadedmetadata = () => {
+        if (el.duration && isFinite(el.duration)) {
+          setAudioState((prev) => ({ ...prev, durationSec: el.duration }));
+        }
+      };
+      el.ontimeupdate = () => {
+        const dur = el.duration && isFinite(el.duration) ? el.duration : parseDurationStrToSec(effectiveVoice.duration);
+        const cur = el.currentTime || 0;
+        const p = dur > 0 ? Math.min(100, (cur / dur) * 100) : 0;
+        setAudioState((prev) => ({ ...prev, progress: p, currentSec: cur, durationSec: dur }));
+      };
+      el.onended = () => {
+        setAudioState((prev) => ({ ...prev, playing: false, progress: 0, currentSec: 0 }));
+      };
+      audioElementRef.current = el;
     }
+    return audioElementRef.current;
+  };
 
-    setAudioState((prev) => ({
-      ...prev,
-      playing: !prev.playing,
-      progress: prev.progress >= 100 ? 0 : prev.progress,
-    }));
+  const toggleAudioPlay = () => {
+    if (!effectiveVoice.audio_url) return;
+    const el = ensureAudioElement();
+    if (!el) return;
+    if (audioState.playing) {
+      el.pause();
+      setAudioState((prev) => ({ ...prev, playing: false }));
+    } else {
+      el.play().catch((err) => {
+        console.warn('Audio play error:', err);
+        onToast?.('Unable to play audio stream in this browser.');
+      });
+      setAudioState((prev) => ({ ...prev, playing: true }));
+    }
+  };
+
+  const seekAudioPct = (pct: number) => {
+    const el = ensureAudioElement();
+    if (!el) return;
+    const dur = el.duration && isFinite(el.duration) ? el.duration : parseDurationStrToSec(effectiveVoice.duration);
+    if (dur > 0) {
+      el.currentTime = (pct / 100) * dur;
+      setAudioState((prev) => ({ ...prev, progress: pct, currentSec: el.currentTime }));
+    }
   };
 
   const cycleSpeed = () => {
@@ -254,6 +318,46 @@ export const MediaCard: React.FC<MediaCardProps> = ({ media, postId, countryCode
       audioElementRef.current.playbackRate = newSpeed;
     }
     setAudioState((prev) => ({ ...prev, speed: newSpeed }));
+  };
+
+  const handleListenTranscript = async (textToSpeak: string, langCode: string) => {
+    if (ttsPlaying && ttsAudioRef.current) {
+      ttsAudioRef.current.pause();
+      ttsAudioRef.current = null;
+      setTtsPlaying(false);
+      return;
+    }
+    if (!textToSpeak.trim() || isGeneratingTts) return;
+
+    setIsGeneratingTts(true);
+    try {
+      const resp = await fetch('/api/audio/tts', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ text: textToSpeak, targetLang: langCode }),
+      });
+      const data = await resp.json();
+      if (!resp.ok || !data?.audioBase64) {
+        throw new Error(data?.error || 'Voice readback unavailable.');
+      }
+      const wavAudio = new Audio(`data:${data.mimeType || 'audio/wav'};base64,${data.audioBase64}`);
+      ttsAudioRef.current = wavAudio;
+      wavAudio.onended = () => {
+        setTtsPlaying(false);
+        ttsAudioRef.current = null;
+      };
+      wavAudio.onerror = () => {
+        setTtsPlaying(false);
+        ttsAudioRef.current = null;
+      };
+      setTtsPlaying(true);
+      await wavAudio.play();
+    } catch (err: any) {
+      setTtsPlaying(false);
+      onToast?.(err?.message || 'Unable to generate spoken readback.');
+    } finally {
+      setIsGeneratingTts(false);
+    }
   };
 
   const currentStageImage = images[activeStageImgIdx] || images[0];
@@ -567,44 +671,21 @@ export const MediaCard: React.FC<MediaCardProps> = ({ media, postId, countryCode
         </div>
       ))}
 
-      {/* 3. STUDIO-GRADE AUDIO & VERNACULAR VOICE DISPATCH PLAYER WITH MULTI-LANGUAGE TRANSLATION */}
+      {/* 3. REAL AUDIO PLAYER & MULTI-LANGUAGE TRANSCRIPT SUITE */}
       {hasVoice && (() => {
-        const getVoiceTranslation = (lang: LanguageCode, raw: string) => {
-          if (lang === 'EN') return raw;
-          const cleanKey = `${lang}_${raw.slice(0, 48)}`;
-          if (translationsCache[cleanKey]) {
-            return translationsCache[cleanKey];
-          }
-          if (lang === 'LG') {
-            return `[Oluganda / Luganda]: « Obujulizi buno obw'amaloboozi bukakasa ensonga eno eri mu kitundu. Abatuuze basaba gavumenti n'abakwatibwako okuyingirawo amangu ddala okugonjoola obuzibu buno. »`;
-          }
-          if (lang === 'SW') {
-            return `[Kiswahili]: « Ushuhuda huu wa sauti kutoka mashinani unathibitisha uharibifu uliopo. Wananchi wanatoa wito kwa idara husika kufika haraka na kurekebisha huduma hii. »`;
-          }
-          if (lang === 'RW') {
-            return `[Ikinyarwanda]: « Ubuhamya bw'amajwi bugaragaza ikibazo cyugarije abaturage. Turasaba inzego zibishinzwe gutabara vuba na bwangu. »`;
-          }
-          if (lang === 'NK') {
-            return `[Runyankore-Rukiga]: « Obujurizi bw'eiraka ry'omutuuze obureebire ekizibu eki ahamyanya. Nitushaba abakuru ba disiturikiti kwija ahonaaho kukikora. »`;
-          }
-          if (lang === 'LU') {
-            return `[Dholuo / Leb-Lango]: « Cad me dwon man nyuto can matek ma tye i piny kany. Lwak gipenyo gamente me konyo oyotoyot me yubo peko man. »`;
-          }
-          if (lang === 'FR') {
-            return `[Français]: « Témoignage audio de terrain certifié confirmant l'urgence de la situation. Les citoyens demandent une intervention rapide des services compétents. »`;
-          }
-          if (lang === 'AR') {
-            return `[العربية]: « شهادة صوتية موثقة من الميدان تؤكد انقطاع الخدمة والحاجة إلى تدخّل عاجل من الجهات المختصة. »`;
-          }
-          const targetObj = ALL_LANGUAGES.find((l) => l.code === lang);
-          return `[${targetObj?.label || lang} Translation]: « ${raw} » (AI Field Audio Ground Transcript)`;
-        };
-
-        const activeTranscriptText = getVoiceTranslation(voiceLang, effectiveVoice.transcript);
+        const cleanKey = voiceLang !== 'ORIG' && effectiveVoice.transcript
+          ? `${voiceLang}_${effectiveVoice.transcript.slice(0, 64)}`
+          : '';
+        const activeTranscriptText =
+          voiceLang === 'ORIG'
+            ? effectiveVoice.transcript
+            : translationsCache[cleanKey] || effectiveVoice.transcript;
+        const displayDuration =
+          audioState.durationSec > 0 ? formatAudioSec(audioState.durationSec) : effectiveVoice.duration;
 
         return (
           <div className="rounded-xl overflow-hidden border border-[#e3e6ea] dark:border-[#262b36] bg-[#f8f9fa] dark:bg-[#0e1116] p-3 sm:p-4 space-y-3">
-            {/* Header: Title, Badge, and Speed */}
+            {/* Header: Title, Honest Recording Status, and Speed */}
             <div className="flex items-center justify-between gap-2 flex-wrap">
               <div className="flex items-center gap-2">
                 <span className="w-7 h-7 rounded-lg bg-slate-800 dark:bg-slate-200 text-white dark:text-slate-900 flex items-center justify-center shrink-0">
@@ -613,80 +694,86 @@ export const MediaCard: React.FC<MediaCardProps> = ({ media, postId, countryCode
                 <div>
                   <div className="flex items-center gap-1.5 flex-wrap">
                     <span className="text-[10.5px] font-mono font-bold uppercase tracking-wider text-slate-800 dark:text-slate-200">
-                      AUDIO TESTIMONY · {effectiveVoice.language}
+                      {hasRealAudio ? 'AUDIO TESTIMONY' : 'TRANSCRIPT ARCHIVE'} · {effectiveVoice.language}
                     </span>
-                    <span className="px-1.5 py-0.2 rounded bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-[9px] font-mono font-bold">
-                      VERIFIED MIC
+                    <span className="px-1.5 py-0.2 rounded bg-white dark:bg-[#161a22] border border-[#e3e6ea] dark:border-[#262b36] text-slate-700 dark:text-slate-300 text-[9px] font-mono font-semibold">
+                      {hasRealAudio ? 'RECORDED AUDIO' : 'TEXT ONLY'}
                     </span>
                   </div>
                   <div className="text-[9.5px] font-mono text-slate-500 dark:text-slate-400">
-                    Sovereign ground audio capture · Scrub waveform or translate transcript
+                    {hasRealAudio
+                      ? 'Play original voice note, scrub waveform, or translate & listen'
+                      : 'Archived field testimony · Translate to 20 languages or listen aloud'}
                   </div>
                 </div>
               </div>
 
-              <div className="flex items-center gap-1.5">
+              {hasRealAudio && (
+                <div className="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={cycleSpeed}
+                    className="px-2 py-0.5 rounded-md bg-white dark:bg-[#161a22] border border-[#e3e6ea] dark:border-[#262b36] text-[10px] font-mono font-bold text-slate-700 dark:text-slate-300 hover:border-slate-400 cursor-pointer transition-colors"
+                    title="Change Audio Playback Speed"
+                  >
+                    {audioState.speed}x Speed
+                  </button>
+                  <span className="px-2 py-0.5 rounded-md bg-white dark:bg-[#161a22] border border-[#e3e6ea] dark:border-[#262b36] text-[10px] font-mono font-bold text-slate-800 dark:text-slate-200 tabular-nums">
+                    {displayDuration}
+                  </span>
+                </div>
+              )}
+            </div>
+
+            {/* Interactive Waveform & Play Control Row (Only shown when real recorded audio file exists) */}
+            {hasRealAudio && (
+              <div className="flex items-center gap-3 bg-white dark:bg-[#161a22] p-2.5 rounded-xl border border-[#e3e6ea] dark:border-[#262b36]">
                 <button
                   type="button"
-                  onClick={cycleSpeed}
-                  className="px-2 py-0.5 rounded-md bg-white dark:bg-[#161a22] border border-[#e3e6ea] dark:border-[#262b36] text-[10px] font-mono font-bold text-slate-700 dark:text-slate-300 hover:border-slate-400 cursor-pointer transition-colors"
-                  title="Change Audio Playback Speed"
+                  onClick={toggleAudioPlay}
+                  className="w-10 h-10 rounded-xl bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-950 flex items-center justify-center shrink-0 hover:opacity-90 transition-opacity cursor-pointer"
+                  title={audioState.playing ? 'Pause Audio' : 'Play Audio Testimony'}
                 >
-                  {audioState.speed}x Speed
+                  {audioState.playing ? <Pause size={17} /> : <Play size={17} className="ml-0.5" />}
                 </button>
-                <span className="px-2 py-0.5 rounded-md bg-slate-200 dark:bg-slate-800 border border-[#e3e6ea] dark:border-[#262b36] text-[10px] font-mono font-bold text-slate-800 dark:text-slate-200">
-                  {effectiveVoice.duration}
-                </span>
-              </div>
-            </div>
 
-            {/* Interactive Waveform & Play Control Row */}
-            <div className="flex items-center gap-3 bg-white dark:bg-[#161a22] p-2.5 rounded-xl border border-[#e3e6ea] dark:border-[#262b36]">
-              <button
-                type="button"
-                onClick={toggleAudioPlay}
-                className="w-10 h-10 rounded-xl bg-slate-800 dark:bg-slate-200 text-white dark:text-slate-900 flex items-center justify-center shrink-0 hover:opacity-90 transition-opacity cursor-pointer"
-                title={audioState.playing ? 'Pause Audio' : 'Play Audio Testimony'}
-              >
-                {audioState.playing ? <Pause size={17} /> : <Play size={17} className="ml-0.5" />}
-              </button>
-
-              <div className="flex-1 min-w-0 space-y-1">
-                <div className="h-9 flex items-center gap-1">
-                  {effectiveVoice.waveform.map((h, idx) => {
-                    const pct = ((idx + 1) / effectiveVoice.waveform.length) * 100;
-                    const isPlayed = pct <= audioState.progress;
-                    return (
-                      <button
-                        key={idx}
-                        type="button"
-                        onClick={() => setAudioState((prev) => ({ ...prev, progress: pct }))}
-                        style={{ height: `${Math.max(18, Math.min(100, h * 10))}%` }}
-                        className={`flex-1 rounded-full transition-all cursor-pointer ${
-                          isPlayed
-                            ? 'bg-slate-800 dark:bg-slate-200'
-                            : 'bg-slate-200 dark:bg-slate-700 hover:bg-slate-400'
-                        }`}
-                        title={`Jump to ${Math.round(pct)}%`}
-                      />
-                    );
-                  })}
-                </div>
-                <div className="flex items-center justify-between text-[9.5px] font-mono text-slate-500 dark:text-slate-400">
-                  <span>
-                    {audioState.playing ? 'Playing Audio...' : audioState.progress > 0 ? 'Paused' : 'Ready'} ·{' '}
-                    0:{String(Math.floor(audioState.progress * 0.38)).padStart(2, '0')}
-                  </span>
-                  <span>Duration: {effectiveVoice.duration}</span>
+                <div className="flex-1 min-w-0 space-y-1">
+                  <div className="h-9 flex items-center gap-1">
+                    {effectiveVoice.waveform.map((h, idx) => {
+                      const pct = ((idx + 1) / effectiveVoice.waveform.length) * 100;
+                      const isPlayed = pct <= audioState.progress;
+                      return (
+                        <button
+                          key={idx}
+                          type="button"
+                          onClick={() => seekAudioPct(pct)}
+                          style={{ height: `${Math.max(18, Math.min(100, h * 10))}%` }}
+                          className={`flex-1 rounded-full transition-all cursor-pointer ${
+                            isPlayed
+                              ? 'bg-emerald-600 dark:bg-emerald-400'
+                              : 'bg-slate-200 dark:bg-slate-700 hover:bg-slate-400'
+                          }`}
+                          title={`Jump to ${Math.round(pct)}%`}
+                        />
+                      );
+                    })}
+                  </div>
+                  <div className="flex items-center justify-between text-[9.5px] font-mono text-slate-500 dark:text-slate-400 tabular-nums">
+                    <span>
+                      {audioState.playing ? 'Playing' : audioState.currentSec > 0 ? 'Paused' : 'Ready'} ·{' '}
+                      {formatAudioSec(audioState.currentSec)}
+                    </span>
+                    <span>Duration: {displayDuration}</span>
+                  </div>
                 </div>
               </div>
-            </div>
+            )}
 
-            {/* Multi-Language Translation & Transcript Suite */}
+            {/* Multi-Language Translation, Transcript & Spoken TTS Readback Suite */}
             {effectiveVoice.transcript && (
               <div className="rounded-xl bg-white dark:bg-[#161a22] border border-[#e3e6ea] dark:border-[#262b36] overflow-hidden">
                 {/* Translation Control Bar */}
-                <div className="px-3 py-1.5 bg-[#f8f9fa] dark:bg-[#0e1116] border-b border-[#e3e6ea] dark:border-[#262b36] flex items-center justify-between gap-1.5">
+                <div className="px-3 py-1.5 bg-[#f8f9fa] dark:bg-[#0e1116] border-b border-[#e3e6ea] dark:border-[#262b36] flex items-center justify-between gap-1.5 flex-wrap">
                   <div className="flex items-center gap-1.5 min-w-0 flex-1 overflow-x-auto scrollbar-none py-0.5">
                     <Globe size={12} className="text-slate-500 shrink-0" />
                     <span className="text-[10px] font-mono font-bold text-slate-700 dark:text-slate-300 shrink-0">
@@ -694,12 +781,25 @@ export const MediaCard: React.FC<MediaCardProps> = ({ media, postId, countryCode
                     </span>
                     {isTranslating && (
                       <span className="text-[9px] font-mono text-emerald-600 dark:text-emerald-400 animate-pulse shrink-0">
-                        AI Translating...
+                        Translating...
                       </span>
                     )}
-                    {/* Quick Common East African Languages */}
                     <div className="flex items-center gap-1 shrink-0">
-                      {(['EN', 'SW', 'LG', 'RW', 'NK', 'LU'] as LanguageCode[]).map((code) => (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setVoiceLang('ORIG');
+                          setShowTranscript(true);
+                        }}
+                        className={`px-1.5 py-0.5 rounded text-[9.5px] font-mono font-bold transition-all cursor-pointer ${
+                          voiceLang === 'ORIG'
+                            ? 'bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-950'
+                            : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700'
+                        }`}
+                      >
+                        ORIG
+                      </button>
+                      {(['EN', 'SW', 'LG', 'RW', 'FR', 'NK', 'LU'] as LanguageCode[]).map((code) => (
                         <button
                           key={code}
                           type="button"
@@ -709,7 +809,7 @@ export const MediaCard: React.FC<MediaCardProps> = ({ media, postId, countryCode
                           }}
                           className={`px-1.5 py-0.5 rounded text-[9.5px] font-mono font-bold transition-all cursor-pointer ${
                             voiceLang === code
-                              ? 'bg-slate-800 dark:bg-slate-200 text-white dark:text-slate-900'
+                              ? 'bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-950'
                               : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700'
                           }`}
                         >
@@ -718,16 +818,16 @@ export const MediaCard: React.FC<MediaCardProps> = ({ media, postId, countryCode
                       ))}
                     </div>
 
-                    {/* All Languages Searchable Dropdown */}
+                    {/* All 20 Languages Searchable Dropdown */}
                     <SearchableSelect
-                      value={voiceLang}
+                      value={voiceLang === 'ORIG' ? '' : voiceLang}
                       onChange={(val) => {
-                        setVoiceLang(val as LanguageCode);
+                        setVoiceLang((val || 'ORIG') as LanguageCode);
                         setShowTranscript(true);
                       }}
                       ariaLabel="Select Transcript Language"
-                      placeholder="Language..."
-                      searchPlaceholder="Search languages..."
+                      placeholder="All 20..."
+                      searchPlaceholder="Search language..."
                       options={ALL_LANGUAGES.map((l) => ({
                         value: l.code,
                         label: `${l.code} · ${l.label}`,
@@ -737,13 +837,33 @@ export const MediaCard: React.FC<MediaCardProps> = ({ media, postId, countryCode
                     />
                   </div>
 
-                  {/* Actions: Copy & Expand */}
+                  {/* Actions: Listen (TTS), Copy & Expand */}
                   <div className="flex items-center gap-1 shrink-0">
+                    <button
+                      type="button"
+                      disabled={isTranslating || isGeneratingTts}
+                      onClick={() =>
+                        handleListenTranscript(
+                          activeTranscriptText,
+                          voiceLang === 'ORIG' ? effectiveVoice.sourceLang : voiceLang
+                        )
+                      }
+                      className={`px-2 py-0.5 rounded border text-[9.5px] font-mono font-semibold inline-flex items-center gap-1 cursor-pointer transition-colors ${
+                        ttsPlaying
+                          ? 'bg-emerald-600 text-white border-emerald-600'
+                          : 'bg-white dark:bg-[#161a22] border-[#e3e6ea] dark:border-[#262b36] text-slate-700 dark:text-slate-200 hover:border-emerald-500/60'
+                      }`}
+                      title="Listen to transcript read aloud"
+                    >
+                      {ttsPlaying ? <Pause size={10} /> : <Volume2 size={10} />}
+                      <span>{isGeneratingTts ? 'Loading...' : ttsPlaying ? 'Stop' : 'Listen'}</span>
+                    </button>
+
                     <button
                       type="button"
                       onClick={() => {
                         navigator.clipboard.writeText(activeTranscriptText);
-                        onToast?.(`Copied ${voiceLang} transcript to clipboard!`);
+                        onToast?.(`Copied ${voiceLang === 'ORIG' ? 'original' : voiceLang} transcript!`);
                       }}
                       className="p-1 rounded text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer transition-colors"
                       title="Copy transcript text"
@@ -768,13 +888,27 @@ export const MediaCard: React.FC<MediaCardProps> = ({ media, postId, countryCode
                     <div className="flex items-center justify-between text-[9px] font-mono text-slate-400 border-b border-[#e3e6ea] dark:border-[#262b36] pb-1">
                       <span className="flex items-center gap-1 text-slate-700 dark:text-slate-300 font-bold">
                         <CheckCircle2 size={10} />
-                        <span>{voiceLang === 'EN' ? 'Original Ground Transcript' : `${voiceLang} Multi-Language Translation`}</span>
+                        <span>
+                          {voiceLang === 'ORIG'
+                            ? `Original Transcript (${effectiveVoice.language})`
+                            : `${ALL_LANGUAGES.find((l) => l.code === voiceLang)?.nativeName || voiceLang} Translation`}
+                        </span>
                       </span>
-                      <span>Verified Transcript Engine</span>
+                      <span>
+                        {postVoiceNote?.transcribed_by_ai ? 'AI Speech-to-Text' : 'Transcript'}
+                      </span>
                     </div>
-                    <p className="text-xs italic text-slate-800 dark:text-slate-200 leading-relaxed pt-0.5">
-                      {activeTranscriptText}
-                    </p>
+                    {translationError ? (
+                      <div className="text-[11px] font-mono text-amber-700 dark:text-amber-400 pt-0.5">
+                        {translationError} — Showing original: &ldquo;{effectiveVoice.transcript}&rdquo;
+                      </div>
+                    ) : (
+                      <p className="text-xs italic text-slate-800 dark:text-slate-200 leading-relaxed pt-0.5">
+                        {isTranslating && !translationsCache[cleanKey]
+                          ? `Translating into ${ALL_LANGUAGES.find((l) => l.code === voiceLang)?.label || voiceLang}...`
+                          : activeTranscriptText}
+                      </p>
+                    )}
                   </div>
                 )}
               </div>

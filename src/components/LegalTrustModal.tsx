@@ -328,6 +328,33 @@ export const LegalTrustModal: React.FC<LegalTrustModalProps> = ({
                     Illustrative demo records badged <code>ILLUSTRATIVE DEMO</code> demonstrate 5-Witness Master Dossiers, SLA Escalations, Contractor Milestone Supervision, and SHA-256 Seals across all 100+ jurisdictions. Real citizen dispatches always rank #1 above demo showcases.
                   </p>
                 </div>
+
+                <div className="p-3.5 rounded-xl border border-[#e3e6ea] dark:border-[#262b36] bg-[#f8f9fa] dark:bg-[#0e1116] space-y-1.5">
+                  <h4 className="font-bold text-slate-900 dark:text-white text-xs">
+                    5. Google Maps Features &amp; Revocable Location Consent
+                  </h4>
+                  <p className="text-[11px] text-slate-600 dark:text-slate-300 leading-relaxed">
+                    Interactive neighborhood maps and street search use Google Maps Platform features and are subject to the{' '}
+                    <a
+                      href="https://maps.google.com/help/terms_maps/"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="underline text-emerald-700 dark:text-emerald-400"
+                    >
+                      Google Maps/Google Earth Additional Terms of Service
+                    </a>{' '}
+                    and{' '}
+                    <a
+                      href="https://policies.google.com/privacy"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="underline text-emerald-700 dark:text-emerald-400"
+                    >
+                      Google Privacy Policy
+                    </a>
+                    . Live device GPS pinning is strictly opt-in upon explicit user action and may be revoked anytime via browser settings.
+                  </p>
+                </div>
               </div>
             </div>
           )}

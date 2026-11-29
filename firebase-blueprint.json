@@ -29,6 +29,9 @@
         "is_master_dossier": { "type": "boolean" },
         "is_demo": { "type": "boolean" },
         "demo_highlight": { "type": "string", "maxLength": 256 },
+        "rating": { "type": "number" },
+        "visit_proof": { "type": "string", "maxLength": 32 },
+        "receipt_ref": { "type": "string", "maxLength": 64 },
         "frontline_scout": {
           "type": "object",
           "description": "Optional Frontline Scout workstation affiliation snapshot at report submission."
@@ -94,7 +97,10 @@
         "plan": { "type": "string", "maxLength": 64 },
         "claimedAt": { "type": "string", "maxLength": 64 },
         "verified": { "type": "boolean" },
-        "monthlyFee": { "type": "number" }
+        "monthlyFee": { "type": "number" },
+        "verification_status": { "type": "string", "maxLength": 32 },
+        "verification_channel": { "type": "string", "maxLength": 32 },
+        "settlement_status": { "type": "string", "maxLength": 32 }
       },
       "required": ["deptId", "country", "businessName", "phone", "plan", "claimedAt"]
     },

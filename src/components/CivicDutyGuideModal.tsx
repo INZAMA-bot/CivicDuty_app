@@ -60,7 +60,8 @@ export const CivicDutyGuideModal: React.FC<CivicDutyGuideModalProps> = ({
   onClose,
   initialTab = 'quickstart',
 }) => {
-  const { user, selectedCountry, go } = useApp();
+  const { user, selectedCountry, go, isCdOpsExempt, t } = useApp();
+  const isLocked = Boolean(user && !isCdOpsExempt);
   const [activeTab, setActiveTab] = useState<GuideTabKey>(() => resolveTab(initialTab));
   const [selectedScenario, setSelectedScenario] = useState<number>(0);
   const [guideCountry, setGuideCountry] = useState<CountryCode>(() => (user?.country as CountryCode) || selectedCountry || 'UG');
@@ -68,12 +69,12 @@ export const CivicDutyGuideModal: React.FC<CivicDutyGuideModalProps> = ({
   useEffect(() => {
     if (isOpen) {
       setActiveTab(resolveTab(initialTab));
-      const activeC = (user?.country || selectedCountry) as CountryCode;
+      const activeC = ((isLocked && user?.country) ? user.country : (user?.country || selectedCountry)) as CountryCode;
       if (activeC && COUNTRIES[activeC]) {
         setGuideCountry(activeC);
       }
     }
-  }, [isOpen, initialTab, user?.country, selectedCountry]);
+  }, [isOpen, initialTab, user?.country, selectedCountry, isLocked]);
 
   // Reset selected scenario when switching country
   useEffect(() => {
@@ -132,47 +133,61 @@ export const CivicDutyGuideModal: React.FC<CivicDutyGuideModalProps> = ({
 
         {/* Adaptive Global Country Switcher Ribbon */}
         <div className="px-4 sm:px-5 py-2.5 bg-white dark:bg-[#161a22] border-b border-[#e3e6ea] dark:border-[#262b36] flex flex-wrap items-center justify-between gap-2 shrink-0 text-xs">
-          <div className="flex items-center gap-2 shrink-0">
-            <div className="flex items-center gap-1.5 text-slate-500 dark:text-slate-400 shrink-0 text-[10px] font-mono uppercase font-semibold">
-              <Globe size={13} className="text-emerald-600 dark:text-emerald-400" />
-              <span>Jurisdiction ({Object.keys(COUNTRIES).length} Nations):</span>
+          {isLocked ? (
+            <div className="flex items-center justify-between gap-2 w-full flex-wrap">
+              <div className="flex items-center gap-2 text-xs font-mono font-semibold text-slate-700 dark:text-slate-200">
+                <Lock size={13} className="text-emerald-600 dark:text-emerald-400 shrink-0" />
+                <span>{countryData.flag} {countryData.name} ({guideCountry})</span>
+              </div>
+              <span className="text-[10px] font-mono text-slate-500 dark:text-slate-400">
+                {t('lockedCountry') || 'Locked to Active Country'}
+              </span>
             </div>
-            <SearchableSelect
-              value={guideCountry}
-              onChange={(val) => setGuideCountry(val as CountryCode)}
-              ariaLabel="Jurisdiction Country for Field Manual"
-              placeholder="Select country..."
-              searchPlaceholder="Search countries..."
-              options={Object.entries(COUNTRIES).map(([code, info]) => ({
-                value: code,
-                label: `${info.name} (${code})`,
-              }))}
-              className="w-52"
-              triggerClassName="bg-[#f8f9fa] dark:bg-[#0e1116] font-mono font-semibold py-1.5"
-            />
-          </div>
-          <div className="flex items-center gap-1 overflow-x-auto no-scrollbar">
-            {QUICK_GUIDE_COUNTRIES.map((code) => {
-              const c = COUNTRIES[code];
-              if (!c) return null;
-              const isSelected = guideCountry === code;
-              return (
-                <button
-                  key={code}
-                  type="button"
-                  onClick={() => setGuideCountry(code)}
-                  className={`px-2 py-1 rounded-md text-[10px] font-mono font-semibold transition-colors flex items-center gap-1 cursor-pointer shrink-0 border ${
-                    isSelected
-                      ? 'bg-emerald-600 text-white border-emerald-600'
-                      : 'bg-[#f8f9fa] dark:bg-[#0e1116] text-slate-600 dark:text-slate-300 hover:bg-[#f1f3f4] dark:hover:bg-[#1e232d] border-[#e3e6ea] dark:border-[#262b36]'
-                  }`}
-                  title={`Switch guide to ${c.name}`}
-                >
-                  <span>{code}</span>
-                </button>
-              );
-            })}
-          </div>
+          ) : (
+            <>
+              <div className="flex items-center gap-2 shrink-0">
+                <div className="flex items-center gap-1.5 text-slate-500 dark:text-slate-400 shrink-0 text-[10px] font-mono uppercase font-semibold">
+                  <Globe size={13} className="text-emerald-600 dark:text-emerald-400" />
+                  <span>Jurisdiction ({Object.keys(COUNTRIES).length} Nations):</span>
+                </div>
+                <SearchableSelect
+                  value={guideCountry}
+                  onChange={(val) => setGuideCountry(val as CountryCode)}
+                  ariaLabel="Jurisdiction Country for Field Manual"
+                  placeholder="Select country..."
+                  searchPlaceholder="Search countries..."
+                  options={Object.entries(COUNTRIES).map(([code, info]) => ({
+                    value: code,
+                    label: `${info.name} (${code})`,
+                  }))}
+                  className="w-52"
+                  triggerClassName="bg-[#f8f9fa] dark:bg-[#0e1116] font-mono font-semibold py-1.5"
+                />
+              </div>
+              <div className="flex items-center gap-1 overflow-x-auto no-scrollbar">
+                {QUICK_GUIDE_COUNTRIES.map((code) => {
+                  const c = COUNTRIES[code];
+                  if (!c) return null;
+                  const isSelected = guideCountry === code;
+                  return (
+                    <button
+                      key={code}
+                      type="button"
+                      onClick={() => setGuideCountry(code)}
+                      className={`px-2 py-1 rounded-md text-[10px] font-mono font-semibold transition-colors flex items-center gap-1 cursor-pointer shrink-0 border ${
+                        isSelected
+                          ? 'bg-emerald-600 text-white border-emerald-600'
+                          : 'bg-[#f8f9fa] dark:bg-[#0e1116] text-slate-600 dark:text-slate-300 hover:bg-[#f1f3f4] dark:hover:bg-[#1e232d] border-[#e3e6ea] dark:border-[#262b36]'
+                      }`}
+                      title={`Switch guide to ${c.name}`}
+                    >
+                      <span>{code}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </>
+          )}
         </div>
 
         {/* Studio Segmented Tab Bar */}

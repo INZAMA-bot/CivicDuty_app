@@ -1361,6 +1361,128 @@ export const MULTI_COUNTRY_DEMO_POSTS: Post[] = [
 ];
 
 /**
+ * Generates realistic Day-1 Private Sector / Consumer Experience showcase posts
+ * (star ratings, verified receipts/visits, and SLA customer care recoveries)
+ * for any country so switching to private-sector-first countries displays an active marketplace immediately.
+ */
+export function getDynamicConsumerDemos(countryCode: CountryCode): Post[] {
+  const cInfo = COUNTRIES[countryCode];
+  if (!cInfo) return [];
+  const countryName = cInfo.name;
+  const depts = allDepts(countryCode);
+  const telecomOrBank =
+    depts.find((d) => d.lane === 'consumer' && (d.category === 'finance' || d.category === 'telecom')) ||
+    depts.find((d) => d.lane === 'consumer') ||
+    depts[0];
+  const diningOrHealth =
+    depts.find((d) => d.lane === 'consumer' && (d.category === 'hospitality' || d.category === 'health' || d.category === 'housing')) ||
+    depts.find((d) => d.lane === 'consumer' && d.id !== telecomOrBank?.id) ||
+    telecomOrBank;
+
+  const firstDist = TERRITORY[countryCode]?.[0];
+  const firstSub = firstDist?.children?.[0];
+  const firstParish = firstSub?.children?.[0];
+  const territory = {
+    district: firstDist?.id || 'capital_dist',
+    subcounty: firstSub?.id || 'central_div',
+    parish: firstParish?.id || 'ward_1',
+  };
+  const locLabel = firstParish?.name
+    ? `${firstParish.name}, ${firstDist?.name || countryName}`
+    : `Central Business District, ${countryName}`;
+
+  const bankOrTelecomCat =
+    telecomOrBank?.category === 'finance'
+      ? 'finance'
+      : telecomOrBank?.category === 'telecom'
+      ? 'telecom'
+      : 'other';
+
+  const diningCat =
+    diningOrHealth?.category === 'hospitality'
+      ? 'hospitality'
+      : diningOrHealth?.category === 'health'
+      ? 'health'
+      : 'praise';
+
+  return [
+    {
+      id: `p-dyn-consumer-sla-${countryCode.toLowerCase()}`,
+      country: countryCode,
+      dept: telecomOrBank?.id || `${countryCode.toLowerCase()}_bank`,
+      lane: 'consumer',
+      territory,
+      citizen_id: `demo-con-1-${countryCode}`,
+      citizen_name: `Verified Customer · ${countryName}`,
+      citizen_rank: 'Advocate',
+      author_profession: 'Retail Business Owner',
+      anonymous: false,
+      category: bankOrTelecomCat,
+      title: `Card Settlement & Duplicate Billing Reversed Within 4 Hours at ${telecomOrBank?.name || countryName + ' Provider'}`,
+      body: `Attached my point-of-sale receipt reference after a failed mobile transfer debited twice. The ${telecomOrBank?.name || 'Customer Care'} escalation desk verified the trace ID, reversed the extra charge inside 4 hours, and confirmed settlement.`,
+      location: locLabel,
+      gps: { lat: '0.0000', lng: '0.0000' },
+      source: 'web',
+      media: [],
+      rating: 4,
+      visit_proof: 'verified_receipt',
+      receipt_ref: `TXN-${countryCode}-4829`,
+      status: 'resolved',
+      gov_status: 'resolved',
+      created_at: new Date(Date.now() - 9 * 3600000).toISOString(),
+      comments: [
+        {
+          id: `c-dyn-con-1-${countryCode}`,
+          sender: `${telecomOrBank?.name || countryName} Customer Care Desk`,
+          role: 'gov',
+          body: `Verified transaction reference TXN-${countryCode}-4829. Full automatic reversal credited back to customer wallet within 4 hours under our service guarantee.`,
+          status_tag: 'resolved',
+          media: [],
+          created_at: new Date(Date.now() - 5 * 3600000).toISOString(),
+          helpful: 34,
+          not_helpful: 0,
+        },
+      ],
+      upvotes: 148,
+      citizen_satisfied: true,
+      escalated: false,
+      is_demo: true,
+      demo_highlight: `PRIVATE CARE SLA (${countryName.toUpperCase()}) · Verified Receipt Case Resolved in 4 Hours`,
+    },
+    {
+      id: `p-dyn-consumer-review-${countryCode.toLowerCase()}`,
+      country: countryCode,
+      dept: diningOrHealth?.id || `${countryCode.toLowerCase()}_dining`,
+      lane: 'consumer',
+      territory,
+      citizen_id: `demo-con-2-${countryCode}`,
+      citizen_name: `Local Patron · ${countryName}`,
+      citizen_rank: 'Reporter',
+      author_profession: 'In-Person Customer',
+      anonymous: false,
+      category: diningCat,
+      title: `5-Star Service & Transparent Counter Pricing at ${diningOrHealth?.name || countryName + ' Hospitality'}`,
+      body: `Visited ${diningOrHealth?.name || 'the main branch'} during lunch rush in ${locLabel}. Queue turnaround was under 6 minutes, billing receipt matched menu prices, and floor staff handled an allergy accommodation cleanly.`,
+      location: locLabel,
+      gps: { lat: '0.0000', lng: '0.0000' },
+      source: 'web',
+      media: [],
+      rating: 5,
+      visit_proof: 'in_person',
+      status: 'resolved',
+      gov_status: 'resolved',
+      created_at: new Date(Date.now() - 16 * 3600000).toISOString(),
+      comments: [],
+      upvotes: 192,
+      citizen_satisfied: true,
+      escalated: false,
+      is_demo: true,
+      demo_highlight: `VERIFIED IN-PERSON REVIEW (${countryName.toUpperCase()}) · 5/5 Customer Experience`,
+    },
+  ];
+}
+
+/**
  * Generates localized, attention-grabbing Illustrative Demo Showcases for ANY of the 197 countries
  * if that country does not already have dedicated static demo posts in INITIAL_POSTS.
  */
@@ -1386,7 +1508,10 @@ export function getDynamicCountryDemos(countryCode: CountryCode): Post[] {
     ? `${firstParish.name}, ${firstDist?.name || countryName}`
     : `Central Metropolitan District, ${countryName}`;
 
+  const consumerDemos = getDynamicConsumerDemos(countryCode);
+
   return [
+    ...consumerDemos,
     {
       id: `p-dyn-dossier-${countryCode.toLowerCase()}`,
       country: countryCode,

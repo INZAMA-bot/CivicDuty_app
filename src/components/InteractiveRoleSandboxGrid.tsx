@@ -109,7 +109,7 @@ export const InteractiveRoleSandboxGrid: React.FC<InteractiveRoleSandboxGridProp
             const countryProjects = projects.filter((p) => !p.country || p.country === activeCountry);
             const targetProj = countryProjects[0] || projects[0];
             if (targetProj) setActiveProject(targetProj);
-            ensureCitizenSession();
+            if (!user) setUser(ensureCitizenSession());
             finish();
             go('project');
             toast(
@@ -159,7 +159,7 @@ export const InteractiveRoleSandboxGrid: React.FC<InteractiveRoleSandboxGridProp
             }
             setActiveDept(targetId);
             setActiveDeptCountry(activeCountry);
-            ensureCitizenSession();
+            if (!user) setUser(ensureCitizenSession());
             finish();
             go('dept_wall');
             toast(
@@ -341,7 +341,7 @@ export const InteractiveRoleSandboxGrid: React.FC<InteractiveRoleSandboxGridProp
         <button
           type="button"
           onClick={() => {
-            ensureCitizenSession();
+            if (!user) setUser(ensureCitizenSession());
             finish();
             go('feed');
             toast(

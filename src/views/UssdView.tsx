@@ -12,7 +12,8 @@ import {
   Battery, 
   ShieldAlert,
   Clock,
-  ExternalLink
+  ExternalLink,
+  Lock,
 } from 'lucide-react';
 import { Post, CountryCode } from '../types';
 import { COUNTRIES, allDepts } from '../data/countries';
@@ -21,8 +22,9 @@ import { SearchableSelect } from '../components/SearchableSelect';
 import { isGovernmentDept } from '../utils/geolocation';
 
 export const UssdView: React.FC = () => {
-  const { user, selectedCountry, setSelectedCountry, go, toast, addPost, posts, setActivePost, isGovEnabled, getCountrySectorMode } = useApp();
-  const activeCountry = (user?.country || selectedCountry || 'UG') as CountryCode;
+  const { user, selectedCountry, setSelectedCountry, go, toast, addPost, posts, setActivePost, isGovEnabled, getCountrySectorMode, isCdOpsExempt, t } = useApp();
+  const isLocked = Boolean(user && !isCdOpsExempt);
+  const activeCountry = (isLocked && user?.country ? user.country : selectedCountry || user?.country || 'UG') as CountryCode;
   const countryInfo = COUNTRIES[activeCountry] || COUNTRIES.UG;
   const gov = getCountryGovernanceSchema(activeCountry);
   const isUg = activeCountry === 'UG';
@@ -378,24 +380,34 @@ export const UssdView: React.FC = () => {
             </p>
           </div>
           <div className="min-w-[210px]">
-            <SearchableSelect
-              value={activeCountry}
-              onChange={(val) => {
-                const c = val as CountryCode;
-                setSelectedCountry(c);
-                setSession(false);
-                setStep(0);
-                toast(`Switched USSD Telecom Gateway to ${COUNTRIES[c]?.name || c}`, 'emerald');
-              }}
-              ariaLabel="Select Country for USSD Simulator"
-              placeholder="Select country..."
-              searchPlaceholder="Search nation or code..."
-              options={Object.entries(COUNTRIES).map(([cCode, cInfo]) => ({
-                value: cCode,
-                label: `[${cCode}] ${cInfo.name}`,
-                keywords: `${cInfo.name} ${cCode}`,
-              }))}
-            />
+            {isLocked ? (
+              <div
+                className="px-3 py-2 rounded-lg bg-[#f8f9fa] dark:bg-[#0e1116] border border-[#e3e6ea] dark:border-[#262b36] text-xs font-mono font-semibold text-slate-700 dark:text-slate-200 flex items-center gap-1.5"
+                title={t('lockedCountry')}
+              >
+                <Lock size={12} className="text-emerald-600 dark:text-emerald-400 shrink-0" />
+                <span>[{activeCountry}] {countryInfo.name}</span>
+              </div>
+            ) : (
+              <SearchableSelect
+                value={activeCountry}
+                onChange={(val) => {
+                  const c = val as CountryCode;
+                  setSelectedCountry(c);
+                  setSession(false);
+                  setStep(0);
+                  toast(`Switched USSD Telecom Gateway to ${COUNTRIES[c]?.name || c}`, 'emerald');
+                }}
+                ariaLabel="Select Country for USSD Simulator"
+                placeholder="Select country..."
+                searchPlaceholder="Search nation or code..."
+                options={Object.entries(COUNTRIES).map(([cCode, cInfo]) => ({
+                  value: cCode,
+                  label: `[${cCode}] ${cInfo.name}`,
+                  keywords: `${cInfo.name} ${cCode}`,
+                }))}
+              />
+            )}
           </div>
         </div>
       </div>

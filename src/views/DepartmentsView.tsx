@@ -82,6 +82,9 @@ export const DepartmentsView: React.FC = () => {
     userGeo,
     geoLoading,
     requestUserGeo,
+    isCdOpsExempt,
+    selectedCountry,
+    t,
   } = useApp();
   const [search, setSearch] = useState('');
   const [selectedLane, setSelectedLane] = useState<'all' | 'civic' | 'consumer'>('all');
@@ -102,7 +105,7 @@ export const DepartmentsView: React.FC = () => {
   const [newDeptSla, setNewDeptSla] = useState(24);
 
   const activeUser = user || ensureCitizenSession();
-  const country = activeUser.country || 'UG';
+  const country = (user && !isCdOpsExempt ? user.country : selectedCountry || activeUser.country || 'UG');
   const govEnabled = isGovEnabled(country);
   const sectorMode = getCountrySectorMode(country);
   const branding = getCountryBranding(country);
@@ -295,8 +298,8 @@ export const DepartmentsView: React.FC = () => {
             </div>
             <h1 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white tracking-tight">
               {govEnabled
-                ? `${COUNTRIES[country]?.name} Public Offices & Services`
-                : `${COUNTRIES[country]?.name} Verified Services & Businesses`}
+                ? `${COUNTRIES[country]?.name} · ${t('officesDesks') || 'Offices & Desks'}`
+                : `${COUNTRIES[country]?.name} · ${t('servicesNearMe') || 'Verified Services'}`}
             </h1>
             <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5 leading-relaxed">
               {govEnabled
@@ -335,7 +338,7 @@ export const DepartmentsView: React.FC = () => {
               >
                 <HardHat size={13} />
                 <span>
-                  Public Works Near Me (
+                  {t('worksNearMe') || 'Works Near Me'} (
                   {projects.filter((p) => (!p.country || p.country === country) && p.visibilityScope !== 'private_facility').length})
                 </span>
               </button>

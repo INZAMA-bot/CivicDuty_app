@@ -4,6 +4,7 @@ import { MediaItem, Post, TicketCategory } from '../types';
 import { allDepts, TERRITORY } from '../data/countries';
 import { primaryUnit, tiersFor } from '../data/tiers';
 import { CATEGORIES } from '../utils/helpers';
+import { GoogleMapsPinPicker } from './GoogleMapsPinPicker';
 import {
   Upload,
   Mic,
@@ -35,6 +36,7 @@ import {
   Copy,
   Clock,
   LocateFixed,
+  Star,
 } from 'lucide-react';
 import { SignalGlyphRed, SignalGlyphAmber, SignalGlyphGreen } from './TrafficSignalHUD';
 import { BeforeAfterSlider } from './BeforeAfterSlider';
@@ -84,6 +86,7 @@ export const CivicFeedDispatcher: React.FC<CivicFeedDispatcherProps> = ({
     userGeo,
     geoLoading,
     requestUserGeo,
+    t,
   } = useApp();
 
   const activeUser = user || ensureCitizenSession();
@@ -131,6 +134,9 @@ export const CivicFeedDispatcher: React.FC<CivicFeedDispatcherProps> = ({
   const [category, setCategory] = useState<TicketCategory>('roads');
   const [title, setTitle] = useState('');
   const [body, setBody] = useState('');
+  const [serviceRating, setServiceRating] = useState<number>(0);
+  const [visitProof, setVisitProof] = useState<'none' | 'in_person' | 'verified_receipt'>('in_person');
+  const [receiptRef, setReceiptRef] = useState('');
   const [anonymous, setAnonymous] = useState(false);
   const [gps, setGps] = useState<{ lat: string; lng: string } | null>({ lat: '0.3162', lng: '32.5781' });
   const [gpsStatus, setGpsStatus] = useState('GPS auto-calibrated to local sector');
@@ -198,11 +204,19 @@ export const CivicFeedDispatcher: React.FC<CivicFeedDispatcherProps> = ({
     };
   }, [expanded, setIsCitizenSpeaking]);
 
-  // Real Audio Microphone Capture
+  // Real Audio Microphone Capture + Persistent Upload + Speech-to-Text
   const [isRecording, setIsRecording] = useState(false);
   const [voiceSaved, setVoiceSaved] = useState(false);
   const [recordedAudioUrl, setRecordedAudioUrl] = useState<string | null>(null);
+  const [recordedAudioDataUrl, setRecordedAudioDataUrl] = useState<string | null>(null);
+  const [recordedMimeType, setRecordedMimeType] = useState<string>('audio/webm');
   const [recordingSeconds, setRecordingSeconds] = useState(0);
+  const [isUploadingVoice, setIsUploadingVoice] = useState(false);
+  const [isTranscribingVoice, setIsTranscribingVoice] = useState(false);
+  const [voiceTranscript, setVoiceTranscript] = useState('');
+  const [voiceDetectedLang, setVoiceDetectedLang] = useState('Citizen Voice Testimony');
+  const [voiceDetectedLangCode, setVoiceDetectedLangCode] = useState('auto');
+  const [voiceTranscribeError, setVoiceTranscribeError] = useState<string | null>(null);
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
   const audioChunksRef = useRef<Blob[]>([]);
   const recordingTimerRef = useRef<NodeJS.Timeout | null>(null);
@@ -462,6 +476,30 @@ export const CivicFeedDispatcher: React.FC<CivicFeedDispatcherProps> = ({
     setStagedMedia((prev) => prev.filter((_, i) => i !== idx));
   };
 
+  const transcribeVoiceClip = async (dataOrUrl: { base64Data?: string; audioUrl?: string; mimeType: string }) => {
+    setIsTranscribingVoice(true);
+    setVoiceTranscribeError(null);
+    try {
+      const resp = await fetch('/api/audio/transcribe', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(dataOrUrl),
+      });
+      const data = await resp.json();
+      if (!resp.ok || !data?.transcript) {
+        throw new Error(data?.error || 'Could not transcribe audio.');
+      }
+      setVoiceTranscript(data.transcript);
+      if (data.detectedLanguage) setVoiceDetectedLang(data.detectedLanguage);
+      if (data.detectedLangCode) setVoiceDetectedLangCode(data.detectedLangCode);
+      toast(`Transcribed (${data.detectedLanguage || 'Voice Note'})`, 'emerald');
+    } catch (err: any) {
+      setVoiceTranscribeError(err?.message || 'Transcription unavailable — you can type the transcript below.');
+    } finally {
+      setIsTranscribingVoice(false);
+    }
+  };
+
   const toggleRecording = async () => {
     if (isRecording) {
       if (mediaRecorderRef.current && mediaRecorderRef.current.state !== 'inactive') {
@@ -481,7 +519,23 @@ export const CivicFeedDispatcher: React.FC<CivicFeedDispatcherProps> = ({
         }
         const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
         audioChunksRef.current = [];
-        const recorder = new MediaRecorder(stream);
+
+        const candidateMimes = [
+          'audio/mp4',
+          'audio/webm;codecs=opus',
+          'audio/webm',
+          'audio/ogg;codecs=opus',
+        ];
+        const supportedMime =
+          typeof MediaRecorder !== 'undefined' && typeof MediaRecorder.isTypeSupported === 'function'
+            ? candidateMimes.find((m) => MediaRecorder.isTypeSupported(m)) || ''
+            : '';
+        const baseMime = (supportedMime || 'audio/webm').split(';')[0];
+        setRecordedMimeType(baseMime);
+
+        const recorder = supportedMime
+          ? new MediaRecorder(stream, { mimeType: supportedMime })
+          : new MediaRecorder(stream);
         mediaRecorderRef.current = recorder;
 
         recorder.ondataavailable = (event) => {
@@ -491,13 +545,45 @@ export const CivicFeedDispatcher: React.FC<CivicFeedDispatcherProps> = ({
         };
 
         recorder.onstop = () => {
-          const blob = new Blob(audioChunksRef.current, { type: 'audio/webm;codecs=opus' });
+          const blob = new Blob(audioChunksRef.current, { type: recorder.mimeType || baseMime });
+          const cleanMime = (recorder.mimeType || baseMime).split(';')[0];
           const reader = new FileReader();
-          reader.onloadend = () => {
+          reader.onloadend = async () => {
             const base64Audio = reader.result as string;
+            setRecordedAudioDataUrl(base64Audio);
             setRecordedAudioUrl(base64Audio);
             setVoiceSaved(true);
-            toast('Live audio testimony recorded and attached!', 'emerald');
+            setVoiceTranscript('');
+            setVoiceTranscribeError(null);
+
+            let storedUrl = base64Audio;
+            if (navigator.onLine) {
+              setIsUploadingVoice(true);
+              try {
+                const upResp = await fetch('/api/audio/upload', {
+                  method: 'POST',
+                  headers: { 'Content-Type': 'application/json' },
+                  body: JSON.stringify({ base64Data: base64Audio, mimeType: cleanMime }),
+                });
+                const upData = await upResp.json();
+                if (upResp.ok && upData?.audioUrl) {
+                  storedUrl = upData.audioUrl;
+                  setRecordedAudioUrl(upData.audioUrl);
+                }
+              } catch (upErr) {
+                console.warn('Voice upload fallback to inline data URL:', upErr);
+              } finally {
+                setIsUploadingVoice(false);
+              }
+
+              await transcribeVoiceClip({
+                ...(storedUrl.startsWith('/api/audio/file/')
+                  ? { audioUrl: storedUrl, mimeType: cleanMime }
+                  : { base64Data: base64Audio, mimeType: cleanMime }),
+              });
+            } else {
+              setVoiceTranscribeError('Offline mode: audio saved locally; add or auto-transcribe text when back online.');
+            }
           };
           reader.readAsDataURL(blob);
           stream.getTracks().forEach((track) => track.stop());
@@ -599,12 +685,19 @@ export const CivicFeedDispatcher: React.FC<CivicFeedDispatcherProps> = ({
         };
       });
 
+      const formatSec = (s: number) => {
+        const mins = Math.floor(s / 60);
+        const secs = s % 60;
+        return `${mins}:${secs.toString().padStart(2, '0')}`;
+      };
+
       const voicePayload = (voiceSaved || recordedAudioUrl)
         ? {
-            duration: recordingSeconds > 0 ? `0:${recordingSeconds.toString().padStart(2, '0')}` : '0:42',
-            language: 'LG · Luganda / EN',
-            transcript:
-              'Twagala gavumenti etuyambe ku lw’omukutu guno ogwonoonese. Urgent service delivery requested at parish level.',
+            duration: recordingSeconds > 0 ? formatSec(recordingSeconds) : '0:15',
+            language: voiceDetectedLang || 'Citizen Voice Testimony',
+            source_lang: voiceDetectedLangCode || 'auto',
+            transcribed_by_ai: Boolean(voiceTranscript.trim()),
+            transcript: voiceTranscript.trim() || undefined,
             waveform: [4, 7, 9, 5, 8, 3, 7, 8, 6, 4, 8, 9, 7, 5, 3, 6, 8, 4, 6],
             audio_url: recordedAudioUrl || undefined,
           }
@@ -709,6 +802,17 @@ export const CivicFeedDispatcher: React.FC<CivicFeedDispatcherProps> = ({
         upvotes: 1,
         downvotes: 0,
         reposts: 0,
+        ...( !isGovernmentDept(selectedDeptObj as any) && serviceRating >= 1 && serviceRating <= 5
+          ? { rating: serviceRating }
+          : {}),
+        ...( !isGovernmentDept(selectedDeptObj as any) && visitProof !== 'none'
+          ? {
+              visit_proof: visitProof,
+              ...(visitProof === 'verified_receipt' && receiptRef.trim()
+                ? { receipt_ref: receiptRef.trim().slice(0, 64) }
+                : {}),
+            }
+          : {}),
         is_demo: false,
         author_profession: profession,
         frontline_scout: isFrontlineScout
@@ -725,12 +829,18 @@ export const CivicFeedDispatcher: React.FC<CivicFeedDispatcherProps> = ({
           : undefined,
       };
 
+      const isConsumerSubmission = newPost.lane === 'consumer' || !govEnabled;
       if (forceOffline || !isOnline) {
         addPost(newPost);
-        toast('Offline Dispatch Staged: Cached with SHA-256 integrity', 'amber');
+        toast('Offline Draft Saved: Queued securely on this device', 'amber');
       } else {
         addPost(newPost);
-        toast('Sovereign Civic Signal Dispatched to Public Ledger!', 'emerald');
+        toast(
+          isConsumerSubmission
+            ? 'Service Feedback Published to Provider Desk!'
+            : 'Sovereign Civic Signal Dispatched to Public Ledger!',
+          'emerald'
+        );
       }
 
       // Non-SLA Advisory Alerting for Grassroots & LC1 Village Desk (Gov mode only):
@@ -762,8 +872,18 @@ export const CivicFeedDispatcher: React.FC<CivicFeedDispatcherProps> = ({
       // Reset form and activate instant filing receipt docket modal
       setTitle('');
       setBody('');
+      setServiceRating(0);
+      setVisitProof('in_person');
+      setReceiptRef('');
       setStagedMedia([]);
       setVoiceSaved(false);
+      setRecordedAudioUrl(null);
+      setRecordedAudioDataUrl(null);
+      setRecordingSeconds(0);
+      setVoiceTranscript('');
+      setVoiceDetectedLang('Citizen Voice Testimony');
+      setVoiceDetectedLangCode('auto');
+      setVoiceTranscribeError(null);
       setIsCitizenSpeaking(false);
       setSubmittedDocketPost(newPost);
       if (!standalonePage) {
@@ -783,6 +903,13 @@ export const CivicFeedDispatcher: React.FC<CivicFeedDispatcherProps> = ({
     setBody('');
     setStagedMedia([]);
     setVoiceSaved(false);
+    setRecordedAudioUrl(null);
+    setRecordedAudioDataUrl(null);
+    setRecordingSeconds(0);
+    setVoiceTranscript('');
+    setVoiceDetectedLang('Citizen Voice Testimony');
+    setVoiceDetectedLangCode('auto');
+    setVoiceTranscribeError(null);
     setIsCitizenSpeaking(false);
     if (!standalonePage) {
       setExpanded(false);
@@ -819,7 +946,7 @@ export const CivicFeedDispatcher: React.FC<CivicFeedDispatcherProps> = ({
               </div>
               <div className="min-w-0 flex-1">
                 <div className="text-xs sm:text-sm font-bold text-slate-900 dark:text-slate-100 group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition leading-snug">
-                  Report an issue or praise good service...
+                  {t('whatDoYouSee')}
                 </div>
                 <div className="text-[10px] sm:text-[11px] font-mono text-slate-500 dark:text-slate-400 mt-0.5 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 leading-snug">
                   <span>To {selectedDeptObj.name}</span>
@@ -840,7 +967,7 @@ export const CivicFeedDispatcher: React.FC<CivicFeedDispatcherProps> = ({
               className="px-3.5 py-2 rounded-xl text-xs font-mono font-bold bg-emerald-600 hover:bg-emerald-500 text-white shadow-2xs flex items-center gap-1.5 transition active:scale-95 cursor-pointer shrink-0"
             >
               <Send size={12} className="hidden sm:inline" />
-              <span>Speak</span>
+              <span>{t('citizenSpeaks')}</span>
             </button>
           </div>
         </div>
@@ -1257,7 +1384,10 @@ export const CivicFeedDispatcher: React.FC<CivicFeedDispatcherProps> = ({
 
                 {/* Hashtag Chips */}
                 <div className="flex items-center gap-1.5 flex-wrap pt-1.5 border-t border-[#e3e6ea] dark:border-[#262b36]">
-                  {['#FixOurRoads', '#WaterRestored', '#ZeroBribery', '#UrgentSLA'].map((tag) => (
+                  {(govEnabled
+                    ? ['#FixOurRoads', '#WaterRestored', '#ZeroBribery', '#UrgentSLA']
+                    : ['#FastService', '#GreatCare', '#BillingHelp', '#ServiceReview']
+                  ).map((tag) => (
                     <button
                       key={tag}
                       type="button"
@@ -1274,6 +1404,76 @@ export const CivicFeedDispatcher: React.FC<CivicFeedDispatcherProps> = ({
                 </div>
               </div>
             </div>
+
+            {/* Consumer Star Rating & Visit Proof Strip (When rating or reviewing a Private Business) */}
+            {(!govEnabled || !isGovernmentDept(selectedDeptObj as any)) && (
+              <div className="p-3 rounded-xl bg-[#f8f9fa] dark:bg-[#0e1116] border border-[#e3e6ea] dark:border-[#262b36] space-y-2.5">
+                <div className="flex items-center justify-between gap-2 flex-wrap">
+                  <div className="flex items-center gap-2">
+                    <span className="text-[10.5px] font-mono font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-300">
+                      Service Rating (Optional)
+                    </span>
+                    <div className="flex items-center gap-1">
+                      {[1, 2, 3, 4, 5].map((starVal) => (
+                        <button
+                          key={starVal}
+                          type="button"
+                          onClick={() => setServiceRating((prev) => (prev === starVal ? 0 : starVal))}
+                          aria-label={`Rate ${starVal} out of 5 stars`}
+                          className="p-0.5 rounded hover:scale-110 transition-transform cursor-pointer"
+                        >
+                          <Star
+                            size={16}
+                            className={
+                              starVal <= serviceRating
+                                ? 'text-amber-500 fill-amber-500'
+                                : 'text-slate-300 dark:text-slate-600'
+                            }
+                          />
+                        </button>
+                      ))}
+                    </div>
+                    {serviceRating > 0 && (
+                      <span className="text-[11px] font-mono font-semibold text-amber-600 dark:text-amber-400 tabular-nums">
+                        {serviceRating}.0 / 5
+                      </span>
+                    )}
+                  </div>
+
+                  <div className="flex items-center gap-1.5 flex-wrap">
+                    {[
+                      { id: 'in_person', label: 'In-Person Visit' },
+                      { id: 'verified_receipt', label: 'Have Receipt / Order #' },
+                      { id: 'none', label: 'General Note' },
+                    ].map((opt) => (
+                      <button
+                        key={opt.id}
+                        type="button"
+                        onClick={() => setVisitProof(opt.id as any)}
+                        className={`px-2 py-1 rounded-lg text-[10.5px] font-mono font-semibold border transition-colors cursor-pointer whitespace-nowrap ${
+                          visitProof === opt.id
+                            ? 'bg-emerald-600 text-white border-emerald-600'
+                            : 'bg-white dark:bg-[#161a22] text-slate-600 dark:text-slate-300 border-[#e3e6ea] dark:border-[#262b36]'
+                        }`}
+                      >
+                        {opt.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                {visitProof === 'verified_receipt' && (
+                  <input
+                    type="text"
+                    value={receiptRef}
+                    onChange={(e) => setReceiptRef(e.target.value)}
+                    placeholder="Optional receipt, order, or booking # (e.g. INV-4092)"
+                    maxLength={64}
+                    className="w-full bg-white dark:bg-[#161a22] border border-[#e3e6ea] dark:border-[#262b36] rounded-lg px-3 py-1.5 text-xs font-mono text-slate-900 dark:text-white focus:outline-none focus:border-emerald-500"
+                  />
+                )}
+              </div>
+            )}
 
             {/* 1-Tap Thumb Action Bar (Photo/Video, Attach Doc/PDF, Mic, GPS) */}
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
@@ -1353,25 +1553,85 @@ export const CivicFeedDispatcher: React.FC<CivicFeedDispatcherProps> = ({
             </div>
 
             {recordedAudioUrl && (
-              <div className="flex items-center justify-between p-2.5 rounded-lg bg-[#f8f9fa] dark:bg-[#0e1116] border border-[#e3e6ea] dark:border-[#262b36]">
-                <div className="flex items-center gap-2">
-                  <span className="w-2 h-2 rounded-full bg-emerald-500" />
-                  <span className="text-[11px] font-mono text-slate-700 dark:text-slate-300">
-                    Recorded Audio ({recordingSeconds > 0 ? `${recordingSeconds}s` : 'Ready'})
-                  </span>
+              <div className="p-3 rounded-xl bg-[#f8f9fa] dark:bg-[#0e1116] border border-[#e3e6ea] dark:border-[#262b36] space-y-2.5">
+                <div className="flex items-center justify-between gap-2 flex-wrap">
+                  <div className="flex items-center gap-2 min-w-0">
+                    <span className="w-2 h-2 rounded-full bg-emerald-500 shrink-0" />
+                    <span className="text-[11px] font-mono font-semibold text-slate-800 dark:text-slate-200">
+                      Recorded Audio ({recordingSeconds > 0 ? `${recordingSeconds}s` : 'Ready'})
+                    </span>
+                    {isUploadingVoice && (
+                      <span className="text-[10px] font-mono text-slate-500 animate-pulse">
+                        Uploading...
+                      </span>
+                    )}
+                    {!isUploadingVoice && recordedAudioUrl.startsWith('/api/audio/file/') && (
+                      <span className="text-[10px] font-mono text-emerald-600 dark:text-emerald-400">
+                        Cloud Stored
+                      </span>
+                    )}
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <audio controls src={recordedAudioUrl} className="h-7 max-w-[190px]" />
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setRecordedAudioUrl(null);
+                        setRecordedAudioDataUrl(null);
+                        setVoiceSaved(false);
+                        setRecordingSeconds(0);
+                        setVoiceTranscript('');
+                        setVoiceDetectedLang('Citizen Voice Testimony');
+                        setVoiceDetectedLangCode('auto');
+                        setVoiceTranscribeError(null);
+                      }}
+                      className="text-xs font-mono text-rose-600 hover:text-rose-700 cursor-pointer"
+                    >
+                      Delete
+                    </button>
+                  </div>
                 </div>
-                <audio controls src={recordedAudioUrl} className="h-7 max-w-[200px]" />
-                <button
-                  type="button"
-                  onClick={() => {
-                    setRecordedAudioUrl(null);
-                    setVoiceSaved(false);
-                    setRecordingSeconds(0);
-                  }}
-                  className="text-xs text-rose-500 hover:text-rose-700 ml-2 cursor-pointer"
-                >
-                  Delete
-                </button>
+
+                <div className="space-y-1.5 border-t border-[#e3e6ea] dark:border-[#262b36] pt-2">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[10px] font-mono font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                      {isTranscribingVoice
+                        ? 'Transcribing spoken language...'
+                        : `Spoken Transcript · ${voiceDetectedLang}`}
+                    </span>
+                    {(recordedAudioDataUrl || recordedAudioUrl) && !isTranscribingVoice && (
+                      <button
+                        type="button"
+                        onClick={() =>
+                          transcribeVoiceClip(
+                            recordedAudioUrl.startsWith('/api/audio/file/')
+                              ? { audioUrl: recordedAudioUrl, mimeType: recordedMimeType }
+                              : { base64Data: recordedAudioDataUrl || recordedAudioUrl, mimeType: recordedMimeType }
+                          )
+                        }
+                        className="text-[10px] font-mono font-semibold text-emerald-600 dark:text-emerald-400 hover:underline cursor-pointer"
+                      >
+                        {voiceTranscript ? 'Re-transcribe' : 'Auto-Transcribe'}
+                      </button>
+                    )}
+                  </div>
+                  {voiceTranscribeError && (
+                    <div className="text-[10.5px] font-mono text-amber-700 dark:text-amber-400">
+                      {voiceTranscribeError}
+                    </div>
+                  )}
+                  <textarea
+                    rows={2}
+                    value={voiceTranscript}
+                    onChange={(e) => setVoiceTranscript(e.target.value)}
+                    placeholder={
+                      isTranscribingVoice
+                        ? 'Listening and transcribing your spoken words...'
+                        : 'Transcript of your voice note (optional — auto-filled when transcribed, or type/edit here)...'
+                    }
+                    className="w-full rounded-lg bg-white dark:bg-[#161a22] border border-[#e3e6ea] dark:border-[#262b36] px-2.5 py-1.5 text-xs text-slate-900 dark:text-slate-100 focus:outline-none focus:border-emerald-500"
+                  />
+                </div>
               </div>
             )}
 
@@ -1388,7 +1648,24 @@ export const CivicFeedDispatcher: React.FC<CivicFeedDispatcherProps> = ({
             </div>
 
             {showManualGpsInput && (
-              <div className="p-2.5 bg-[#f8f9fa] dark:bg-[#0e1116] rounded-lg border border-[#e3e6ea] dark:border-[#262b36] space-y-2">
+              <div className="p-2.5 bg-[#f8f9fa] dark:bg-[#0e1116] rounded-lg border border-[#e3e6ea] dark:border-[#262b36] space-y-2.5">
+                <GoogleMapsPinPicker
+                  countryCode={country}
+                  lat={parseFloat(manualLatInput || gps?.lat || '0')}
+                  lng={parseFloat(manualLngInput || gps?.lng || '0')}
+                  onSelectCoordinates={({ lat, lng, placeLabel }) => {
+                    const latStr = lat.toFixed(6);
+                    const lngStr = lng.toFixed(6);
+                    setManualLatInput(latStr);
+                    setManualLngInput(lngStr);
+                    setGps({ lat: latStr, lng: lngStr });
+                    setGpsStatus(
+                      placeLabel
+                        ? `Pinned via Google Maps: ${placeLabel}`
+                        : `Pinned via Google Maps (${latStr}, ${lngStr})`
+                    );
+                  }}
+                />
                 <div className="grid grid-cols-2 gap-2">
                   <input
                     type="text"

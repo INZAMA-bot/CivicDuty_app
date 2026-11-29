@@ -67,6 +67,7 @@ export const Header: React.FC = () => {
     setNotifModalOpen,
     dmThreads,
     setDmModalOpen,
+    t,
   } = useApp();
 
   if (view === 'splash') return null;
@@ -102,7 +103,20 @@ export const Header: React.FC = () => {
   const psInfo = getPsMinistryInfo(activeUser);
 
   const dept = activeUser.dept ? getDept(activeUser.country, activeUser.dept) : null;
-  const viewInfo = VIEW_LABELS[view] || { section: 'Citizen', title: 'CivicDuty' };
+  const rawViewInfo = VIEW_LABELS[view] || { section: 'Citizen', title: 'CivicDuty' };
+  const localizedTitleMap: Record<string, string> = {
+    feed: t('homeFeed') || rawViewInfo.title,
+    depts: t('officesDesks') || rawViewInfo.title,
+    compose: t('speakPrompt') || rawViewInfo.title,
+    profile: t('myProfile') || rawViewInfo.title,
+    perk_vault: t('perksRewards') || rawViewInfo.title,
+    gov_projects: t('worksNearMe') || rawViewInfo.title,
+    docs: t('howCivicDutyWorks') || rawViewInfo.title,
+  };
+  const viewInfo = {
+    section: rawViewInfo.section,
+    title: localizedTitleMap[view] || rawViewInfo.title,
+  };
 
   const isMinister =
     activeUser.real_title_short?.includes('Minister') ||
@@ -185,7 +199,7 @@ export const Header: React.FC = () => {
               onClick={() => go('splash')}
               className="px-2.5 h-8 rounded-lg border border-[#e3e6ea] dark:border-[#262b36] bg-[#f1f3f4] dark:bg-[#1e232d] text-slate-700 dark:text-slate-200 hover:border-slate-400 dark:hover:border-slate-600 text-[11px] font-mono font-semibold flex items-center gap-1 transition-colors cursor-pointer"
             >
-              <span>← Home</span>
+              <span>← {t('backHome') || 'Home'}</span>
             </button>
           ) : (
             <>
@@ -197,7 +211,7 @@ export const Header: React.FC = () => {
                   title="Offline Mode — Reports stored locally"
                 >
                   <WifiOff size={12} strokeWidth={1.75} />
-                  <span className="hidden sm:inline">Offline</span>
+                  <span className="hidden sm:inline">{t('offline') || 'Offline'}</span>
                 </div>
               ) : offlineQueue.length > 0 ? (
                 <button
@@ -269,12 +283,12 @@ export const Header: React.FC = () => {
               <button
                 type="button"
                 onClick={() => go('perk_vault')}
-                aria-label="Open Perks & Rewards"
-                title="Perks & Rewards"
+                aria-label={t('perksRewards') || 'Open Perks & Rewards'}
+                title={t('perksRewards') || 'Perks & Rewards'}
                 className="hidden md:flex items-center gap-1 px-2.5 h-8 rounded-lg border border-[#e3e6ea] dark:border-[#262b36] bg-[#f1f3f4] dark:bg-[#1e232d] text-slate-800 dark:text-slate-200 hover:border-slate-400 dark:hover:border-slate-600 transition-all cursor-pointer"
               >
                 <Award size={13} strokeWidth={1.75} className="text-amber-600 dark:text-amber-400" />
-                <span className="text-[11px] font-medium hidden lg:inline">Perks</span>
+                <span className="text-[11px] font-medium hidden lg:inline">{t('perks') || 'Perks'}</span>
               </button>
 
               {/* Notification Bell Button */}

@@ -36,7 +36,7 @@ interface NavigationProps {
 }
 
 export const Navigation: React.FC<NavigationProps> = () => {
-  const { user, ensureCitizenSession, view, go, setUser, t, setSelectedMinistryId, openGuide, openLegalCenter, activeDeskSection, openDeskPerksVaults, isGovEnabled, selectedCountry } = useApp();
+  const { user, ensureCitizenSession, view, go, t, setSelectedMinistryId, openGuide, openLegalCenter, activeDeskSection, openDeskPerksVaults, isGovEnabled, selectedCountry, signOutToCountryGate } = useApp();
   const [collapsed, setCollapsed] = useState(false);
   const [showOtherPortals, setShowOtherPortals] = useState(false);
 
@@ -125,13 +125,13 @@ export const Navigation: React.FC<NavigationProps> = () => {
   };
 
   const citizenWorkspaceItems: { id: ViewType; label: string; icon: React.ElementType; onClick?: () => void; active?: boolean }[] = [
-    { id: 'feed', label: 'Home Feed', icon: Layers, active: view === 'feed' || view === 'post_detail' },
+    { id: 'feed', label: t('homeFeed') || 'Home Feed', icon: Layers, active: view === 'feed' || view === 'post_detail' },
     ...(govEnabled
-      ? [{ id: 'gov_projects' as ViewType, label: 'Works Near Me', icon: HardHat, active: view === 'gov_projects' || view === 'project' }]
+      ? [{ id: 'gov_projects' as ViewType, label: t('worksNearMe') || 'Works Near Me', icon: HardHat, active: view === 'gov_projects' || view === 'project' }]
       : []),
-    { id: 'depts', label: govEnabled ? 'Offices & Desks' : 'Services Near Me', icon: Building2, active: view === 'depts' || view === 'dept_wall' },
-    { id: 'perk_vault', label: 'Perks & Rewards', icon: Award },
-    { id: 'profile', label: 'My Profile', icon: User },
+    { id: 'depts', label: govEnabled ? (t('officesDesks') || 'Offices & Desks') : (t('servicesNearMe') || 'Services Near Me'), icon: Building2, active: view === 'depts' || view === 'dept_wall' },
+    { id: 'perk_vault', label: t('perksRewards') || 'Perks & Rewards', icon: Award },
+    { id: 'profile', label: t('myProfile') || 'My Profile', icon: User },
   ];
 
   // Dedicated Workspace Navigation for Private Providers (Schools, Hospitals, Restaurants, Banks, SACCOs)
@@ -326,13 +326,13 @@ export const Navigation: React.FC<NavigationProps> = () => {
               <button
                 type="button"
                 onClick={handleComposeDispatch}
-                title="Speak: Report an Issue or Praise Good Service"
+                title={t('speakPrompt') || 'Speak: Report an Issue or Praise Good Service'}
                 className={`w-full min-h-9 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-medium text-xs flex items-center ${
                   collapsed ? 'justify-center px-0' : 'justify-start px-3 gap-2'
                 } transition-colors cursor-pointer text-left`}
               >
                 <Plus size={16} strokeWidth={2} className="shrink-0" />
-                {!collapsed && <span className="leading-tight">Speak · Report / Praise</span>}
+                {!collapsed && <span className="leading-tight">{t('speakPrompt') || 'Speak · Report / Praise'}</span>}
               </button>
             )}
           </div>
@@ -440,7 +440,7 @@ export const Navigation: React.FC<NavigationProps> = () => {
             } text-[12px] font-medium text-slate-600 dark:text-slate-400 hover:bg-[#f1f3f4] dark:hover:bg-[#1e232d] hover:text-slate-900 dark:hover:text-slate-200 transition-colors cursor-pointer`}
           >
             <HelpCircle size={15} strokeWidth={1.75} className="shrink-0 text-emerald-600 dark:text-emerald-400" />
-            {!collapsed && <span className="leading-tight">User Guide</span>}
+            {!collapsed && <span className="leading-tight">{t('userGuide') || 'User Guide'}</span>}
           </button>
 
           <button
@@ -452,16 +452,13 @@ export const Navigation: React.FC<NavigationProps> = () => {
             } text-[12px] font-medium text-slate-600 dark:text-slate-400 hover:bg-[#f1f3f4] dark:hover:bg-[#1e232d] hover:text-slate-900 dark:hover:text-slate-200 transition-colors cursor-pointer`}
           >
             <FileText size={15} strokeWidth={1.75} className="shrink-0 text-slate-500 dark:text-slate-400" />
-            {!collapsed && <span className="leading-tight">Privacy &amp; Terms</span>}
+            {!collapsed && <span className="leading-tight">{t('privacyTerms') || 'Privacy & Terms'}</span>}
           </button>
 
           <button
             type="button"
-            onClick={() => {
-              if (isGov || isPrivateProvider) setUser(null);
-              go('splash');
-            }}
-            title={isGov ? 'Exit Official Desk' : isPrivateProvider ? 'Exit Provider Desk' : 'Switch Portal'}
+            onClick={() => signOutToCountryGate(undefined, 'splash')}
+            title={isGov ? 'Exit Official Desk' : isPrivateProvider ? 'Exit Provider Desk' : (t('signOutSwitch') || 'Sign Out / Switch Portal')}
             className={`w-full min-h-8 py-1.5 rounded-lg flex items-center text-left ${
               collapsed ? 'justify-center px-0' : 'px-2.5 gap-2.5'
             } text-[12px] font-medium text-slate-600 dark:text-slate-400 hover:bg-rose-500/10 hover:text-rose-600 dark:hover:text-rose-400 transition-colors cursor-pointer`}
@@ -471,7 +468,7 @@ export const Navigation: React.FC<NavigationProps> = () => {
             ) : (
               <Shield size={15} strokeWidth={1.75} className="shrink-0" />
             )}
-            {!collapsed && <span className="leading-tight">{isGov ? 'Exit Official Desk' : isPrivateProvider ? 'Exit Provider Desk' : 'Switch Portal'}</span>}
+            {!collapsed && <span className="leading-tight">{isGov ? 'Exit Official Desk' : isPrivateProvider ? 'Exit Provider Desk' : (t('signOutSwitch') || 'Sign Out / Switch')}</span>}
           </button>
         </div>
       </aside>
@@ -541,10 +538,7 @@ export const Navigation: React.FC<NavigationProps> = () => {
                 <span className="text-[9.5px] font-mono">Audit</span>
               </button>
               <button
-                onClick={() => {
-                  setUser(null);
-                  go('splash');
-                }}
+                onClick={() => signOutToCountryGate(undefined, 'splash')}
                 className="flex-1 min-h-[46px] flex flex-col items-center justify-center gap-0.5 rounded-xl text-rose-500 dark:text-rose-400 cursor-pointer"
               >
                 <Power size={18} strokeWidth={1.75} />
@@ -637,10 +631,7 @@ export const Navigation: React.FC<NavigationProps> = () => {
                 <span className="text-[9.5px] font-mono">Audit</span>
               </button>
               <button
-                onClick={() => {
-                  setUser(null);
-                  go('splash');
-                }}
+                onClick={() => signOutToCountryGate(undefined, 'splash')}
                 className="flex-1 min-h-[46px] flex flex-col items-center justify-center gap-0.5 rounded-xl text-rose-500 dark:text-rose-400 cursor-pointer"
               >
                 <Power size={18} strokeWidth={1.75} />
@@ -687,7 +678,7 @@ export const Navigation: React.FC<NavigationProps> = () => {
                 }`}
               >
                 <Award size={18} strokeWidth={1.75} />
-                <span className="text-[9.5px] font-mono">Perks</span>
+                <span className="text-[9.5px] font-mono">{t('perks') || 'Perks'}</span>
               </button>
               <button
                 onClick={() => go('profile')}

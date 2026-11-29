@@ -53,6 +53,7 @@ import { RewardModal } from '../components/RewardModal';
 import { ProviderClaimModal } from '../components/ProviderClaimModal';
 import { QrCodeModal } from '../components/QrCodeModal';
 import { MerchantLoyaltyStudio } from '../components/MerchantLoyaltyStudio';
+import { CountryRestrictedCard } from '../components/CountryRestrictedCard';
 
 export const DeptWallView: React.FC = () => {
   const {
@@ -76,6 +77,7 @@ export const DeptWallView: React.FC = () => {
     nudgeCounts,
     nudgeEntity,
     showDemos,
+    isCdOpsExempt,
   } = useApp();
 
   const [rewardModalOpen, setRewardModalOpen] = useState(false);
@@ -450,6 +452,10 @@ export const DeptWallView: React.FC = () => {
     if (activeSubTab === 'overdue') return p.status === 'overdue' || p.gov_status === 'overdue';
     return true;
   });
+
+  if (user && !isCdOpsExempt && country !== user.country) {
+    return <CountryRestrictedCard targetCountry={country} resourceLabel="office" />;
+  }
 
   return (
     <div className="animate-fade-in pb-24 max-w-4xl mx-auto text-slate-900 dark:text-slate-100">

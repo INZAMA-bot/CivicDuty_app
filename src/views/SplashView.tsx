@@ -32,9 +32,10 @@ import {
 
 export const SplashView: React.FC = () => {
   const {
+    user,
+    setUser,
     go,
     posts,
-    setActivePost,
     ensureCitizenSession,
     selectedCountry,
     getCountrySectorMode,
@@ -104,8 +105,11 @@ export const SplashView: React.FC = () => {
       return;
     }
     if (target === 'feed') {
-      ensureCitizenSession();
-      go('feed');
+      if (!user) {
+        go('ob1');
+      } else {
+        go('feed');
+      }
       return;
     }
     go(target as any);
@@ -119,7 +123,9 @@ export const SplashView: React.FC = () => {
       unlockPlatform();
       setShowAccessModal(false);
       const dest = pendingRoute || 'ob1';
-      if (dest === 'ob1') ensureCitizenSession();
+      if (dest === 'feed' && !user) {
+        setUser(ensureCitizenSession());
+      }
       go(dest as any);
     } else {
       trackVisitorInteraction('access_code_attempt', 'Invalid Code Entered', undefined, { success: false });
@@ -135,8 +141,8 @@ export const SplashView: React.FC = () => {
           <ShieldCheck size={14} className="text-emerald-600 dark:text-emerald-400 shrink-0" />
           <span className="text-[10px] sm:text-[10.5px] font-mono font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400 leading-tight">
             {govEnabled
-              ? 'Public Service Accountability'
-              : 'Verified Consumer Services'}
+              ? (t('publicServiceAccountability') || 'Public Service Accountability')
+              : (t('verifiedConsumerServices') || 'Verified Consumer Services')}
           </span>
         </div>
 
@@ -188,33 +194,36 @@ export const SplashView: React.FC = () => {
           </p>
         </div>
 
-        {/* Workspace Portal Selection Card — Clean Mobile-First Layout */}
+        {/* Workspace Portal Selection Card — Google AI Studio Aesthetics */}
         <div className="p-4 sm:p-5 rounded-2xl bg-white dark:bg-[#161a22] border border-[#e3e6ea] dark:border-[#262b36] space-y-3">
           <div className="flex items-center justify-between gap-2 flex-wrap">
-            <span className="text-[10px] font-mono uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400">
-              CHOOSE YOUR PORTAL
+            <span className="text-[11px] font-mono uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400">
+              {t('choosePortal') || 'Choose your portal'}
             </span>
-            <span
-              className={`text-[10px] font-mono font-semibold ${
-                govEnabled
-                  ? 'text-emerald-700 dark:text-emerald-400'
+            <div className="inline-flex items-center gap-2 text-[11px] font-mono text-slate-600 dark:text-slate-300">
+              <span
+                className={`w-1.5 h-1.5 rounded-full shrink-0 ${
+                  govEnabled
+                    ? 'bg-emerald-500'
+                    : sectorMode === 'gov_lapsed'
+                    ? 'bg-amber-500'
+                    : 'bg-slate-400 dark:bg-slate-500'
+                }`}
+              />
+              <span>
+                {govEnabled
+                  ? `${countryName} · Public & Private active`
                   : sectorMode === 'gov_lapsed'
-                  ? 'text-amber-700 dark:text-amber-400'
-                  : 'text-indigo-700 dark:text-indigo-400'
-              }`}
-            >
-              {govEnabled
-                ? `${countryName} · Public + Private Active`
-                : sectorMode === 'gov_lapsed'
-                ? `${countryName} · Gov Renewal Pending · Private Active`
-                : `${countryName} · Private Sector Only`}
-            </span>
+                  ? `${countryName} · Gov renewal pending · B2B active`
+                  : `${countryName} · Private sector active`}
+              </span>
+            </div>
           </div>
 
           {/* 1. CITIZEN PORTAL (Primary Full-Width Action) */}
           <button
             onClick={() => handlePortalEntry('ob1')}
-            className="w-full min-h-[58px] group p-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white border border-emerald-500/30 flex items-center justify-between gap-3 cursor-pointer transition-all text-left shadow-sm"
+            className="w-full min-h-[58px] group p-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white border border-emerald-500/30 flex items-center justify-between gap-3 cursor-pointer transition-all text-left shadow-xs"
           >
             <div className="flex items-center gap-3 min-w-0">
               <div className="w-10 h-10 rounded-lg bg-black/15 flex items-center justify-center shrink-0">
@@ -237,80 +246,121 @@ export const SplashView: React.FC = () => {
             </div>
           </button>
 
-          {/* 2 & 3. GOVERNMENT DESK & PROVIDER DESK */}
+          {/* 2 & 3. GOVERNMENT DESK & PROVIDER DESK — AI Studio Switch Tiles */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-            {govEnabled ? (
-              <button
-                onClick={() => handlePortalEntry('ob2')}
-                className="min-h-[84px] p-3 rounded-xl border border-[#e3e6ea] dark:border-[#262b36] bg-[#f8f9fa] dark:bg-[#0e1116] hover:border-slate-400 dark:hover:border-slate-600 active:scale-[0.99] text-left flex flex-col justify-between gap-2 cursor-pointer transition-all group"
-              >
-                <div className="w-8 h-8 rounded-lg bg-white dark:bg-[#161a22] border border-[#e3e6ea] dark:border-[#262b36] flex items-center justify-center text-slate-700 dark:text-slate-300 group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors">
-                  <Landmark size={15} strokeWidth={1.75} />
-                </div>
-                <div>
-                  <div className="font-semibold text-xs text-slate-900 dark:text-slate-100 leading-tight">
-                    {t('govDesk')}
-                  </div>
-                  <div className="text-[10.5px] text-slate-500 dark:text-slate-400 mt-0.5 leading-snug">
-                    {t('govDesc')}
-                  </div>
-                </div>
-              </button>
-            ) : (
-              <button
-                onClick={() => handlePortalEntry('ob2')}
-                className="min-h-[84px] p-3 rounded-xl border border-dashed border-[#d1d5db] dark:border-[#2b313e] bg-[#f8f9fa]/70 dark:bg-[#0e1116]/60 hover:border-amber-500/50 active:scale-[0.99] text-left flex flex-col justify-between gap-2 cursor-pointer transition-all group"
-              >
-                <div className="flex items-center justify-between gap-2 w-full">
-                  <div className="w-8 h-8 rounded-lg bg-white dark:bg-[#161a22] border border-[#e3e6ea] dark:border-[#262b36] flex items-center justify-center text-slate-400 dark:text-slate-500">
-                    <Landmark size={15} strokeWidth={1.75} />
-                  </div>
-                  <span
-                    className={`text-[9.5px] font-mono font-bold uppercase px-1.5 py-0.5 rounded border ${
-                      sectorMode === 'gov_lapsed'
-                        ? 'bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/25'
-                        : 'bg-slate-200/70 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border-slate-300 dark:border-slate-700'
-                    }`}
-                  >
-                    {sectorMode === 'gov_lapsed' ? 'Gov Lapsed' : 'Gov Offline'}
-                  </span>
-                </div>
-                <div>
-                  <div className="font-semibold text-xs text-slate-700 dark:text-slate-300 leading-tight">
-                    {t('govDesk')}
-                  </div>
-                  <div className="text-[10.5px] text-slate-500 dark:text-slate-400 mt-0.5 leading-snug">
-                    {sectorMode === 'gov_lapsed'
-                      ? 'Annual renewal pending · Past audit receipts readable'
-                      : `Public agencies off in ${countryName} · Gov Partnership →`}
-                  </div>
-                </div>
-              </button>
-            )}
-
             <button
-              onClick={() => handlePortalEntry('entity')}
-              className={`min-h-[84px] p-3 rounded-xl border active:scale-[0.99] text-left flex flex-col justify-between gap-2 cursor-pointer transition-all group ${
-                !govEnabled
-                  ? 'border-emerald-500/40 bg-emerald-50/40 dark:bg-emerald-950/20 hover:border-emerald-500'
-                  : 'border-[#e3e6ea] dark:border-[#262b36] bg-[#f8f9fa] dark:bg-[#0e1116] hover:border-slate-400 dark:hover:border-slate-600'
+              type="button"
+              onClick={() => handlePortalEntry('ob2')}
+              className={`min-h-[92px] p-3.5 rounded-xl border text-left flex flex-col justify-between gap-2.5 cursor-pointer transition-all duration-150 active:scale-[0.99] group ${
+                govEnabled
+                  ? 'border-[#e3e6ea] dark:border-[#262b36] bg-[#f8f9fa] dark:bg-[#0e1116] hover:border-slate-400 dark:hover:border-slate-500'
+                  : 'border-[#e3e6ea] dark:border-[#262b36] bg-[#f8f9fa]/70 dark:bg-[#0e1116]/70 hover:border-slate-300 dark:hover:border-slate-600'
               }`}
             >
               <div className="flex items-center justify-between gap-2 w-full">
-                <div className="w-8 h-8 rounded-lg bg-white dark:bg-[#161a22] border border-[#e3e6ea] dark:border-[#262b36] flex items-center justify-center text-slate-700 dark:text-slate-300 group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors">
+                <div
+                  className={`w-8 h-8 rounded-lg bg-white dark:bg-[#161a22] border border-[#e3e6ea] dark:border-[#262b36] flex items-center justify-center transition-colors ${
+                    govEnabled
+                      ? 'text-slate-700 dark:text-slate-200 group-hover:text-emerald-600 dark:group-hover:text-emerald-400'
+                      : 'text-slate-400 dark:text-slate-500'
+                  }`}
+                >
+                  <Landmark size={15} strokeWidth={1.75} />
+                </div>
+
+                {/* Google AI Studio Hairline Switch Indicator */}
+                <div className="inline-flex items-center gap-2 shrink-0">
+                  <span
+                    className={`text-[11px] font-medium whitespace-nowrap ${
+                      govEnabled
+                        ? 'text-emerald-700 dark:text-emerald-400'
+                        : sectorMode === 'gov_lapsed'
+                        ? 'text-amber-700 dark:text-amber-400'
+                        : 'text-slate-500 dark:text-slate-400'
+                    }`}
+                  >
+                    {govEnabled
+                      ? 'Active · B2G'
+                      : sectorMode === 'gov_lapsed'
+                      ? 'Gov lapsed'
+                      : 'Gov offline'}
+                  </span>
+                  <span
+                    aria-hidden="true"
+                    className={`w-7 h-4 rounded-full p-0.5 flex items-center transition-colors ${
+                      govEnabled
+                        ? 'bg-emerald-600 justify-end'
+                        : sectorMode === 'gov_lapsed'
+                        ? 'bg-amber-500/35 border border-amber-500/40 justify-start'
+                        : 'bg-slate-200 dark:bg-[#232936] border border-[#d6dae0] dark:border-[#323949] justify-start'
+                    }`}
+                  >
+                    <span
+                      className={`w-2.5 h-2.5 rounded-full transition-transform ${
+                        govEnabled
+                          ? 'bg-white shadow-2xs'
+                          : sectorMode === 'gov_lapsed'
+                          ? 'bg-amber-600 dark:bg-amber-400'
+                          : 'bg-slate-400 dark:bg-slate-500'
+                      }`}
+                    />
+                  </span>
+                </div>
+              </div>
+
+              <div>
+                <div
+                  className={`font-semibold text-xs leading-tight ${
+                    govEnabled
+                      ? 'text-slate-900 dark:text-slate-100'
+                      : 'text-slate-700 dark:text-slate-300'
+                  }`}
+                >
+                  {t('govDesk')}
+                </div>
+                <div className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 leading-snug">
+                  {govEnabled
+                    ? t('govDesc')
+                    : sectorMode === 'gov_lapsed'
+                    ? 'Renewal pending · Past audit receipts readable'
+                    : `Public agencies off in ${countryName} · Gov partnership →`}
+                </div>
+              </div>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => handlePortalEntry('entity')}
+              className={`min-h-[92px] p-3.5 rounded-xl border text-left flex flex-col justify-between gap-2.5 cursor-pointer transition-all duration-150 active:scale-[0.99] group ${
+                !govEnabled
+                  ? 'border-[#d2d7df] dark:border-[#303848] bg-white dark:bg-[#12161f] hover:border-emerald-500/60 shadow-2xs'
+                  : 'border-[#e3e6ea] dark:border-[#262b36] bg-[#f8f9fa] dark:bg-[#0e1116] hover:border-slate-400 dark:hover:border-slate-500'
+              }`}
+            >
+              <div className="flex items-center justify-between gap-2 w-full">
+                <div className="w-8 h-8 rounded-lg bg-[#f8f9fa] dark:bg-[#161a22] border border-[#e3e6ea] dark:border-[#262b36] flex items-center justify-center text-slate-700 dark:text-slate-200 group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors">
                   <Building2 size={15} strokeWidth={1.75} />
                 </div>
-                {!govEnabled && (
-                  <span className="text-[9.5px] font-mono font-bold uppercase px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30">
+
+                {/* Google AI Studio Hairline Switch Indicator */}
+                <div className="inline-flex items-center gap-2 shrink-0">
+                  <span className="text-[11px] font-medium text-emerald-700 dark:text-emerald-400 whitespace-nowrap">
                     Active · B2B
                   </span>
-                )}
+                  <span
+                    aria-hidden="true"
+                    className="w-7 h-4 rounded-full p-0.5 bg-emerald-600 flex items-center justify-end transition-colors"
+                  >
+                    <span className="w-2.5 h-2.5 rounded-full bg-white shadow-2xs" />
+                  </span>
+                </div>
               </div>
+
               <div>
                 <div className="font-semibold text-xs text-slate-900 dark:text-slate-100 leading-tight">
                   {t('entityHub')}
                 </div>
-                <div className="text-[10.5px] text-slate-500 dark:text-slate-400 mt-0.5 leading-snug">
+                <div className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 leading-snug">
                   {t('entityDesc')}
                 </div>
               </div>
@@ -322,10 +372,10 @@ export const SplashView: React.FC = () => {
         <div className="p-4 sm:p-5 rounded-2xl bg-white dark:bg-[#161a22] border border-[#e3e6ea] dark:border-[#262b36] space-y-4">
           <div className="flex items-center justify-between">
             <span className="text-[10px] font-mono uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400">
-              Community Impact
+              {t('communityImpact') || 'Community Impact'}
             </span>
             <span className="text-[10px] font-mono text-emerald-600 dark:text-emerald-400 font-bold">
-              Live Numbers
+              {t('liveNumbers') || 'Live Numbers'}
             </span>
           </div>
 

@@ -68,6 +68,7 @@ import { QrCodeModal } from '../components/QrCodeModal';
 import { BeforeAfterSlider } from '../components/BeforeAfterSlider';
 import { getCountryGovernanceSchema } from '../data/countryGovernance';
 import { getCountryTransitSpecs } from '../data/promotionalAds';
+import { CountryRestrictedCard } from '../components/CountryRestrictedCard';
 import {
   getRankedDossierSubmissions,
   getDossierCompiledCount,
@@ -115,6 +116,8 @@ export const PostDetailView: React.FC = () => {
     isCitizenSpeaking,
     setIsCitizenSpeaking,
     setPerkTab,
+    isCdOpsExempt,
+    t,
   } = useApp();
 
   const [stagesSnapshot, setStagesSnapshot] = useState(() => getStoredStages());
@@ -518,6 +521,10 @@ Inscribed permanently into CivicDuty Sovereign Accountability Ledger.`;
         </button>
       </div>
     );
+  }
+
+  if (user && !isCdOpsExempt && p.country !== user.country) {
+    return <CountryRestrictedCard targetCountry={p.country} resourceLabel="post" />;
   }
 
   return (
@@ -1985,8 +1992,8 @@ Inscribed permanently into CivicDuty Sovereign Accountability Ledger.`;
               </div>
               <div className="min-w-0">
                 <h4 className="text-sm font-semibold text-slate-900 dark:text-white leading-tight flex items-center gap-1.5 flex-wrap">
-                  <span>Confirm this fix</span>
-                  <span className="text-xs font-medium text-slate-400 dark:text-slate-500">· Be Heard</span>
+                  <span>{t('confirmFixTitle') || 'Confirm this fix'}</span>
+                  <span className="text-xs font-medium text-slate-400 dark:text-slate-500">· {t('citizenBeHeard') || 'Be Heard'}</span>
                 </h4>
               </div>
             </div>
@@ -2001,7 +2008,7 @@ Inscribed permanently into CivicDuty Sovereign Accountability Ledger.`;
           </div>
 
           <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-            {d.name} marked this issue as fixed. Residents have 72 hours to confirm the repair on the ground or re-open it.
+            {d.name}: {t('confirmFixDesc') || 'The office marked this as fixed. Please confirm if it is done on the ground.'}
           </p>
 
           {p.citizen_dispute_status === 'confirmed_by_community' ? (
@@ -2026,7 +2033,7 @@ Inscribed permanently into CivicDuty Sovereign Accountability Ledger.`;
                   className="min-h-[40px] w-full py-2 px-4 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs rounded-lg inline-flex items-center justify-center gap-1.5 whitespace-nowrap transition-colors cursor-pointer"
                 >
                   <CheckCircle2 size={14} />
-                  <span>Yes, It&apos;s Fixed (+25 pts)</span>
+                  <span>{t('yesFixed') || "Yes, It's Fixed"} (+25 pts)</span>
                 </button>
 
                 <button
@@ -2038,7 +2045,7 @@ Inscribed permanently into CivicDuty Sovereign Accountability Ledger.`;
                   className="min-h-[40px] w-full py-2 px-4 bg-[#f8f9fa] dark:bg-[#0e1116] hover:bg-rose-50 dark:hover:bg-rose-950/30 border border-[#e3e6ea] dark:border-[#262b36] hover:border-rose-300 dark:hover:border-rose-800 text-rose-700 dark:text-rose-300 font-semibold text-xs rounded-lg inline-flex items-center justify-center gap-1.5 whitespace-nowrap transition-colors cursor-pointer"
                 >
                   <AlertTriangle size={14} />
-                  <span>Not Fixed — Re-open</span>
+                  <span>{t('notFixedReopen') || 'Not Fixed — Re-open'}</span>
                 </button>
               </div>
 

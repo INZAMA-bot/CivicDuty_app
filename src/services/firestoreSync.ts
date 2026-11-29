@@ -100,6 +100,11 @@ function buildPostPayload(post: Post) {
     is_master_dossier: Boolean(post.is_master_dossier),
     is_test_post: Boolean(post.is_test_post),
     merged_from_ids: (post.merged_from_ids || []).slice(0, 50),
+    ...(typeof post.rating === 'number' && post.rating >= 1 && post.rating <= 5
+      ? { rating: Math.round(post.rating) }
+      : {}),
+    ...(post.visit_proof ? { visit_proof: post.visit_proof } : {}),
+    ...(post.receipt_ref ? { receipt_ref: post.receipt_ref.slice(0, 64) } : {}),
     ...(post.frontline_scout && post.frontline_scout.is_scout
       ? {
           frontline_scout: {
@@ -295,6 +300,9 @@ export async function saveClaimToCloud(claim: ClaimedEntityRecord): Promise<void
       claimedAt: claim.claimedAt || new Date().toISOString(),
       verified: Boolean(claim.verified),
       monthlyFee: Number(claim.monthlyFee || 0),
+      ...(claim.verification_status ? { verification_status: claim.verification_status } : {}),
+      ...(claim.verification_channel ? { verification_channel: claim.verification_channel } : {}),
+      ...(claim.settlement_status ? { settlement_status: claim.settlement_status } : {}),
     };
     await setDoc(doc(db, 'claims', claim.deptId), payload, { merge: true });
 

@@ -11,6 +11,7 @@ interface TicketAuditTimelineProps {
 export const TicketAuditTimeline: React.FC<TicketAuditTimelineProps> = ({ post }) => {
   const { user, markPostSatisfied, addPoints, toast, go, setVerifyTarget } = useApp();
 
+  const isConsumerPost = post.lane === 'consumer';
   const isResolved = post.status === 'resolved';
   const isInvestigating = ['investigating', 'budget', 'resolved'].includes(post.status);
   const isGovResponded = (post.comments || []).some((c) => c.role === 'gov') || isResolved;
@@ -27,9 +28,11 @@ export const TicketAuditTimeline: React.FC<TicketAuditTimelineProps> = ({ post }
     {
       step: 1,
       signal: 'red' as const,
-      phaseName: 'Signal 1: RED (Citizen Speaks)',
-      title: 'Citizen SPEAKS (Filed on Node)',
-      desc: `Registered on ${post.territory?.parish || post.location || 'Parish Node'} · ${timeAgo(post.created_at)}`,
+      phaseName: isConsumerPost ? 'Signal 1: RED (Customer Speaks)' : 'Signal 1: RED (Citizen Speaks)',
+      title: isConsumerPost ? 'Customer SPEAKS (Review / Issue Filed)' : 'Citizen SPEAKS (Filed on Node)',
+      desc: isConsumerPost
+        ? `Logged at ${post.territory?.parish || post.location || 'Local Branch'} · ${timeAgo(post.created_at)}`
+        : `Registered on ${post.territory?.parish || post.location || 'Parish Node'} · ${timeAgo(post.created_at)}`,
       completed: true,
       icon: MapPin,
       badge: 'Step 1 Complete',
@@ -37,9 +40,11 @@ export const TicketAuditTimeline: React.FC<TicketAuditTimelineProps> = ({ post }
     {
       step: 2,
       signal: 'red' as const,
-      phaseName: 'Signal 1: RED (SLA Active)',
-      title: 'Department Assigned & Triaged',
-      desc: `Routed to ${post.dept.toUpperCase()} with statutory SLA clock running`,
+      phaseName: isConsumerPost ? 'Signal 1: RED (SLA Clock)' : 'Signal 1: RED (SLA Active)',
+      title: isConsumerPost ? 'Provider Care Desk Assigned' : 'Department Assigned & Triaged',
+      desc: isConsumerPost
+        ? `Routed to ${post.dept.toUpperCase()} Customer Care with response SLA running`
+        : `Routed to ${post.dept.toUpperCase()} with statutory SLA clock running`,
       completed: true,
       icon: Clock,
       badge: 'Triaged',
@@ -47,22 +52,30 @@ export const TicketAuditTimeline: React.FC<TicketAuditTimelineProps> = ({ post }
     {
       step: 3,
       signal: 'amber' as const,
-      phaseName: 'Signal 2: AMBER (Government Serves)',
-      title: 'Government SERVES (Work Dispatched)',
+      phaseName: isConsumerPost ? 'Signal 2: AMBER (Service Team Responds)' : 'Signal 2: AMBER (Government Serves)',
+      title: isConsumerPost ? 'Service Team Responds' : 'Government SERVES (Work Dispatched)',
       desc: isGovResponded
-        ? 'Official Response & Field Crew Dispatched'
+        ? isConsumerPost
+          ? 'Provider Desk Responded & Action Scheduled'
+          : 'Official Response & Field Crew Dispatched'
+        : isConsumerPost
+        ? 'Awaiting Customer Care Response'
         : 'Awaiting Official Acknowledgment & Crew Schedule',
       completed: isGovResponded,
       icon: Wrench,
-      badge: isGovResponded ? 'Dispatched' : 'Pending Response',
+      badge: isGovResponded ? (isConsumerPost ? 'Responded' : 'Dispatched') : 'Pending Response',
     },
     {
       step: 4,
       signal: 'amber' as const,
-      phaseName: 'Signal 2: AMBER (Field Resolution)',
-      title: 'Proof of Resolution Uploaded',
+      phaseName: isConsumerPost ? 'Signal 2: AMBER (Fix Proof)' : 'Signal 2: AMBER (Field Resolution)',
+      title: 'Resolution Proof Uploaded',
       desc: isResolved
-        ? 'Field verification photos & contractor signoff recorded'
+        ? isConsumerPost
+          ? 'Provider uploaded fix confirmation & service recovery details'
+          : 'Field verification photos & contractor signoff recorded'
+        : isConsumerPost
+        ? 'Service team resolving issue'
         : 'Field crew resolving issue on ground',
       completed: isResolved,
       icon: CheckCircle2,
@@ -71,16 +84,20 @@ export const TicketAuditTimeline: React.FC<TicketAuditTimelineProps> = ({ post }
     {
       step: 5,
       signal: 'green' as const,
-      phaseName: 'Signal 3: GREEN (Citizen Heard)',
-      title: 'Citizen Confirms HEARD (Resolution Signoff)',
+      phaseName: isConsumerPost ? 'Signal 3: GREEN (Customer Satisfied)' : 'Signal 3: GREEN (Citizen Heard)',
+      title: isConsumerPost ? 'Customer Confirms Satisfied' : 'Citizen Confirms HEARD (Resolution Signoff)',
       desc: isCitizenConfirmed
-        ? 'Citizen verified and sealed with +250 CivicScore'
+        ? isConsumerPost
+          ? 'Customer verified satisfaction and earned +250 CivicScore'
+          : 'Citizen verified and sealed with +250 CivicScore'
         : isResolved
-        ? 'Awaiting citizen inspection & satisfaction signoff'
-        : 'Pending physical completion',
+        ? isConsumerPost
+          ? 'Awaiting customer confirmation on satisfaction'
+          : 'Awaiting citizen inspection & satisfaction signoff'
+        : 'Pending completion',
       completed: isCitizenConfirmed,
       icon: Award,
-      badge: isCitizenConfirmed ? 'Sealed' : 'Awaiting Signoff',
+      badge: isCitizenConfirmed ? 'Confirmed' : 'Awaiting Signoff',
     },
   ];
 
@@ -94,17 +111,17 @@ export const TicketAuditTimeline: React.FC<TicketAuditTimelineProps> = ({ post }
             <div className={`traffic-bulb ${isCitizenConfirmed ? 'bulb-green-on' : 'bulb-green-off'}`} />
           </div>
           <span className="text-[11px] font-black mono uppercase tracking-wider text-slate-900 dark:text-slate-100">
-            3-Signal Sovereign Audit Stepper
+            {isConsumerPost ? '3-Signal Service Resolution Tracker' : '3-Signal Sovereign Audit Stepper'}
           </span>
         </div>
         <button
           onClick={() => {
-            setVerifyTarget('UG-CERT-8841');
+            setVerifyTarget(post.crypto_seal_hash || post.id);
             go('verify');
           }}
           className="text-[8.5px] mono font-bold text-emerald-700 dark:text-emerald-400 hover:underline flex items-center gap-1"
         >
-          <span>Ledger Seal</span>
+          <span>{isConsumerPost ? 'Service Receipt' : 'Ledger Seal'}</span>
           <ExternalLink size={10} />
         </button>
       </div>
@@ -210,10 +227,12 @@ export const TicketAuditTimeline: React.FC<TicketAuditTimelineProps> = ({ post }
       {isResolved && !isCitizenConfirmed && (
         <div className="p-3 rounded-xl bg-emerald-50/90 dark:bg-emerald-950/40 border border-emerald-300 dark:border-emerald-500/40 space-y-2 text-center">
           <div className="text-[10px] mono font-black text-emerald-900 dark:text-emerald-200 uppercase tracking-wide">
-            Citizen Quality Verification Required
+            {isConsumerPost ? 'Customer Quality Confirmation' : 'Citizen Quality Verification Required'}
           </div>
           <p className="text-[9px] text-emerald-800/90 dark:text-emerald-300/80 leading-relaxed">
-            Has this work been fully delivered to satisfaction on ground? Confirm to release statutory signoff and claim{' '}
+            {isConsumerPost
+              ? 'Did the provider fix your service issue satisfactorily? Confirm to close the case and earn '
+              : 'Has this work been fully delivered to satisfaction on ground? Confirm to release statutory signoff and claim '}
             <strong>+250 CivicScore</strong>.
           </p>
           <div className="grid grid-cols-2 gap-2 pt-1">
@@ -222,12 +241,17 @@ export const TicketAuditTimeline: React.FC<TicketAuditTimelineProps> = ({ post }
               className="w-full py-2 px-3 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-[10px] mono font-bold uppercase tracking-wider shadow-sm transition-all flex items-center justify-center gap-1.5"
             >
               <CheckCircle2 size={13} />
-              <span>Confirm & +250pts</span>
+              <span>Confirm &amp; +250pts</span>
             </button>
             <button
               onClick={() => {
                 markPostSatisfied(post.id, false);
-                toast('Disputed resolution — escalated to Regional Commissioner', 'amber');
+                toast(
+                  isConsumerPost
+                    ? 'Disputed resolution — escalated to Customer Care Manager / Ombudsman'
+                    : 'Disputed resolution — escalated to Regional Commissioner',
+                  'amber'
+                );
               }}
               className="w-full py-2 px-3 bg-rose-100 dark:bg-rose-950/50 hover:bg-rose-200 dark:hover:bg-rose-900/50 text-rose-800 dark:text-rose-300 border border-rose-300 dark:border-rose-500/40 rounded-xl text-[10px] mono font-bold uppercase tracking-wider transition-all"
             >

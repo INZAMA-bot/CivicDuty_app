@@ -71,6 +71,9 @@ export const CountrySelector: React.FC<CountrySelectorProps> = ({
     view,
     go,
     showDemos,
+    isCdOpsExempt,
+    signOutToCountryGate,
+    t,
   } = useApp();
   const isAuthOrSplashView = [
     'splash',
@@ -82,14 +85,16 @@ export const CountrySelector: React.FC<CountrySelectorProps> = ({
     'ob3',
     'entity',
     'entity_gateway',
+    'entity_portal',
     'entity_register',
   ].includes(view);
   const isGovUser = Boolean(
     user && ['node_admin', 'spokesperson', 'read_only', 'platform_admin'].includes(user.role)
   );
+  const isSessionLockedToCountry = Boolean(user && !isAuthOrSplashView && !isCdOpsExempt);
   const currentCode = (
     value ||
-    (isGovUser && !isAuthOrSplashView ? user?.country : ctxCountry || user?.country) ||
+    (isSessionLockedToCountry ? user?.country : ctxCountry || user?.country) ||
     'UG'
   ).toUpperCase();
 
@@ -106,12 +111,11 @@ export const CountrySelector: React.FC<CountrySelectorProps> = ({
   const searchInputRef = useRef<HTMLInputElement>(null);
 
   const isGlobalSwitcher = !onChange && !isAuthOrSplashView;
-  const homeCountry = (user?.verifiedCountryCode || user?.country || currentCode).toUpperCase();
+  const homeCountry = (user?.country || currentCode).toUpperCase();
   const authorizedForeign = user?.authorizedForeignCountries || [];
 
   const completeCountrySwitch = (code: CountryCode) => {
-    if (isAuthOrSplashView && isGovUser && user && user.country !== code) {
-      // Clear any previous government warrant session when switching country on Splash or Auth gates
+    if (isAuthOrSplashView && user && !isCdOpsExempt && user.country !== code) {
       setUser(null);
     }
     setCtxCountry(code);
@@ -123,23 +127,22 @@ export const CountrySelector: React.FC<CountrySelectorProps> = ({
     setIsOpen(false);
     setSearchQuery('');
     onModalClose?.();
-    toast(`Active Sovereign Jurisdiction: ${COUNTRIES[code]?.name || code} (${code})`, 'emerald');
+    toast(`Active Country: ${COUNTRIES[code]?.name || code} (${code})`, 'emerald');
   };
 
   const handleSelect = (code: CountryCode) => {
-    // 1. If on Splash or an Onboarding/Login screen, switch active jurisdiction immediately
-    if (!isGlobalSwitcher) {
+    // 1. If on Splash/Onboarding/CD-Ops Admin (or unauthenticated), switch active jurisdiction immediately
+    if (!isGlobalSwitcher || !user || isCdOpsExempt) {
       completeCountrySwitch(code);
       return;
     }
 
-    // 2. If logged in as ANY Statutory Government or Entity Official, enforce strict sovereign country & access code lock
-    if (isGovUser && user && code !== user.country) {
+    // 2. Signed-in Citizens, Private Providers & Government Officers cannot view or switch countries until Sign Out + Re-onboard
+    if (code !== user.country) {
       setPendingGovSwitchCode(code);
       return;
     }
 
-    // 3. Citizen / Public Beta open navigation across jurisdictions
     completeCountrySwitch(code);
   };
 
@@ -304,7 +307,10 @@ export const CountrySelector: React.FC<CountrySelectorProps> = ({
           </div>
 
           <div className="flex items-center gap-1.5 text-slate-400 group-hover:text-slate-700 dark:group-hover:text-slate-200 transition-colors shrink-0 ml-2">
-            <span className="text-[11px] font-mono font-medium hidden sm:inline">Switch</span>
+            {isSessionLockedToCountry && <Lock size={11} className="text-amber-600 dark:text-amber-400" />}
+            <span className="text-[11px] font-mono font-medium hidden sm:inline">
+              {isSessionLockedToCountry ? t('lockedCountry') : 'Switch'}
+            </span>
             <ChevronDown size={15} strokeWidth={1.75} />
           </div>
         </div>
@@ -316,7 +322,8 @@ export const CountrySelector: React.FC<CountrySelectorProps> = ({
             </div>
             <div>
               <span className="font-semibold text-xs block sm:inline mr-1.5">
-                Active Sovereign Jurisdiction: <strong className="text-emerald-700 dark:text-emerald-400 font-bold">{currentCountryInfo.name}</strong> ({currentCode})
+                {isSessionLockedToCountry ? `${t('lockedCountry')}: ` : 'Active Jurisdiction: '}
+                <strong className="text-emerald-700 dark:text-emerald-400 font-bold">{currentCountryInfo.name}</strong> ({currentCode})
               </span>
               <span className="text-[11px] text-slate-500 dark:text-slate-400 block sm:inline">
                 · National Ministry &amp; Grassroots Desks active
@@ -328,8 +335,12 @@ export const CountrySelector: React.FC<CountrySelectorProps> = ({
             onClick={() => setIsOpen(true)}
             className="self-start sm:self-auto px-3 py-1.5 rounded-md bg-[#f1f3f4] hover:bg-[#e3e6ea] dark:bg-[#1e232d] dark:hover:bg-[#262b36] border border-[#e3e6ea] dark:border-[#262b36] text-slate-800 dark:text-slate-200 text-[11px] font-mono font-medium flex items-center gap-1.5 transition-all shrink-0 cursor-pointer"
           >
-            <Globe size={13} strokeWidth={1.75} className="text-emerald-600 dark:text-emerald-400" />
-            <span>Switch Country</span>
+            {isSessionLockedToCountry ? (
+              <Lock size={12} strokeWidth={1.75} className="text-amber-600 dark:text-amber-400" />
+            ) : (
+              <Globe size={13} strokeWidth={1.75} className="text-emerald-600 dark:text-emerald-400" />
+            )}
+            <span>{isSessionLockedToCountry ? t('lockedCountry') : 'Switch Country'}</span>
             <ChevronDown size={13} strokeWidth={1.75} />
           </button>
         </div>
@@ -355,8 +366,9 @@ export const CountrySelector: React.FC<CountrySelectorProps> = ({
               {currentCode}
             </div>
             <div className="min-w-0">
-              <div className="text-[10px] font-mono text-slate-500 dark:text-slate-400">
-                Active Jurisdiction
+              <div className="text-[10px] font-mono text-slate-500 dark:text-slate-400 flex items-center gap-1">
+                {isSessionLockedToCountry && <Lock size={10} className="text-amber-600 dark:text-amber-400" />}
+                <span>{isSessionLockedToCountry ? t('lockedCountry') : 'Active Jurisdiction'}</span>
               </div>
               <div className="text-xs font-semibold text-slate-900 dark:text-slate-100 leading-snug">
                 {currentCountryInfo.name} · {currentCode}
@@ -371,7 +383,11 @@ export const CountrySelector: React.FC<CountrySelectorProps> = ({
           onClick={() => setIsOpen(true)}
           className="flex items-center gap-1.5 min-h-8 py-1 px-2.5 rounded-md bg-[#f1f3f4] dark:bg-[#1e232d] border border-[#e3e6ea] dark:border-[#262b36] hover:border-slate-400 dark:hover:border-slate-600 text-slate-800 dark:text-slate-200 transition-all text-xs font-medium cursor-pointer group"
         >
-          <Globe size={13} strokeWidth={1.75} className="text-slate-500 dark:text-slate-400 group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors shrink-0" />
+          {isSessionLockedToCountry ? (
+            <Lock size={12} strokeWidth={1.75} className="text-amber-600 dark:text-amber-400 shrink-0" />
+          ) : (
+            <Globe size={13} strokeWidth={1.75} className="text-slate-500 dark:text-slate-400 group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors shrink-0" />
+          )}
           <span className="text-[11.5px] font-medium leading-tight text-left">{currentCountryInfo.name}</span>
           <span className="text-[10px] font-mono px-1.5 py-0.2 rounded bg-white dark:bg-[#161a22] border border-[#e3e6ea] dark:border-[#262b36] text-slate-700 dark:text-slate-300 font-semibold shrink-0">
             {currentCode}
@@ -508,18 +524,18 @@ export const CountrySelector: React.FC<CountrySelectorProps> = ({
             {/* Scrollable Country Grid OR Strict Country / Official Access Gates */}
             {pendingGovSwitchCode ? (
               <div className="p-4 sm:p-5 overflow-y-auto flex-1 bg-[#f8f9fa] dark:bg-[#0e1116] space-y-4">
-                <div className="p-4 rounded-xl bg-white dark:bg-[#161a22] border border-rose-500/40 space-y-3">
+                <div className="p-4 rounded-xl bg-white dark:bg-[#161a22] border border-amber-500/40 space-y-3">
                   <div className="flex items-start justify-between gap-3">
                     <div className="flex items-center gap-2.5">
-                      <div className="w-9 h-9 rounded-lg bg-rose-500/10 border border-rose-500/30 flex items-center justify-center text-rose-600 dark:text-rose-400 shrink-0">
+                      <div className="w-9 h-9 rounded-lg bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-700 dark:text-amber-400 shrink-0">
                         <Lock size={17} />
                       </div>
                       <div>
-                        <div className="text-[10px] font-mono font-bold uppercase tracking-wider text-rose-600 dark:text-rose-400">
-                          Strict Sovereign Jurisdiction &amp; Warrant Lock
+                        <div className="text-[10px] font-mono font-bold uppercase tracking-wider text-amber-700 dark:text-amber-400">
+                          {t('countryLockTitle')} · {user?.country} → {pendingGovSwitchCode}
                         </div>
                         <h4 className="text-sm font-bold text-slate-900 dark:text-white">
-                          Zero Cross-Country Access Without Official Onboarding ({COUNTRIES[pendingGovSwitchCode]?.name})
+                          Zero Cross-Country Browsing Until Sign-Out ({COUNTRIES[pendingGovSwitchCode]?.name})
                         </h4>
                       </div>
                     </div>
@@ -533,54 +549,57 @@ export const CountrySelector: React.FC<CountrySelectorProps> = ({
                   </div>
 
                   <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-                    Your current account (<strong>{user?.real_title_short || user?.role_label}</strong>) is strictly restricted to{' '}
+                    Your signed-in session is locked to{' '}
                     <strong className="text-slate-900 dark:text-white">
-                      {user?.scope_label || user?.scope} · {COUNTRIES[user?.country || 'UG']?.name} ({user?.country})
+                      {COUNTRIES[user?.country || 'UG']?.name} ({user?.country})
                     </strong>
-                    . Every Minister, {getCountryGovernanceSchema(user?.country || 'UG').superadminTitle}, {getCountryGovernanceSchema(user?.country || 'UG').tier3Short}, {getCountryGovernanceSchema(user?.country || 'UG').tier2Short}, {getCountryGovernanceSchema(user?.country || 'UG').tier1Short}, and Technical Officer has <strong>zero access</strong> to another jurisdiction or country without signing out and authenticating with that country&apos;s <strong>Official Access Code</strong> or <strong>Citizen Identification Documents</strong>.
+                    . {t('countryLockDesc')}
                   </p>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-2">
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-2">
                     <button
                       type="button"
                       onClick={() => {
                         const target = pendingGovSwitchCode;
-                        setCtxCountry(target);
-                        setUser(null);
                         setPendingGovSwitchCode(null);
                         setIsOpen(false);
                         onModalClose?.();
-                        go('ob2');
-                        toast(
-                          `Signed out of ${user?.country} warrant · Enter your ${COUNTRIES[target]?.name} Official Access Code`,
-                          'emerald'
-                        );
+                        signOutToCountryGate(target, 'ob1');
                       }}
                       className="py-2.5 px-3 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-mono font-semibold flex items-center justify-center gap-1.5 cursor-pointer"
                     >
-                      <Lock size={13} />
-                      <span>Sign Out &amp; Enter {pendingGovSwitchCode} Access Code →</span>
+                      <ShieldCheck size={13} />
+                      <span>Sign Out &amp; {pendingGovSwitchCode} Citizen Onboarding</span>
                     </button>
 
                     <button
                       type="button"
                       onClick={() => {
                         const target = pendingGovSwitchCode;
-                        setUser(null);
-                        setCtxCountry(target);
                         setPendingGovSwitchCode(null);
                         setIsOpen(false);
                         onModalClose?.();
-                        go('ob1');
-                        toast(
-                          `Signed out · Complete ${COUNTRIES[target]?.name} Citizen ID Onboarding`,
-                          'emerald'
-                        );
+                        signOutToCountryGate(target, 'entity');
                       }}
                       className="py-2.5 px-3 rounded-lg bg-[#f8f9fa] dark:bg-[#0e1116] border border-[#e3e6ea] dark:border-[#262b36] hover:border-slate-400 text-slate-800 dark:text-slate-200 text-xs font-mono font-semibold flex items-center justify-center gap-1.5 cursor-pointer"
                     >
-                      <ShieldCheck size={13} className="text-emerald-600 dark:text-emerald-400" />
-                      <span>Sign Out &amp; {pendingGovSwitchCode} Citizen ID Gate →</span>
+                      <Lock size={13} className="text-emerald-600 dark:text-emerald-400" />
+                      <span>Sign Out &amp; {pendingGovSwitchCode} Provider Desk</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const target = pendingGovSwitchCode;
+                        setPendingGovSwitchCode(null);
+                        setIsOpen(false);
+                        onModalClose?.();
+                        signOutToCountryGate(target, 'ob2');
+                      }}
+                      className="py-2.5 px-3 rounded-lg bg-[#f8f9fa] dark:bg-[#0e1116] border border-[#e3e6ea] dark:border-[#262b36] hover:border-slate-400 text-slate-800 dark:text-slate-200 text-xs font-mono font-semibold flex items-center justify-center gap-1.5 cursor-pointer"
+                    >
+                      <Lock size={13} className="text-amber-600 dark:text-amber-400" />
+                      <span>Sign Out &amp; {pendingGovSwitchCode} Official Code</span>
                     </button>
                   </div>
                 </div>
@@ -809,15 +828,6 @@ export const CountrySelector: React.FC<CountrySelectorProps> = ({
                         Full 3-Step Onboarding →
                       </button>
                       <button
-                        type="button"
-                        onClick={() => {
-                          completeCountrySwitch(pendingForeignCode);
-                        }}
-                        className="px-3 py-2 rounded-lg bg-[#f8f9fa] dark:bg-[#0e1116] border border-emerald-500/40 hover:border-emerald-500 text-xs font-mono font-semibold text-emerald-700 dark:text-emerald-400 cursor-pointer"
-                      >
-                        Preview Public Beta →
-                      </button>
-                      <button
                         type="submit"
                         className="flex-1 py-2 px-4 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-mono font-semibold flex items-center justify-center gap-1.5 cursor-pointer"
                       >
@@ -871,12 +881,10 @@ export const CountrySelector: React.FC<CountrySelectorProps> = ({
                           </span>
                           <span className="text-[10px] font-mono text-slate-500 dark:text-slate-400 block mt-0.5">
                             {item.code}{item.currency ? ` · ${item.currency}` : ''}
-                            {isGlobalSwitcher && user?.role === 'citizen'
+                            {isGlobalSwitcher && isSessionLockedToCountry
                               ? isHome
-                                ? ' · Home ID'
-                                : isAuthorizedForeign
-                                ? ' · Permit Active'
-                                : ' · Permit Req.'
+                                ? ' · Active Country'
+                                : ' · Sign Out Req.'
                               : ''}
                           </span>
                         </div>
@@ -888,9 +896,8 @@ export const CountrySelector: React.FC<CountrySelectorProps> = ({
                         </div>
                       ) : (
                         isGlobalSwitcher &&
-                        user?.role === 'citizen' &&
-                        !isHome &&
-                        !isAuthorizedForeign && (
+                        isSessionLockedToCountry &&
+                        !isHome && (
                           <Lock size={12} className="text-slate-400 shrink-0" />
                         )
                       )}

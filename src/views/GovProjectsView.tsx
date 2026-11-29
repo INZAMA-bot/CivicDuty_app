@@ -120,10 +120,10 @@ const COUNTRY_DEFAULT_GPS: Record<string, { lat: number; lng: number }> = {
 };
 
 export const GovProjectsView: React.FC = () => {
-  const { user, selectedCountry, projects, posts, addProject, addInvite, logAudit, toast, setActiveProject, go } = useApp();
+  const { user, selectedCountry, projects, posts, addProject, addInvite, logAudit, toast, setActiveProject, go, isCdOpsExempt } = useApp();
 
   const perspective = useMemo(() => resolveUserProjectPerspective(user), [user]);
-  const country = (user?.country || selectedCountry || 'UG') as CountryCode;
+  const country = ((user && !isCdOpsExempt ? user.country : selectedCountry || user?.country || 'UG') as CountryCode);
   const canManageContracts = perspective.canCreatePublicContract || perspective.canCreateFacilityContract;
 
   // Drill-down Location Filter State (for Citizen Near Me, Gov Leadership Supervision, and Search)

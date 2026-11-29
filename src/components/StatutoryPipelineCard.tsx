@@ -1,5 +1,6 @@
 import React from 'react';
 import { Layers } from 'lucide-react';
+import { useApp } from '../context/AppContext';
 
 interface StatutoryPipelineCardProps {
   activeStage?: 1 | 2 | 3 | 4 | 5;
@@ -13,35 +14,36 @@ export const StatutoryPipelineCard: React.FC<StatutoryPipelineCardProps> = ({
   className = '',
   govEnabled = true,
 }) => {
+  const { t } = useApp();
   const steps = [
     {
       num: 1,
-      title: 'Citizen SPEAKS',
+      title: t('citizenSpeaks') || 'Citizen SPEAKS',
       detail: govEnabled
-        ? 'Report an issue or praise good service'
-        : 'Rate a local business, report a service issue, or praise staff',
+        ? (t('loopSpeaks') || 'Report an issue or praise good service')
+        : (t('loopSpeaks') || 'Rate a local business, report a service issue, or praise staff'),
     },
     {
       num: 2,
-      title: govEnabled ? 'Office / Provider SERVES' : 'Service Provider SERVES',
-      detail: 'The responsible team responds and takes action',
+      title: t('officeServes') || (govEnabled ? 'Office / Provider SERVES' : 'Service Provider SERVES'),
+      detail: t('loopServes') || 'The responsible team responds and takes action',
     },
     {
       num: 3,
-      title: 'Uploads PROOF',
+      title: t('loopProof') || 'Uploads PROOF',
       detail: govEnabled
         ? 'Photos or official updates are posted publicly'
         : 'Photos or verified service updates are posted publicly',
     },
     {
       num: 4,
-      title: 'Citizen confirms HEARD',
-      detail: 'You and neighbors confirm the outcome',
+      title: t('citizenBeHeard') || 'Citizen confirms HEARD',
+      detail: t('loopHeard') || 'You and neighbors confirm the outcome',
     },
     {
       num: 5,
-      title: 'Resolved',
-      detail: 'Closed or commended on the public record',
+      title: t('loopResolved') || 'Resolved',
+      detail: t('resolved') || 'Closed or commended on the public record',
     },
   ];
 
@@ -53,11 +55,11 @@ export const StatutoryPipelineCard: React.FC<StatutoryPipelineCardProps> = ({
         <div className="flex items-center gap-2 min-w-0">
           <Layers className="text-emerald-600 dark:text-emerald-400 shrink-0" size={16} />
           <span className="font-semibold text-slate-700 dark:text-slate-300 leading-snug">
-            How CivicDuty Works
+            {t('howCivicDutyWorks') || 'How CivicDuty Works'}
           </span>
         </div>
         <span className="text-[11px] font-mono font-semibold text-emerald-700 dark:text-emerald-400 sm:shrink-0">
-          Speak · Serve · Be Heard
+          {t('motto') || 'Speak · Serve · Be Heard'}
         </span>
       </div>
 

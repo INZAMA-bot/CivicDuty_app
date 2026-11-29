@@ -57,9 +57,8 @@ import { ViewType } from './types';
 import { ErrorBoundary } from './components/ErrorBoundary';
 
 const CommunitySnapshotSidebar: React.FC = () => {
-  const { user, ensureCitizenSession, posts, go, trafficSignalFilter, setTrafficSignalFilter } = useApp();
-  const activeUser = user || ensureCitizenSession();
-  const countryCode = activeUser.country || 'UG';
+  const { user, selectedCountry, posts, go, trafficSignalFilter, setTrafficSignalFilter, t } = useApp();
+  const countryCode = user?.country || selectedCountry || 'UG';
   const countryInfo = COUNTRIES[countryCode] || { name: countryCode, currency: 'USD' };
   const countryPosts = posts.filter((p) => p.country === countryCode);
 
@@ -82,7 +81,7 @@ const CommunitySnapshotSidebar: React.FC = () => {
       <div className="flex items-center justify-between pb-2.5 border-b border-[#e3e6ea] dark:border-[#262b36]">
         <div className="flex items-center gap-2 text-xs font-semibold text-slate-900 dark:text-slate-100">
           <SlidersHorizontal size={14} strokeWidth={1.75} className="text-emerald-600 dark:text-emerald-400" />
-          <span>Community Snapshot</span>
+          <span>{t('communityImpact')}</span>
         </div>
         <span className="text-[10px] font-mono text-slate-500 dark:text-slate-400">
           {countryCode}
@@ -92,20 +91,20 @@ const CommunitySnapshotSidebar: React.FC = () => {
       {/* Block 1: Active Area */}
       <div className="p-3 rounded-lg bg-white dark:bg-[#161a22] border border-[#e3e6ea] dark:border-[#262b36] space-y-2">
         <div className="text-[10px] font-mono font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">
-          Your Area
+          {t('lockedCountry')}
         </div>
         <div className="space-y-1.5 text-xs">
           <div className="flex items-center justify-between">
-            <span className="text-slate-500 dark:text-slate-400">Country</span>
+            <span className="text-slate-500 dark:text-slate-400">{t('countryLabel')}</span>
             <span className="font-semibold text-slate-900 dark:text-slate-100">
               {countryInfo.name}
             </span>
           </div>
-          {activeUser.parish && (
+          {user?.parish && (
             <div className="flex items-start justify-between gap-2">
               <span className="text-slate-500 dark:text-slate-400 shrink-0">Neighborhood</span>
               <span className="font-medium text-slate-800 dark:text-slate-200 text-right leading-snug">
-                {activeUser.parish}
+                {user.parish}
               </span>
             </div>
           )}
@@ -204,11 +203,11 @@ const CommunitySnapshotSidebar: React.FC = () => {
         </div>
         <div className="space-y-1">
           {[
-            { id: 'compose', label: 'Speak (Report or Praise)', icon: Plus },
-            { id: 'gov_projects', label: 'Works Near Me', icon: HardHat },
-            { id: 'depts', label: 'Offices & Desks', icon: Building2 },
-            { id: 'perk_vault', label: 'Perks & Rewards', icon: Award },
-            { id: 'ussd', label: 'Offline USSD (*3030#)', icon: Terminal },
+            { id: 'compose', label: t('speakPrompt'), icon: Plus },
+            { id: 'gov_projects', label: t('worksNearMe'), icon: HardHat },
+            { id: 'depts', label: t('officesDesks'), icon: Building2 },
+            { id: 'perk_vault', label: t('perksRewards'), icon: Award },
+            { id: 'ussd', label: t('dialUssd'), icon: Terminal },
           ].map((tool) => {
             const Icon = tool.icon;
             return (
@@ -232,19 +231,30 @@ const CommunitySnapshotSidebar: React.FC = () => {
 };
 
 const AppContent: React.FC = () => {
-  const { user, ensureCitizenSession, view, go, guideModalOpen, closeGuide, guideInitialTab, legalModalOpen, closeLegalCenter, legalInitialTab } = useApp();
-  const activeUser = user || ensureCitizenSession();
-  const isGov = ['node_admin', 'spokesperson', 'read_only', 'platform_admin'].includes(activeUser.role);
+  const { user, view, go, guideModalOpen, closeGuide, guideInitialTab, legalModalOpen, closeLegalCenter, legalInitialTab } = useApp();
+  const isGov = Boolean(user && ['node_admin', 'spokesperson', 'read_only', 'platform_admin'].includes(user.role));
   const isPrivateProvider = Boolean(
-    activeUser.entity_type === 'non_government_entity' ||
-      activeUser.dept?.startsWith('ent-') ||
-      activeUser.entity_category ||
-      ['gayaza_hs', 'namagunga', 'cafe_javas', 'mak_univ', 'mulago_hosp', 'nakasero_hosp', 'serena_hotel_kla', 'stanbic', 'centenary_bank', 'kotsa_taxi', 'kigo_contractors'].includes(activeUser.dept || '')
+    user &&
+      (user.entity_type === 'non_government_entity' ||
+        user.dept?.startsWith('ent-') ||
+        user.entity_category ||
+        ['gayaza_hs', 'namagunga', 'cafe_javas', 'mak_univ', 'mulago_hosp', 'nakasero_hosp', 'serena_hotel_kla', 'stanbic', 'centenary_bank', 'kotsa_taxi', 'kigo_contractors'].includes(user.dept || ''))
   );
 
   // Internal Founder Operations remain strictly restricted behind Master Key.
   // Public Gov / Entity Demo Desks are accessible once authenticated through GovLoginView / EntityGatewayView.
   const INTERNAL_CDOPS_VIEWS: ViewType[] = ['company_management', 'cd_ops'];
+  const WORKSPACE_VIEWS: ViewType[] = [
+    'feed',
+    'depts',
+    'dept_wall',
+    'compose',
+    'profile',
+    'post_detail',
+    'gov_projects',
+    'project',
+    'perk_vault',
+  ];
   const DESK_ONLY_VIEWS: ViewType[] = [
     'gov_inbox',
     'gov_reply',
@@ -265,10 +275,14 @@ const AppContent: React.FC = () => {
       go('splash');
       return;
     }
+    if (!user && WORKSPACE_VIEWS.includes(view)) {
+      go('ob1');
+      return;
+    }
     if (!isPlatformUnlocked() && !isGov && !isPrivateProvider && DESK_ONLY_VIEWS.includes(view)) {
       go('ob2');
     }
-  }, [view, isGov, isPrivateProvider, go]);
+  }, [view, user, isGov, isPrivateProvider, go]);
 
   const renderView = () => {
     switch (view) {
@@ -420,8 +434,32 @@ const AppContent: React.FC = () => {
 };
 
 export default function App() {
+  const [gmpQuotaExceeded, setGmpQuotaExceeded] = React.useState(false);
+
+  React.useEffect(() => {
+    const onQuotaExceeded = () => setGmpQuotaExceeded(true);
+    window.addEventListener('gmp-quota-exceeded', onQuotaExceeded);
+    return () => window.removeEventListener('gmp-quota-exceeded', onQuotaExceeded);
+  }, []);
+
   return (
     <ErrorBoundary onResetToHome={() => { window.location.href = '/'; }}>
+      {gmpQuotaExceeded && (
+        <div className="bg-amber-50 border-b border-amber-200 text-amber-900 px-4 py-2.5 text-xs md:text-sm text-center sticky top-0 z-50 shadow-sm">
+          <span>
+            Google Maps Platform quota reached. If you are the app owner, visit{' '}
+            <a
+              href="https://developers.google.com/maps/ai/ai-studio?utm_campaign=gmp_mcp_codeassist_v1_aistudio#quota_exceeded_errors"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="underline font-semibold text-amber-950 hover:text-amber-800"
+            >
+              maps developer site
+            </a>{' '}
+            for instructions to update your account.
+          </span>
+        </div>
+      )}
       <AppProvider>
         <AppContent />
       </AppProvider>

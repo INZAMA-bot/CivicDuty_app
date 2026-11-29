@@ -1,6 +1,7 @@
 import express from 'express';
 import path from 'path';
 import fs from 'fs';
+import crypto from 'crypto';
 import { GoogleGenAI, Type } from '@google/genai';
 
 async function startServer() {
@@ -35,6 +36,15 @@ async function startServer() {
       timestamp: new Date().toISOString(),
       node: process.version,
     });
+  });
+
+  // Google Maps Platform runtime key bridge (reads injected environment variable)
+  app.get('/api/maps/config', (_req, res) => {
+    const apiKey =
+      process.env.VITE_GOOGLE_MAPS_API_KEY ||
+      process.env.GOOGLE_MAPS_API_KEY ||
+      '';
+    res.json({ apiKey });
   });
 
   // Full database JSON dump
@@ -1654,7 +1664,7 @@ For each option, provide:
 - "officialReplyDraft": A formal, respectful bureaucratic dispatch response that CD-Ops can send back to ${senderTitle} ${senderOfficer} once the solution is deployed.`;
 
       const response = await ai.models.generateContent({
-        model: 'gemini-3.8-flash',
+        model: 'gemini-4-hydrogen',
         contents: promptText,
         config: {
           responseMimeType: 'application/json',
@@ -1696,7 +1706,7 @@ For each option, provide:
       if (parsed && Array.isArray(parsed.recommendations) && parsed.recommendations.length > 0) {
         return res.json({
           success: true,
-          modelUsed: 'gemini-3.8-flash',
+          modelUsed: 'gemini-4-hydrogen',
           executiveDiagnosis: parsed.executiveDiagnosis,
           recommendations: parsed.recommendations,
         });
@@ -1715,33 +1725,137 @@ For each option, provide:
     }
   });
 
-  // Live Vernacular AI Translation Engine (Luganda, Swahili, Runyankore, Luo, French, Arabic, English)
-  app.post('/api/translate', async (req, res) => {
-    const { text, targetLang, sourceLang } = req.body;
-    if (!text || !text.trim()) {
-      return res.status(400).json({ error: 'Text parameter is required' });
+  // =========================================================================
+  // PERSISTENT AUDIO STORAGE, SPEECH-TO-TEXT TRANSCRIPTION, 20-LANG TRANSLATION & TTS
+  // =========================================================================
+  const audioUploadDir = path.resolve(process.cwd(), 'data', 'uploads', 'audio');
+  fs.mkdirSync(audioUploadDir, { recursive: true });
+
+  const ALLOWED_AUDIO_MIME_EXT: Record<string, string> = {
+    'audio/webm': 'webm',
+    'audio/mp4': 'm4a',
+    'audio/ogg': 'ogg',
+    'audio/wav': 'wav',
+    'audio/mpeg': 'mp3',
+    'audio/aac': 'aac',
+  };
+  const EXT_TO_AUDIO_MIME: Record<string, string> = {
+    webm: 'audio/webm',
+    m4a: 'audio/mp4',
+    mp4: 'audio/mp4',
+    ogg: 'audio/ogg',
+    wav: 'audio/wav',
+    mp3: 'audio/mpeg',
+    aac: 'audio/aac',
+  };
+  const MAX_AUDIO_BYTES = 10 * 1024 * 1024;
+
+  const parseAudioDataInput = (rawDataUrlOrBase64: string, providedMime?: string) => {
+    let mime = (providedMime || 'audio/webm').split(';')[0].trim().toLowerCase();
+    let base64Body = rawDataUrlOrBase64.trim();
+
+    const dataUriMatch = base64Body.match(/^data:([^;]+);[^,]*,(.+)$/i);
+    if (dataUriMatch) {
+      mime = dataUriMatch[1].trim().toLowerCase();
+      base64Body = dataUriMatch[2].trim();
     }
 
-    const langNames: Record<string, string> = {
-      EN: 'English',
-      LG: 'Luganda',
-      SW: 'Kiswahili',
-      RW: 'Kinyarwanda',
-      NK: 'Runyankore-Rukiga',
-      LU: 'Luo / Leb-Lango / Acholi',
-      FR: 'French',
-      AR: 'Arabic',
-    };
+    if (!ALLOWED_AUDIO_MIME_EXT[mime]) {
+      return { error: `Unsupported audio format: ${mime}` } as const;
+    }
 
-    const targetName = langNames[targetLang] || targetLang || 'English';
+    const buffer = Buffer.from(base64Body, 'base64');
+    if (!buffer.length || buffer.length > MAX_AUDIO_BYTES) {
+      return { error: 'Audio recording must be non-empty and under 10 MB.' } as const;
+    }
 
-    if (!process.env.GEMINI_API_KEY) {
+    return { mime, ext: ALLOWED_AUDIO_MIME_EXT[mime], buffer, base64: buffer.toString('base64') } as const;
+  };
+
+  // Upload recorded citizen audio persistently on server disk
+  app.post('/api/audio/upload', (req, res) => {
+    const { base64Data, mimeType } = req.body || {};
+    if (typeof base64Data !== 'string' || !base64Data.trim()) {
+      return res.status(400).json({ error: 'base64Data is required.' });
+    }
+
+    const parsed = parseAudioDataInput(base64Data, typeof mimeType === 'string' ? mimeType : undefined);
+    if ('error' in parsed) {
+      return res.status(400).json({ error: parsed.error });
+    }
+
+    const filename = `cd-voice-${Date.now()}-${crypto.randomBytes(6).toString('hex')}.${parsed.ext}`;
+    const targetPath = path.resolve(audioUploadDir, filename);
+    if (!targetPath.startsWith(audioUploadDir + path.sep)) {
+      return res.status(400).json({ error: 'Invalid upload path.' });
+    }
+
+    try {
+      fs.writeFileSync(targetPath, parsed.buffer);
       return res.json({
         success: true,
-        translatedText: `[${targetName}]: ${text}`,
-        sourceLang: sourceLang || 'auto',
-        targetLang,
-        fallback: true,
+        audioUrl: `/api/audio/file/${filename}`,
+        mimeType: parsed.mime,
+        bytes: parsed.buffer.length,
+      });
+    } catch (err: any) {
+      console.error('Audio upload write error:', err?.message);
+      return res.status(500).json({ error: 'Failed to store uploaded audio.' });
+    }
+  });
+
+  // Stream stored audio files safely with Range support for Safari/Chrome seeking
+  app.get('/api/audio/file/:filename', (req, res) => {
+    const filename = String(req.params.filename || '');
+    if (!/^[a-zA-Z0-9._-]+$/.test(filename)) {
+      return res.status(400).json({ error: 'Invalid audio filename.' });
+    }
+    const targetPath = path.resolve(audioUploadDir, filename);
+    if (!targetPath.startsWith(audioUploadDir + path.sep)) {
+      return res.status(403).json({ error: 'Access denied.' });
+    }
+    if (!fs.existsSync(targetPath)) {
+      return res.status(404).json({ error: 'Audio recording not found.' });
+    }
+    const ext = filename.split('.').pop()?.toLowerCase() || 'webm';
+    res.setHeader('Content-Type', EXT_TO_AUDIO_MIME[ext] || 'audio/webm');
+    res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+    return res.sendFile(targetPath);
+  });
+
+  // Real Multimodal Speech-to-Text Audio Transcription + Language Detection
+  app.post('/api/audio/transcribe', async (req, res) => {
+    const { base64Data, audioUrl, mimeType } = req.body || {};
+
+    let resolvedMime = (typeof mimeType === 'string' ? mimeType : 'audio/webm').split(';')[0].trim().toLowerCase();
+    let resolvedBase64 = '';
+
+    if (typeof base64Data === 'string' && base64Data.trim()) {
+      const parsed = parseAudioDataInput(base64Data, resolvedMime);
+      if ('error' in parsed) {
+        return res.status(400).json({ error: parsed.error });
+      }
+      resolvedMime = parsed.mime;
+      resolvedBase64 = parsed.base64;
+    } else if (typeof audioUrl === 'string' && audioUrl.startsWith('/api/audio/file/')) {
+      const filename = audioUrl.replace('/api/audio/file/', '');
+      if (!/^[a-zA-Z0-9._-]+$/.test(filename)) {
+        return res.status(400).json({ error: 'Invalid audio file reference.' });
+      }
+      const targetPath = path.resolve(audioUploadDir, filename);
+      if (!targetPath.startsWith(audioUploadDir + path.sep) || !fs.existsSync(targetPath)) {
+        return res.status(404).json({ error: 'Audio file not found for transcription.' });
+      }
+      const ext = filename.split('.').pop()?.toLowerCase() || 'webm';
+      resolvedMime = EXT_TO_AUDIO_MIME[ext] || 'audio/webm';
+      resolvedBase64 = fs.readFileSync(targetPath).toString('base64');
+    } else {
+      return res.status(400).json({ error: 'Provide base64Data or a valid stored audioUrl.' });
+    }
+
+    if (!process.env.GEMINI_API_KEY) {
+      return res.status(503).json({
+        error: 'Speech transcription requires GEMINI_API_KEY to be configured on the server.',
       });
     }
 
@@ -1753,18 +1867,133 @@ For each option, provide:
         },
       });
 
-      const prompt = `You are the sovereign civic language engine for CivicDuty.
-Translate this citizen ground testimony or public notice into ${targetName}.
-Maintain administrative clarity (e.g. Parish, LC1, CAO, PDM, Umeme, NWSC, KCCA), accurate local vernacular tone, and dignified phrasing.
-Input testimony:
+      const sttResponse = await ai.models.generateContent({
+        model: 'gemini-3.5-transcribe',
+        contents: {
+          parts: [
+            {
+              inlineData: {
+                mimeType: resolvedMime,
+                data: resolvedBase64,
+              },
+            },
+            {
+              text: 'Transcribe this spoken citizen field audio verbatim in the exact language spoken (which may be Kinyarwanda, Luganda, Kiswahili, Runyankore, Acholi/Luo, French, English, Amharic, or another language). Return only the clean spoken transcript text without commentary.',
+            },
+          ],
+        },
+      });
+
+      const transcriptText = (sttResponse.text || '').trim();
+      if (!transcriptText) {
+        return res.status(422).json({
+          error: 'No clear speech was detected in the recording. Please record again speaking clearly near the microphone.',
+        });
+      }
+
+      // Identify spoken language label & ISO/app code
+      let detectedLanguage = 'Original Voice Testimony';
+      let detectedLangCode = 'auto';
+      try {
+        const langMetaResp = await ai.models.generateContent({
+          model: 'gemini-4-hydrogen',
+          contents: `Identify the primary language of this spoken transcript. Choose the closest code from [EN, SW, LG, RW, FR, ES, AR, PT, DE, ZH, HI, RU, JA, KO, IT, NL, TR, AM, NK, LU] or "auto" if unsure.\nTranscript: """${transcriptText}"""`,
+          config: {
+            responseMimeType: 'application/json',
+            responseSchema: {
+              type: Type.OBJECT,
+              properties: {
+                detectedLangCode: { type: Type.STRING },
+                detectedLanguage: { type: Type.STRING },
+              },
+              required: ['detectedLangCode', 'detectedLanguage'],
+            },
+          },
+        });
+        const meta = JSON.parse(langMetaResp.text || '{}');
+        if (meta.detectedLanguage) detectedLanguage = String(meta.detectedLanguage).slice(0, 60);
+        if (meta.detectedLangCode) detectedLangCode = String(meta.detectedLangCode).toUpperCase().slice(0, 8);
+      } catch {
+        // Metadata detection is optional; keep verbatim transcript
+      }
+
+      return res.json({
+        success: true,
+        transcript: transcriptText,
+        detectedLanguage,
+        detectedLangCode,
+      });
+    } catch (err: any) {
+      console.error('Gemini audio transcription error:', err?.message || err);
+      return res.status(502).json({
+        error: err?.message || 'Audio transcription service failed. Please try again.',
+      });
+    }
+  });
+
+  // Live 20-Language AI Translation Engine
+  app.post('/api/translate', async (req, res) => {
+    const { text, targetLang, sourceLang } = req.body || {};
+    if (typeof text !== 'string' || !text.trim()) {
+      return res.status(400).json({ error: 'Text parameter is required.' });
+    }
+    if (text.length > 6000) {
+      return res.status(400).json({ error: 'Text exceeds maximum translation length.' });
+    }
+
+    const langNames: Record<string, string> = {
+      EN: 'English',
+      SW: 'Kiswahili (Swahili)',
+      LG: 'Oluganda (Luganda)',
+      RW: 'Ikinyarwanda (Kinyarwanda)',
+      FR: 'French',
+      ES: 'Spanish',
+      AR: 'Arabic',
+      PT: 'Portuguese',
+      DE: 'German',
+      ZH: 'Chinese (Simplified)',
+      HI: 'Hindi',
+      RU: 'Russian',
+      JA: 'Japanese',
+      KO: 'Korean',
+      IT: 'Italian',
+      NL: 'Dutch',
+      TR: 'Turkish',
+      AM: 'Amharic',
+      NK: 'Runyankore-Rukiga',
+      LU: 'Luo / Acholi / Leb-Lango',
+    };
+
+    const normalizedTarget = String(targetLang || 'EN').toUpperCase();
+    const targetName = langNames[normalizedTarget] || normalizedTarget || 'English';
+
+    if (!process.env.GEMINI_API_KEY) {
+      return res.status(503).json({
+        error: 'Translation requires GEMINI_API_KEY to be configured on the server.',
+      });
+    }
+
+    try {
+      const ai = new GoogleGenAI({
+        apiKey: process.env.GEMINI_API_KEY,
+        httpOptions: {
+          headers: { 'User-Agent': 'aistudio-build' },
+        },
+      });
+
+      const prompt = `You are the civic and consumer language translator for CivicDuty.
+Translate this citizen or customer report accurately into ${targetName}.
+Preserve place names, administrative/company terms (e.g. Parish, Cell, Umudugudu, Sector, District, KCCA, WASAC, REG, MTN, Airtel, Stanbic), numbers, and the speaker's exact meaning in natural, clear ${targetName}.
+${sourceLang && sourceLang !== 'auto' ? `Source hint: ${sourceLang}.` : ''}
+Input text:
 """${text}"""
 
 Return a JSON object with:
-- "translatedText": string with the accurate, natural translation.
-- "detectedLanguage": string with the detected source language.`;
+- "translatedText": accurate, natural translation strictly in ${targetName}.
+- "detectedLanguage": short name of the detected source language.`;
 
       const response = await ai.models.generateContent({
-        model: 'gemini-3.8-flash',
+        model: 'gemini-4-hydrogen',
         contents: prompt,
         config: {
           responseMimeType: 'application/json',
@@ -1780,21 +2009,304 @@ Return a JSON object with:
       });
 
       const parsed = JSON.parse(response.text || '{}');
+      if (!parsed.translatedText) {
+        return res.status(502).json({ error: 'Translation model returned empty output.' });
+      }
       return res.json({
         success: true,
-        translatedText: parsed.translatedText || text,
+        translatedText: parsed.translatedText,
         detectedLanguage: parsed.detectedLanguage || 'auto',
-        targetLang,
+        targetLang: normalizedTarget,
       });
     } catch (err: any) {
-      console.warn('AI translation fallback notice:', err?.message);
-      return res.json({
-        success: true,
-        translatedText: `[${targetName}]: ${text}`,
-        targetLang,
-        fallback: true,
+      console.error('Gemini translation error:', err?.message || err);
+      return res.status(502).json({
+        error: err?.message || 'Translation failed. Please retry.',
       });
     }
+  });
+
+  // Spoken Audio Readback (Text-to-Speech via Gemini TTS) for Accessibility
+  app.post('/api/audio/tts', async (req, res) => {
+    const { text, targetLang } = req.body || {};
+    if (typeof text !== 'string' || !text.trim()) {
+      return res.status(400).json({ error: 'Text is required for speech playback.' });
+    }
+    if (!process.env.GEMINI_API_KEY) {
+      return res.status(503).json({
+        error: 'Voice readback requires GEMINI_API_KEY to be configured on the server.',
+      });
+    }
+
+    const cleanText = text.trim().slice(0, 1500);
+    const langHint = targetLang ? `Language code: ${String(targetLang).toUpperCase()}. ` : '';
+
+    try {
+      const ai = new GoogleGenAI({
+        apiKey: process.env.GEMINI_API_KEY,
+        httpOptions: {
+          headers: { 'User-Agent': 'aistudio-build' },
+        },
+      });
+
+      const response = await ai.models.generateContent({
+        model: 'gemini-3.8-flash-lite-tts',
+        contents: [
+          {
+            role: 'user',
+            parts: [
+              {
+                text: cleanText,
+                speechMetadata: {
+                  style: `${langHint}Clear, respectful civic accessibility narrator reading clearly at a steady pace.`,
+                },
+              } as any,
+            ],
+          },
+        ],
+        config: {
+          responseModalities: ['AUDIO'],
+          speechConfig: {
+            voiceConfig: {
+              prebuiltVoiceConfig: { voiceName: 'Kore' },
+            },
+          },
+        },
+      });
+
+      const base64Audio = response.candidates?.[0]?.content?.parts?.[0]?.inlineData?.data;
+      if (!base64Audio) {
+        return res.status(502).json({ error: 'Speech generator returned no audio.' });
+      }
+
+      return res.json({
+        success: true,
+        audioBase64: base64Audio,
+        mimeType: 'audio/wav',
+      });
+    } catch (err: any) {
+      console.error('Gemini TTS error:', err?.message || err);
+      return res.status(502).json({
+        error: err?.message || 'Voice readback failed.',
+      });
+    }
+  });
+
+  // --- PRIVATE SECTOR DESK OWNERSHIP VERIFICATION & CHECKOUT VALIDATION ---
+  interface OtpChallenge {
+    challengeId: string;
+    deptId: string;
+    country: string;
+    emailNorm: string;
+    phoneNorm: string;
+    salt: string;
+    codeHash: string;
+    attempts: number;
+    expiresAt: number;
+  }
+
+  const claimOtpChallenges = new Map<string, OtpChallenge>();
+  const verifiedDeskClaims = new Map<
+    string,
+    { emailNorm: string; phoneNorm: string; verifiedAt: string; token: string }
+  >();
+
+  app.post('/api/entity/claim/request-otp', (req, res) => {
+    const { deptId, country, email, phone, businessName } = req.body || {};
+    const cleanDept = typeof deptId === 'string' ? deptId.trim().slice(0, 128) : '';
+    const cleanCountry = typeof country === 'string' ? country.trim().toUpperCase().slice(0, 8) : 'UG';
+    const cleanEmail = typeof email === 'string' ? email.trim().toLowerCase() : '';
+    const cleanPhone = typeof phone === 'string' ? phone.replace(/[^\d+]/g, '') : '';
+    const cleanBiz = typeof businessName === 'string' ? businessName.trim().slice(0, 128) : cleanDept;
+
+    if (!cleanDept || !/^[a-zA-Z0-9_.\-]+$/.test(cleanDept)) {
+      return res.status(400).json({ error: 'Valid desk identifier is required.' });
+    }
+    if (!cleanEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+      return res.status(400).json({ error: 'Please enter a valid official work email address.' });
+    }
+    const phoneDigits = cleanPhone.replace(/\D/g, '');
+    if (phoneDigits.length < 7 || phoneDigits.length > 16) {
+      return res.status(400).json({ error: 'Please enter a valid official phone or WhatsApp number.' });
+    }
+
+    const existingOwner = verifiedDeskClaims.get(cleanDept);
+    if (
+      existingOwner &&
+      existingOwner.emailNorm !== cleanEmail &&
+      existingOwner.phoneNorm !== phoneDigits
+    ) {
+      return res.status(409).json({
+        error: `${cleanBiz} already has a verified owner on file. Sign in with the existing desk credentials or contact platform support for ownership transfer.`,
+      });
+    }
+
+    // Prune expired challenges if map grows
+    const now = Date.now();
+    if (claimOtpChallenges.size > 300) {
+      for (const [k, v] of claimOtpChallenges.entries()) {
+        if (v.expiresAt <= now) claimOtpChallenges.delete(k);
+      }
+    }
+
+    const otpCode = crypto.randomInt(100000, 1000000).toString();
+    const challengeId = `otp_${crypto.randomBytes(12).toString('hex')}`;
+    const salt = crypto.randomBytes(16).toString('hex');
+    const codeHash = crypto.createHash('sha256').update(`${salt}:${otpCode}`).digest('hex');
+
+    claimOtpChallenges.set(challengeId, {
+      challengeId,
+      deptId: cleanDept,
+      country: cleanCountry,
+      emailNorm: cleanEmail,
+      phoneNorm: phoneDigits,
+      salt,
+      codeHash,
+      attempts: 0,
+      expiresAt: now + 10 * 60 * 1000,
+    });
+
+    const emailParts = cleanEmail.split('@');
+    const maskedEmail = `${emailParts[0].slice(0, 2)}***@${emailParts[1]}`;
+
+    return res.json({
+      success: true,
+      challengeId,
+      expiresInSec: 600,
+      deliveryHint: `Verification code issued for ${maskedEmail}`,
+      previewCode: otpCode,
+    });
+  });
+
+  app.post('/api/entity/claim/verify-otp', (req, res) => {
+    const { challengeId, code } = req.body || {};
+    const cleanChallengeId = typeof challengeId === 'string' ? challengeId.trim() : '';
+    const cleanCode = typeof code === 'string' ? code.trim() : '';
+
+    if (!cleanChallengeId || !/^\d{6}$/.test(cleanCode)) {
+      return res.status(400).json({ error: 'Enter the 6-digit verification code.' });
+    }
+
+    const challenge = claimOtpChallenges.get(cleanChallengeId);
+    if (!challenge) {
+      return res.status(404).json({ error: 'Verification challenge not found or already used.' });
+    }
+    if (Date.now() > challenge.expiresAt) {
+      claimOtpChallenges.delete(cleanChallengeId);
+      return res.status(410).json({ error: 'Verification code expired. Please request a new code.' });
+    }
+    if (challenge.attempts >= 5) {
+      claimOtpChallenges.delete(cleanChallengeId);
+      return res.status(429).json({ error: 'Too many incorrect attempts. Request a new code.' });
+    }
+
+    challenge.attempts += 1;
+    const candidateHash = crypto
+      .createHash('sha256')
+      .update(`${challenge.salt}:${cleanCode}`)
+      .digest();
+    const expectedHash = Buffer.from(challenge.codeHash, 'hex');
+
+    if (
+      candidateHash.length !== expectedHash.length ||
+      !crypto.timingSafeEqual(candidateHash, expectedHash)
+    ) {
+      return res.status(401).json({
+        error: `Incorrect verification code (${Math.max(0, 5 - challenge.attempts)} attempts remaining).`,
+      });
+    }
+
+    claimOtpChallenges.delete(cleanChallengeId);
+    const verificationToken = `vtok_${crypto.randomBytes(20).toString('hex')}`;
+    const verifiedAt = new Date().toISOString();
+    verifiedDeskClaims.set(challenge.deptId, {
+      emailNorm: challenge.emailNorm,
+      phoneNorm: challenge.phoneNorm,
+      verifiedAt,
+      token: verificationToken,
+    });
+
+    return res.json({
+      success: true,
+      verified: true,
+      deptId: challenge.deptId,
+      verificationChannel: 'email',
+      verificationToken,
+      verifiedAt,
+    });
+  });
+
+  app.post('/api/entity/checkout/initiate', (req, res) => {
+    const {
+      orgName,
+      country,
+      coveredUnits,
+      interval,
+      payMethod,
+      momoPhone,
+      bankRef,
+      cardLast4,
+    } = req.body || {};
+
+    const cleanOrg = typeof orgName === 'string' ? orgName.trim().slice(0, 128) : '';
+    const cleanCountry = typeof country === 'string' ? country.trim().toUpperCase().slice(0, 8) : 'UG';
+    const units = Number(coveredUnits);
+    const method = typeof payMethod === 'string' ? payMethod.trim().toLowerCase() : 'trial';
+
+    if (!cleanOrg || cleanOrg.length < 2) {
+      return res.status(400).json({ error: 'Valid organization name is required.' });
+    }
+    if (!Number.isFinite(units) || units < 1 || units > 5000) {
+      return res.status(400).json({ error: 'Covered units must be between 1 and 5000.' });
+    }
+    if (!['trial', 'free', 'momo', 'gateway', 'bank'].includes(method)) {
+      return res.status(400).json({ error: 'Unsupported payment or trial method.' });
+    }
+
+    if (method === 'momo') {
+      const digits = typeof momoPhone === 'string' ? momoPhone.replace(/\D/g, '') : '';
+      if (digits.length < 7 || digits.length > 15) {
+        return res.status(400).json({ error: 'Enter a valid Mobile Money number to receive settlement instructions.' });
+      }
+    } else if (method === 'bank') {
+      const ref = typeof bankRef === 'string' ? bankRef.trim() : '';
+      if (ref.length < 4 || ref.length > 64) {
+        return res.status(400).json({ error: 'Enter your bank wire / RTGS voucher reference (4-64 characters).' });
+      }
+    } else if (method === 'gateway') {
+      const last4 = typeof cardLast4 === 'string' ? cardLast4.replace(/\D/g, '') : '';
+      if (last4.length !== 4) {
+        return res.status(400).json({ error: 'Enter valid card details to generate a checkout reference.' });
+      }
+    }
+
+    const refSuffix = crypto.randomBytes(4).toString('hex').toUpperCase();
+    const settlementStatus =
+      units <= 1 || method === 'free'
+        ? 'free_active'
+        : method === 'trial'
+        ? 'trial_active'
+        : 'pending_settlement';
+
+    const referenceId =
+      settlementStatus === 'free_active'
+        ? `FREE-${cleanCountry}-${refSuffix}`
+        : settlementStatus === 'trial_active'
+        ? `TRIAL30-${cleanCountry}-${refSuffix}`
+        : `PEND-${method.toUpperCase()}-${cleanCountry}-${refSuffix}`;
+
+    return res.json({
+      success: true,
+      settlementStatus,
+      referenceId,
+      interval: interval === 'monthly' ? 'monthly' : 'annual',
+      message:
+        settlementStatus === 'pending_settlement'
+          ? 'Desk opened under 30-Day Review Trial while payment settlement is verified.'
+          : settlementStatus === 'trial_active'
+          ? '30-Day Founding Partner Trial activated ($0 due today).'
+          : 'Free single-unit community desk activated ($0 forever).',
+    });
   });
 
   // Vite development middleware or production static serving

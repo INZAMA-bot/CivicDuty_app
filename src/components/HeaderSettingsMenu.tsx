@@ -27,7 +27,6 @@ interface HeaderSettingsMenuProps {
 export const HeaderSettingsMenu: React.FC<HeaderSettingsMenuProps> = ({ isSplash = false }) => {
   const {
     user,
-    ensureCitizenSession,
     selectedCountry,
     language,
     setLanguage,
@@ -35,10 +34,11 @@ export const HeaderSettingsMenu: React.FC<HeaderSettingsMenuProps> = ({ isSplash
     toggleTheme,
     go,
     openGuide,
-    setUser,
+    signOutToCountryGate,
     showDemos,
     setShowDemos,
     toast,
+    t,
   } = useApp();
 
   const [open, setOpen] = useState(false);
@@ -57,18 +57,22 @@ export const HeaderSettingsMenu: React.FC<HeaderSettingsMenuProps> = ({ isSplash
     'ob3',
   ].includes(useApp().view);
 
-  const activeUser = user || ensureCitizenSession();
-  const isGov = ['node_admin', 'spokesperson', 'read_only', 'platform_admin'].includes(activeUser?.role);
+  const isGov = Boolean(user && ['node_admin', 'spokesperson', 'read_only', 'platform_admin'].includes(user.role));
   const currentCountry = (
-    isGov && !isSplash && !isPortalAuthView
-      ? activeUser?.country || selectedCountry || 'UG'
-      : selectedCountry || activeUser?.country || 'UG'
+    user && !isSplash && !isPortalAuthView
+      ? user.country || selectedCountry || 'UG'
+      : selectedCountry || user?.country || 'UG'
   ).toUpperCase();
 
   useEffect(() => {
-    const handleClickOutside = (e: MouseEvent) => {
+    const handleClickOutside = (e: MouseEvent | TouchEvent) => {
       const target = e.target as Element | null;
-      if (target && typeof target.closest === 'function' && target.closest('[data-country-portal-modal="true"]')) {
+      if (
+        target &&
+        typeof target.closest === 'function' &&
+        (target.closest('[data-country-portal-modal="true"]') ||
+          target.closest('[data-searchable-select-portal="true"]'))
+      ) {
         return;
       }
       if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
@@ -80,10 +84,12 @@ export const HeaderSettingsMenu: React.FC<HeaderSettingsMenuProps> = ({ isSplash
     };
     if (open) {
       document.addEventListener('mousedown', handleClickOutside);
+      document.addEventListener('touchstart', handleClickOutside);
       document.addEventListener('keydown', handleEsc);
     }
     return () => {
       document.removeEventListener('mousedown', handleClickOutside);
+      document.removeEventListener('touchstart', handleClickOutside);
       document.removeEventListener('keydown', handleEsc);
     };
   }, [open]);
@@ -118,7 +124,7 @@ export const HeaderSettingsMenu: React.FC<HeaderSettingsMenuProps> = ({ isSplash
           <div className="flex items-center justify-between pb-2 border-b border-[#e3e6ea] dark:border-[#262b36]">
             <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-900 dark:text-slate-100">
               <Settings size={13} strokeWidth={1.75} className="text-emerald-600 dark:text-emerald-400" />
-              <span>Settings</span>
+              <span>{t('settings')}</span>
             </div>
             <span className="text-[10px] font-mono text-slate-400 dark:text-slate-500">
               {currentCountry} · {language}
@@ -128,7 +134,7 @@ export const HeaderSettingsMenu: React.FC<HeaderSettingsMenuProps> = ({ isSplash
           {/* 1. Country Selector */}
           <div className="space-y-1">
             <label className="text-[10px] font-mono font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500 block">
-              Country
+              {t('countryLabel')}
             </label>
             <CountrySelector
               variant="menu_item"
@@ -143,13 +149,20 @@ export const HeaderSettingsMenu: React.FC<HeaderSettingsMenuProps> = ({ isSplash
               className="text-[10px] font-mono font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500 flex items-center gap-1"
             >
               <Globe size={11} strokeWidth={1.75} />
-              <span>Language</span>
+              <span>{t('languageLabel')}</span>
             </label>
             <SearchableSelect
               value={language}
-              onChange={(val) => setLanguage(val as LanguageCode)}
-              ariaLabel="Language"
-              placeholder="Select language..."
+              onChange={(val) => {
+                const nextLang = val as LanguageCode;
+                setLanguage(nextLang);
+                const chosen = ALL_LANGUAGES.find((l) => l.code === nextLang);
+                if (chosen) {
+                  toast(`${chosen.nativeName} (${chosen.code})`, 'emerald');
+                }
+              }}
+              ariaLabel={t('languageLabel')}
+              placeholder={t('languageLabel')}
               searchPlaceholder="Search language or code..."
               options={ALL_LANGUAGES.map((l) => ({
                 value: l.code,
@@ -162,7 +175,7 @@ export const HeaderSettingsMenu: React.FC<HeaderSettingsMenuProps> = ({ isSplash
           {/* 3. Theme Mode */}
           <div className="space-y-1">
             <span className="text-[10px] font-mono font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500 block">
-              Theme
+              {t('themeLabel')}
             </span>
             <div className="grid grid-cols-2 gap-1.5 p-1 rounded-lg bg-[#f8f9fa] dark:bg-[#0e1116] border border-[#e3e6ea] dark:border-[#262b36]">
               <button
@@ -178,7 +191,7 @@ export const HeaderSettingsMenu: React.FC<HeaderSettingsMenuProps> = ({ isSplash
                 }`}
               >
                 <Sun size={13} strokeWidth={1.75} className="text-amber-500" />
-                <span>Light</span>
+                <span>{t('lightTheme')}</span>
                 {theme !== 'dark' && <Check size={11} strokeWidth={2} className="text-emerald-600" />}
               </button>
               <button
@@ -193,7 +206,7 @@ export const HeaderSettingsMenu: React.FC<HeaderSettingsMenuProps> = ({ isSplash
                 }`}
               >
                 <Moon size={13} strokeWidth={1.75} className="text-indigo-400" />
-                <span>Dark</span>
+                <span>{t('darkTheme')}</span>
                 {theme === 'dark' && <Check size={11} strokeWidth={2} className="text-emerald-400" />}
               </button>
             </div>
@@ -280,7 +293,7 @@ export const HeaderSettingsMenu: React.FC<HeaderSettingsMenuProps> = ({ isSplash
                     className="min-h-[40px] px-2.5 py-2 rounded-lg border border-[#e3e6ea] dark:border-[#262b36] bg-[#f8f9fa] dark:bg-[#0e1116] hover:bg-[#f1f3f4] dark:hover:bg-[#1e232d] text-xs font-mono font-medium text-slate-700 dark:text-slate-200 flex items-center gap-2 transition-colors cursor-pointer"
                   >
                     <BookOpen size={13} strokeWidth={1.75} className="text-emerald-600 dark:text-emerald-400 shrink-0" />
-                    <span className="text-left leading-tight">How It Works</span>
+                    <span className="text-left leading-tight">{t('architecture')}</span>
                   </button>
 
                   <button
@@ -292,7 +305,7 @@ export const HeaderSettingsMenu: React.FC<HeaderSettingsMenuProps> = ({ isSplash
                     className="min-h-[40px] px-2.5 py-2 rounded-lg border border-[#e3e6ea] dark:border-[#262b36] bg-[#f8f9fa] dark:bg-[#0e1116] hover:bg-[#f1f3f4] dark:hover:bg-[#1e232d] text-xs font-mono font-medium text-slate-700 dark:text-slate-200 flex items-center gap-2 transition-colors cursor-pointer"
                   >
                     <HelpCircle size={13} strokeWidth={1.75} className="text-emerald-600 dark:text-emerald-400 shrink-0" />
-                    <span className="text-left leading-tight">User Guide</span>
+                    <span className="text-left leading-tight">{t('userGuide')}</span>
                   </button>
                 </div>
 
@@ -340,7 +353,7 @@ export const HeaderSettingsMenu: React.FC<HeaderSettingsMenuProps> = ({ isSplash
                   className="min-h-[40px] px-2.5 py-2 rounded-lg border border-[#e3e6ea] dark:border-[#262b36] bg-[#f8f9fa] dark:bg-[#0e1116] hover:bg-[#f1f3f4] dark:hover:bg-[#1e232d] text-xs font-mono font-medium text-slate-700 dark:text-slate-200 flex items-center gap-2 transition-colors cursor-pointer"
                 >
                   <BookOpen size={13} strokeWidth={1.75} className="text-emerald-600 dark:text-emerald-400 shrink-0" />
-                  <span className="text-left leading-tight">How It Works</span>
+                  <span className="text-left leading-tight">{t('architecture')}</span>
                 </button>
 
                 <button
@@ -352,7 +365,7 @@ export const HeaderSettingsMenu: React.FC<HeaderSettingsMenuProps> = ({ isSplash
                   className="min-h-[40px] px-2.5 py-2 rounded-lg border border-[#e3e6ea] dark:border-[#262b36] bg-[#f8f9fa] dark:bg-[#0e1116] hover:bg-[#f1f3f4] dark:hover:bg-[#1e232d] text-xs font-mono font-medium text-slate-700 dark:text-slate-200 flex items-center gap-2 transition-colors cursor-pointer"
                 >
                   <HelpCircle size={13} strokeWidth={1.75} className="text-emerald-600 dark:text-emerald-400 shrink-0" />
-                  <span className="text-left leading-tight">User Guide</span>
+                  <span className="text-left leading-tight">{t('userGuide')}</span>
                 </button>
 
                 <button
@@ -376,7 +389,7 @@ export const HeaderSettingsMenu: React.FC<HeaderSettingsMenuProps> = ({ isSplash
                   className="min-h-[40px] px-2.5 py-2 rounded-lg border border-[#e3e6ea] dark:border-[#262b36] bg-[#f8f9fa] dark:bg-[#0e1116] hover:bg-[#f1f3f4] dark:hover:bg-[#1e232d] text-xs font-mono font-medium text-slate-700 dark:text-slate-200 flex items-center gap-2 transition-colors cursor-pointer"
                 >
                   <FileCheck2 size={13} strokeWidth={1.75} className="text-emerald-600 dark:text-emerald-400 shrink-0" />
-                  <span className="text-left leading-tight">Check Receipt</span>
+                  <span className="text-left leading-tight">{t('verifySeal')}</span>
                 </button>
 
                 <button
@@ -412,21 +425,20 @@ export const HeaderSettingsMenu: React.FC<HeaderSettingsMenuProps> = ({ isSplash
             </button>
           </div>
 
-          {/* Switch Portal / Exit Desk */}
+          {/* Sign Out & Switch Country */}
           {!isSplash && (
             <div className="pt-2 border-t border-[#e3e6ea] dark:border-[#262b36]">
               <button
                 type="button"
                 onClick={() => {
                   setOpen(false);
-                  if (isGov) setUser(null);
-                  go('splash');
+                  signOutToCountryGate(undefined, 'splash');
                 }}
-                className="w-full min-h-[40px] px-3 py-2 rounded-lg border border-[#e3e6ea] dark:border-[#262b36] hover:bg-rose-500/10 hover:border-rose-500/30 text-xs font-mono font-medium text-slate-600 dark:text-slate-300 hover:text-rose-600 dark:hover:text-rose-400 flex items-center justify-between transition-colors cursor-pointer"
+                className="w-full min-h-[40px] px-3 py-2 rounded-lg border border-[#e3e6ea] dark:border-[#262b36] hover:bg-rose-500/10 hover:border-rose-500/30 text-xs font-mono font-medium text-slate-700 dark:text-slate-200 hover:text-rose-600 dark:hover:text-rose-400 flex items-center justify-between transition-colors cursor-pointer"
               >
                 <span className="flex items-center gap-2">
-                  {isGov ? <Power size={13} strokeWidth={1.75} /> : <Shield size={13} strokeWidth={1.75} />}
-                  <span>{isGov ? 'Exit Official Desk' : 'Switch Portal'}</span>
+                  <Power size={13} strokeWidth={1.75} />
+                  <span>{user ? t('signOutSwitch') : t('switchPortal')}</span>
                 </span>
                 <span className="text-[10px] opacity-70">→</span>
               </button>

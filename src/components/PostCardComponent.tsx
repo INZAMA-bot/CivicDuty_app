@@ -64,6 +64,7 @@ import {
   MessageCircle,
   Heart,
   Copy,
+  Star,
 } from 'lucide-react';
 import { SignalGlyphRed, SignalGlyphAmber, SignalGlyphGreen } from './TrafficSignalHUD';
 import { RewardModal } from './RewardModal';
@@ -121,6 +122,8 @@ export const PostCardComponent: React.FC<PostCardComponentProps> = ({
     ratifyResolution,
     disputeResolution,
     setPerkTab,
+    isGovEnabled,
+    t,
   } = useApp();
 
   const [stagesSnapshot, setStagesSnapshot] = useState(() => getStoredStages());
@@ -135,6 +138,9 @@ export const PostCardComponent: React.FC<PostCardComponentProps> = ({
   const [menuOpen, setMenuOpen] = useState<boolean>(false);
   const [showTranslation, setShowTranslation] = useState<boolean>(false);
   const [selectedTargetLang, setSelectedTargetLang] = useState<LanguageCode>('EN');
+  const [postTranslationsCache, setPostTranslationsCache] = useState<Record<string, string>>({});
+  const [isPostTranslating, setIsPostTranslating] = useState<boolean>(false);
+  const [postTranslationError, setPostTranslationError] = useState<string | null>(null);
 
   // Modals for unbundled Post Card features
   const [showStepperModal, setShowStepperModal] = useState<boolean>(false);
@@ -191,7 +197,16 @@ export const PostCardComponent: React.FC<PostCardComponentProps> = ({
   const postGov = getCountryGovernanceSchema(postCountryCode);
   const transitSpec = getCountryTransitSpecs(postCountryCode);
   const isPostUg = postCountryCode === 'UG';
-  const statutoryTiers = isPostUg
+  const isBusinessPost = isConsumer || !isGovEnabled(postCountryCode as any);
+
+  const statutoryTiers = isBusinessPost
+    ? [
+        { id: 'tier1_parish', level: 1, title: 'Branch / Front Desk Care', officer: 'Front Desk Agent · 0h – 12h', window: '0h – 12h' },
+        { id: 'tier2_subcounty', level: 2, title: 'Branch / Store Manager', officer: 'Shift Supervisor / Store Manager · 12h – 24h', window: '12h – 24h' },
+        { id: 'tier3_district_cao', level: 3, title: 'Regional Head / Customer Experience HQ', officer: 'Head of Customer Care · 24h – 48h', window: '24h – 48h' },
+        { id: 'tier4_ministry', level: 4, title: 'Industry Ombudsman / Consumer Protection', officer: 'Consumer Rights Council / Regulator', window: '48h+ Unresolved' },
+      ]
+    : isPostUg
     ? [
         { id: 'tier1_parish', level: 1, title: 'Parish Chief & Ward Committee', officer: 'Parish Chief / Local CDO', window: '0h – 48h' },
         { id: 'tier2_subcounty', level: 2, title: 'Sub-County Senior Assistant Town Clerk', officer: 'Sub-County Chief / Municipal Town Clerk', window: '48h – 96h' },
@@ -231,14 +246,15 @@ export const PostCardComponent: React.FC<PostCardComponentProps> = ({
     e.stopPropagation();
     const docketRef = `#${post.id.slice(0, 6).toUpperCase()}`;
     const trackUrl = `${window.location.origin}${window.location.pathname}#track-${post.id}`;
-    const deskName = d?.name || 'Civic Desk';
+    const deskName = d?.name || (isBusinessPost ? 'Service Desk' : 'Civic Desk');
     const statusLabel = (post.gov_status || post.status).toUpperCase();
-    const text = `📢 *CIVICDUTY STATUTORY DOCKET ${docketRef}*\n\n` +
+    const docketBanner = isBusinessPost ? 'CIVICDUTY SERVICE DOCKET' : 'CIVICDUTY STATUTORY DOCKET';
+    const text = `📢 *${docketBanner} ${docketRef}*\n\n` +
       `*Title:* ${post.title}\n` +
-      `*Authority / Desk:* ${deskName}\n` +
-      `*Parish / District:* ${post.parish || 'National'}, ${post.district || ''}\n` +
+      `*${isBusinessPost ? 'Business / Service' : 'Authority / Desk'}:* ${deskName}\n` +
+      `*Location:* ${post.parish || 'National'}, ${post.district || ''}\n` +
       `*Status:* [${statusLabel}]\n\n` +
-      `Track live SLA & citizen ratification here:\n👉 ${trackUrl}`;
+      `Track live response SLA & customer verification here:\n👉 ${trackUrl}`;
     window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(text)}`, '_blank');
   };
 
@@ -284,89 +300,59 @@ export const PostCardComponent: React.FC<PostCardComponentProps> = ({
     }
   };
 
-  // Multi-Language translation generator across regional and international languages
+  React.useEffect(() => {
+    if (!showTranslation || !post) return;
+    const raw = stripDecorativeEmojis(post.voice_note?.transcript || post.body);
+    if (!raw.trim()) return;
+    const cacheKey = `${selectedTargetLang}_${raw.slice(0, 64)}`;
+    if (postTranslationsCache[cacheKey]) {
+      setPostTranslationError(null);
+      return;
+    }
+    let mounted = true;
+    setIsPostTranslating(true);
+    setPostTranslationError(null);
+    fetch('/api/translate', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ text: raw, targetLang: selectedTargetLang }),
+    })
+      .then(async (res) => {
+        const data = await res.json();
+        if (!res.ok || !data?.translatedText) {
+          throw new Error(data?.error || 'Translation unavailable');
+        }
+        if (mounted) {
+          setPostTranslationsCache((prev) => ({ ...prev, [cacheKey]: data.translatedText }));
+        }
+      })
+      .catch((err: any) => {
+        if (mounted) {
+          setPostTranslationError(err?.message || 'Unable to translate right now.');
+        }
+      })
+      .finally(() => {
+        if (mounted) setIsPostTranslating(false);
+      });
+    return () => {
+      mounted = false;
+    };
+  }, [showTranslation, selectedTargetLang, post?.id, post?.body, post?.voice_note?.transcript]);
+
   const getTranslatedBody = (targetLang: LanguageCode) => {
     const raw = stripDecorativeEmojis(post.voice_note?.transcript || post.body);
-    const targetObj = ALL_LANGUAGES.find((l) => l.code === targetLang) || ALL_LANGUAGES[0];
-
-    const isWater = raw.toLowerCase().includes('water') || raw.toLowerCase().includes('maji') || raw.toLowerCase().includes('amazzi') || raw.toLowerCase().includes('pipe');
-    const isRoad = raw.toLowerCase().includes('road') || raw.toLowerCase().includes('pothole') || raw.toLowerCase().includes('barabara') || raw.toLowerCase().includes('oluguudo') || raw.toLowerCase().includes('drainage');
-    const isPower = raw.toLowerCase().includes('power') || raw.toLowerCase().includes('umeme') || raw.toLowerCase().includes('stima') || raw.toLowerCase().includes('transformer') || raw.toLowerCase().includes('masanyalaze');
-
-    if (targetLang === 'EN') {
-      if (raw.toLowerCase().includes('twagala gavumenti') || raw.toLowerCase().includes('tuyambe')) {
-        return `[English Translation]: "We request government and city leadership to assist us immediately. This damaged infrastructure requires urgent repair before conditions worsen." (Source: Ground Dispatch)`;
-      }
-      if (raw.toLowerCase().includes('tunalalamika') || raw.toLowerCase().includes('maji')) {
-        return `[English Translation]: "We are raising an official alert regarding persistent water disruption across our sector. Immediate technical intervention required." (Source: Ground Dispatch)`;
-      }
-      return `[English Translation]: "${raw}" (Verified ground dispatch)`;
+    const cacheKey = `${targetLang}_${raw.slice(0, 64)}`;
+    if (postTranslationsCache[cacheKey]) {
+      return postTranslationsCache[cacheKey];
     }
-
-    if (targetLang === 'SW') {
-      if (isWater) {
-        return `[Tafsiri ya Kiswahili]: "Tunalalamika kuhusu uhaba na kukatika kwa maji safi katika mtaa wetu. Tunaomba mamlaka ya maji na serikali za mitaa kutuma mafundi wa dharura mara moja." (Kutoka: Ujumbe wa Mtaani)`;
-      }
-      if (isRoad) {
-        return `[Tafsiri ya Kiswahili]: "Taarifa ya dharura ya barabara na mifereji: mashimo na uharibifu wa miundombinu unaleta kero na hatari. Ukarabati wa haraka unahitajika."`;
-      }
-      if (isPower) {
-        return `[Tafsiri ya Kiswahili]: "Tahadhari ya nishati ya umeme: vifaa na nyaya za umeme zinahitaji ukaguzi na marekebisho ya haraka ili kurejesha huduma salama."`;
-      }
-      return `[Tafsiri ya Kiswahili]: "Taarifa Rasmi ya Wananchi: « ${raw} ». Tunaomba idara husika na uongozi wa manispaa kutoa suluhisho la haraka."`;
+    if (isPostTranslating) {
+      const targetObj = ALL_LANGUAGES.find((l) => l.code === targetLang);
+      return `Translating into ${targetObj?.label || targetLang}...`;
     }
-
-    if (targetLang === 'LG') {
-      if (isWater) {
-        return `[Envvuunula y'Oluganda]: "Amazzi gamaze ennaku nga tegakola bulungi mu kitundu kyaffe. Tusaba ekitongole ky'amazzi (NWSC) n'abakulembeze okutuyamba amangu."`;
-      }
-      if (isRoad) {
-        return `[Envvuunula y'Oluganda]: "Enguudo n'ebinnya bifiiriza ebidduka ate nga n'emyala gizibye. Twagala gavumenti eyambe okubikolako mu bwangu."`;
-      }
-      return `[Envvuunula y'Oluganda]: "Okutemya kw'Omutuuze: « ${raw} ». Abakulembeze b'ekitundu n'abakola ku nsonga eno basabiddwa okusitukiramu."`;
+    if (postTranslationError) {
+      return `${postTranslationError} — Original: "${raw}"`;
     }
-
-    if (targetLang === 'RW') {
-      return `[Ubusobanuro mu Kinyarwanda]: "Itangazo ry'Umuturage: « ${raw} ». Turasaba inzego z'ubuyobozi bw'akarere n'ibigo bishinzwe imirimo rusange gukemura iki kibazo byihuse."`;
-    }
-
-    if (targetLang === 'FR') {
-      return `[Traduction Française]: "Rapport Citoyen Officiel: « ${raw} ». Nous sollicitons l'intervention immédiate des autorités administratives compétentes et des équipes techniques de permanence."`;
-    }
-
-    if (targetLang === 'ES') {
-      return `[Traducción al Español]: "Reporte Cívico Oficial: « ${raw} ». Solicitamos la intervención urgente de las autoridades locales y los servicios municipales competentes."`;
-    }
-
-    if (targetLang === 'AR') {
-      return `[الترجمة العربية]: "بلاغ مدني رسمي: « ${raw} ». نلتمس التدخل العاجل من الجهات المعنية وفرق الصيانة المختصة لمعالجة هذا الأمر فوراً."`;
-    }
-
-    if (targetLang === 'PT') {
-      return `[Tradução em Português]: "Relatório Cívico Oficial: « ${raw} ». Solicitamos a intervenção urgente das autoridades municipais competentes."`;
-    }
-
-    if (targetLang === 'DE') {
-      return `[Deutsche Übersetzung]: "Offizieller Bürgermeldung: « ${raw} ». Wir ersuchen um unverzügliches Eingreifen der zuständigen Kommunalbehörden."`;
-    }
-
-    if (targetLang === 'ZH') {
-      return `[中文翻译] 官方公民诉求通报: “${raw}”。我们恳请属地管理部门与专业工程团队尽快介入处理。`;
-    }
-
-    if (targetLang === 'HI') {
-      return `[हिन्दी अनुवाद] आधिकारिक नागरिक शिकायत: "${raw}"। हम संबंधित विभाग और स्थानीय प्रशासन से त्वरित समाधान का अनुरोध करते हैं।`;
-    }
-
-    if (targetLang === 'NK') {
-      return `[Oruhande rw'Ekiryankore]: "Endanga y'Abenyansi: « ${raw} ». Nitushaba abeebembezi n'abakozi ba gavumenti kutuhwera ahakizibu eki hatakirengire."`;
-    }
-
-    if (targetLang === 'LU') {
-      return `[Piny me Dholuo / Leb-Lango]: "Kura me Twero: « ${raw} ». Wakwayo gavumenti ki lutino gang me konyo oyotoyot i kom peko man."`;
-    }
-
-    return `[${targetObj.label} Translation]: "${raw}" (Verified ground dispatch)`;
+    return raw;
   };
 
   return (
@@ -708,17 +694,58 @@ export const PostCardComponent: React.FC<PostCardComponentProps> = ({
           </div>
         )}
 
-        {/* Title */}
-        {post.title && (
-          <h3
-            onClick={() => {
-              setActivePost(post);
-              go('post_detail');
-            }}
-            className="text-base sm:text-lg font-bold text-slate-900 dark:text-slate-100 leading-snug hover:text-emerald-600 dark:hover:text-emerald-400 transition cursor-pointer"
-          >
-            {stripDecorativeEmojis(post.title)}
-          </h3>
+        {/* Title + Consumer Rating & Verified Visit Strip */}
+        {(post.title || (typeof post.rating === 'number' && post.rating >= 1)) && (
+          <div className="space-y-1.5">
+            {post.title && (
+              <h3
+                onClick={() => {
+                  setActivePost(post);
+                  go('post_detail');
+                }}
+                className="text-base sm:text-lg font-bold text-slate-900 dark:text-slate-100 leading-snug hover:text-emerald-600 dark:hover:text-emerald-400 transition cursor-pointer"
+              >
+                {stripDecorativeEmojis(post.title)}
+              </h3>
+            )}
+            {(typeof post.rating === 'number' && post.rating >= 1 || (post.visit_proof && post.visit_proof !== 'none')) && (
+              <div className="flex items-center gap-2 flex-wrap text-[11px] font-mono text-slate-600 dark:text-slate-300">
+                {typeof post.rating === 'number' && post.rating >= 1 && (
+                  <span className="inline-flex items-center gap-1 font-semibold text-amber-600 dark:text-amber-400 tabular-nums">
+                    <span className="inline-flex items-center gap-0.5" aria-label={`${post.rating} out of 5 stars`}>
+                      {[1, 2, 3, 4, 5].map((starVal) => (
+                        <Star
+                          key={starVal}
+                          size={12}
+                          className={
+                            starVal <= Math.round(post.rating || 0)
+                              ? 'text-amber-500 fill-amber-500'
+                              : 'text-slate-300 dark:text-slate-600'
+                          }
+                        />
+                      ))}
+                    </span>
+                    <span className="ml-0.5">{Number(post.rating).toFixed(1)}</span>
+                  </span>
+                )}
+                {post.visit_proof && post.visit_proof !== 'none' && (
+                  <>
+                    {typeof post.rating === 'number' && post.rating >= 1 && (
+                      <span className="text-slate-300 dark:text-slate-700" aria-hidden="true">·</span>
+                    )}
+                    <span className="inline-flex items-center gap-1 text-emerald-700 dark:text-emerald-400 font-medium">
+                      <CheckCircle2 size={11} className="shrink-0" />
+                      <span>
+                        {post.visit_proof === 'verified_receipt'
+                          ? `Verified Receipt${post.receipt_ref ? ` #${post.receipt_ref}` : ''}`
+                          : 'Verified In-Person Visit'}
+                      </span>
+                    </span>
+                  </>
+                )}
+              </div>
+            )}
+          </div>
         )}
 
         {/* Dynamic Community-Elected #1 Witness Lead Callout when a witness submission overtakes Lead */}
@@ -939,8 +966,8 @@ export const PostCardComponent: React.FC<PostCardComponentProps> = ({
                 </div>
                 <div className="min-w-0">
                   <div className="text-[13px] font-semibold text-slate-900 dark:text-white leading-tight flex items-center gap-1.5 flex-wrap">
-                    <span>Confirm this fix</span>
-                    <span className="text-[11px] font-medium text-slate-400 dark:text-slate-500">· Be Heard</span>
+                    <span>{t('confirmFixTitle')}</span>
+                    <span className="text-[11px] font-medium text-slate-400 dark:text-slate-500">· {t('citizenBeHeard')}</span>
                   </div>
                 </div>
               </div>
@@ -953,7 +980,7 @@ export const PostCardComponent: React.FC<PostCardComponentProps> = ({
             </div>
 
             <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-              The office marked this as fixed. Please confirm whether it&apos;s done on the ground.
+              {t('confirmFixDesc')}
             </p>
 
             {post.citizen_dispute_status === 'confirmed_by_community' ? (
@@ -983,7 +1010,7 @@ export const PostCardComponent: React.FC<PostCardComponentProps> = ({
                       className="min-h-[40px] px-3.5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold inline-flex items-center justify-center gap-1.5 whitespace-nowrap transition-colors cursor-pointer"
                     >
                       <CheckCircle2 size={14} />
-                      <span>Yes, It&apos;s Fixed (+25 pts)</span>
+                      <span>{t('yesFixed')} (+25 pts)</span>
                     </button>
                     <button
                       type="button"
@@ -994,7 +1021,7 @@ export const PostCardComponent: React.FC<PostCardComponentProps> = ({
                       className="min-h-[40px] px-3.5 py-2 rounded-lg bg-[#f8f9fa] dark:bg-[#0e1116] hover:bg-rose-50 dark:hover:bg-rose-950/30 border border-[#e3e6ea] dark:border-[#262b36] hover:border-rose-300 dark:hover:border-rose-800 text-rose-700 dark:text-rose-300 text-xs font-semibold inline-flex items-center justify-center gap-1.5 whitespace-nowrap transition-colors cursor-pointer"
                     >
                       <AlertTriangle size={14} />
-                      <span>Not Fixed — Re-open</span>
+                      <span>{t('notFixedReopen')}</span>
                     </button>
                   </div>
                 )}
@@ -1109,7 +1136,7 @@ export const PostCardComponent: React.FC<PostCardComponentProps> = ({
             title="Support or confirm this post"
           >
             <ArrowUp size={14} className={isUserSupported ? 'stroke-[3]' : ''} />
-            <span>Support</span>
+            <span>{t('supportBtn')}</span>
             <span className={`px-1.5 py-0.2 rounded text-[11px] font-mono tabular-nums ${
               isUserSupported ? 'bg-black/20 text-white' : 'bg-slate-100 dark:bg-[#0e1116] text-slate-600 dark:text-slate-400 border border-[#e3e6ea] dark:border-[#262b36]'
             }`}>
@@ -1132,7 +1159,7 @@ export const PostCardComponent: React.FC<PostCardComponentProps> = ({
             title="Flag or disagree with this post"
           >
             <ArrowDown size={14} className={isUserDownvoted ? 'stroke-[3]' : ''} />
-            <span>Dispute</span>
+            <span>{t('disputeBtn')}</span>
             <span className={`px-1.5 py-0.2 rounded text-[11px] font-mono tabular-nums ${
               isUserDownvoted ? 'bg-black/20 text-white' : 'bg-slate-100 dark:bg-[#0e1116] text-slate-600 dark:text-slate-400 border border-[#e3e6ea] dark:border-[#262b36]'
             }`}>
@@ -1152,7 +1179,7 @@ export const PostCardComponent: React.FC<PostCardComponentProps> = ({
             title="View comments and office response"
           >
             <MessageSquare size={14} className="text-emerald-600 dark:text-emerald-400" />
-            <span className="hidden sm:inline">Comments</span>
+            <span className="hidden sm:inline">{t('commentsBtn')}</span>
             <span className="px-1.5 py-0.2 rounded bg-slate-100 dark:bg-[#0e1116] text-slate-600 dark:text-slate-400 border border-[#e3e6ea] dark:border-[#262b36] text-[11px] font-mono tabular-nums">
               {post.comments?.length || 0}
             </span>
@@ -1169,7 +1196,7 @@ export const PostCardComponent: React.FC<PostCardComponentProps> = ({
             title="Send a thank-you reward to this reporter"
           >
             <Gift size={14} className="text-amber-600 dark:text-amber-400 shrink-0" />
-            <span>Reward</span>
+            <span>{t('rewardBtn')}</span>
           </button>
 
           {/* Bookmark Button */}
@@ -1225,7 +1252,7 @@ export const PostCardComponent: React.FC<PostCardComponentProps> = ({
             className="px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-xl text-xs font-mono font-bold bg-slate-200/80 hover:bg-emerald-600 dark:bg-slate-800 dark:hover:bg-emerald-600 text-slate-700 hover:text-white dark:text-slate-300 dark:hover:text-white transition-all flex items-center gap-1 cursor-pointer ml-auto shrink-0"
             title="Jump to next civic dispatch"
           >
-            <span>Next</span>
+            <span>{t('nextBtn')}</span>
             <ChevronDown size={14} />
           </button>
         )}
@@ -1275,7 +1302,7 @@ export const PostCardComponent: React.FC<PostCardComponentProps> = ({
               <div className="flex items-center gap-2">
                 <Clock size={18} className="text-amber-500" />
                 <h3 className="text-sm font-bold text-slate-900 dark:text-white font-mono">
-                  Who Handles This (Escalation Steps)
+                  {isBusinessPost ? 'Customer Care Escalation Path' : 'Who Handles This (Escalation Steps)'}
                 </h3>
               </div>
               <button
@@ -1303,7 +1330,7 @@ export const PostCardComponent: React.FC<PostCardComponentProps> = ({
               </div>
               <div className="flex items-center justify-between text-[10px] font-mono text-slate-500">
                 <span>Elapsed: {hrsElapsed.toFixed(1)} hrs</span>
-                <span>Current office: <strong className="text-emerald-600 dark:text-emerald-400">{statutoryTiers.find(t => t.id === currentTier)?.title}</strong></span>
+                <span>{isBusinessPost ? 'Current desk:' : 'Current office:'} <strong className="text-emerald-600 dark:text-emerald-400">{statutoryTiers.find(t => t.id === currentTier)?.title}</strong></span>
               </div>
             </div>
 
@@ -1352,7 +1379,7 @@ export const PostCardComponent: React.FC<PostCardComponentProps> = ({
                 className="w-full py-2 bg-rose-600 hover:bg-rose-700 text-white rounded-lg text-xs font-mono font-bold flex items-center justify-center gap-1.5 cursor-pointer"
               >
                 <Zap size={13} />
-                <span>Escalate to Next Office</span>
+                <span>{isBusinessPost ? 'Escalate to Manager / HQ' : 'Escalate to Next Office'}</span>
               </button>
             )}
           </div>

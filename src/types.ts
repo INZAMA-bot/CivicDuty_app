@@ -178,6 +178,11 @@ export interface ClaimedEntityRecord {
   localCurrencyPrice?: string;
   trialStatus?: 'founding_partner_trial' | 'active_paid' | 'expired';
   trialEndsAt?: string;
+  verification_status?: 'otp_verified' | 'pending_review' | 'verified_owner';
+  verification_channel?: 'email' | 'phone' | 'manual';
+  verification_token?: string;
+  settlement_status?: 'trial_active' | 'free_active' | 'pending_settlement' | 'settled';
+  settlement_ref?: string;
   customLocation?: string;
   customDescription?: string;
   customAvatarUrl?: string;
@@ -383,6 +388,9 @@ export interface Post {
   comments: Comment[];
   upvotes: number;
   downvotes?: number;
+  rating?: number;
+  visit_proof?: 'verified_receipt' | 'in_person' | 'none';
+  receipt_ref?: string;
   author_profession?: string;
   citizen_satisfied?: boolean | null;
   escalated?: boolean;
@@ -434,6 +442,8 @@ export interface Post {
     duration: string;
     transcript?: string;
     language?: string;
+    source_lang?: string;
+    transcribed_by_ai?: boolean;
     audio_url?: string;
   };
   hashtags?: string[];

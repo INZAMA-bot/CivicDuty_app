@@ -54,6 +54,8 @@ export const ProfileView: React.FC = () => {
     updateUserProfile,
     updateUserAvatar,
     bookmarks,
+    signOutToCountryGate,
+    t,
   } = useApp();
 
   const activeUser = user || ensureCitizenSession();
@@ -318,7 +320,7 @@ export const ProfileView: React.FC = () => {
           <div className="flex items-center gap-2 min-w-0">
             <span className="w-2 h-2 rounded-full bg-emerald-500 shrink-0" />
             <span className="text-[10px] font-mono font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 leading-snug">
-              My Profile · {countryPerks.countryName}
+              {t('myProfile') || 'My Profile'} · {countryPerks.countryName}
             </span>
           </div>
           <span className="text-[10px] font-mono font-semibold px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20 shrink-0">
@@ -782,14 +784,11 @@ export const ProfileView: React.FC = () => {
             </button>
             <button
               type="button"
-              onClick={() => {
-                setUser(null);
-                go('splash');
-              }}
+              onClick={() => signOutToCountryGate(undefined, 'splash')}
               className="px-3 py-1.5 rounded-lg border border-rose-500/30 bg-rose-500/10 hover:bg-rose-500/15 text-xs font-semibold text-rose-600 dark:text-rose-400 flex items-center gap-1.5 cursor-pointer"
             >
               <LogOut size={12} />
-              <span>Sign Out</span>
+              <span>{t('signOutBtn') || 'Sign Out'}</span>
             </button>
           </div>
         </div>

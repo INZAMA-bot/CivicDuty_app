@@ -184,6 +184,7 @@ export const SearchableSelect: React.FC<SearchableSelectProps> = ({
     <>
       {coords.isMobile && (
         <div
+          data-searchable-select-portal="true"
           className="fixed inset-0 bg-slate-950/65 backdrop-blur-xs z-[99998]"
           onClick={(e) => {
             e.stopPropagation();
@@ -193,6 +194,7 @@ export const SearchableSelect: React.FC<SearchableSelectProps> = ({
       )}
       <div
         ref={menuRef}
+        data-searchable-select-portal="true"
         onClick={(e) => e.stopPropagation()}
         style={
           coords.isMobile
@@ -248,7 +250,8 @@ export const SearchableSelect: React.FC<SearchableSelectProps> = ({
                 }
               }}
               placeholder={searchPlaceholder}
-              className="w-full bg-white dark:bg-[#161a22] border border-[#e3e6ea] dark:border-[#262b36] rounded-xl pl-9 pr-8 py-2 text-xs text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:border-emerald-500"
+              style={{ paddingLeft: '2.35rem', paddingRight: '2.1rem' }}
+              className="w-full bg-white dark:bg-[#161a22] border border-[#e3e6ea] dark:border-[#262b36] rounded-xl pl-10 pr-8 py-2 text-xs text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:border-emerald-500"
             />
             {query && (
               <button

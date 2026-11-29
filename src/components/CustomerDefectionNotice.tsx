@@ -32,10 +32,10 @@ export const CustomerDefectionNotice: React.FC<CustomerDefectionNoticeProps> = (
   onClaimClick,
   variant = 'banner',
 }) => {
-  const { go, setActiveDept, setActiveDeptCountry, isEntityClaimed } = useApp();
+  const { go, setActiveDept, setActiveDeptCountry, isEntityClaimed, user, selectedCountry } = useApp();
   const [showAlternatives, setShowAlternatives] = useState(false);
 
-  const country: CountryCode = (dept.id.split('-')[0]?.toUpperCase() as CountryCode) || 'UG';
+  const country: CountryCode = (dept.country || user?.country || selectedCountry || 'UG') as CountryCode;
   const branding = getCountryBranding(country);
   const categoryDepts = allDepts(country).filter(
     (d) => d.category === dept.category && d.id !== dept.id

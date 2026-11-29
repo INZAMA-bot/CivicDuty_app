@@ -142,6 +142,11 @@ export const OnboardingCitizenView: React.FC = () => {
     showDemos,
     selectedCountry,
     setSelectedCountry,
+    language,
+    setLanguage,
+    isCdOpsExempt,
+    signOutToCountryGate,
+    t,
   } = useApp();
 
   // Onboarding Mode: New Citizen Sign Up (3-Step) vs Returning Citizen Login (1-Step)
@@ -644,12 +649,13 @@ export const OnboardingCitizenView: React.FC = () => {
             {showDemos ? (
               <button
                 onClick={() => {
-                  ensureCitizenSession();
+                  const committed = ensureCitizenSession();
+                  setUser(committed);
                   go('feed');
                 }}
                 className="text-[10.5px] font-mono text-emerald-700 dark:text-emerald-400 font-semibold bg-emerald-500/10 border border-emerald-500/25 px-2.5 py-1 rounded-lg hover:bg-emerald-500/20 transition-colors flex items-center gap-1 cursor-pointer"
               >
-                <span>Skip</span>
+                <span>{t('skipBtn') || 'Skip'}</span>
                 <ArrowRight size={11} strokeWidth={1.75} />
               </button>
             ) : (
@@ -657,18 +663,74 @@ export const OnboardingCitizenView: React.FC = () => {
             )}
           </div>
 
+          {/* 1-Tap Local Language Prompt (Rwanda / East Africa) */}
+          {((country === 'RW' && language !== 'RW') ||
+            (country === 'UG' && language !== 'LG' && language !== 'SW') ||
+            ((country === 'KE' || country === 'TZ') && language !== 'SW')) && (
+            <div className="mx-4 mt-3 px-3 py-2 rounded-xl bg-emerald-50 dark:bg-emerald-950/35 border border-emerald-500/30 flex items-center justify-between gap-2 flex-wrap">
+              <div className="flex items-center gap-2 text-xs text-emerald-900 dark:text-emerald-200">
+                <Globe size={14} className="text-emerald-600 dark:text-emerald-400 shrink-0" />
+                <span className="font-medium">
+                  {country === 'RW'
+                    ? 'Uvuga Ikinyarwanda? Hindura ururimi rwa porogaramu'
+                    : country === 'UG'
+                    ? 'Prefer Oluganda or Kiswahili?'
+                    : 'Unatumia Kiswahili? Badilisha lugha'}
+                </span>
+              </div>
+              <div className="flex items-center gap-1.5">
+                {country === 'RW' && (
+                  <button
+                    type="button"
+                    onClick={() => setLanguage('RW')}
+                    className="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-mono font-semibold cursor-pointer"
+                  >
+                    Ikinyarwanda (RW) →
+                  </button>
+                )}
+                {country === 'UG' && (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => setLanguage('LG')}
+                      className="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-mono font-semibold cursor-pointer"
+                    >
+                      Oluganda (LG)
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setLanguage('SW')}
+                      className="px-2.5 py-1 rounded-lg bg-white dark:bg-[#161a22] border border-emerald-500/40 text-emerald-700 dark:text-emerald-300 text-[11px] font-mono font-semibold cursor-pointer"
+                    >
+                      Kiswahili
+                    </button>
+                  </>
+                )}
+                {(country === 'KE' || country === 'TZ') && (
+                  <button
+                    type="button"
+                    onClick={() => setLanguage('SW')}
+                    className="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-mono font-semibold cursor-pointer"
+                  >
+                    Kiswahili (SW) →
+                  </button>
+                )}
+              </div>
+            </div>
+          )}
+
           <div className="p-4 sm:p-5 space-y-4">
             <div>
               <div className="flex items-center gap-1.5 text-[10px] font-mono text-emerald-600 dark:text-emerald-400 font-semibold uppercase tracking-wider mb-1">
                 <Fingerprint size={12} />
                 <span>
                   {citizenAuthMode === 'signup'
-                    ? 'Step 1 of 3 · Verify Your Identity'
+                    ? (t('verifyIdentityStep') || 'Step 1 of 3 · Verify Your Identity')
                     : 'Welcome Back · Quick Sign-In'}
                 </span>
               </div>
               <h1 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white tracking-tight">
-                {citizenAuthMode === 'signup' ? 'Create Your Citizen Account' : 'Sign In to CivicDuty'}
+                {citizenAuthMode === 'signup' ? (t('createAccountTitle') || 'Create Your Citizen Account') : (t('signInTitle') || 'Sign In to CivicDuty')}
               </h1>
               <p className="text-xs text-slate-600 dark:text-slate-400 mt-1 leading-relaxed">
                 {citizenAuthMode === 'signup'
@@ -687,7 +749,7 @@ export const OnboardingCitizenView: React.FC = () => {
                       : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                   }`}
                 >
-                  New Account
+                  {t('newAccountTab') || 'New Account'}
                 </button>
                 <button
                   type="button"
@@ -698,7 +760,7 @@ export const OnboardingCitizenView: React.FC = () => {
                       : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                   }`}
                 >
-                  Sign In
+                  {t('signInTab') || 'Sign In'}
                 </button>
               </div>
             </div>
@@ -884,6 +946,10 @@ export const OnboardingCitizenView: React.FC = () => {
                         }))}
                         onChange={(val) => {
                           const nextC = val as CountryCode;
+                          if (user && !isCdOpsExempt && nextC !== user.country) {
+                            signOutToCountryGate(nextC, 'ob1');
+                            return;
+                          }
                           setLoginCountry(nextC);
                           setSelectedCountry(nextC);
                         }}
@@ -1179,6 +1245,10 @@ export const OnboardingCitizenView: React.FC = () => {
                       }))}
                       onChange={(val) => {
                         const nextC = val as CountryCode;
+                        if (user && !isCdOpsExempt && nextC !== user.country) {
+                          signOutToCountryGate(nextC, 'ob1');
+                          return;
+                        }
                         setCountry(nextC);
                         setSelectedCountry(nextC);
                         setVerificationScanStatus('idle');
@@ -1334,7 +1404,7 @@ export const OnboardingCitizenView: React.FC = () => {
                   onClick={handleOb1Next}
                   className="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-mono font-semibold rounded-lg py-2.5 text-xs flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
                 >
-                  <span>Next: Pick Your Neighborhood</span>
+                  <span>{t('nextNeighborhood') || 'Next: Pick Your Neighborhood'}</span>
                   <ArrowRight size={14} />
                 </button>
               </div>
@@ -1437,7 +1507,7 @@ export const OnboardingCitizenView: React.FC = () => {
                       value={homeSearch}
                       onChange={(e) => setHomeSearch(e.target.value)}
                       placeholder={`Search your ${primaryUnitName} or pick below…`}
-                      className="w-full bg-white dark:bg-[#161a22] border border-[#e3e6ea] dark:border-[#262b36] rounded-lg pl-8 pr-3 py-2 text-slate-900 dark:text-slate-100 text-xs font-mono focus:outline-none focus:border-emerald-500"
+                      className="w-full bg-white dark:bg-[#161a22] border border-[#e3e6ea] dark:border-[#262b36] rounded-lg pl-9 pr-3 py-2 text-slate-900 dark:text-slate-100 text-xs font-mono focus:outline-none focus:border-emerald-500"
                     />
                   </div>
                   <div className="space-y-1.5 pt-1">
@@ -1583,7 +1653,7 @@ export const OnboardingCitizenView: React.FC = () => {
               value={deptSearch}
               onChange={(e) => setDeptSearch(e.target.value)}
               placeholder="Search roads, water, clinics, councils..."
-              className="w-full bg-[#f8f9fa] dark:bg-[#0e1116] border border-[#e3e6ea] dark:border-[#262b36] rounded-lg pl-8 pr-3 py-2 text-slate-900 dark:text-slate-100 text-xs font-mono focus:outline-none focus:border-emerald-500"
+              className="w-full bg-[#f8f9fa] dark:bg-[#0e1116] border border-[#e3e6ea] dark:border-[#262b36] rounded-lg pl-9 pr-3 py-2 text-slate-900 dark:text-slate-100 text-xs font-mono focus:outline-none focus:border-emerald-500"
             />
           </div>
 
@@ -1771,8 +1841,8 @@ export const OnboardingCitizenView: React.FC = () => {
           >
             <span>
               {followedDepts.length < 3
-                ? `Finish & Go to Home Feed →`
-                : `Following ${followedDepts.length} Offices · Go to Home Feed →`}
+                ? `${t('finishGoFeed') || 'Finish & Go to Home Feed'} →`
+                : `Following ${followedDepts.length} · ${t('finishGoFeed') || 'Go to Home Feed'} →`}
             </span>
           </button>
         </div>

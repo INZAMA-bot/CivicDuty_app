@@ -1238,7 +1238,15 @@ export const DEPARTMENTS: Record<string, { civic: Department[]; consumer: Depart
       { id: 'aawsa', name: 'AAWSA', full: 'Addis Ababa Water Authority', icon: 'droplets', ministry: 'City Admin', sla: 48 },
       { id: 'era', name: 'ERA', full: 'Ethiopian Roads Authority', icon: 'bus', ministry: 'Ministry of Transport', sla: 48 },
     ],
-    consumer: [{ id: 'ethio_telecom', name: 'Ethio Telecom', full: 'Ethio Telecom Corporation', sla: 72, icon: 'radio' }],
+    consumer: [
+      { id: 'ethio_telecom', name: 'Ethio Telecom', full: 'Ethio Telecom & Telebirr Digital Services', sla: 48, icon: 'radio', category: 'telecom', sector: 'Telecom & Mobile Money', trustScore: 89, verified: true, location: 'Addis Ababa & Nationwide' },
+      { id: 'safaricom_et', name: 'Safaricom Ethiopia', full: 'Safaricom Telecommunications Ethiopia (M-PESA)', sla: 24, icon: 'radio', category: 'telecom', sector: 'Telecom & Digital Payments', trustScore: 92, verified: true, location: 'Bole, Addis Ababa' },
+      { id: 'cbe_et', name: 'Commercial Bank ET', full: 'Commercial Bank of Ethiopia (Branches & CBE Birr)', sla: 48, icon: 'credit-card', category: 'finance', sector: 'Commercial Banking', trustScore: 91, verified: true, location: 'Ras Desta Damtew St, Addis Ababa' },
+      { id: 'st_pauls_et', name: 'St. Paul\'s Hospital', full: 'St. Paul\'s Hospital Millennium Medical College', sla: 24, icon: 'heart-pulse', category: 'health', sector: 'Referral Hospital & Clinics', trustScore: 90, verified: true, location: 'Gulele, Addis Ababa' },
+      { id: 'tomoca_et', name: 'Tomoca Coffee', full: 'Tomoca Coffee Roasters & Espresso Cafés', sla: 24, icon: 'utensils', category: 'hospitality', sector: 'Dining & Specialty Coffee', trustScore: 96, verified: true, location: 'Piazza & Bole, Addis Ababa' },
+      { id: 'aau_et', name: 'Addis Ababa Univ.', full: 'Addis Ababa University (Campuses & Student Services)', sla: 48, icon: 'graduation-cap', category: 'education', sector: 'Higher Education', trustScore: 93, verified: true, location: 'Sidist Kilo, Addis Ababa' },
+      { id: 'ethiopian_air_shuttle', name: 'Addis SkyLink Transit', full: 'Addis Urban Shuttle & Intercity Coach Union', sla: 24, icon: 'bus', category: 'transport', sector: 'Urban & Intercity Transit', trustScore: 88, verified: true, location: 'Meskel Square Terminal' },
+    ],
   },
   EG: {
     civic: [
@@ -1246,7 +1254,15 @@ export const DEPARTMENTS: Record<string, { civic: Department[]; consumer: Depart
       { id: 'hcww', name: 'HCWW', full: 'Holding Co for Water & Wastewater', icon: 'droplets', ministry: 'Ministry of Housing', sla: 48 },
       { id: 'egypt_police', name: 'Egypt Police', full: 'Egyptian National Police', icon: 'scale', ministry: 'Ministry of Interior', sla: 24 },
     ],
-    consumer: [{ id: 'vodafone_eg', name: 'Vodafone Egypt', full: 'Vodafone Egypt Telecommunications', sla: 72, icon: 'radio' }],
+    consumer: [
+      { id: 'vodafone_eg', name: 'Vodafone Egypt', full: 'Vodafone Egypt Telecommunications & Cash', sla: 48, icon: 'radio', category: 'telecom', sector: 'Telecom & Mobile Wallet', trustScore: 91, verified: true, location: 'Smart Village, Cairo' },
+      { id: 'cib_eg', name: 'CIB Egypt', full: 'Commercial International Bank (Retail & SME)', sla: 24, icon: 'credit-card', category: 'finance', sector: 'Commercial Banking', trustScore: 94, verified: true, location: 'Nile City Towers, Cairo' },
+      { id: 'dar_alfouad_eg', name: 'Dar Al Fouad Hospital', full: 'Dar Al Fouad Medical Center (Private Tertiary Care)', sla: 24, icon: 'heart-pulse', category: 'health', sector: 'Private Multi-Specialty Hospital', trustScore: 95, verified: true, location: '6th of October / Nasr City' },
+      { id: 'auc_cairo', name: 'Cairo University', full: 'Cairo University & Student Affairs Desk', sla: 48, icon: 'graduation-cap', category: 'education', sector: 'Higher Education', trustScore: 92, verified: true, location: 'Giza, Greater Cairo' },
+      { id: 'zooba_eg', name: 'Zooba Dining Group', full: 'Zooba Cairo Restaurants & Bakery Chain', sla: 24, icon: 'utensils', category: 'hospitality', sector: 'Restaurants & Food Safety', trustScore: 93, verified: true, location: 'Zamalek & Maadi, Cairo' },
+      { id: 'swvl_eg', name: 'Mwasalat Misr', full: 'Mwasalat Misr Smart Urban Bus Network', sla: 24, icon: 'bus', category: 'transport', sector: 'Urban Commuter Transit', trustScore: 87, verified: true, location: 'Greater Cairo Corridors' },
+      { id: 'cairo_festival_eg', name: 'Cairo Festival Mall', full: 'Cairo Festival City Mall & Retail Tenant Desk', sla: 48, icon: 'store', category: 'housing', sector: 'Commercial Plaza & Retail', trustScore: 93, verified: true, location: 'New Cairo' },
+    ],
   },
   SN: {
     civic: [
@@ -1254,7 +1270,15 @@ export const DEPARTMENTS: Record<string, { civic: Department[]; consumer: Depart
       { id: 'sen_eau', name: 'SEN’EAU', full: 'Sénégalaise des Eaux', icon: 'droplets', ministry: 'Ministère de l’Eau', sla: 48 },
       { id: 'police_sn', name: 'Police Nationale', full: 'Police Nationale du Sénégal', icon: 'scale', ministry: 'Ministère de l’Intérieur', sla: 24 },
     ],
-    consumer: [{ id: 'orange_sn', name: 'Orange Sénégal', full: 'Sonatel / Orange', sla: 72, icon: 'radio' }],
+    consumer: [
+      { id: 'orange_sn', name: 'Orange Sénégal', full: 'Sonatel / Orange Sénégal (Telecom & Orange Money)', sla: 48, icon: 'radio', category: 'telecom', sector: 'Telecom & Mobile Money', trustScore: 92, verified: true, location: 'Dakar Plateau & Nationwide' },
+      { id: 'wave_sn', name: 'Wave Digital Finance', full: 'Wave Mobile Money Sénégal (Transfers & Agents)', sla: 24, icon: 'credit-card', category: 'finance', sector: 'Mobile Money & Payments', trustScore: 96, verified: true, location: 'Almadies, Dakar' },
+      { id: 'pasteur_sn', name: 'Clinique de la Madeleine', full: 'Clinique de la Madeleine (Private Medical & ER)', sla: 24, icon: 'heart-pulse', category: 'health', sector: 'Private Healthcare', trustScore: 91, verified: true, location: 'Dakar Plateau' },
+      { id: 'ucad_sn', name: 'Univ. Cheikh Anta Diop', full: 'UCAD Dakar (Faculties & Campus Welfare)', sla: 48, icon: 'graduation-cap', category: 'education', sector: 'Higher Education', trustScore: 90, verified: true, location: 'Fann, Dakar' },
+      { id: 'brioche_doree_sn', name: 'Brioche Dorée Dakar', full: 'Brioche Dorée Sénégal (Dining & Bakery)', sla: 24, icon: 'utensils', category: 'hospitality', sector: 'Hospitality & Bakery', trustScore: 93, verified: true, location: 'Plateau & Sacré-Cœur, Dakar' },
+      { id: 'dakar_dem_dikk', name: 'Dakar Dem Dikk', full: 'Dakar Dem Dikk Urban & Intercity Bus Service', sla: 24, icon: 'bus', category: 'transport', sector: 'Commuter Bus Transit', trustScore: 84, verified: true, location: 'Place Petersen, Dakar' },
+      { id: 'sea_plaza_sn', name: 'Sea Plaza Dakar', full: 'Sea Plaza Commercial Mall & Retail Management', sla: 48, icon: 'store', category: 'housing', sector: 'Commercial Plaza & Retail', trustScore: 92, verified: true, location: 'Corniche Ouest, Dakar' },
+    ],
   },
   ZM: {
     civic: [
@@ -1262,7 +1286,15 @@ export const DEPARTMENTS: Record<string, { civic: Department[]; consumer: Depart
       { id: 'lwsc', name: 'Lusaka Water', full: 'Lusaka Water Supply & Sanitation', icon: 'droplets', ministry: 'Ministry of Water', sla: 48 },
       { id: 'zps', name: 'Zambia Police', full: 'Zambia Police Service', icon: 'scale', ministry: 'Ministry of Home Affairs', sla: 24 },
     ],
-    consumer: [{ id: 'airtel_zm', name: 'Airtel Zambia', full: 'Airtel Networks Zambia', sla: 72, icon: 'radio' }],
+    consumer: [
+      { id: 'airtel_zm', name: 'Airtel Zambia', full: 'Airtel Networks Zambia (Telecom & Airtel Money)', sla: 48, icon: 'radio', category: 'telecom', sector: 'Telecom & Mobile Money', trustScore: 91, verified: true, location: 'Lusaka & Copperbelt' },
+      { id: 'zanaco_zm', name: 'Zanaco Bank', full: 'Zambia National Commercial Bank (Xapit & Retail)', sla: 48, icon: 'credit-card', category: 'finance', sector: 'Commercial Banking', trustScore: 92, verified: true, location: 'Cairo Road, Lusaka' },
+      { id: 'cfb_hosp_zm', name: 'CFB Medical Centre', full: 'CFB Medical Centre & Emergency Care Lusaka', sla: 24, icon: 'heart-pulse', category: 'health', sector: 'Private Hospital', trustScore: 94, verified: true, location: 'Addis Ababa Dr, Lusaka' },
+      { id: 'unza_zm', name: 'Univ. of Zambia', full: 'University of Zambia (Great East Road Campus)', sla: 48, icon: 'graduation-cap', category: 'education', sector: 'Higher Education', trustScore: 91, verified: true, location: 'Great East Rd, Lusaka' },
+      { id: 'hungry_lion_zm', name: 'Hungry Lion Zambia', full: 'Hungry Lion Restaurants (Quick Dining Chain)', sla: 24, icon: 'utensils', category: 'hospitality', sector: 'Quick Service Restaurants', trustScore: 90, verified: true, location: 'Manda Hill & East Park' },
+      { id: 'ubz_transit_zm', name: 'Mazhandu Family Bus', full: 'Intercity Coach & Lusaka Commuter Operators', sla: 24, icon: 'bus', category: 'transport', sector: 'Intercity Coach Transit', trustScore: 86, verified: true, location: 'Intercity Bus Terminus, Lusaka' },
+      { id: 'eastpark_mall_zm', name: 'EastPark Mall', full: 'EastPark Shopping Mall & Merchant Association', sla: 48, icon: 'store', category: 'housing', sector: 'Commercial Mall & Retail', trustScore: 94, verified: true, location: 'Great East Rd, Lusaka' },
+    ],
   },
   ZW: {
     civic: [
@@ -1270,7 +1302,15 @@ export const DEPARTMENTS: Record<string, { civic: Department[]; consumer: Depart
       { id: 'harare_water', name: 'Harare Water', full: 'City of Harare Water Department', icon: 'droplets', ministry: 'City Council', sla: 48 },
       { id: 'zrp', name: 'ZRP', full: 'Zimbabwe Republic Police', icon: 'scale', ministry: 'Ministry of Home Affairs', sla: 24 },
     ],
-    consumer: [{ id: 'econet', name: 'Econet', full: 'Econet Wireless Zimbabwe', sla: 72, icon: 'radio' }],
+    consumer: [
+      { id: 'econet', name: 'Econet Wireless', full: 'Econet Wireless Zimbabwe & EcoCash Services', sla: 48, icon: 'radio', category: 'telecom', sector: 'Telecom & Mobile Money', trustScore: 92, verified: true, location: 'Msasa, Harare & Nationwide' },
+      { id: 'cbz_zw', name: 'CBZ Bank', full: 'CBZ Holdings (Retail, Agro & Digital Banking)', sla: 48, icon: 'credit-card', category: 'finance', sector: 'Commercial Banking', trustScore: 90, verified: true, location: 'Union Ave, Harare' },
+      { id: 'avenues_clinic_zw', name: 'The Avenues Clinic', full: 'The Avenues Clinic (Private Hospital & Maternity)', sla: 24, icon: 'heart-pulse', category: 'health', sector: 'Private Hospital', trustScore: 93, verified: true, location: 'Baines Ave, Harare' },
+      { id: 'uz_harare_zw', name: 'Univ. of Zimbabwe', full: 'University of Zimbabwe (Mt Pleasant Campus)', sla: 48, icon: 'graduation-cap', category: 'education', sector: 'Higher Education', trustScore: 91, verified: true, location: 'Mt Pleasant, Harare' },
+      { id: 'chicken_inn_zw', name: 'Chicken Inn Zimbabwe', full: 'Simbisa Chicken Inn & Baker\'s Inn Counters', sla: 24, icon: 'utensils', category: 'hospitality', sector: 'Quick Service Restaurants', trustScore: 92, verified: true, location: 'Harare & Bulawayo' },
+      { id: 'zupco_zw', name: 'ZUPCO / Urban Transit', full: 'Urban Commuter Bus & Intercity Operators', sla: 24, icon: 'bus', category: 'transport', sector: 'Public Commuter Transit', trustScore: 83, verified: true, location: 'Copacabana Terminus, Harare' },
+      { id: 'sam_levys_zw', name: 'Sam Levy\'s Village', full: 'Borrowdale Retail Complex & Merchant Desk', sla: 48, icon: 'store', category: 'housing', sector: 'Retail & Commercial Plaza', trustScore: 95, verified: true, location: 'Borrowdale, Harare' },
+    ],
   },
   US: {
     civic: [
@@ -1278,7 +1318,15 @@ export const DEPARTMENTS: Record<string, { civic: Department[]; consumer: Depart
       { id: 'dep_nyc', name: 'Water & Sewage', full: 'Department of Environmental Protection', icon: 'droplets', ministry: 'City Govt', sla: 48 },
       { id: 'nypd', name: 'Police Dept', full: 'Metropolitan Police Department', icon: 'scale', ministry: 'Public Safety', sla: 24 },
     ],
-    consumer: [{ id: 'coned', name: 'ConEdison', full: 'Consolidated Edison Power', sla: 24, icon: 'zap' }],
+    consumer: [
+      { id: 'coned', name: 'ConEdison', full: 'Consolidated Edison Power & Electric Grid', sla: 24, icon: 'zap', category: 'utility', sector: 'Electric & Gas Utility', trustScore: 89, verified: true, location: 'Irving Place, New York' },
+      { id: 'verizon_us', name: 'Verizon Fiber & Wireless', full: 'Verizon Consumer Broadband & 5G Support', sla: 24, icon: 'radio', category: 'telecom', sector: 'Telecom & Fiber', trustScore: 88, verified: true, location: 'Nationwide Network' },
+      { id: 'chase_us', name: 'Chase Consumer Bank', full: 'JPMorgan Chase Retail Banking & Card Care', sla: 48, icon: 'credit-card', category: 'finance', sector: 'Retail & SME Banking', trustScore: 92, verified: true, location: 'Manhattan & Nationwide' },
+      { id: 'mount_sinai_us', name: 'Mount Sinai Health', full: 'Mount Sinai Urgent Care & Outpatient Clinics', sla: 24, icon: 'heart-pulse', category: 'health', sector: 'Hospital & Clinics', trustScore: 94, verified: true, location: 'New York Metro' },
+      { id: 'cuny_us', name: 'CUNY Campus Desk', full: 'City University Student & Facilities Support', sla: 48, icon: 'graduation-cap', category: 'education', sector: 'Higher Education', trustScore: 91, verified: true, location: 'New York City' },
+      { id: 'sweetgreen_us', name: 'Sweetgreen Kitchens', full: 'Sweetgreen Dining & Neighborhood Salads', sla: 24, icon: 'utensils', category: 'hospitality', sector: 'Casual Dining', trustScore: 93, verified: true, location: 'Brooklyn & Manhattan' },
+      { id: 'bbb_us', name: 'Consumer Watchdog US', full: 'Independent Consumer Rights & Marketplace Trust', sla: 48, icon: 'shield-check', category: 'cso', sector: 'Consumer Advocacy', trustScore: 96, verified: true, location: 'United States' },
+    ],
   },
   GB: {
     civic: [
@@ -1286,7 +1334,15 @@ export const DEPARTMENTS: Record<string, { civic: Department[]; consumer: Depart
       { id: 'met_police', name: 'Met Police', full: 'Metropolitan Police Service', icon: 'scale', ministry: 'Home Office', sla: 24 },
       { id: 'nhs_trust', name: 'NHS Trust', full: 'National Health Service Trust', icon: 'heart-pulse', ministry: 'Dept of Health', sla: 48 },
     ],
-    consumer: [{ id: 'thames_water', name: 'Thames Water', full: 'Thames Water Utilities Ltd', sla: 48, icon: 'droplets' }],
+    consumer: [
+      { id: 'thames_water', name: 'Thames Water', full: 'Thames Water Utilities Ltd (Customer Care)', sla: 48, icon: 'droplets', category: 'utility', sector: 'Water & Sewerage Utility', trustScore: 84, verified: true, location: 'London & Thames Valley' },
+      { id: 'bt_openreach_gb', name: 'BT Broadband & Mobile', full: 'BT Consumer Broadband, EE & Fiber Desk', sla: 24, icon: 'radio', category: 'telecom', sector: 'Broadband & Mobile', trustScore: 89, verified: true, location: 'United Kingdom' },
+      { id: 'monzo_gb', name: 'Monzo Bank UK', full: 'Monzo Bank Ltd (Digital Banking & Fraud Desk)', sla: 24, icon: 'credit-card', category: 'finance', sector: 'Digital & Retail Banking', trustScore: 95, verified: true, location: 'Finsbury Square, London' },
+      { id: 'bupa_gb', name: 'Bupa Health Clinics', full: 'Bupa UK Private Dental & GP Clinics', sla: 24, icon: 'heart-pulse', category: 'health', sector: 'Private Healthcare', trustScore: 94, verified: true, location: 'Central London & UK' },
+      { id: 'ucl_gb', name: 'UCL Student Welfare', full: 'University College London Campus Services', sla: 48, icon: 'graduation-cap', category: 'education', sector: 'Higher Education', trustScore: 93, verified: true, location: 'Bloomsbury, London' },
+      { id: 'pret_gb', name: 'Pret A Manger UK', full: 'Pret A Manger Cafés & Fresh Food Counters', sla: 24, icon: 'utensils', category: 'hospitality', sector: 'Coffee & Quick Dining', trustScore: 92, verified: true, location: 'London High Streets' },
+      { id: 'which_gb', name: 'Which? Consumer Desk', full: 'Which? UK Independent Consumer Protection', sla: 48, icon: 'shield-check', category: 'cso', sector: 'Consumer Watchdog', trustScore: 97, verified: true, location: 'Marylebone, London' },
+    ],
   },
   IN: {
     civic: [
@@ -1294,7 +1350,15 @@ export const DEPARTMENTS: Record<string, { civic: Department[]; consumer: Depart
       { id: 'djb', name: 'Jal Board / Water', full: 'Delhi Jal Board & Sanitation', icon: 'droplets', ministry: 'Ministry of Jal Shakti', sla: 48 },
       { id: 'delhi_police', name: 'Delhi Police', full: 'Delhi Police Command', icon: 'scale', ministry: 'Ministry of Home Affairs', sla: 24 },
     ],
-    consumer: [{ id: 'bses', name: 'BSES Power', full: 'BSES Yamuna Power Limited', sla: 24, icon: 'zap' }],
+    consumer: [
+      { id: 'bses', name: 'BSES Power', full: 'BSES Yamuna Power Limited', sla: 24, icon: 'zap', category: 'utility', sector: 'Electric Power Distribution', trustScore: 90, verified: true, location: 'New Delhi' },
+      { id: 'jio_in', name: 'Jio Fiber & Telecom', full: 'Reliance Jio Infocomm (5G & Fiber Support)', sla: 24, icon: 'radio', category: 'telecom', sector: 'Telecom & Fiber', trustScore: 91, verified: true, location: 'Pan-India Coverage' },
+      { id: 'hdfc_in', name: 'HDFC Bank', full: 'HDFC Bank Ltd (Retail Banking, UPI & Cards)', sla: 48, icon: 'credit-card', category: 'finance', sector: 'Commercial Banking', trustScore: 93, verified: true, location: 'Mumbai & New Delhi' },
+      { id: 'apollo_in', name: 'Apollo Hospitals', full: 'Apollo Hospitals Enterprise (Emergency & Care)', sla: 24, icon: 'heart-pulse', category: 'health', sector: 'Private Multi-Specialty Hospital', trustScore: 95, verified: true, location: 'Sarita Vihar, New Delhi' },
+      { id: 'du_in', name: 'Delhi University Desk', full: 'University of Delhi Colleges & Student Care', sla: 48, icon: 'graduation-cap', category: 'education', sector: 'Higher Education', trustScore: 92, verified: true, location: 'North Campus, Delhi' },
+      { id: 'haldiram_in', name: 'Haldiram\'s Dining', full: 'Haldiram\'s Restaurants & Packaged Sweets', sla: 24, icon: 'utensils', category: 'hospitality', sector: 'Dining & Food Safety', trustScore: 94, verified: true, location: 'Connaught Place & NCR' },
+      { id: 'consumer_voice_in', name: 'Consumer VOICE India', full: 'Voluntary Organisation in Interest of Consumer Education', sla: 48, icon: 'shield-check', category: 'cso', sector: 'Consumer Rights Advocacy', trustScore: 96, verified: true, location: 'New Delhi' },
+    ],
   },
   DE: {
     civic: [
@@ -1304,6 +1368,14 @@ export const DEPARTMENTS: Record<string, { civic: Department[]; consumer: Depart
       { id: 'polizei_de', name: 'Polizei & Ordnungsamt', full: 'Landespolizei & Kommunales Ordnungsamt', icon: 'scale', ministry: 'Innenministerium', sla: 24 },
       { id: 'strassen_de', name: 'Tiefbauamt & Strassen', full: 'Kommunales Tiefbauamt & Landesbetrieb Mobilität', icon: 'bus', ministry: 'Verkehrsministerium', sla: 48 },
     ],
-    consumer: [{ id: 'telekom_de', name: 'Deutsche Telekom', full: 'Deutsche Telekom AG', sla: 48, icon: 'radio' }],
+    consumer: [
+      { id: 'telekom_de', name: 'Deutsche Telekom', full: 'Deutsche Telekom AG (Mobilfunk & Glasfaser)', sla: 48, icon: 'radio', category: 'telecom', sector: 'Telekom & Glasfaser', trustScore: 90, verified: true, location: 'Bonn & Bundesweit' },
+      { id: 'dkb_de', name: 'DKB / Sparkasse Direkt', full: 'Privatkunden-Banking & Kartenservice', sla: 48, icon: 'credit-card', category: 'finance', sector: 'Retail Banking', trustScore: 93, verified: true, location: 'Berlin & Bundesweit' },
+      { id: 'charite_de', name: 'Charité Ambulanz', full: 'Charité Universitätsmedizin & Notaufnahme', sla: 24, icon: 'heart-pulse', category: 'health', sector: 'Universitätsklinikum', trustScore: 95, verified: true, location: 'Mitte, Berlin' },
+      { id: 'tu_berlin_de', name: 'TU Berlin Campus', full: 'Technische Universität Berlin (Studierendenservice)', sla: 48, icon: 'graduation-cap', category: 'education', sector: 'Hochschule & Forschung', trustScore: 92, verified: true, location: 'Charlottenburg, Berlin' },
+      { id: 'hans_im_glueck_de', name: 'Hans im Glück', full: 'Hans im Glück Burgergrill & Gastronomie', sla: 24, icon: 'utensils', category: 'hospitality', sector: 'Gastronomie & Service', trustScore: 91, verified: true, location: 'Berlin & München' },
+      { id: 'flix_de', name: 'FlixBus & Fernverkehr', full: 'FlixMobility Kundenservice & Fernbus-Linien', sla: 24, icon: 'bus', category: 'transport', sector: 'Fernbus & Mobilität', trustScore: 88, verified: true, location: 'ZOB Berlin & Bundesweit' },
+      { id: 'vzbv_de', name: 'Verbraucherzentrale', full: 'Verbraucherzentrale Bundesverband (vzbv)', sla: 48, icon: 'shield-check', category: 'cso', sector: 'Verbraucherschutz', trustScore: 97, verified: true, location: 'Markgrafenstr., Berlin' },
+    ],
   },
 };
