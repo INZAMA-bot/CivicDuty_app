@@ -281,7 +281,7 @@ export const GovTeamView: React.FC = () => {
   const rolloutConfig = useMemo(() => getCountryRolloutConfig(country), [country]);
   const gov = useMemo(() => getCountryGovernanceSchema(country), [country]);
   const psInfo = useMemo(() => getPsMinistryInfo(user), [user]);
-  const isLinePs = psInfo.isPs && !psInfo.isMoLG && user?.dept !== gov.superadminDeptId;
+  const isLinePs = psInfo.isPs && !psInfo.isNationalSuperadmin && !psInfo.isMoLG && user?.dept !== gov.superadminDeptId;
   const dists = user ? TERRITORY[user.country] || [] : [];
 
   // Compute exact statutory supervisory context

@@ -497,16 +497,9 @@ export const GovInboxView: React.FC = () => {
 
   const isSuperAdmin = Boolean(
     !isMinister &&
-    (user.role === 'platform_admin' || user.hierarchy_level === 'tier5_perm_sec') &&
-    (user.officer_name?.includes('Kumumanya') ||
-      user.real_title_short?.includes('PS') ||
-      user.role_label?.includes('Permanent Secretary') ||
-      user.role_label?.includes('Superadmin') ||
-      user.deskCode?.includes('-PS-') ||
-      user.deskCode?.startsWith('PS-') ||
-      user.deskCode === 'UG-MOLG-PS-011' ||
-      user.deskCode === 'PS-MOLG-2026' ||
-      user.deskCode === 'PS-MOLG-ROLLOUT')
+    user.entity_type !== 'non_government_entity' &&
+    user.role === 'platform_admin' &&
+    !user.is_civicduty_internal
   );
 
   // =========================================================================

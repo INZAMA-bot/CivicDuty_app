@@ -305,6 +305,7 @@ export function resolveUserProjectPerspective(user: UserSession | null): Resolve
       user.hierarchy_level === 'tier5_perm_sec' ||
       user.is_superadmin ||
       titleStr.includes('permanent secretary') ||
+      user.deskCode?.includes('PS-OPM') ||
       user.deskCode?.includes('PS-MOLG')
   );
   const isLc1 = Boolean(

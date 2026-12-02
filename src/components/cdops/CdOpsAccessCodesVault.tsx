@@ -31,7 +31,7 @@ export const CdOpsAccessCodesVault: React.FC = () => {
   const { customGovCodes, mintGovAccessCode, revokeGovAccessCode, directLoginWithGovCode, toast } = useApp();
 
   const [copiedCode, setCopiedCode] = useState<string | null>(null);
-  const [selectedMemoCode, setSelectedMemoCode] = useState<string | null>('PS-MOLG-2026');
+  const [selectedMemoCode, setSelectedMemoCode] = useState<string | null>('PS-OPM-2026');
   const [isMintModalOpen, setIsMintModalOpen] = useState(false);
   const [searchFilter, setSearchFilter] = useState('');
   const [selectedCountryFilter, setSelectedCountryFilter] = useState<string>('ALL');
@@ -106,8 +106,8 @@ export const CdOpsAccessCodesVault: React.FC = () => {
   };
 
   // Target data for the Diplomatic Transmittal Memo
-  const memoTargetCode = selectedMemoCode || 'PS-MOLG-2026';
-  const memoTargetData = allCodesMap[memoTargetCode] || GOV_CODES['PS-MOLG-2026'];
+  const memoTargetCode = selectedMemoCode || 'PS-OPM-2026';
+  const memoTargetData = allCodesMap[memoTargetCode] || GOV_CODES['PS-OPM-2026'];
   const memoTargetCountry = COUNTRIES[memoTargetData?.country as any] || { name: 'Uganda', flag: 'UG' };
 
   return (
@@ -156,34 +156,34 @@ export const CdOpsAccessCodesVault: React.FC = () => {
             <div>
               <div className="flex items-center gap-2">
                 <span className="text-[9px] mono uppercase px-2 py-0.5 rounded-full bg-teal-500/20 text-teal-800 dark:text-teal-300 font-bold border border-teal-500/30">
-                  APEX NATIONAL ACCOUNTING OFFICER · TIER 5
+                  NATIONAL GOVERNMENT SUPERADMIN · TIER 5 (VOTE 003)
                 </span>
                 <span className="text-[9px] mono px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-800 dark:text-emerald-300 font-bold">
                   ACTIVE ON GATEWAY
                 </span>
               </div>
               <h4 className="text-lg font-black text-slate-900 dark:text-white mt-1">
-                Permanent Secretary, Ministry of Local Government (MoLG)
+                Permanent Secretary, Office of the Prime Minister (OPM)
               </h4>
               <p className="text-xs text-slate-600 dark:text-slate-400">
-                Designated Officer: <strong>Ben Kumumanya</strong> · Workers House, Southern Wing, Kampala
+                Designated Officer: <strong>Dunstan Balaba</strong> · Sir Apollo Kaggwa Rd, Kampala (Cross-MDA &amp; Baraza M&amp;E)
               </p>
             </div>
           </div>
 
           <div className="flex items-center gap-2">
             <button
-              onClick={() => handleDirectLogin('PS-MOLG-2026')}
+              onClick={() => handleDirectLogin('PS-OPM-2026')}
               className="px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-black shadow-md transition-all flex items-center gap-2 cursor-pointer"
             >
               <UserCheck size={14} />
-              <span>Test Console as PS MoLG</span>
+              <span>Test Console as PS OPM</span>
               <ExternalLink size={12} />
             </button>
           </div>
         </div>
 
-        {/* 3 Technical Delivery Vectors for MoLG */}
+        {/* 3 Technical Delivery Vectors for OPM */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-3 pt-1">
           {/* Vector 1: Code */}
           <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/80 space-y-2">
@@ -192,23 +192,23 @@ export const CdOpsAccessCodesVault: React.FC = () => {
                 Vector 1 · Official Access Code
               </span>
               <span className="text-[8px] mono px-1.5 py-0.2 rounded bg-teal-500/10 text-teal-700 dark:text-teal-400 font-bold">
-                Apex Key
+                OPM Apex Key
               </span>
             </div>
             <div className="flex items-center justify-between p-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
               <code className="text-xs font-black mono text-teal-700 dark:text-teal-300">
-                PS-MOLG-2026
+                PS-OPM-2026
               </code>
               <button
-                onClick={() => handleCopy('PS-MOLG-2026', 'PS MoLG Access Code')}
+                onClick={() => handleCopy('PS-OPM-2026', 'PS OPM Superadmin Code')}
                 className="p-1 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 hover:text-slate-800 dark:hover:text-white transition-colors"
                 title="Copy Code"
               >
-                {copiedCode === 'PS-MOLG-2026' ? <Check size={14} className="text-emerald-500" /> : <Copy size={14} />}
+                {copiedCode === 'PS-OPM-2026' ? <Check size={14} className="text-emerald-500" /> : <Copy size={14} />}
               </button>
             </div>
             <p className="text-[10px] text-slate-500 dark:text-slate-400">
-              Enter directly into Government Desk login, or send via secure SMS/WhatsApp to the PS's private executive aide.
+              Enter directly into Government Desk login, or send via secure SMS/WhatsApp to the PS OPM&apos;s private executive aide.
             </p>
           </div>
 
@@ -224,19 +224,19 @@ export const CdOpsAccessCodesVault: React.FC = () => {
             </div>
             <div className="flex items-center justify-between gap-2 p-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
               <code className="text-[10px] mono text-slate-700 dark:text-slate-300 break-all min-w-0 flex-1">
-                {typeof window !== 'undefined' ? `${window.location.origin}/?gov_code=PS-MOLG-2026` : '?gov_code=PS-MOLG-2026'}
+                {typeof window !== 'undefined' ? `${window.location.origin}/?gov_code=PS-OPM-2026` : '?gov_code=PS-OPM-2026'}
               </code>
               <button
                 onClick={() =>
                   handleCopy(
-                    typeof window !== 'undefined' ? `${window.location.origin}/?gov_code=PS-MOLG-2026` : '?gov_code=PS-MOLG-2026',
+                    typeof window !== 'undefined' ? `${window.location.origin}/?gov_code=PS-OPM-2026` : '?gov_code=PS-OPM-2026',
                     'Direct Portal URL'
                   )
                 }
                 className="p-1 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 hover:text-slate-800 dark:hover:text-white transition-colors"
                 title="Copy Link"
               >
-                {copiedCode && copiedCode.includes('gov_code=PS-MOLG-2026') ? (
+                {copiedCode && copiedCode.includes('gov_code=PS-OPM-2026') ? (
                   <Check size={14} className="text-emerald-500" />
                 ) : (
                   <Copy size={14} />
@@ -259,14 +259,14 @@ export const CdOpsAccessCodesVault: React.FC = () => {
               </span>
             </div>
             <button
-              onClick={() => setSelectedMemoCode('PS-MOLG-2026')}
+              onClick={() => setSelectedMemoCode('PS-OPM-2026')}
               className="w-full py-2 px-3 rounded-xl bg-slate-200 dark:bg-slate-800 hover:bg-teal-500 hover:text-white dark:hover:bg-teal-600 text-slate-800 dark:text-slate-200 text-xs font-bold transition-all flex items-center justify-center gap-1.5"
             >
               <FileText size={13} />
               <span>Preview Transmittal Memorandum</span>
             </button>
             <p className="text-[10px] text-slate-500 dark:text-slate-400">
-              Formally stamped letter ready to print or dispatch via courier to Workers House, Southern Wing.
+              Formally stamped letter ready to print or dispatch via courier to the Office of the Prime Minister, Kampala.
             </p>
           </div>
         </div>
@@ -399,14 +399,17 @@ CivicDuty Platform Operations (CD-Ops)`;
             const data = allCodesMap[code];
             const country = COUNTRIES[data.country as any];
             const isCustom = !!customGovCodes[code];
-            const isMoLG = code === 'PS-MOLG-2026' || code === 'PS-MOLG-ROLLOUT';
+            const isOPM = code === 'PS-OPM-2026' || code === 'PS-OPM-01';
+            const isMoLG = code === 'PS-MOLG-2026' || code === 'PS-MOLG-ROLLOUT' || code === 'PS-MOLG-01';
 
             return (
               <div
                 key={`${code}-${idx}`}
                 className={`p-4 rounded-2xl border transition-all space-y-3 bg-white dark:bg-slate-900 ${
-                  isMoLG
-                    ? 'border-teal-500/60 ring-1 ring-teal-500/20'
+                  isOPM
+                    ? 'border-emerald-500/70 ring-1 ring-emerald-500/25'
+                    : isMoLG
+                    ? 'border-teal-500/50 ring-1 ring-teal-500/15'
                     : 'border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700'
                 }`}
               >
@@ -424,9 +427,14 @@ CivicDuty Platform Operations (CD-Ops)`;
                           Custom Minted
                         </span>
                       )}
+                      {isOPM && (
+                        <span className="text-[8px] mono uppercase px-1.5 py-0.2 rounded bg-emerald-500/20 text-emerald-800 dark:text-emerald-300 font-bold">
+                          OPM Superadmin
+                        </span>
+                      )}
                       {isMoLG && (
                         <span className="text-[8px] mono uppercase px-1.5 py-0.2 rounded bg-teal-500/20 text-teal-800 dark:text-teal-300 font-bold">
-                          MoLG Desk
+                          MoLG Local Gov
                         </span>
                       )}
                     </div>

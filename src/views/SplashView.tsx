@@ -17,7 +17,8 @@ import {
   FileCheck2,
   MessageCircle,
 } from 'lucide-react';
-import { COUNTRIES } from '../data/countries';
+import { COUNTRIES, allDepts } from '../data/countries';
+import { isGovernmentDept } from '../utils/geolocation';
 import { TrafficLightLogo } from '../components/TrafficLightLogo';
 import { HeaderSettingsMenu } from '../components/HeaderSettingsMenu';
 import { InstallPwaBanner } from '../components/InstallPwaBanner';
@@ -52,9 +53,14 @@ export const SplashView: React.FC = () => {
   const govEnabled = isGovEnabled(selectedCountry);
   const countryName = COUNTRIES[selectedCountry]?.name || selectedCountry;
 
-  const total = posts.length;
-  const resolved = posts.filter((p) => p.status === 'resolved').length;
-  const corrupt = posts.filter((p) => p.category === 'corruption').length;
+  const countryScopedPosts = posts.filter(
+    (p) => p.country === selectedCountry && (govEnabled || p.lane === 'consumer')
+  );
+  const metricPosts = countryScopedPosts.length > 0 ? countryScopedPosts : posts;
+  const total = metricPosts.length;
+  const resolved = metricPosts.filter((p) => p.status === 'resolved').length;
+  const corrupt = metricPosts.filter((p) => p.category === 'corruption').length;
+  const privateDesksCount = allDepts(selectedCountry).filter((d) => !isGovernmentDept(d)).length;
   const countriesCount = Object.keys(COUNTRIES).length;
 
   useEffect(() => {
@@ -388,10 +394,17 @@ export const SplashView: React.FC = () => {
               <div className="text-lg font-bold font-mono tabular-nums text-emerald-600 dark:text-emerald-400 leading-none">{resolved}</div>
               <div className="text-[10px] font-mono text-slate-500 uppercase tracking-wider mt-1.5">{t('resolved')}</div>
             </div>
-            <div className="bg-[#f8f9fa] dark:bg-[#0e1116] border border-[#e3e6ea] dark:border-[#262b36] rounded-xl p-3">
-              <div className="text-lg font-bold font-mono tabular-nums text-rose-600 dark:text-rose-400 leading-none">{corrupt}</div>
-              <div className="text-[10px] font-mono text-slate-500 uppercase tracking-wider mt-1.5">{t('corruption')}</div>
-            </div>
+            {govEnabled ? (
+              <div className="bg-[#f8f9fa] dark:bg-[#0e1116] border border-[#e3e6ea] dark:border-[#262b36] rounded-xl p-3">
+                <div className="text-lg font-bold font-mono tabular-nums text-rose-600 dark:text-rose-400 leading-none">{corrupt}</div>
+                <div className="text-[10px] font-mono text-slate-500 uppercase tracking-wider mt-1.5">{t('corruption')}</div>
+              </div>
+            ) : (
+              <div className="bg-[#f8f9fa] dark:bg-[#0e1116] border border-[#e3e6ea] dark:border-[#262b36] rounded-xl p-3">
+                <div className="text-lg font-bold font-mono tabular-nums text-emerald-600 dark:text-emerald-400 leading-none">{privateDesksCount}</div>
+                <div className="text-[10px] font-mono text-slate-500 uppercase tracking-wider mt-1.5">Verified Desks</div>
+              </div>
+            )}
             <div className="bg-[#f8f9fa] dark:bg-[#0e1116] border border-[#e3e6ea] dark:border-[#262b36] rounded-xl p-3">
               <div className="text-lg font-bold font-mono tabular-nums text-amber-600 dark:text-amber-400 leading-none">{countriesCount}</div>
               <div className="text-[10px] font-mono text-slate-500 uppercase tracking-wider mt-1.5">{t('nations')}</div>

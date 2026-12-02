@@ -90,7 +90,7 @@ export const GovAdminView: React.FC = () => {
 
   const psInfo = useMemo(() => getPsMinistryInfo(user), [user]);
   const isSuperadminDept =
-    psInfo.isMoLG || user?.dept?.toLowerCase() === gov.superadminDeptId.toLowerCase();
+    psInfo.isNationalSuperadmin || psInfo.isMoLG || user?.dept?.toLowerCase() === gov.superadminDeptId.toLowerCase();
   const isLinePs = psInfo.isPs && !isSuperadminDept;
 
   // Match Line Ministry metadata for activeCountry

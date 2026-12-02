@@ -645,7 +645,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   });
   const [prevView, setPrevView] = useState<ViewType>('splash');
   const isCdOpsExempt = Boolean(
-    isPlatformUnlocked() && (['company_management', 'cd_ops'].includes(view) || user?.role === 'platform_admin')
+    isPlatformUnlocked() &&
+      (['company_management', 'cd_ops'].includes(view) || Boolean(user?.is_civicduty_internal))
   );
 
   const [posts, setPosts] = useState<Post[]>(() => {
@@ -1225,7 +1226,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   };
   const [selectedCountry, setSelectedCountryState] = useState<CountryCode>(() => {
     try {
-      if (user?.country && COUNTRIES[user.country] && user.role !== 'platform_admin') {
+      if (user?.country && COUNTRIES[user.country] && !user?.is_civicduty_internal) {
         return user.country;
       }
       const saved = localStorage.getItem('cd_selected_country') as CountryCode | null;
@@ -1475,11 +1476,19 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     // Ensure any selected country has illustrative demo showcases if none exist yet
     const activeCountry = (user && !isCdOpsExempt) ? user.country : selectedCountry;
     setPosts((prev) => {
+      const existingIds = new Set(prev.map((p) => p.id));
       const hasCountryDemos = prev.some((p) => p.country === activeCountry);
       if (!hasCountryDemos) {
-        const dynamicDemos = getDynamicCountryDemos(activeCountry);
+        const dynamicDemos = getDynamicCountryDemos(activeCountry).filter((d) => !existingIds.has(d.id));
         if (dynamicDemos.length > 0) {
           return [...prev, ...dynamicDemos];
+        }
+      }
+      const hasConsumerPosts = prev.some((p) => p.country === activeCountry && p.lane === 'consumer');
+      if (!hasConsumerPosts) {
+        const consumerDemos = getDynamicConsumerDemos(activeCountry).filter((d) => !existingIds.has(d.id));
+        if (consumerDemos.length > 0) {
+          return [...prev, ...consumerDemos];
         }
       }
       return prev;
@@ -2373,6 +2382,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   };
 
   const deletePost = (postId: string) => {
+    if (user && user.role !== 'citizen' && !isPlatformUnlocked()) {
+      toast('Immutable Citizen Truth: Government and provider accounts cannot delete citizen reports or evidence.', 'amber');
+      return;
+    }
     try {
       const savedDeleted = localStorage.getItem('cd_deleted_post_ids');
       const existing: string[] = savedDeleted ? JSON.parse(savedDeleted) : [];
@@ -2703,15 +2716,37 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   };
 
   const updatePostStatus = (postId: string, newStatus: any, beforeAfter?: Post['before_after'], extra?: Partial<Post>) => {
+    if (user?.role === 'read_only') {
+      toast('Read-Only / Infrastructure Admin accounts cannot mutate citizen ticket statuses.', 'amber');
+      return;
+    }
+    // Immutable Citizen Truth Guardrail: strip any attempt by official desks to overwrite citizen satisfaction or disputes
+    const sanitizedExtra = extra ? { ...extra } : undefined;
+    if (sanitizedExtra) {
+      delete (sanitizedExtra as any).citizen_satisfied;
+      delete (sanitizedExtra as any).citizen_dispute_status;
+      delete (sanitizedExtra as any).dispute_evidence;
+      delete (sanitizedExtra as any).crypto_seal_hash;
+    }
+
     setPosts((prev) =>
       prev.map((p) => {
         if (p.id === postId) {
+          const citizenDisputedOrUnsatisfied =
+            p.citizen_satisfied === false ||
+            p.citizen_dispute_status === 'disputed_with_counter_evidence';
+          const effectivePublicStatus =
+            newStatus === 'resolved'
+              ? citizenDisputedOrUnsatisfied
+                ? p.status
+                : 'resolved'
+              : p.status;
           return {
             ...p,
-            status: newStatus === 'resolved' ? 'resolved' : p.status,
+            status: effectivePublicStatus,
             gov_status: newStatus,
             before_after: beforeAfter || p.before_after,
-            ...(extra || {}),
+            ...(sanitizedExtra || {}),
           };
         }
         return p;
@@ -3048,7 +3083,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         data.is_admin ??
         (data.entity_type === 'non_government_entity'
           ? true
-          : data.role === 'platform_admin' || data.dept === 'molg'),
+          : data.role === 'platform_admin' || data.dept === 'opm' || data.dept === 'molg'),
       role_label: data.role_label || titleObj.role_label,
       real_title_short: data.real_title_short || data.professional_identity || titleObj.short,
       scope_label: scopeMap[data.scope] || titleObj.scope_label,
@@ -3888,14 +3923,39 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       go('ps_executive_desk');
       return true;
     }
-    // National Superadmin Desk
-    if (cleanCode === 'UG-MOLG-PS-011' || cleanCode === 'PS-MOLG-2026' || cleanCode === 'PS-MOLG-ROLLOUT') {
-      toast(`${codeGov.superadminTitle} (${codeGov.superadminMinistryShort}) mounted (${data.officer_name || codeGov.superadminHolder}).`, 'emerald');
+    // National Government Superadmin Desk (OPM in Uganda; Territorial/Cabinet Apex in other countries)
+    if (
+      cleanCode === 'PS-OPM-2026' ||
+      cleanCode === 'PS-OPM-01' ||
+      (codeCountry !== 'UG' &&
+        (cleanCode === 'PS-MOLG-ROLLOUT' || data.role === 'platform_admin') &&
+        !cleanCode.startsWith('CD-'))
+    ) {
+      toast(`${codeGov.superadminTitle} (${codeGov.superadminMinistryShort}) National Superadmin mounted (${data.officer_name || codeGov.superadminHolder}).`, 'emerald');
       go('ps_molg_rollout');
       return true;
     }
+    // Uganda MoLG Local Government Domain Admin Desk (Scoped strictly to Local Governments & Districts)
+    if (
+      cleanCode === 'UG-MOLG-PS-011' ||
+      cleanCode === 'PS-MOLG-2026' ||
+      cleanCode === 'PS-MOLG-ROLLOUT' ||
+      cleanCode === 'PS-MOLG-01'
+    ) {
+      setSelectedMinistryId('PS-MOLG');
+      toast(`Local Government Domain Admin Desk mounted: ${data.officer_name || 'Ben Kumumanya (PS MoLG)'} · 146 Districts & Urban Councils (Vote 011).`, 'emerald');
+      go('ps_executive_desk');
+      return true;
+    }
+    // NITA-U / MoICT Technical & Infrastructure Admin (Read-Only Gateway & Hosting Telemetry)
+    if (cleanCode === 'NITA-TECH-01') {
+      setSelectedMinistryId('PS-MOICT');
+      toast('NITA-U / MoICT Technical Infrastructure Telemetry mounted (Zero Case-Mutation Mode).', 'emerald');
+      go('ps_executive_desk');
+      return true;
+    }
     // Line Ministry Permanent Secretaries -> Line Executive Desk
-    if (cleanCode.startsWith('PS-') && cleanCode !== 'PS-OPM-2026') {
+    if (cleanCode.startsWith('PS-')) {
       const minId = cleanCode.replace('-2026', '');
       setSelectedMinistryId(minId);
       toast(`Line Ministry Accounting Officer Desk mounted: ${data.officer_name || cleanCode}`, 'emerald');
@@ -3905,11 +3965,6 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     if (cleanCode === 'UG-IGG-9999' || cleanCode.endsWith('-IGG-9999')) {
       toast(`${codeGov.ombudsman.shortName} Ombudsman Portal mounted (${data.officer_name || codeGov.ombudsman.headName}).`, 'rose' as any);
       go('gov_audit');
-      return true;
-    }
-    if (cleanCode === 'PS-OPM-2026') {
-      toast('PS OPM Tier Analytics desk mounted.', 'emerald');
-      go('ps_opm_analytics');
       return true;
     }
     toast(`Logged in as ${data.officer_name || data.role_label || cleanCode}`, 'emerald');

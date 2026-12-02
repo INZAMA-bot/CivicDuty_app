@@ -411,13 +411,42 @@ export const EntityRegisterView: React.FC = () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const completeRegistration = (paymentRef: string) => {
+  const completeRegistration = async (paymentRef: string) => {
     setIsProcessing(true);
-    setTimeout(() => {
-      const activeName = name.trim() || 'Kikuubo Retail Traders Hub';
-      const activeReg = reg.trim() || `URSB-${Date.now().toString().slice(-6)}`;
+    try {
+      const activeName = name.trim() || `${countryName} Service Enterprise`;
+      const activeReg = reg.trim() || `REG-${country}-${Date.now().toString().slice(-6)}`;
       const activeCovered = Math.max(covered, 1);
       const activeScope = parish || subcounty || district || 'd-kla';
+
+      const checkoutMode =
+        paymentRef === 'FOUNDING-TRIAL-30D'
+          ? 'trial'
+          : paymentRef === 'FREE-COMMUNITY-TIER'
+          ? 'free'
+          : payMethod;
+
+      const checkoutResp = await fetch('/api/entity/checkout/initiate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          orgName: activeName,
+          country,
+          coveredUnits: activeCovered,
+          interval,
+          payMethod: checkoutMode,
+          momoPhone: momoPhone.trim(),
+          bankRef: bankRef.trim(),
+          cardLast4: cardNumber.replace(/\D/g, '').slice(-4),
+        }),
+      });
+
+      const checkoutData = await checkoutResp.json();
+      if (!checkoutResp.ok || !checkoutData.success) {
+        toast(checkoutData.error || 'Please verify payment details and try again.', 'amber');
+        setIsProcessing(false);
+        return;
+      }
 
       const result = registerNewEntity({
         name: activeName,
@@ -446,8 +475,9 @@ export const EntityRegisterView: React.FC = () => {
         invoiceNo: (result as any)?.invoiceNo || `INV-2026-${country}-${Math.floor(1000 + Math.random() * 9000)}`,
         price: priceVal,
         country,
-        paymentRef,
-        paymentMethod: payMethod,
+        paymentRef: checkoutData.referenceId || paymentRef,
+        settlementStatus: checkoutData.settlementStatus || 'trial_active',
+        paymentMethod: checkoutMode,
         professionalTitle: effectiveProfessionalTitle,
         sectorName: effectiveSectorName,
         businessTypology: effectiveTypologyName,
@@ -455,10 +485,13 @@ export const EntityRegisterView: React.FC = () => {
         staffSeats,
       };
 
-      setIsProcessing(false);
-      toast('Registration confirmed & Entity Admin desk mounted!', 'emerald');
+      toast(checkoutData.message || 'Registration confirmed & Service Provider Desk mounted!', 'emerald');
       go('entity_done');
-    }, 800);
+    } catch {
+      toast('Network error connecting to checkout verification.', 'red');
+    } finally {
+      setIsProcessing(false);
+    }
   };
 
   const localCurrencyCode = getCurrencyForCountry(country);
@@ -1502,11 +1535,13 @@ export const EntityDoneView: React.FC = () => {
               Subscription &amp; Plan Status
             </span>
             <span className="text-[10.5px] font-mono text-emerald-600 dark:text-emerald-400 font-semibold">
-              {res.paymentRef === 'FOUNDING-TRIAL-30D'
+              {res.settlementStatus === 'pending_settlement'
+                ? `Active 30-Day Review Trial · Settlement Pending (${res.paymentRef})`
+                : res.paymentRef === 'FOUNDING-TRIAL-30D' || res.settlementStatus === 'trial_active'
                 ? 'Active · 30-Day Founding Partner Trial ($0 Today)'
-                : res.price === 0
+                : res.price === 0 || res.settlementStatus === 'free_active'
                 ? 'Active · Free Community Tier ($0 Forever)'
-                : `Active · Settled (${res.paymentRef})`}
+                : `Active · Reference (${res.paymentRef})`}
             </span>
           </div>
 

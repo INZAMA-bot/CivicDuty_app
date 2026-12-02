@@ -71,7 +71,7 @@ export const PsExecutiveDeskView: React.FC = () => {
       user?.role_label?.toUpperCase().includes('MINISTER')
   );
   const isStrictLinePs =
-    (psInfo.isPs && !psInfo.isMoLG && psInfo.ministryId !== 'PS-OPM' && psInfo.ministryId !== 'PS-PRIMATURE') ||
+    (psInfo.isPs && !psInfo.isNationalSuperadmin) ||
     isMinisterReadOnly;
   const [showApexExplainer, setShowApexExplainer] = useState<boolean>(true);
   const [sectorFilter, setSectorFilter] = useState<'ALL' | MinistrySector>('ALL');
@@ -93,15 +93,13 @@ export const PsExecutiveDeskView: React.FC = () => {
     return getMinistriesForCountry(currentCountry);
   }, [currentCountry]);
 
-  // Line ministries for inter-PS referrals (excluding territorial superadmin)
+  // Line & domain ministries for inter-PS referrals (excluding national superadmin node itself)
   const lineMinistries = useMemo(() => {
     const superDept = gov.superadminDeptId.toLowerCase();
     return allCountryMinistries.filter(
       (m) =>
         !m.isSuperadmin &&
-        m.id !== 'PS-MOLG' &&
-        m.shortTitle.toLowerCase() !== superDept &&
-        m.sector !== 'GOVERNANCE'
+        m.shortTitle.toLowerCase() !== superDept
     );
   }, [allCountryMinistries, gov.superadminDeptId]);
 
@@ -112,19 +110,17 @@ export const PsExecutiveDeskView: React.FC = () => {
     const targetId = psInfo.ministryId || (userScope.startsWith('PS-') ? userScope : selectedMinistryId);
     const superDept = gov.superadminDeptId.toLowerCase();
 
-    // If Minister/PS is for territorial superadmin ministry, retrieve its profile
-    if (userDept === 'molg' || userDept === superDept || targetId === 'PS-MOLG') {
+    // If user belongs explicitly to the country's National Superadmin ministry (e.g. OPM in Uganda), retrieve its profile
+    if (userDept === superDept || psInfo.isNationalSuperadmin) {
       const superProfile = allCountryMinistries.find(
         (m) =>
           m.isSuperadmin ||
-          m.id === 'PS-MOLG' ||
-          m.shortTitle.toLowerCase() === 'molg' ||
           m.shortTitle.toLowerCase() === superDept
       );
       if (superProfile) return superProfile;
     }
 
-    if (targetId && targetId !== 'PS-MOLG') {
+    if (targetId) {
       const own = allCountryMinistries.find(
         (m) =>
           m.id.toUpperCase() === targetId.toUpperCase() ||
@@ -429,10 +425,10 @@ export const PsExecutiveDeskView: React.FC = () => {
             </div>
 
             <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-              In {countryMeta.name}&apos;s public service setup, responsibilities are split into two main parts:
-              <strong> (1) Local &amp; Regional Administration</strong> (led by <strong>{gov.superadminTitle}</strong>, who oversees {gov.tier3Plural}, {gov.tier2Plural}, and {gov.tier1Plural}), and
-              <strong> (2) Sector Line Ministries</strong> (led by each Ministry&apos;s <strong>Permanent Secretary / Lead Officer &amp; Cabinet Minister</strong>).
-              <strong> This Executive Desk is the national workspace built specifically for Sector Line Ministries ({activeMinistry.title}).</strong>
+              In {countryMeta.name}&apos;s public service setup, accountability is cleanly separated between:
+              <strong> (1) National Cross-MDA M&amp;E Superadmin</strong> (led by <strong>{gov.superadminTitle}</strong>, coordinating central MDAs, utilities, and Baraza / citizen accountability without altering citizen ratings), and
+              <strong> (2) Domain &amp; Sector Line Ministries</strong> (including Local Government administration for {gov.tier3Plural}, {gov.tier2Plural}, {gov.tier1Plural}, plus Health, Finance, Works, Water &amp; ICT).
+              <strong> This Executive Desk is strictly isolated to {activeMinistry.title}.</strong>
             </p>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 text-xs">

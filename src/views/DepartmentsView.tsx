@@ -41,6 +41,7 @@ import { QrCodeModal } from '../components/QrCodeModal';
 import { CustomerDefectionNotice } from '../components/CustomerDefectionNotice';
 import { CountrySelector } from '../components/CountrySelector';
 import { getCountryBranding } from '../data/countryBranding';
+import { getCountryPerkProfile } from '../data/countryCurrency';
 import { SearchableSelect } from '../components/SearchableSelect';
 import {
   distanceKm,
@@ -154,7 +155,15 @@ export const DepartmentsView: React.FC = () => {
     const isUnderAudit = overdue > 2 || complianceRate < 60;
 
     const ussdCode = `*3030*${(d.id.charCodeAt(0) % 50) + 10}#`;
-    const tollFree = d.lane === 'consumer' ? '0800 200 900' : '0800 100 066';
+    const localSamplePhone = getCountryPerkProfile(country).samplePhone;
+    const tollFree = d.lane === 'consumer' ? localSamplePhone : '0800 100 066';
+
+    const ratedPosts = dPosts.filter((p) => typeof p.rating === 'number' && p.rating >= 1 && p.rating <= 5);
+    const ratingCount = ratedPosts.length;
+    const avgRating =
+      ratingCount > 0
+        ? Number((ratedPosts.reduce((sum, p) => sum + (p.rating || 0), 0) / ratingCount).toFixed(1))
+        : 0;
 
     let leadership = 'Designated Lead & Compliance Officer';
     if (d.category === 'education') {
@@ -194,6 +203,8 @@ export const DepartmentsView: React.FC = () => {
       leadership,
       activeTendersCount,
       baseSla,
+      avgRating,
+      ratingCount,
     };
   };
 
@@ -696,6 +707,15 @@ export const DepartmentsView: React.FC = () => {
                       <strong className="tabular-nums">{d.trustScore || 88}%</strong>
                       <span className="text-slate-400 text-[10px]">Trust</span>
                     </span>
+                    {m.ratingCount > 0 && (
+                      <>
+                        <span className="text-slate-300 dark:text-slate-700">·</span>
+                        <span className="inline-flex items-center gap-1 text-amber-600 dark:text-amber-400 font-semibold tabular-nums">
+                          <span>{m.avgRating.toFixed(1)}★</span>
+                          <span className="text-slate-400 font-normal text-[10px]">({m.ratingCount})</span>
+                        </span>
+                      </>
+                    )}
                     <span className="text-slate-300 dark:text-slate-700">·</span>
                     <span className={m.complianceRate >= 80 ? 'text-emerald-600 dark:text-emerald-400 font-semibold tabular-nums' : 'text-amber-600 dark:text-amber-400 font-semibold tabular-nums'}>
                       {m.complianceRate}% On-Time

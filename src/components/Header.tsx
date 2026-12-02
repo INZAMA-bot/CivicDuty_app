@@ -35,7 +35,7 @@ const VIEW_LABELS: Record<string, { section: string; title: string }> = {
   gov_admin: { section: 'Admin', title: 'National Admin' },
   gov_billing: { section: 'Office Desk', title: 'Billing & Plan' },
   ps_executive_desk: { section: 'Leadership', title: 'Permanent Secretary Desk' },
-  ps_molg_rollout: { section: 'Leadership', title: 'District Rollout' },
+  ps_molg_rollout: { section: 'Leadership', title: 'National Superadmin & M&E' },
   ps_opm_analytics: { section: 'Leadership', title: 'Performance Summary' },
   ministerial_desk: { section: 'Leadership', title: 'Minister Desk' },
   ministerial_command: { section: 'Leadership', title: 'Minister Desk' },
@@ -131,10 +131,10 @@ export const Header: React.FC = () => {
         setSelectedMinistryId(psInfo.ministryId);
       }
       go('ps_executive_desk');
-    } else if (psInfo.isPs && !psInfo.isMoLG && psInfo.ministryId) {
+    } else if (psInfo.isPs && !psInfo.isNationalSuperadmin && psInfo.ministryId) {
       setSelectedMinistryId(psInfo.ministryId);
       go('ps_executive_desk');
-    } else if (psInfo.isMoLG) {
+    } else if (psInfo.isNationalSuperadmin || psInfo.isMoLG) {
       go('ps_molg_rollout');
     } else {
       go(activeUser.role === 'platform_admin' ? 'gov_admin' : 'gov_team');
@@ -230,10 +230,10 @@ export const Header: React.FC = () => {
                   type="button"
                   onClick={handleOpenGovHomeDesk}
                   title={
-                    psInfo.isPs && !psInfo.isMoLG
-                      ? `Open ${psInfo.ministryName || 'Apex Executive Desk'}`
-                      : psInfo.isMoLG
-                      ? `Open ${rolloutData.superadminTitle || 'National Superadmin Desk'}`
+                    psInfo.isPs && !psInfo.isNationalSuperadmin
+                      ? `Open ${psInfo.ministryName || 'Domain / Line Ministry Executive Desk'}`
+                      : psInfo.isNationalSuperadmin || psInfo.isMoLG
+                      ? `Open ${rolloutData.superadminTitle || 'National Government Superadmin Desk'}`
                       : 'Open Official Jurisdiction Desk'
                   }
                   className="h-8 px-2 sm:px-2.5 rounded-lg bg-[#f1f3f4] dark:bg-[#1e232d] border border-[#e3e6ea] dark:border-[#262b36] hover:border-emerald-500/50 text-slate-800 dark:text-slate-200 text-[10px] font-mono font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"

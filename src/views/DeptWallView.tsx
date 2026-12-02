@@ -42,10 +42,11 @@ import {
   Lock,
   ChevronDown,
   ChevronUp,
+  Star,
 } from 'lucide-react';
 import { getBranchesForDept } from '../data/enterpriseBranches';
 import { getStoredMerchantProducts } from '../data/merchantLoyaltyData';
-import { getLocalizedMerchantProductsForCountry } from '../data/countryCurrency';
+import { getLocalizedMerchantProductsForCountry, getCountryPerkProfile } from '../data/countryCurrency';
 import { DeptIcon } from '../components/DeptIcon';
 import { AccountabilityDocket } from '../components/AccountabilityDocket';
 import { PostCardComponent } from '../components/PostCardComponent';
@@ -138,6 +139,12 @@ export const DeptWallView: React.FC = () => {
   const overdue = deptPosts.filter((p) => p.status === 'overdue' || p.gov_status === 'overdue').length;
   const live = deptPosts.filter((p) => p.status !== 'resolved').length;
   const resPct = deptPosts.length > 0 ? Math.round((resolved / deptPosts.length) * 100) : 88;
+  const ratedPosts = deptPosts.filter((p) => typeof p.rating === 'number' && p.rating >= 1 && p.rating <= 5);
+  const avgRating =
+    ratedPosts.length > 0
+      ? Number((ratedPosts.reduce((sum, p) => sum + (p.rating || 0), 0) / ratedPosts.length).toFixed(1))
+      : 0;
+  const verifiedVisitsCount = deptPosts.filter((p) => p.visit_proof && p.visit_proof !== 'none').length;
   const isConsumer = d.lane === 'consumer';
   const isClaimed = isEntityClaimed(did);
   const claimRecord = getClaimedEntity(did);
@@ -171,6 +178,7 @@ export const DeptWallView: React.FC = () => {
   const isHousing = d.category === 'housing';
 
   const deptGov = getCountryGovernanceSchema(country || 'UG');
+  const localSamplePhone = getCountryPerkProfile(country || 'UG').samplePhone;
   const isDeptUg = (country || 'UG').toUpperCase() === 'UG';
 
   const accountingOfficer = isDeptUg
@@ -237,7 +245,7 @@ export const DeptWallView: React.FC = () => {
     setEditLocation(claimRecord?.customLocation || d.location || `${COUNTRIES[country]?.name || 'National'} Headquarters`);
     setEditDescription(claimRecord?.customDescription || d.full);
     setEditAvatarUrl(claimRecord?.customAvatarUrl || '');
-    setEditHotline(claimRecord?.customHotline || (isConsumer ? '0800 200 900' : '0800 100 066'));
+    setEditHotline(claimRecord?.customHotline || (isConsumer ? localSamplePhone : isDeptUg ? '0800 100 066' : localSamplePhone));
     setEditWebsite(claimRecord?.customWebsite || `https://www.${did.replace(/[^a-z0-9]/gi, '').toLowerCase()}.org`);
     setEditRepName(claimRecord?.representativeName || accountingOfficer.name);
     setEditRepRole(claimRecord?.role || accountingOfficer.role);
@@ -304,8 +312,8 @@ export const DeptWallView: React.FC = () => {
 
   // Dynamic Official & Service Metadata based on category
   const ussdCode = `*3030*${(did.charCodeAt(0) % 50) + 10}#`;
-  const tollFree = claimRecord?.customHotline || (isConsumer ? '0800 200 900' : '0800 100 066');
-  const whatsappDesk = isConsumer ? '+256 701 889 000' : '+256 772 100 044';
+  const tollFree = claimRecord?.customHotline || (isConsumer ? localSamplePhone : isDeptUg ? '0800 100 066' : localSamplePhone);
+  const whatsappDesk = claimRecord?.phone || localSamplePhone;
 
   const fieldRoster = isEducation
     ? [
@@ -568,6 +576,15 @@ export const DeptWallView: React.FC = () => {
                     <Globe size={11} />
                     <span>{displayWallWebsite.replace(/^https?:\/\//, '')}</span>
                   </a>
+                )}
+                {ratedPosts.length > 0 && (
+                  <span className="inline-flex items-center gap-1 text-amber-600 dark:text-amber-400 font-semibold tabular-nums">
+                    <Star size={12} className="fill-current" />
+                    <span>{avgRating.toFixed(1)}</span>
+                    <span className="text-slate-500 dark:text-slate-400 font-normal">
+                      ({ratedPosts.length} {ratedPosts.length === 1 ? 'review' : 'reviews'})
+                    </span>
+                  </span>
                 )}
               </div>
             </div>
@@ -921,54 +938,108 @@ export const DeptWallView: React.FC = () => {
           </div>
         )}
 
-        {/* Collapsible Public Budget & Grants Summary */}
-        <div className="p-3 rounded-lg bg-[#f8f9fa] dark:bg-[#0e1116] border border-[#e3e6ea] dark:border-[#262b36] mb-3.5 space-y-2.5">
-          <button
-            type="button"
-            onClick={() => setShowGrantLedger((v) => !v)}
-            className="w-full flex items-center justify-between gap-2 text-left cursor-pointer"
-          >
-            <span className="text-xs font-bold uppercase tracking-wider text-slate-900 dark:text-white flex items-center gap-1.5">
-              <Coins size={13} className="text-amber-600 dark:text-amber-400" />
-              <span>Budget &amp; Public Grants</span>
-            </span>
-            <div className="flex items-center gap-2 text-[10.5px] font-mono tabular-nums">
-              <span className="font-bold text-emerald-700 dark:text-emerald-400">
-                {fiscalGrant.currency} {fiscalGrant.totalAllocated.toLocaleString()}
+        {/* Collapsible Summary: Customer Ratings & SLA (Private) vs Budget & Public Grants (Public) */}
+        {isConsumer ? (
+          <div className="p-3 rounded-lg bg-[#f8f9fa] dark:bg-[#0e1116] border border-[#e3e6ea] dark:border-[#262b36] mb-3.5 space-y-2.5">
+            <button
+              type="button"
+              onClick={() => setShowGrantLedger((v) => !v)}
+              className="w-full flex items-center justify-between gap-2 text-left cursor-pointer"
+            >
+              <span className="text-xs font-bold uppercase tracking-wider text-slate-900 dark:text-white flex items-center gap-1.5">
+                <Star size={13} className="text-amber-500 fill-current" />
+                <span>Customer Ratings &amp; Service SLA</span>
               </span>
-              <span className="text-slate-400">·</span>
-              <span className="text-slate-500 dark:text-slate-400">
-                {Math.round((fiscalGrant.disbursed / fiscalGrant.totalAllocated) * 100)}% Spent
-              </span>
-              {showGrantLedger ? <ChevronUp size={14} className="text-slate-400" /> : <ChevronDown size={14} className="text-slate-400" />}
-            </div>
-          </button>
-
-          {showGrantLedger && (
-            <div className="grid grid-cols-2 gap-3 text-[10.5px] font-mono pt-2 border-t border-[#e3e6ea] dark:border-[#262b36] animate-fade-in">
-              <div>
-                <span className="text-slate-500 block">Funding Source</span>
-                <span className="text-slate-900 dark:text-white font-semibold text-[11px]">{fiscalGrant.source}</span>
+              <div className="flex items-center gap-2 text-[10.5px] font-mono tabular-nums">
+                <span className="font-bold text-amber-600 dark:text-amber-400">
+                  {ratedPosts.length > 0 ? `${avgRating.toFixed(1)} / 5.0` : `${d.trustScore || 90}% Trust`}
+                </span>
+                <span className="text-slate-400">·</span>
+                <span className="text-emerald-700 dark:text-emerald-400 font-semibold">
+                  {d.sla || 24}h Target
+                </span>
+                {showGrantLedger ? <ChevronUp size={14} className="text-slate-400" /> : <ChevronDown size={14} className="text-slate-400" />}
               </div>
-              <div>
-                <span className="text-slate-500 block">Approved Budget</span>
-                <span className="text-emerald-700 dark:text-emerald-400 font-bold text-xs tabular-nums">
+            </button>
+
+            {showGrantLedger && (
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-[10.5px] font-mono pt-2 border-t border-[#e3e6ea] dark:border-[#262b36] animate-fade-in tabular-nums">
+                <div>
+                  <span className="text-slate-500 block">Average Rating</span>
+                  <span className="text-amber-600 dark:text-amber-400 font-bold text-xs">
+                    {ratedPosts.length > 0 ? `${avgRating.toFixed(1)} ★ (${ratedPosts.length})` : 'No ratings yet'}
+                  </span>
+                </div>
+                <div>
+                  <span className="text-slate-500 block">Verified Visits / Receipts</span>
+                  <span className="text-slate-900 dark:text-white font-semibold text-xs">
+                    {verifiedVisitsCount} Confirmed
+                  </span>
+                </div>
+                <div>
+                  <span className="text-slate-500 block">Response Target</span>
+                  <span className="text-emerald-700 dark:text-emerald-400 font-semibold text-xs">
+                    {d.sla || 24} Hours SLA
+                  </span>
+                </div>
+                <div>
+                  <span className="text-slate-500 block">Resolution Rate</span>
+                  <span className="text-slate-900 dark:text-slate-100 font-semibold text-xs">
+                    {resPct}% Resolved ({resolved}/{deptPosts.length})
+                  </span>
+                </div>
+              </div>
+            )}
+          </div>
+        ) : (
+          <div className="p-3 rounded-lg bg-[#f8f9fa] dark:bg-[#0e1116] border border-[#e3e6ea] dark:border-[#262b36] mb-3.5 space-y-2.5">
+            <button
+              type="button"
+              onClick={() => setShowGrantLedger((v) => !v)}
+              className="w-full flex items-center justify-between gap-2 text-left cursor-pointer"
+            >
+              <span className="text-xs font-bold uppercase tracking-wider text-slate-900 dark:text-white flex items-center gap-1.5">
+                <Coins size={13} className="text-amber-600 dark:text-amber-400" />
+                <span>Budget &amp; Public Grants</span>
+              </span>
+              <div className="flex items-center gap-2 text-[10.5px] font-mono tabular-nums">
+                <span className="font-bold text-emerald-700 dark:text-emerald-400">
                   {fiscalGrant.currency} {fiscalGrant.totalAllocated.toLocaleString()}
                 </span>
-              </div>
-              <div>
-                <span className="text-slate-500 block">Spent to Date</span>
-                <span className="text-slate-900 dark:text-slate-100 font-semibold tabular-nums">
-                  {fiscalGrant.currency} {fiscalGrant.disbursed.toLocaleString()} ({Math.round((fiscalGrant.disbursed / fiscalGrant.totalAllocated) * 100)}%)
+                <span className="text-slate-400">·</span>
+                <span className="text-slate-500 dark:text-slate-400">
+                  {Math.round((fiscalGrant.disbursed / fiscalGrant.totalAllocated) * 100)}% Spent
                 </span>
+                {showGrantLedger ? <ChevronUp size={14} className="text-slate-400" /> : <ChevronDown size={14} className="text-slate-400" />}
               </div>
-              <div>
-                <span className="text-slate-500 block">Active Projects</span>
-                <span className="text-slate-900 dark:text-slate-100 font-semibold tabular-nums">{deptProjects.length || 2} Works in Progress</span>
+            </button>
+
+            {showGrantLedger && (
+              <div className="grid grid-cols-2 gap-3 text-[10.5px] font-mono pt-2 border-t border-[#e3e6ea] dark:border-[#262b36] animate-fade-in">
+                <div>
+                  <span className="text-slate-500 block">Funding Source</span>
+                  <span className="text-slate-900 dark:text-white font-semibold text-[11px]">{fiscalGrant.source}</span>
+                </div>
+                <div>
+                  <span className="text-slate-500 block">Approved Budget</span>
+                  <span className="text-emerald-700 dark:text-emerald-400 font-bold text-xs tabular-nums">
+                    {fiscalGrant.currency} {fiscalGrant.totalAllocated.toLocaleString()}
+                  </span>
+                </div>
+                <div>
+                  <span className="text-slate-500 block">Spent to Date</span>
+                  <span className="text-slate-900 dark:text-slate-100 font-semibold tabular-nums">
+                    {fiscalGrant.currency} {fiscalGrant.disbursed.toLocaleString()} ({Math.round((fiscalGrant.disbursed / fiscalGrant.totalAllocated) * 100)}%)
+                  </span>
+                </div>
+                <div>
+                  <span className="text-slate-500 block">Active Projects</span>
+                  <span className="text-slate-900 dark:text-slate-100 font-semibold tabular-nums">{deptProjects.length || 2} Works in Progress</span>
+                </div>
               </div>
-            </div>
-          )}
-        </div>
+            )}
+          </div>
+        )}
 
         {/* Service Performance & Response Target */}
         <AccountabilityDocket

@@ -278,13 +278,13 @@ export const GovLoginView: React.FC = () => {
         labelStr.toUpperCase().includes('MINISTER');
 
       const psCheck = getPsMinistryInfo(newUser);
-      if (psCheck.isMoLG && !isMinisterLogin) {
+      if (psCheck.isNationalSuperadmin && !isMinisterLogin) {
         go('ps_molg_rollout');
       } else if (
         (psCheck.isPs && psCheck.ministryId) ||
         isMinisterLogin
       ) {
-        setSelectedMinistryId(psCheck.ministryId || (clean.includes('MOLG') ? 'PS-MOLG' : 'PS-MOWT'));
+        setSelectedMinistryId(psCheck.ministryId || (clean.includes('OPM') ? 'PS-OPM' : clean.includes('MOLG') ? 'PS-MOLG' : 'PS-MOWT'));
         go('ps_executive_desk');
       } else {
         go('gov_inbox');
@@ -927,11 +927,31 @@ export const GovLoginView: React.FC = () => {
                         {
                           code: 'PS-MOLG-01',
                           title: 'Permanent Secretary, MoLG',
-                          official: 'Ben Kumumanya (Statutory Accounting Officer Vote 011)',
+                          official: 'Ben Kumumanya (Local Gov Domain Admin · Vote 011)',
+                          tier: 'Tier 4/5 Local Gov Domain',
+                          badge: 'Local Gov Domain Admin',
+                          role: 'node_admin',
+                          desc: 'Ministry of Local Government Vote 011: scoped strictly to 146 Districts, 10 Cities, CAOs, Town Clerks & Parishes under OPM M&E.',
+                          border: 'border-teal-500/60 dark:border-teal-400/50 bg-teal-500/5',
+                        },
+                        {
+                          code: 'NITA-TECH-01',
+                          title: 'NITA-U / MoICT Infra Admin',
+                          official: 'Dr. Hatwib Mugasa (ED NITA-U · Gateways & Hosting)',
+                          tier: 'Technical Infra Layer',
+                          badge: 'Zero Case-Mutation',
+                          role: 'read_only',
+                          desc: 'Manages sovereign hosting, *3030# USSD trunks, and government API bridges without rights to edit or delete citizen records.',
+                          border: 'border-slate-300 dark:border-slate-700 bg-slate-500/5',
+                        },
+                        {
+                          code: 'PS-OPM-01',
+                          title: 'Permanent Secretary, OPM',
+                          official: 'Dunstan Balaba (National Gov Superadmin · Vote 003)',
                           tier: 'Tier 5 National Apex',
-                          badge: 'Apex Accounting Officer & Superadmin',
+                          badge: 'National Government Superadmin',
                           role: 'platform_admin',
-                          desc: 'Ministry of Local Government accounting officer Vote 011, nationwide local government rollout superadmin, apex ticket escalation.',
+                          desc: 'Office of the Prime Minister (Article 108A): Cross-MDA M&E across NWSC, UEDCL, UNRA, MoH, Police & Districts, plus Baraza accountability.',
                           border: 'border-emerald-600 dark:border-emerald-400 bg-emerald-500/10 ring-1 ring-emerald-500/30',
                         },
                       ]

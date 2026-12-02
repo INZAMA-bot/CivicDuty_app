@@ -251,6 +251,7 @@ export function copyToClipboard(text: string, label?: string, callback?: (msg: s
 
 export interface PsMinistryInfo {
   isPs: boolean;
+  isNationalSuperadmin: boolean;
   isMoLG: boolean;
   ministryId: string | null;
   ministryName: string | null;
@@ -263,13 +264,13 @@ export interface PsMinistryInfo {
 
 /**
  * Determines whether a user session belongs to a Permanent Secretary / Line Ministry executive,
- * distinguishing the National Territorial Superadmin (MoLG / Devolution / PO-RALG / COGTA / Intergovernmental)
- * from Sector Line Ministries (Works, Finance, Health, Water, Education, ICT, Energy, Agriculture, etc.)
+ * distinguishing the National Government Superadmin (OPM in Uganda / Cabinet Superadmin globally)
+ * from Domain & Sector Line Ministries (MoLG Local Gov, Works, Finance, Health, Water, Education, ICT, etc.)
  * across all 100+ countries.
  */
 export function getPsMinistryInfo(user: any): PsMinistryInfo {
-  if (!user) {
-    return { isPs: false, isMoLG: false, ministryId: null, ministryName: null, shortTitle: null, officerTitle: null };
+  if (!user || user.entity_type === 'non_government_entity' || user.is_civicduty_internal) {
+    return { isPs: false, isNationalSuperadmin: false, isMoLG: false, ministryId: null, ministryName: null, shortTitle: null, officerTitle: null };
   }
 
   const countryCode = ((user.country || 'UG') as string).toUpperCase() as CountryCode;
@@ -280,7 +281,7 @@ export function getPsMinistryInfo(user: any): PsMinistryInfo {
   const rawTitle = (user.real_title_short || user.role_label || user.title || user.scope || '').toUpperCase();
   const rawDept = (user.dept || '').toLowerCase();
   const rawName = (user.name || user.officer_name || '').toUpperCase();
-  const rawCode = (user.code || user.id || '').toUpperCase();
+  const rawCode = (user.code || user.deskCode || user.id || '').toUpperCase();
 
   const isMinister =
     rawTitle.includes('MINISTER') ||
@@ -305,7 +306,7 @@ export function getPsMinistryInfo(user: any): PsMinistryInfo {
     rawCode.startsWith('PS-');
 
   if (!isPs) {
-    return { isPs: false, isMoLG: false, ministryId: null, ministryName: null, shortTitle: null, officerTitle: null };
+    return { isPs: false, isNationalSuperadmin: false, isMoLG: false, ministryId: null, ministryName: null, shortTitle: null, officerTitle: null };
   }
 
   // Helper to match a sector ministry in the user's own country first
@@ -317,22 +318,27 @@ export function getPsMinistryInfo(user: any): PsMinistryInfo {
 
   // 1. Strict Jurisdictional Isolation: Ministers (Cabinet & State) are political executives, NOT Superadmin.
   if (isMinister) {
-    const isTerritorialMinister =
+    const isOpmMinister =
+      rawTitle.includes('PRIME MINISTER') ||
+      rawDept === 'opm' ||
+      rawCode.includes('OPM');
+    const isLocalGovMinister =
       rawTitle.includes('LOCAL GOV') ||
       rawTitle.includes('DEVOLUTION') ||
       rawTitle.includes('MINALOC') ||
       rawTitle.includes('TAMISEMI') ||
       rawTitle.includes('COGTA') ||
       rawDept === 'molg' ||
-      rawDept === gov.superadminDeptId ||
       rawCode.includes('MOLG') ||
       rawCode.includes('MINALOC');
     const isWorksMinister = rawTitle.includes('WORKS') || rawTitle.includes('TRANSPORT') || rawTitle.includes('ROADS') || rawTitle.includes('INFRASTRUCTURE') || rawDept === 'mowt' || rawDept === 'works' || rawDept === 'mininfra' || rawCode.includes('MOWT');
     const isFinanceMinister = rawTitle.includes('FINANCE') || rawTitle.includes('TREASURY') || rawDept === 'mofped' || rawDept === 'minecofin' || rawCode.includes('MOFPED');
     const isHealthMinister = rawTitle.includes('HEALTH') || rawDept === 'moh' || rawDept === 'moh_ug' || rawDept === 'moh_rw' || rawCode.includes('MOH');
 
-    const matchedProfile = isTerritorialMinister
-      ? findCountryMinistry(['LOCAL GOV', 'MINALOC', 'DEVOLUTION', 'TAMISEMI', 'COGTA', 'SUPERADMIN'], 'GOVERNANCE')
+    const matchedProfile = isOpmMinister
+      ? findCountryMinistry(['PRIME MINISTER', 'OPM'], 'GOVERNANCE')
+      : isLocalGovMinister
+      ? findCountryMinistry(['LOCAL GOV', 'MINALOC', 'DEVOLUTION', 'TAMISEMI', 'COGTA'], 'GOVERNANCE')
       : isWorksMinister
       ? findCountryMinistry(['WORKS', 'INFRASTRUCTURE', 'ROADS', 'TRANSPORT'], 'INFRASTRUCTURE')
       : isFinanceMinister
@@ -341,55 +347,87 @@ export function getPsMinistryInfo(user: any): PsMinistryInfo {
       ? findCountryMinistry(['HEALTH'], 'HEALTH')
       : countryMinistries[0];
 
-    const minId = matchedProfile?.id || (isTerritorialMinister ? `PS-${gov.superadminMinistryShort.toUpperCase()}` : `PS-${countryCode}-SECTOR`);
+    const isTerritorialMinister = isOpmMinister || isLocalGovMinister;
+    const minId = matchedProfile?.id || (isLocalGovMinister ? 'PS-MOLG' : isOpmMinister ? 'PS-OPM' : `PS-${countryCode}-SECTOR`);
     const minName = matchedProfile?.title || (isTerritorialMinister ? gov.superadminMinistry : `${gov.countryName} Line Ministry Portfolio`);
-    const shortTitle = matchedProfile?.shortTitle || (isTerritorialMinister ? gov.superadminMinistryShort : 'Ministry');
+    const shortTitle = matchedProfile?.shortTitle || (isLocalGovMinister ? 'MoLG' : isOpmMinister ? 'OPM' : 'Ministry');
 
     return {
       isPs: true,
+      isNationalSuperadmin: false,
       isMoLG: false,
       ministryId: minId,
       ministryName: minName,
       shortTitle,
       officerTitle: user.real_title_short || user.role_label || `Cabinet Minister (${gov.countryName})`,
       cabinetMinisterTitle: user.officer_name || (isTerritorialMinister ? gov.cabinetMinisterName : `Cabinet Minister — ${minName}`),
-      stateMinisterTitles: isTerritorialMinister
+      stateMinisterTitles: isLocalGovMinister
         ? (isUganda ? ['Hon. Justine Nameere (Minister of State for Local Government)'] : [gov.stateMinisterName])
         : [],
       mandateSummary: `Apex Ministerial Political Leadership & Strategic Policy Oversight pursuant to ${gov.cabinetMandateCitation}.`,
     };
   }
 
-  // 2. National Territorial Superadmin (Accounting Officer of territorial ministry)
-  const isTerritorialSuperadmin =
-    Boolean(user.is_superadmin) ||
-    rawCode === 'UG-MOLG-PS-011' ||
-    rawCode === 'PS-MOLG-2026' ||
-    rawCode === 'PS-MOLG-ROLLOUT' ||
-    rawCode.includes('MINALOC') ||
-    rawCode.includes('DEVOLUTION') ||
-    rawCode.includes('SUPERADMIN') ||
-    rawName.includes('KUMUMANYA') ||
-    (rawCode.startsWith('PS-MOLG') && !isMinister);
+  // 2. National Government Superadmin (OPM in Uganda / Sovereign Apex Superadmin globally)
+  const isUgandaLocalGovDomain =
+    isUganda &&
+    (rawDept === 'molg' ||
+      rawCode === 'UG-MOLG-PS-011' ||
+      rawCode === 'PS-MOLG-2026' ||
+      rawCode === 'PS-MOLG-ROLLOUT' ||
+      rawCode === 'PS-MOLG-01' ||
+      rawCode.startsWith('PS-MOLG') ||
+      rawName.includes('KUMUMANYA'));
 
-  if (isTerritorialSuperadmin) {
+  const isNationalGovSuperadmin = isUganda
+    ? !isUgandaLocalGovDomain &&
+      (rawDept === 'opm' ||
+        rawCode === 'PS-OPM-2026' ||
+        rawCode === 'PS-OPM-01' ||
+        rawCode.startsWith('PS-OPM') ||
+        rawName.includes('DUNSTAN BALABA') ||
+        (user.role === 'platform_admin' && !rawTitle.includes('LOCAL GOV')))
+    : Boolean(user.is_superadmin) ||
+      user.role === 'platform_admin' ||
+      rawDept === gov.superadminDeptId.toLowerCase() ||
+      rawCode.includes('MINALOC') ||
+      rawCode.includes('DEVOLUTION') ||
+      rawCode.includes('SUPERADMIN') ||
+      rawCode.startsWith('PS-MOLG');
+
+  if (isNationalGovSuperadmin) {
     return {
       isPs: true,
+      isNationalSuperadmin: true,
       isMoLG: true,
-      ministryId: isUganda ? 'PS-MOLG' : `PS-${countryCode}-${gov.superadminMinistryShort.toUpperCase().replace(/[^A-Z0-9]/g, '')}`,
-      ministryName: user.dept && user.dept.length > 4 && (isUganda || !user.dept.includes('MoLG')) ? user.dept : gov.superadminMinistry,
-      shortTitle: isUganda ? 'Territorial Superadmin' : gov.superadminMinistryShort,
+      ministryId: isUganda ? 'PS-OPM' : `PS-${countryCode}-${gov.superadminMinistryShort.toUpperCase().replace(/[^A-Z0-9]/g, '')}`,
+      ministryName: isUganda ? 'Office of the Prime Minister (OPM)' : gov.superadminMinistry,
+      shortTitle: isUganda ? 'OPM Superadmin' : gov.superadminMinistryShort,
       officerTitle: user.real_title_short || user.role_label || gov.superadminTitle,
       cabinetMinisterTitle: gov.cabinetMinisterName,
       stateMinisterTitles: isUganda
-        ? ['Hon. Justine Nameere (Minister of State for Local Government)', 'Hon. Victoria Rusoke Businge (State Minister)']
+        ? ['Hon. Rose Akello (State Minister OPM)', 'Hon. Justine Nameere (State Minister MoLG)']
         : [gov.stateMinisterName],
-      mandateSummary: `National Territorial Superadmin & Statutory Accounting Officer (${gov.fiscalAct}) — Sole administrative authority over nationwide ${gov.tier3UnitLabel}s, ${gov.fiscalProgramName}, and ${gov.tier1Plural}.`,
+      mandateSummary: isUganda
+        ? `National Government Superadmin (Article 108A / Vote 003) — Cross-MDA monitoring across central ministries, national utilities (NWSC/UEDCL/UNRA), Local Governments (MoLG), and Baraza citizen M&E. Citizen ratings & IGG files remain immutable.`
+        : `National Government Superadmin & Statutory Accounting Officer (${gov.fiscalAct}) — Cross-sector coordination over ${gov.tier3UnitLabel}s, ${gov.fiscalProgramName}, and ${gov.tier1Plural}.`,
     };
   }
 
-  // 3. Sector Line Ministries matched against active country
+  // 3. Domain & Sector Line Ministries matched against active country (includes MoLG Local Gov Domain in UG)
   const sectorChecks: Array<{ match: boolean; sector: string; keywords: string[]; fallbackId: string; fallbackShort: string; fallbackName: string }> = [
+    {
+      match:
+        rawDept === 'molg' ||
+        rawCode.includes('MOLG') ||
+        rawTitle.includes('LOCAL GOV') ||
+        rawName.includes('KUMUMANYA'),
+      sector: 'GOVERNANCE',
+      keywords: ['LOCAL GOV', 'MOLG'],
+      fallbackId: isUganda ? 'PS-MOLG' : `PS-${countryCode}-LOCALGOV`,
+      fallbackShort: isUganda ? 'MoLG (Local Gov)' : 'Local Gov Admin',
+      fallbackName: `${gov.countryName} Ministry of Local Government (Local Gov Domain)`,
+    },
     {
       match: rawTitle.includes('WORKS') || rawTitle.includes('TRANSPORT') || rawTitle.includes('ROADS') || rawTitle.includes('INFRASTRUCTURE') || rawDept === 'works' || rawDept === 'mowt' || rawDept === 'mininfra',
       sector: 'INFRASTRUCTURE',
@@ -431,12 +469,12 @@ export function getPsMinistryInfo(user: any): PsMinistryInfo {
       fallbackName: `${gov.countryName} Ministry of Water & Environment`,
     },
     {
-      match: rawTitle.includes('ICT') || rawTitle.includes('DIGITAL') || rawTitle.includes('COMMUNICATION') || rawDept === 'ict' || rawDept === 'moict' || rawDept === 'minict',
+      match: rawTitle.includes('ICT') || rawTitle.includes('DIGITAL') || rawTitle.includes('COMMUNICATION') || rawTitle.includes('NITA') || rawDept === 'ict' || rawDept === 'moict' || rawDept === 'minict',
       sector: 'ICT_DIGITAL',
-      keywords: ['ICT', 'DIGITAL', 'MINICT'],
+      keywords: ['ICT', 'DIGITAL', 'MINICT', 'NITA'],
       fallbackId: isUganda ? 'PS-MOICT' : `PS-${countryCode}-ICT`,
-      fallbackShort: isUganda ? 'MoICT' : 'Digital / ICT',
-      fallbackName: `${gov.countryName} Ministry of ICT & Digital Economy`,
+      fallbackShort: isUganda ? 'MoICT / NITA-U' : 'Digital / ICT',
+      fallbackName: `${gov.countryName} Ministry of ICT & National Guidance`,
     },
     {
       match: rawTitle.includes('ENERGY') || rawTitle.includes('MINERAL') || rawTitle.includes('POWER') || rawTitle.includes('ELECTRIC') || rawDept === 'energy' || rawDept === 'memd',
@@ -470,6 +508,7 @@ export function getPsMinistryInfo(user: any): PsMinistryInfo {
       const minName = profile?.title || sc.fallbackName;
       return {
         isPs: true,
+        isNationalSuperadmin: false,
         isMoLG: false,
         ministryId: profile?.id || sc.fallbackId,
         ministryName: minName,
@@ -486,6 +525,7 @@ export function getPsMinistryInfo(user: any): PsMinistryInfo {
   const derivedMinistryName = user.dept && user.dept.length > 3 ? user.dept : (user.real_title_short || user.role_label || `${gov.countryName} Sector Line Ministry`);
   return {
     isPs: true,
+    isNationalSuperadmin: false,
     isMoLG: false,
     ministryId: `PS-${countryCode}-LINE-MINISTRY`,
     ministryName: derivedMinistryName,

@@ -91,16 +91,13 @@ export const Navigation: React.FC<NavigationProps> = () => {
       activeUser.real_title_short?.toLowerCase().includes('ward admin')
   );
 
-  // Strictly restrict the Superadmin console to Permanent Secretaries (Vote 011 PS MoLG / statutory apex accounting officer)
+  // Strictly restrict the National Government Superadmin console to OPM (Uganda) / National Superadmin (not Line/LocalGov PS or Private Corporate)
   const isSuperAdmin =
     !isMinister &&
-    (activeUser.role === 'platform_admin' || psInfo.isMoLG || activeUser.hierarchy_level === 'tier5_perm_sec') &&
-    (activeUser.officer_name?.includes('Kumumanya') ||
-      activeUser.real_title_short?.includes('PS') ||
-      activeUser.role_label?.includes('Permanent Secretary') ||
-      activeUser.deskCode === 'UG-MOLG-PS-011' ||
-      activeUser.deskCode === 'PS-MOLG-2026' ||
-      activeUser.deskCode === 'PS-MOLG-ROLLOUT');
+    activeUser.entity_type !== 'non_government_entity' &&
+    (psInfo.isNationalSuperadmin ||
+      psInfo.isMoLG ||
+      (activeUser.role === 'platform_admin' && !activeUser.is_civicduty_internal));
 
   // Statutory Accounting Officers and Grassroots Desk Leads who manage staff teams (PS, CAO, Town Clerk, Utility MD, Parish Chief)
   const isAccountingOfficer = !isMinister && (isGrassrootsChief || activeUser.role === 'node_admin' || activeUser.role === 'platform_admin' || activeUser.is_admin || psInfo.isPs || activeUser.role === 'spokesperson');
@@ -214,7 +211,7 @@ export const Navigation: React.FC<NavigationProps> = () => {
           },
           {
             id: 'ps_molg_rollout' as ViewType,
-            label: 'Rollout Matrix',
+            label: 'National M&E & Rollout',
             icon: Landmark,
             onClick: () => go('ps_molg_rollout'),
             active: view === 'ps_molg_rollout',

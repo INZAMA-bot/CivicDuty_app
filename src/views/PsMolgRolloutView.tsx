@@ -172,7 +172,7 @@ export const PsMolgRolloutView: React.FC = () => {
   const availableRegions = ['ALL', ...Array.from(new Set(districtsData.map((d) => d.region).filter(Boolean)))];
 
   // Permanent Secretaries Inter-Ministerial Council Data (Dynamic for all 100+ countries, excluding national superadmin node itself)
-  const ministriesData = getMinistriesForCountry(currentCountry).filter(m => !m.isSuperadmin && m.id !== 'PS-MOLG');
+  const ministriesData = getMinistriesForCountry(currentCountry).filter(m => !m.isSuperadmin);
 
   const filteredDistricts = districtsData.filter(d => {
     const matchesRegion = selectedRegion === 'ALL' || d.region === selectedRegion;
@@ -360,6 +360,75 @@ export const PsMolgRolloutView: React.FC = () => {
         </div>
       </div>
 
+      {/* Sovereign Role & Separation-of-Powers Matrix (Clean AI Studio Grid) */}
+      <div className="bg-white dark:bg-[#161a22] border border-[#e3e6ea] dark:border-[#262b36] rounded-xl p-4 sm:p-5 space-y-3">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[#e3e6ea] dark:border-[#262b36] pb-3">
+          <div>
+            <div className="text-[11px] font-mono text-emerald-700 dark:text-emerald-400 font-semibold">
+              Constitutional Role Architecture · {gov.countryName}
+            </div>
+            <h2 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white">
+              National Superadmin Authority &amp; Check-and-Balance Boundaries
+            </h2>
+          </div>
+          <span className="text-[11px] font-mono text-slate-500 dark:text-slate-400">
+            Citizen Truth &amp; IGG Files Immutable
+          </span>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+          <div className="p-3 rounded-lg bg-[#f8f9fa] dark:bg-[#0e1116] border border-[#e3e6ea] dark:border-[#262b36] space-y-1">
+            <div className="text-[11px] font-mono font-semibold text-emerald-700 dark:text-emerald-400">
+              {gov.superadminMinistryShort} · National Gov Superadmin
+            </div>
+            <div className="font-semibold text-slate-900 dark:text-white">
+              {gov.superadminHolder} ({gov.superadminVoteLabel})
+            </div>
+            <p className="text-[11px] text-slate-600 dark:text-slate-400 leading-relaxed">
+              Cross-sector visibility across central MDAs, utilities, and districts. Can re-route cross-agency cases and escalate SLAs; cannot overwrite citizen ratings.
+            </p>
+          </div>
+
+          <div className="p-3 rounded-lg bg-[#f8f9fa] dark:bg-[#0e1116] border border-[#e3e6ea] dark:border-[#262b36] space-y-1">
+            <div className="text-[11px] font-mono font-semibold text-teal-700 dark:text-teal-400">
+              {isUg ? 'MoLG · Local Gov Domain Admin' : `${gov.tier3Short} Domain Admin`}
+            </div>
+            <div className="font-semibold text-slate-900 dark:text-white">
+              {isUg ? 'Ben Kumumanya (Vote 011)' : `${gov.tier3Plural}`}
+            </div>
+            <p className="text-[11px] text-slate-600 dark:text-slate-400 leading-relaxed">
+              {isUg
+                ? 'Scoped strictly to 146 Districts, 10 Cities, CAOs, Town Clerks & Parishes. Peer domain supervised under OPM national M&E.'
+                : `Manages decentralized ${gov.tier3Plural}, ${gov.tier2Plural}, and ${gov.tier1Plural} without central MDA override.`}
+            </p>
+          </div>
+
+          <div className="p-3 rounded-lg bg-[#f8f9fa] dark:bg-[#0e1116] border border-[#e3e6ea] dark:border-[#262b36] space-y-1">
+            <div className="text-[11px] font-mono font-semibold text-rose-700 dark:text-rose-400">
+              {gov.ombudsman.shortName} · Independent Watchdog
+            </div>
+            <div className="font-semibold text-slate-900 dark:text-white">
+              {gov.ombudsman.headName}
+            </div>
+            <p className="text-[11px] text-slate-600 dark:text-slate-400 leading-relaxed">
+              Constitutional anti-graft custody over corruption reports and SHA-256 evidence seals. Exempt from executive edits or suppression.
+            </p>
+          </div>
+
+          <div className="p-3 rounded-lg bg-[#f8f9fa] dark:bg-[#0e1116] border border-[#e3e6ea] dark:border-[#262b36] space-y-1">
+            <div className="text-[11px] font-mono font-semibold text-slate-700 dark:text-slate-300">
+              {isUg ? 'NITA-U / MoICT · Technical Infra' : 'Gov Tech & Gateway Admin'}
+            </div>
+            <div className="font-semibold text-slate-900 dark:text-white">
+              {isUg ? 'Dr. Aminah Zawedde / NITA-U' : 'Sovereign Hosting & USSD Team'}
+            </div>
+            <p className="text-[11px] text-slate-600 dark:text-slate-400 leading-relaxed">
+              Hosting, APIs, national ID bridge, and *3030# USSD gateways. Zero mutation rights on citizen tickets, proofs, or ratings.
+            </p>
+          </div>
+        </div>
+      </div>
+
       {/* Ministerial Political Command & Anti-Corruption Oversight Desks */}
       {currentCountry === 'UG' && (
         <div className="bg-white dark:bg-[#161a22] border-2 border-emerald-500/40 dark:border-emerald-500/30 rounded-2xl p-4 sm:p-5 shadow-sm space-y-5">
@@ -371,11 +440,11 @@ export const PsMolgRolloutView: React.FC = () => {
                   Political Leadership · Constitution Articles 111 &amp; 117
                 </span>
                 <span className="text-[11px] font-mono text-slate-500 dark:text-slate-400">
-                  Separated from PS MoLG Lead Officer (Vote 011 / PFMA S.45)
+                  Coordinated under OPM National M&amp;E ({gov.superadminVoteLabel}) &amp; MoLG Local Gov Domain (Vote 011)
                 </span>
               </div>
               <h2 className="text-base sm:text-lg font-black text-slate-900 dark:text-white flex items-center gap-2">
-                <span>Ministry of Local Government (MoLG) Ministerial Leadership Desks</span>
+                <span>National M&amp;E, Local Gov Ministerial Desks &amp; IGG Separation</span>
               </h2>
             </div>
             <div className="flex items-center gap-2 shrink-0 flex-wrap">
@@ -514,11 +583,11 @@ export const PsMolgRolloutView: React.FC = () => {
               <div className="flex items-center gap-2">
                 <Scale className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
                 <h3 className="text-xs font-black uppercase tracking-wider text-slate-900 dark:text-white">
-                  Incoming Ministerial Directives · PS MoLG Action Queue ({ministerialDirectives.length})
+                  Incoming Ministerial Directives · {gov.superadminMinistryShort} National Escalation Queue ({ministerialDirectives.length})
                 </h3>
               </div>
               <span className="text-[10px] font-mono text-slate-500">
-                Action Authority: Permanent Secretary / Vote 011 Lead Officer
+                National Coordination: {gov.superadminHolder} ({gov.superadminMinistryShort} {gov.superadminVoteLabel})
               </span>
             </div>
 
@@ -564,10 +633,10 @@ export const PsMolgRolloutView: React.FC = () => {
                     {d.status !== 'in_execution' && (
                       <button
                         onClick={() => {
-                          acknowledgeMinisterialDirectiveByPs(d.id, 'PS Kumumanya placed a Vote 011 funding hold and assigned an official inspection.', true);
+                          acknowledgeMinisterialDirectiveByPs(d.id, `${gov.superadminHolder} (${gov.superadminMinistryShort}) flagged funding compliance hold and escalated inspection across MDAs/CAOs.`, true);
                         }}
                         className="px-2.5 py-1 rounded bg-amber-600 hover:bg-amber-700 text-white text-[10.5px] font-bold transition-colors"
-                        title="Place an administrative hold on the local government account under PFMA S.45"
+                        title="Place an administrative hold notification on the defaulting accounting unit under PFMA"
                       >
                         Issue Funding Hold (PFMA S.45)
                       </button>
@@ -576,11 +645,11 @@ export const PsMolgRolloutView: React.FC = () => {
                     {d.status === 'active' && (
                       <button
                         onClick={() => {
-                          acknowledgeMinisterialDirectiveByPs(d.id, 'PS Kumumanya assigned inspection team to district.', false);
+                          acknowledgeMinisterialDirectiveByPs(d.id, `${gov.superadminHolder} (${gov.superadminMinistryShort}) routed inter-agency directive to responsible Accounting Officer.`, false);
                         }}
                         className="px-2.5 py-1 rounded bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 text-[10.5px] font-bold transition-colors"
                       >
-                        Acknowledge &amp; Assign CAO
+                        Acknowledge &amp; Route Action
                       </button>
                     )}
                   </div>
@@ -657,7 +726,7 @@ export const PsMolgRolloutView: React.FC = () => {
               </span>
             </div>
             <div className="text-[11px] font-mono shrink-0">
-              Permanent Secretary: <strong>Ben Kumumanya</strong>
+              National Superadmin: <strong>{gov.superadminHolder} ({gov.superadminMinistryShort})</strong>
             </div>
           </div>
         </div>
@@ -671,7 +740,7 @@ export const PsMolgRolloutView: React.FC = () => {
               <div className="flex items-center gap-2">
                 <Building2 className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
                 <h3 className="text-base font-black text-slate-900 dark:text-white">
-                  Enroll Sector Minister (PS Lead Officer Authority)
+                  Enroll Sector Minister ({gov.superadminMinistryShort} National Desk)
                 </h3>
               </div>
               <button
@@ -683,7 +752,7 @@ export const PsMolgRolloutView: React.FC = () => {
             </div>
 
             <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-              Create a ministerial access code for a line ministry. As Permanent Secretary, you set up their portfolio while keeping Vote 011 financial approval powers separate.
+              Create a ministerial access code for a line ministry. As {gov.superadminTitle}, you provision portfolio visibility while keeping each ministry&apos;s Vote financial approval powers strictly separated.
             </p>
 
             <div className="space-y-3 text-xs">
@@ -835,7 +904,7 @@ export const PsMolgRolloutView: React.FC = () => {
                   National Review Queue
                 </span>
                 <span className="text-[11px] font-mono text-slate-500 dark:text-slate-400">
-                  Local Office Change Requests → {rolloutArrangement.superadminShort || 'PS MoLG'} → CivicDuty Operations
+                  Local Office Change Requests → {rolloutArrangement.superadminShort || 'PS OPM'} → CivicDuty Operations
                 </span>
               </div>
               <h3 className="text-sm font-bold text-slate-900 dark:text-white mt-1">
@@ -871,8 +940,8 @@ export const PsMolgRolloutView: React.FC = () => {
                       onClick={() =>
                         rejectModificationBySuperadmin(
                           req.id,
-                          rolloutArrangement.superadminTitle || 'PS MoLG (National Lead Admin)',
-                          'Declined by National Office — already covered by standard setup.'
+                          rolloutArrangement.superadminTitle || 'PS OPM (National Government Superadmin)',
+                          'Declined by National Superadmin — already covered by standard setup.'
                         )
                       }
                       className="px-3 py-1.5 rounded-lg border border-rose-500/30 bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 dark:text-rose-400 text-xs font-mono font-semibold cursor-pointer"
@@ -884,8 +953,8 @@ export const PsMolgRolloutView: React.FC = () => {
                       onClick={() =>
                         endorseModificationForCdOps(
                           req.id,
-                          rolloutArrangement.superadminTitle || 'PS MoLG (National Lead Admin)',
-                          'Approved by National Office Head for CivicDuty Operations deployment.'
+                          rolloutArrangement.superadminTitle || 'PS OPM (National Government Superadmin)',
+                          'Approved by National Government Superadmin for CivicDuty Operations deployment.'
                         )
                       }
                       className="px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-mono font-semibold cursor-pointer"

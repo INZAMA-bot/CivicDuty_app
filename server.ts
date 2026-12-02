@@ -2311,12 +2311,20 @@ Return a JSON object with:
 
   // Vite development middleware or production static serving
   if (process.env.NODE_ENV !== 'production') {
-    const { createServer: createViteServer } = await import('vite');
-    const vite = await createViteServer({
-      server: { middlewareMode: true },
-      appType: 'spa',
+    const viteReady = import('vite').then(({ createServer: createViteServer }) =>
+      createViteServer({
+        server: { middlewareMode: true },
+        appType: 'spa',
+      })
+    );
+    app.use(async (req, res, next) => {
+      try {
+        const vite = await viteReady;
+        vite.middlewares(req, res, next);
+      } catch (err) {
+        next(err);
+      }
     });
-    app.use(vite.middlewares);
   } else {
     const distPath = path.join(process.cwd(), 'dist');
     app.use(express.static(distPath));
@@ -2330,13 +2338,13 @@ Return a JSON object with:
     });
   }
 
-  // Primary platform listener on port 3000 (required for platform reverse proxy)
+  // Primary platform listener on port 3000 (binds immediately for readiness checks)
   app.listen(PORT, '0.0.0.0', () => {
     console.log(`✓ CivicDuty Full-Stack Server running on http://0.0.0.0:${PORT}`);
   });
 
-  // If deployed in a standalone Cloud Run container expecting incoming traffic on $PORT
-  if (CLOUD_RUN_PORT && CLOUD_RUN_PORT !== PORT) {
+  // In standalone production containers without Nginx, also listen on $PORT if distinct
+  if (process.env.NODE_ENV === 'production' && CLOUD_RUN_PORT && CLOUD_RUN_PORT !== PORT) {
     try {
       const ingressServer = app.listen(CLOUD_RUN_PORT, '0.0.0.0', () => {
         console.log(`✓ Cloud Run ingress listening on port ${CLOUD_RUN_PORT}`);

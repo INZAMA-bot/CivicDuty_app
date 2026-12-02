@@ -155,6 +155,17 @@ export const ProviderClaimModal: React.FC<ProviderClaimModalProps> = ({
   const [completedDept, setCompletedDept] = useState<Department | null>(null);
   const [copiedBadge, setCopiedBadge] = useState(false);
 
+  // Server-backed 6-digit OTP verification state
+  const [otpChallengeId, setOtpChallengeId] = useState('');
+  const [otpDeliveryHint, setOtpDeliveryHint] = useState('');
+  const [otpPreviewCode, setOtpPreviewCode] = useState('');
+  const [otpInput, setOtpInput] = useState('');
+  const [otpRequesting, setOtpRequesting] = useState(false);
+  const [otpVerifying, setOtpVerifying] = useState(false);
+  const [verifiedToken, setVerifiedToken] = useState('');
+  const [verifiedEmail, setVerifiedEmail] = useState('');
+  const [otpError, setOtpError] = useState('');
+
   if (!isOpen) return null;
 
   const fallbackDept: Department = {
@@ -263,12 +274,107 @@ export const ProviderClaimModal: React.FC<ProviderClaimModalProps> = ({
   const activeFeeUsd = interval === 'annual' ? selectedPlanData.annualUsd : selectedPlanData.monthlyUsd;
   const effectiveMonthlyUsd = interval === 'annual' ? Math.round(selectedPlanData.annualUsd / 12) : selectedPlanData.monthlyUsd;
 
+  const isOwnerMismatchLock = Boolean(
+    alreadyClaimed &&
+      claimRecord?.officialEmail &&
+      workEmail.trim().toLowerCase() !== claimRecord.officialEmail.trim().toLowerCase()
+  );
+
+  const isEmailVerifiedForCurrent =
+    Boolean(verifiedToken) && verifiedEmail.toLowerCase() === workEmail.trim().toLowerCase();
+
+  const handleRequestOtp = async () => {
+    if (!currentDept) return;
+    if (!workEmail.trim() || !phone.trim()) {
+      toast('Enter your official work email and phone number before requesting a verification code.', 'amber');
+      return;
+    }
+    if (isOwnerMismatchLock) {
+      toast('This desk is already claimed by a verified owner email. Sign in with the registered owner email or contact support.', 'red');
+      return;
+    }
+    setOtpRequesting(true);
+    setOtpError('');
+    try {
+      const resp = await fetch('/api/entity/claim/request-otp', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          deptId: currentDept.id,
+          country,
+          email: workEmail.trim(),
+          phone: phone.trim(),
+          businessName: currentDept.name,
+        }),
+      });
+      const data = await resp.json();
+      if (!resp.ok || !data.success) {
+        setOtpError(data.error || 'Could not issue verification code.');
+        toast(data.error || 'Could not issue verification code.', 'red');
+        return;
+      }
+      setOtpChallengeId(data.challengeId);
+      setOtpDeliveryHint(data.deliveryHint || `Code dispatched to ${workEmail.trim()}`);
+      setOtpPreviewCode(data.previewCode || '');
+      setVerifiedToken('');
+      toast('6-digit ownership code issued. Enter the code below to verify.', 'emerald');
+    } catch {
+      setOtpError('Network error while requesting verification code.');
+      toast('Network error while requesting verification code.', 'red');
+    } finally {
+      setOtpRequesting(false);
+    }
+  };
+
+  const handleVerifyOtp = async () => {
+    if (!otpChallengeId || !otpInput.trim()) {
+      setOtpError('Enter the 6-digit verification code.');
+      return;
+    }
+    setOtpVerifying(true);
+    setOtpError('');
+    try {
+      const resp = await fetch('/api/entity/claim/verify-otp', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          challengeId: otpChallengeId,
+          code: otpInput.trim(),
+        }),
+      });
+      const data = await resp.json();
+      if (!resp.ok || !data.success) {
+        setOtpError(data.error || 'Verification failed.');
+        toast(data.error || 'Invalid verification code.', 'red');
+        return;
+      }
+      setVerifiedToken(data.verificationToken);
+      setVerifiedEmail(workEmail.trim());
+      toast('Official work contact verified!', 'emerald');
+    } catch {
+      setOtpError('Network error during verification.');
+      toast('Network error during verification.', 'red');
+    } finally {
+      setOtpVerifying(false);
+    }
+  };
+
   const handleClaimSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!currentDept) return;
 
     if (!repName.trim() || !workEmail.trim() || !phone.trim()) {
       toast('Please provide your name, official work email, and phone', 'amber');
+      return;
+    }
+
+    if (isOwnerMismatchLock) {
+      toast('Protected desk: only the verified registered owner can modify this entity.', 'red');
+      return;
+    }
+
+    if (!isEmailVerifiedForCurrent) {
+      toast('Please complete the 6-digit work contact verification step before activating this desk.', 'amber');
       return;
     }
 
@@ -291,9 +397,13 @@ export const ProviderClaimModal: React.FC<ProviderClaimModalProps> = ({
         territoryScope: selectedPlanData.scopeLabel,
         unitsCovered: selectedPlanData.units,
         feeUsd: 0,
-        localCurrencyPrice: '$0 (30-Day Founding Partner Trial)',
+        localCurrencyPrice: selectedPlanData.free ? '$0 (Free Community Tier)' : '$0 (30-Day Founding Partner Trial)',
         trialStatus: 'founding_partner_trial',
         trialEndsAt: trialEndIso,
+        verification_status: 'otp_verified',
+        verification_channel: 'email',
+        verification_token: verifiedToken,
+        settlement_status: selectedPlanData.free ? 'free_active' : 'trial_active',
       });
 
       setIsSubmitting(false);
@@ -301,8 +411,8 @@ export const ProviderClaimModal: React.FC<ProviderClaimModalProps> = ({
       if (onSuccessClaim) {
         onSuccessClaim(currentDept);
       }
-      toast(`Activated ${currentDept.name} on 30-Day Founding Partner Free Trial (${selectedPlanData.name})!`, 'emerald');
-    }, 600);
+      toast(`Verified & activated ${currentDept.name} (${selectedPlanData.name})!`, 'emerald');
+    }, 350);
   };
 
   const badgeCode = `<div class="civicduty-verified-badge" data-entity="${currentDept?.id}" data-trust="${currentDept?.trustScore || 94}%">
@@ -748,13 +858,17 @@ export const ProviderClaimModal: React.FC<ProviderClaimModalProps> = ({
               </div>
 
               {alreadyClaimed && claimRecord && (
-                <div className="p-3 bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 rounded-xl flex items-start gap-2.5 text-xs text-emerald-900 dark:text-emerald-200">
-                  <ShieldCheck size={16} className="shrink-0 text-emerald-600 mt-0.5" />
-                  <div>
-                    <span className="font-bold">This entity is claimed and active</span> on the{' '}
-                    <span className="font-black uppercase">{claimRecord.plan}</span> plan by{' '}
-                    <span className="font-semibold">{claimRecord.representativeName}</span> ({claimRecord.officialEmail}).
-                    You can renew, update coverage, or switch billing intervals below.
+                <div className="p-3 bg-[#f8f9fa] dark:bg-[#0e1116] border border-emerald-500/40 rounded-xl flex items-start gap-2.5 text-xs text-slate-800 dark:text-slate-200">
+                  <ShieldCheck size={16} className="shrink-0 text-emerald-600 dark:text-emerald-400 mt-0.5" />
+                  <div className="space-y-1">
+                    <div>
+                      <span className="font-bold">This desk is verified &amp; protected</span> on the{' '}
+                      <span className="font-semibold uppercase">{claimRecord.plan}</span> plan by{' '}
+                      <span className="font-semibold">{claimRecord.representativeName}</span> ({claimRecord.officialEmail}).
+                    </div>
+                    <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                      To prevent unauthorized takeover, only the registered owner email above can verify and update this profile.
+                    </p>
                   </div>
                 </div>
               )}
@@ -1017,6 +1131,77 @@ export const ProviderClaimModal: React.FC<ProviderClaimModalProps> = ({
                     className="w-full bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-lg px-3 py-2 text-xs font-medium focus:ring-1 focus:ring-emerald-500 focus:outline-none"
                   />
                 </div>
+
+                {/* Step 3b: Server-Backed 6-Digit Ownership Verification */}
+                <div className="p-3.5 rounded-xl bg-[#f8f9fa] dark:bg-[#0e1116] border border-[#e3e6ea] dark:border-[#262b36] space-y-2.5">
+                  <div className="flex items-center justify-between gap-2 flex-wrap">
+                    <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-slate-800 dark:text-slate-200 flex items-center gap-1.5">
+                      <Lock size={12} className="text-emerald-600 dark:text-emerald-400" />
+                      <span>Verify Ownership Contact (6-Digit OTP)</span>
+                    </span>
+                    {isEmailVerifiedForCurrent ? (
+                      <span className="text-[10.5px] font-mono font-semibold text-emerald-600 dark:text-emerald-400 flex items-center gap-1">
+                        <CheckCircle2 size={12} /> Verified
+                      </span>
+                    ) : (
+                      <span className="text-[10.5px] font-mono text-amber-600 dark:text-amber-400">
+                        Required before activation
+                      </span>
+                    )}
+                  </div>
+
+                  {!isEmailVerifiedForCurrent && (
+                    <div className="space-y-2">
+                      <div className="flex flex-col sm:flex-row gap-2">
+                        <button
+                          type="button"
+                          disabled={otpRequesting || isOwnerMismatchLock || !workEmail.trim() || !phone.trim()}
+                          onClick={handleRequestOtp}
+                          className="px-3.5 py-2 rounded-lg bg-slate-900 dark:bg-white text-white dark:text-slate-950 disabled:opacity-50 text-xs font-mono font-semibold cursor-pointer shrink-0"
+                        >
+                          {otpRequesting ? 'Sending Code...' : otpChallengeId ? 'Resend 6-Digit Code' : 'Send 6-Digit Code'}
+                        </button>
+
+                        {otpChallengeId && (
+                          <div className="flex items-center gap-2 flex-1">
+                            <input
+                              type="text"
+                              inputMode="numeric"
+                              maxLength={6}
+                              value={otpInput}
+                              onChange={(e) => setOtpInput(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                              placeholder="Enter 6-digit code"
+                              className="flex-1 bg-white dark:bg-[#161a22] border border-[#e3e6ea] dark:border-[#262b36] rounded-lg px-3 py-2 text-xs font-mono tabular-nums tracking-widest focus:outline-none focus:border-emerald-500"
+                            />
+                            <button
+                              type="button"
+                              disabled={otpVerifying || otpInput.length < 6}
+                              onClick={handleVerifyOtp}
+                              className="px-3.5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white text-xs font-mono font-semibold cursor-pointer shrink-0"
+                            >
+                              {otpVerifying ? 'Checking...' : 'Verify'}
+                            </button>
+                          </div>
+                        )}
+                      </div>
+
+                      {otpDeliveryHint && (
+                        <div className="text-[11px] font-mono text-slate-600 dark:text-slate-400 flex items-center justify-between gap-2 flex-wrap">
+                          <span>{otpDeliveryHint}</span>
+                          {otpPreviewCode && (
+                            <span className="text-emerald-700 dark:text-emerald-400 font-semibold tabular-nums">
+                              Sandbox Code: {otpPreviewCode}
+                            </span>
+                          )}
+                        </div>
+                      )}
+
+                      {otpError && (
+                        <p className="text-[11px] font-mono text-rose-600 dark:text-rose-400">{otpError}</p>
+                      )}
+                    </div>
+                  )}
+                </div>
               </div>
 
               {/* Founding Partner Free Trial Banner (No Payment Required During Public Rollout) */}
@@ -1039,13 +1224,18 @@ export const ProviderClaimModal: React.FC<ProviderClaimModalProps> = ({
               <div className="pt-2">
                 <button
                   type="submit"
-                  disabled={isSubmitting}
-                  className="w-full btn btn-primary py-3.5 rounded-xl font-black text-xs flex items-center justify-center gap-2 shadow-lg shadow-emerald-600/25 cursor-pointer"
+                  disabled={isSubmitting || isOwnerMismatchLock || !isEmailVerifiedForCurrent}
+                  className="w-full btn btn-primary py-3.5 rounded-xl font-black text-xs flex items-center justify-center gap-2 shadow-lg shadow-emerald-600/25 disabled:opacity-50 cursor-pointer"
                 >
                   {isSubmitting ? (
                     <>
                       <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                      Activating Founding Partner Trial Desk...
+                      Activating Verified Provider Desk...
+                    </>
+                  ) : !isEmailVerifiedForCurrent ? (
+                    <>
+                      <Lock size={15} />
+                      <span>Verify 6-Digit Contact Code Above to Activate</span>
                     </>
                   ) : (
                     <>
@@ -1058,7 +1248,7 @@ export const ProviderClaimModal: React.FC<ProviderClaimModalProps> = ({
                 </button>
                 <div className="flex items-center justify-center gap-2 text-[10px] text-slate-400 mt-2">
                   <Lock size={10} />
-                  <span>Immediate credential issuance · Zero payment required today · Full SLA &amp; Trust Badge unlocked</span>
+                  <span>Server-verified ownership · Zero payment required today · Full SLA &amp; Trust Badge unlocked</span>
                 </div>
               </div>
             </form>
