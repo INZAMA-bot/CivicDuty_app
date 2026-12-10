@@ -41,6 +41,7 @@ interface ExecutiveTierAnalyticsProps {
   initialTier?: number;
   initialScope?: string;
   compact?: boolean;
+  hideSisterMinistries?: boolean;
   onClose?: () => void;
 }
 
@@ -49,6 +50,7 @@ export const ExecutiveTierAnalytics: React.FC<ExecutiveTierAnalyticsProps> = ({
   initialTier,
   initialScope,
   compact = false,
+  hideSisterMinistries = false,
   onClose,
 }) => {
   const { user, toast, logAudit, officialQueries } = useApp();
@@ -274,7 +276,10 @@ Civic Duty Sovereign Digital Infrastructure`;
             </h3>
 
             <p className="text-xs text-slate-600 dark:text-slate-400 font-medium">
-              {effectiveTier >= 5 && `Direct supervisory telemetry over all ${nationalNodes.length} Sub-Sovereign ${gov.tier3Plural} and Sister Line Ministries.`}
+              {effectiveTier >= 5 &&
+                (hideSisterMinistries
+                  ? `Direct Local Government supervisory telemetry across all ${nationalNodes.length} ${gov.tier3Plural} (CAOs, Town Clerks & Parish Chiefs).`
+                  : `Direct supervisory telemetry over all ${nationalNodes.length} Sub-Sovereign ${gov.tier3Plural} and Sister Line Ministries.`)}
               {effectiveTier === 3 && `Supervisory command over all ${subcounties.length} constituent ${gov.tier2Plural}.`}
               {effectiveTier <= 2 && `Supervisory telemetry tracking frontline ${gov.tier1Plural}, community mobilization leads, and ${gov.fiscalProgramName} verification.`}
             </p>
@@ -420,7 +425,7 @@ Civic Duty Sovereign Digital Infrastructure`;
             </span>
           </button>
 
-          {effectiveTier >= 5 && (
+          {effectiveTier >= 5 && !hideSisterMinistries && (
             <button
               onClick={() => setActiveTab('sister_ps')}
               className={`px-3.5 py-1.5 rounded-xl text-xs font-black transition-all flex items-center gap-1.5 ${

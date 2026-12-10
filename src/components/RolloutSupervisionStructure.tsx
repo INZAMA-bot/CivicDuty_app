@@ -44,6 +44,7 @@ interface RolloutSupervisionStructureProps {
     dept: string;
   }) => void;
   standaloneModal?: boolean;
+  mode?: 'all' | 'local_gov_only' | 'mda_only';
 }
 
 interface ManualInviteModalState {
@@ -57,7 +58,9 @@ interface ManualInviteModalState {
   mandate?: string;
 }
 
-export const RolloutSupervisionStructure: React.FC<RolloutSupervisionStructureProps> = () => {
+export const RolloutSupervisionStructure: React.FC<RolloutSupervisionStructureProps> = ({
+  mode = 'all',
+}) => {
   const {
     user,
     toast,
@@ -75,7 +78,16 @@ export const RolloutSupervisionStructure: React.FC<RolloutSupervisionStructurePr
   const gov = useMemo(() => getCountryGovernanceSchema(activeCountry), [activeCountry]);
 
   // Main Tabs: Accounting Officers / Cities, Sister PSs, Analytics, SLA
-  const [activeTab, setActiveTab] = useState<'caos' | 'sister_ps' | 'analytics' | 'sla'>('caos');
+  const [activeTab, setActiveTab] = useState<'caos' | 'sister_ps' | 'analytics' | 'sla'>(
+    mode === 'mda_only' ? 'sister_ps' : 'caos'
+  );
+  useEffect(() => {
+    if (mode === 'local_gov_only' && activeTab === 'sister_ps') {
+      setActiveTab('caos');
+    } else if (mode === 'mda_only' && activeTab === 'caos') {
+      setActiveTab('sister_ps');
+    }
+  }, [mode, activeTab]);
   
   // Status Filters: all | operational (Active) | pending | vacant
   const [caoStatusFilter, setCaoStatusFilter] = useState<'all' | 'operational' | 'pending' | 'vacant'>('all');
@@ -576,17 +588,27 @@ export const RolloutSupervisionStructure: React.FC<RolloutSupervisionStructurePr
           <div>
             <div className="flex items-center gap-2 flex-wrap">
               <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-teal-100 dark:bg-teal-950/80 text-teal-700 dark:text-teal-300 border border-teal-200 dark:border-teal-800">
-                Tier 5 — Apex National Accounting Authority
+                {mode === 'local_gov_only'
+                  ? 'Local Government Domain — Cap. 243 Supervision'
+                  : mode === 'mda_only'
+                  ? 'Tier 5 — National Cross-MDA Coordination'
+                  : 'Tier 5 — Apex National Accounting Authority'}
               </span>
               <span className="px-2 py-0.5 rounded text-[10px] font-bold mono bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
-                {gov.superadminMinistryShort} National Command Desk ({gov.countryName})
+                {mode === 'local_gov_only'
+                  ? `${activeCountry === 'UG' ? 'MoLG Vote 011' : 'Local Gov'} (${gov.countryName})`
+                  : `${gov.superadminMinistryShort} National Command Desk (${gov.countryName})`}
               </span>
             </div>
             <h3 className="text-xl font-black text-slate-900 dark:text-white mt-1">
-              {gov.superadminTitle} — Supervision &amp; Telemetry
+              {mode === 'local_gov_only'
+                ? `${activeCountry === 'UG' ? 'PS MoLG (Local Government)' : 'Local Government Domain Admin'} — Supervision & Telemetry`
+                : `${gov.superadminTitle} — Supervision & Telemetry`}
             </h3>
             <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 max-w-3xl leading-relaxed">
-              Under {gov.constitutionalAuthority}, {gov.superadminMinistry} directly supervises all {gov.countryName} Sister Ministry Permanent Secretaries and all {totalTier3Count} {gov.tier3Plural} nationwide.
+              {mode === 'local_gov_only'
+                ? `Under ${gov.localGovLawTier3}, oversees all ${totalTier3Count} ${gov.tier3Plural}, City/Municipal Town Clerks, ${gov.tier2Plural}, and ${gov.tier1Plural} across ${gov.countryName}. Central ministries are supervised separately under ${gov.superadminMinistryShort}.`
+                : `Under ${gov.constitutionalAuthority}, ${gov.superadminMinistry} coordinates all ${gov.countryName} Central Ministries and Statutory Agencies.`}
             </p>
           </div>
         </div>
@@ -595,40 +617,54 @@ export const RolloutSupervisionStructure: React.FC<RolloutSupervisionStructurePr
         <div className="flex flex-wrap items-center gap-2.5 self-start md:self-auto shrink-0">
           <button
             type="button"
-            onClick={() => handleOpenBatchModal('all')}
+            onClick={() =>
+              handleOpenBatchModal(
+                mode === 'local_gov_only' ? 'caos' : mode === 'mda_only' ? 'sister_ps' : 'all'
+              )
+            }
             className="px-3.5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer"
           >
             <Zap size={14} strokeWidth={1.75} />
-            <span>National Batch Dispatch</span>
+            <span>
+              {mode === 'local_gov_only'
+                ? 'Local Gov Batch Dispatch'
+                : mode === 'mda_only'
+                ? 'Central MDA Batch Dispatch'
+                : 'National Batch Dispatch'}
+            </span>
           </button>
         </div>
       </div>
 
       {/* Primary Navigation Tabs */}
       <div className="flex items-center gap-2 border-b border-slate-200 dark:border-slate-800 overflow-x-auto">
-        <button
-          onClick={() => setActiveTab('caos')}
-          className={`pb-2.5 px-3 text-xs font-bold transition-all border-b-2 flex items-center gap-1.5 whitespace-nowrap ${
-            activeTab === 'caos'
-              ? 'border-teal-600 text-teal-600 dark:text-teal-400 dark:border-teal-400'
-              : 'border-transparent text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'
-          }`}
-        >
-          <Building2 size={14} />
-          <span>{gov.tier3Plural} ({districtNodesList.length})</span>
-        </button>
+        {mode !== 'mda_only' && (
+          <button
+            onClick={() => setActiveTab('caos')}
+            className={`pb-2.5 px-3 text-xs font-bold transition-all border-b-2 flex items-center gap-1.5 whitespace-nowrap ${
+              activeTab === 'caos'
+                ? 'border-teal-600 text-teal-600 dark:text-teal-400 dark:border-teal-400'
+                : 'border-transparent text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'
+            }`}
+          >
+            <Building2 size={14} />
+            <span>{gov.tier3Plural} ({districtNodesList.length})</span>
+          </button>
+        )}
 
-        <button
-          onClick={() => setActiveTab('sister_ps')}
-          className={`pb-2.5 px-3 text-xs font-bold transition-all border-b-2 flex items-center gap-1.5 whitespace-nowrap ${
-            activeTab === 'sister_ps'
-              ? 'border-teal-600 text-teal-600 dark:text-teal-400 dark:border-teal-400'
-              : 'border-transparent text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'
-          }`}
-        >
-          <Users size={14} />
-          <span>Sister Ministries / PS ({sisterMinistriesList.length})</span>
-        </button>
+        {mode !== 'local_gov_only' && (
+          <button
+            onClick={() => setActiveTab('sister_ps')}
+            className={`pb-2.5 px-3 text-xs font-bold transition-all border-b-2 flex items-center gap-1.5 whitespace-nowrap ${
+              activeTab === 'sister_ps'
+                ? 'border-teal-600 text-teal-600 dark:text-teal-400 dark:border-teal-400'
+                : 'border-transparent text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'
+            }`}
+          >
+            <Users size={14} />
+            <span>Central Ministries / PS ({sisterMinistriesList.length})</span>
+          </button>
+        )}
 
         <button
           onClick={() => setActiveTab('analytics')}
@@ -639,7 +675,7 @@ export const RolloutSupervisionStructure: React.FC<RolloutSupervisionStructurePr
           }`}
         >
           <Award size={14} />
-          <span>Executive Tier Analytics &amp; Cross-Tier Telemetry</span>
+          <span>{mode === 'local_gov_only' ? 'Local Gov Performance Telemetry' : 'Executive Tier Analytics & Cross-Tier Telemetry'}</span>
         </button>
 
         <button
@@ -651,7 +687,7 @@ export const RolloutSupervisionStructure: React.FC<RolloutSupervisionStructurePr
           }`}
         >
           <Shield size={14} />
-          <span>National SLA &amp; Statutory Audit Compliance</span>
+          <span>{mode === 'local_gov_only' ? 'Local Gov SLA & Audit Compliance' : 'National SLA & Statutory Audit Compliance'}</span>
         </button>
       </div>
 

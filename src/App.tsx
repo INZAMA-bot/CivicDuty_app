@@ -39,6 +39,7 @@ import { GovProjectsView } from './views/GovProjectsView';
 import { UssdView } from './views/UssdView';
 import { DocsView } from './views/DocsView';
 import { PsOpmAnalyticsView } from './views/PsOpmAnalyticsView';
+import { OpmNationalDashboardView } from './views/OpmNationalDashboardView';
 import { PsMolgRolloutView } from './views/PsMolgRolloutView';
 import { PsExecutiveDeskView } from './views/PsExecutiveDeskView';
 import { CompanyManagementView } from './views/CompanyManagementView';
@@ -266,6 +267,7 @@ const AppContent: React.FC = () => {
     'gov_admin',
     'entity_team',
     'ps_opm_analytics',
+    'opm_command',
     'ps_molg_rollout',
     'ministerial_command',
     'ps_executive_desk',
@@ -345,6 +347,8 @@ const AppContent: React.FC = () => {
         return <VerifyView />;
       case 'ps_opm_analytics':
         return <PsOpmAnalyticsView />;
+      case 'opm_command':
+        return <OpmNationalDashboardView />;
       case 'ps_molg_rollout':
         return <PsMolgRolloutView />;
       case 'ps_executive_desk':
@@ -386,6 +390,7 @@ const AppContent: React.FC = () => {
     'livery',
     'docs',
     'ps_opm_analytics',
+    'opm_command',
     'ps_molg_rollout',
     'gov_partnership',
     'perk_vault',

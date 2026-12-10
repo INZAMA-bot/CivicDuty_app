@@ -2,6 +2,7 @@ import React, { useState, useMemo, useEffect } from 'react';
 import { useApp } from '../context/AppContext';
 import { ViewType, MinisterialDirective, CountryCode } from '../types';
 import { getCountryGovernanceSchema } from '../data/countryGovernance';
+import { getPsMinistryInfo } from '../utils/helpers';
 import { TERRITORY } from '../data/countries';
 import { SearchableSelect } from '../components/SearchableSelect';
 import {
@@ -55,16 +56,39 @@ export const MinisterialCommandView: React.FC = () => {
   const isUg = activeCountry === 'UG';
   const gov = useMemo(() => getCountryGovernanceSchema(activeCountry), [activeCountry]);
 
+  const psInfo = useMemo(() => getPsMinistryInfo(user), [user]);
+  const isStrictLineMinister = Boolean(
+    psInfo.ministryId && !psInfo.isMoLG && !psInfo.isNationalSuperadmin
+  );
+
   // In Uganda, Cabinet & State Ministers (Hon. Balaam Barugahara & Hon. Justine Nameere) oversee the MoLG portfolio (Vote 011),
   // executing through PS MoLG (Ben Kumumanya) on local government units while escalating cross-MDA cases to PS OPM (Dunstan Balaba, Vote 003).
-  const portfolioMinistry = isUg ? 'Ministry of Local Government (MoLG)' : gov.superadminMinistry;
-  const portfolioMinistryShort = isUg ? 'MoLG' : gov.superadminMinistryShort;
-  const portfolioVoteLabel = isUg ? 'Vote 011' : gov.superadminVoteLabel;
-  const portfolioPsTitle = isUg
+  const portfolioMinistry = isStrictLineMinister
+    ? psInfo.ministryName
+    : isUg
+    ? 'Ministry of Local Government (MoLG)'
+    : gov.superadminMinistry;
+  const portfolioMinistryShort = isStrictLineMinister
+    ? psInfo.shortTitle
+    : isUg
+    ? 'MoLG'
+    : gov.superadminMinistryShort;
+  const portfolioVoteLabel = isStrictLineMinister
+    ? 'Sector Vote'
+    : isUg
+    ? 'Vote 011'
+    : gov.superadminVoteLabel;
+  const portfolioPsTitle = isStrictLineMinister
+    ? psInfo.officerTitle
+    : isUg
     ? 'Permanent Secretary, Ministry of Local Government (PS MoLG)'
     : gov.superadminTitle;
-  const portfolioPsHolder = isUg ? 'Ben Kumumanya' : gov.superadminHolder;
-  const portfolioCabinetMinister = isUg ? 'Hon. Balaam Barugahara Ateenyi' : gov.cabinetMinisterName;
+  const portfolioPsHolder = isUg && !isStrictLineMinister ? 'Ben Kumumanya' : gov.superadminHolder;
+  const portfolioCabinetMinister = isStrictLineMinister
+    ? user?.officer_name || user?.name || `Hon. Cabinet Minister (${psInfo.shortTitle})`
+    : isUg
+    ? 'Hon. Balaam Barugahara Ateenyi'
+    : gov.cabinetMinisterName;
   const portfolioStateMinister = isUg ? 'Hon. Justine Nameere' : gov.stateMinisterName;
   const portfolioConstitutionalBasis = isUg
     ? 'Article 174 & Local Governments Act Cap. 243'
@@ -240,24 +264,37 @@ export const MinisterialCommandView: React.FC = () => {
 
           {/* Quick Desk Navigation */}
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 shrink-0">
-            {isUg && (
+            {isStrictLineMinister ? (
               <button
                 onClick={() => go('ps_executive_desk')}
-                className="inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-xl bg-emerald-900/70 hover:bg-emerald-800/80 text-emerald-100 text-xs font-bold border border-emerald-600/50 transition-colors shadow-sm"
-                title="View MoLG Accounting Officer Desk"
+                className="inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-xl bg-emerald-900/70 hover:bg-emerald-800/80 text-emerald-100 text-xs font-bold border border-emerald-600/50 transition-colors shadow-sm cursor-pointer"
+                title={`View ${portfolioMinistryShort} Executive Desk`}
               >
                 <Building2 className="w-4 h-4 text-emerald-300" />
-                <span>{portfolioMinistryShort} Desk ({portfolioVoteLabel})</span>
+                <span>{portfolioMinistryShort} Desk</span>
               </button>
+            ) : (
+              <>
+                {isUg && (
+                  <button
+                    onClick={() => go('ps_molg_rollout')}
+                    className="inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-xl bg-emerald-900/70 hover:bg-emerald-800/80 text-emerald-100 text-xs font-bold border border-emerald-600/50 transition-colors shadow-sm cursor-pointer"
+                    title="View MoLG Local Government Command (Vote 011)"
+                  >
+                    <Building2 className="w-4 h-4 text-emerald-300" />
+                    <span>{portfolioMinistryShort} Desk ({portfolioVoteLabel})</span>
+                  </button>
+                )}
+                <button
+                  onClick={() => go('opm_command')}
+                  className="inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold border border-slate-600 transition-colors shadow-sm cursor-pointer"
+                  title="View OPM National Superadmin & Cross-MDA M&E Console"
+                >
+                  <Building2 className="w-4 h-4 text-emerald-400" />
+                  <span>{gov.superadminMinistryShort} Superadmin ({gov.superadminVoteLabel})</span>
+                </button>
+              </>
             )}
-            <button
-              onClick={() => go('ps_molg_rollout')}
-              className="inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold border border-slate-600 transition-colors shadow-sm"
-              title="View National Superadmin & Cross-MDA M&E Console"
-            >
-              <Building2 className="w-4 h-4 text-emerald-400" />
-              <span>{gov.superadminMinistryShort} Superadmin ({gov.superadminVoteLabel})</span>
-            </button>
             <button
               onClick={() => go('gov_audit')}
               className="inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-xl bg-rose-950/60 hover:bg-rose-900/60 text-rose-200 text-xs font-bold border border-rose-800/60 transition-colors shadow-sm"
@@ -807,13 +844,15 @@ export const MinisterialCommandView: React.FC = () => {
               </p>
             </div>
 
-            <button
-              onClick={() => go('ps_molg_rollout')}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition-colors"
-            >
-              <Building2 className="w-3.5 h-3.5" />
-              <span>Enroll New Minister via PS Console</span>
-            </button>
+            {!isStrictLineMinister && (
+              <button
+                onClick={() => go(psInfo.isNationalSuperadmin ? 'opm_command' : 'ps_molg_rollout')}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition-colors cursor-pointer"
+              >
+                <Building2 className="w-3.5 h-3.5" />
+                <span>Enroll New Minister via PS Console</span>
+              </button>
+            )}
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5">

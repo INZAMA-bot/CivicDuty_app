@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useApp } from '../context/AppContext';
-import { getDept } from '../utils/helpers';
+import { getDept, getPsMinistryInfo } from '../utils/helpers';
 import { COUNTRIES } from '../data/countries';
 import { getCountryGovernanceSchema } from '../data/countryGovernance';
 import { 
@@ -103,6 +103,7 @@ export const DeptWallView: React.FC = () => {
   const did = activeDept || 'kcca';
   const d = getDept(country, did);
   const deptBranches = getBranchesForDept(did);
+  const wallPsInfo = getPsMinistryInfo(user);
   const userParish = user?.parish || 'Kamwokya II';
   const nearestBranch = React.useMemo(() => {
     if (deptBranches.length === 0) return null;
@@ -696,14 +697,16 @@ export const DeptWallView: React.FC = () => {
               </span>
             </div>
             <div className="flex items-center gap-2 flex-wrap">
-              <button
-                type="button"
-                onClick={() => go('ps_molg_rollout')}
-                className="px-2.5 py-1 rounded-lg text-[10.5px] font-mono font-semibold bg-blue-700 hover:bg-blue-800 text-white flex items-center gap-1 transition-all cursor-pointer"
-              >
-                <FileText size={12} />
-                <span>National Rollout</span>
-              </button>
+              {(wallPsInfo.isNationalSuperadmin || wallPsInfo.isMoLG) && (
+                <button
+                  type="button"
+                  onClick={() => go(wallPsInfo.isMoLG ? 'ps_molg_rollout' : 'opm_command')}
+                  className="px-2.5 py-1 rounded-lg text-[10.5px] font-mono font-semibold bg-blue-700 hover:bg-blue-800 text-white flex items-center gap-1 transition-all cursor-pointer"
+                >
+                  <FileText size={12} />
+                  <span>{wallPsInfo.isMoLG ? 'MoLG Local Gov' : 'OPM Cross-MDA'}</span>
+                </button>
+              )}
               <span className="text-[10px] font-mono font-bold text-blue-800 dark:text-blue-300 px-2 py-0.5 rounded bg-blue-100 dark:bg-blue-900/60 border border-blue-300 dark:border-blue-700 tabular-nums">
                 {d.sla || 48}h Target
               </span>

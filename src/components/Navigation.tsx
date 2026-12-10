@@ -91,12 +91,26 @@ export const Navigation: React.FC<NavigationProps> = () => {
       activeUser.real_title_short?.toLowerCase().includes('ward admin')
   );
 
-  // Strictly restrict the National Government Superadmin console to OPM (Uganda) / National Superadmin (not Line/LocalGov PS or Private Corporate)
+  // Strictly restrict the National Government Superadmin console to OPM (Uganda) / National Superadmin (not MoLG, Line PS, or Private Corporate)
   const isSuperAdmin =
     !isMinister &&
+    !psInfo.isMoLG &&
     activeUser.entity_type !== 'non_government_entity' &&
     (psInfo.isNationalSuperadmin ||
       (activeUser.role === 'platform_admin' && !activeUser.is_civicduty_internal));
+
+  // MoLG Local Government Domain Admin (Vote 011 — 146 Districts, Cities & Parishes)
+  const isMoLGDomain =
+    !isMinister &&
+    activeUser.entity_type !== 'non_government_entity' &&
+    psInfo.isMoLG;
+
+  // Strict Line Ministry PS (Health, Works, Finance, Water, Education, ICT, etc.)
+  const isStrictLinePs =
+    !isMinister &&
+    !isSuperAdmin &&
+    !isMoLGDomain &&
+    psInfo.isPs;
 
   // Statutory Accounting Officers and Grassroots Desk Leads who manage staff teams (PS, CAO, Town Clerk, Utility MD, Parish Chief)
   const isAccountingOfficer = !isMinister && (isGrassrootsChief || activeUser.role === 'node_admin' || activeUser.role === 'platform_admin' || activeUser.is_admin || psInfo.isPs || activeUser.role === 'spokesperson');
@@ -172,17 +186,44 @@ export const Navigation: React.FC<NavigationProps> = () => {
       ? [
           {
             id: 'gov_team' as ViewType,
-            label: isGrassrootsChief ? 'Parish Team' : psInfo.isPs && !psInfo.isNationalSuperadmin ? 'Ministry Team' : 'Team Roster',
+            label: isGrassrootsChief
+              ? 'Parish Team'
+              : isMoLGDomain
+              ? 'Local Gov Roster'
+              : isStrictLinePs
+              ? 'Ministry Team'
+              : 'Team Roster',
             icon: Users,
           },
         ]
       : []),
-    ...(psInfo.isPs && !psInfo.isNationalSuperadmin && !isMinister
+    ...(isStrictLinePs
       ? [
           {
             id: 'ps_executive_desk' as ViewType,
-            label: 'Apex Executive',
+            label: 'Ministry Executive',
             icon: Landmark,
+            onClick: handleApexClick,
+            active: view === 'ps_executive_desk',
+          },
+        ]
+      : []),
+    ...(isMoLGDomain
+      ? [
+          {
+            id: 'ps_molg_rollout' as ViewType,
+            label: 'Local Gov Command',
+            icon: Landmark,
+            onClick: () => {
+              setSelectedMinistryId('PS-MOLG');
+              go('ps_molg_rollout');
+            },
+            active: view === 'ps_molg_rollout',
+          },
+          {
+            id: 'ps_executive_desk' as ViewType,
+            label: 'Vote 011 Operations',
+            icon: SlidersHorizontal,
             onClick: handleApexClick,
             active: view === 'ps_executive_desk',
           },
@@ -202,18 +243,18 @@ export const Navigation: React.FC<NavigationProps> = () => {
     ...(isSuperAdmin
       ? [
           {
+            id: 'opm_command' as ViewType,
+            label: 'OPM Cross-MDA Command',
+            icon: Landmark,
+            onClick: () => go('opm_command'),
+            active: view === 'opm_command',
+          },
+          {
             id: 'gov_admin' as ViewType,
             label: 'Superadmin Console',
             icon: SlidersHorizontal,
             onClick: () => go('gov_admin'),
             active: view === 'gov_admin',
-          },
-          {
-            id: 'ps_molg_rollout' as ViewType,
-            label: 'National M&E & Rollout',
-            icon: Landmark,
-            onClick: () => go('ps_molg_rollout'),
-            active: view === 'ps_molg_rollout',
           },
         ]
       : []),
@@ -591,15 +632,44 @@ export const Navigation: React.FC<NavigationProps> = () => {
               )}
               {isSuperAdmin && (
                 <button
-                  onClick={() => go('gov_admin')}
+                  onClick={() => go('opm_command')}
                   className={`flex-1 min-h-[46px] flex flex-col items-center justify-center gap-0.5 rounded-xl transition-colors cursor-pointer ${
-                    view === 'gov_admin'
+                    view === 'opm_command'
                       ? 'text-indigo-600 dark:text-indigo-400 bg-indigo-500/10 font-semibold'
                       : 'text-slate-500 dark:text-slate-400'
                   }`}
                 >
                   <SlidersHorizontal size={18} strokeWidth={1.75} />
-                  <span className="text-[9.5px] font-mono">Superadmin</span>
+                  <span className="text-[9.5px] font-mono">OPM</span>
+                </button>
+              )}
+              {isMoLGDomain && (
+                <button
+                  onClick={() => {
+                    setSelectedMinistryId('PS-MOLG');
+                    go('ps_molg_rollout');
+                  }}
+                  className={`flex-1 min-h-[46px] flex flex-col items-center justify-center gap-0.5 rounded-xl transition-colors cursor-pointer ${
+                    view === 'ps_molg_rollout'
+                      ? 'text-indigo-600 dark:text-indigo-400 bg-indigo-500/10 font-semibold'
+                      : 'text-slate-500 dark:text-slate-400'
+                  }`}
+                >
+                  <Landmark size={18} strokeWidth={1.75} />
+                  <span className="text-[9.5px] font-mono">LocalGov</span>
+                </button>
+              )}
+              {isStrictLinePs && (
+                <button
+                  onClick={handleApexClick}
+                  className={`flex-1 min-h-[46px] flex flex-col items-center justify-center gap-0.5 rounded-xl transition-colors cursor-pointer ${
+                    view === 'ps_executive_desk'
+                      ? 'text-indigo-600 dark:text-indigo-400 bg-indigo-500/10 font-semibold'
+                      : 'text-slate-500 dark:text-slate-400'
+                  }`}
+                >
+                  <Landmark size={18} strokeWidth={1.75} />
+                  <span className="text-[9.5px] font-mono">Ministry</span>
                 </button>
               )}
               {isMinister && (

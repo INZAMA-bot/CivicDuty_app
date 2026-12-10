@@ -1,6 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import { useApp } from '../context/AppContext';
-import { COUNTRIES } from '../data/countries';
+import { COUNTRIES, allDepts } from '../data/countries';
 import {
   getMinistriesForCountry,
   MinistryProfile,
@@ -56,7 +56,9 @@ export const PsExecutiveDeskView: React.FC = () => {
     selectedCountry,
     setSelectedCountry,
     selectedMinistryId,
-    setSelectedMinistryId
+    setSelectedMinistryId,
+    setActiveDept,
+    setActiveDeptCountry,
   } = useApp();
 
   // Strictly lock to the official's commissioned country
@@ -70,12 +72,13 @@ export const PsExecutiveDeskView: React.FC = () => {
       user?.real_title_short?.toUpperCase().includes('MINISTER') ||
       user?.role_label?.toUpperCase().includes('MINISTER')
   );
-  const isStrictLinePs =
-    (psInfo.isPs && !psInfo.isNationalSuperadmin) ||
+  const isPureLinePs =
+    (psInfo.isPs && !psInfo.isNationalSuperadmin && !psInfo.isMoLG) ||
     isMinisterReadOnly;
-  const [showApexExplainer, setShowApexExplainer] = useState<boolean>(true);
+  const showCabinetLeagueTab = psInfo.isNationalSuperadmin && !psInfo.isMoLG && !isMinisterReadOnly;
+  const [showApexExplainer, setShowApexExplainer] = useState<boolean>(false);
   const [sectorFilter, setSectorFilter] = useState<'ALL' | MinistrySector>('ALL');
-  const [activeTab, setActiveTab] = useState<'desk_operations' | 'cabinet_league' | 'circulars' | 'inter_ps'>('desk_operations');
+  const [activeTab, setActiveTab] = useState<'desk_operations' | 'cabinet_league' | 'supervised_units' | 'circulars' | 'inter_ps'>('desk_operations');
   const [searchQuery, setSearchQuery] = useState('');
 
   // Domain-specific state toggles
@@ -139,6 +142,26 @@ export const PsExecutiveDeskView: React.FC = () => {
       allCountryMinistries[0]
     );
   }, [allCountryMinistries, lineMinistries, selectedMinistryId, currentCountry, psInfo, user, gov.superadminDeptId]);
+
+  const scopedMinistryDepts = useMemo(() => {
+    const all = allDepts(currentCountry);
+    const mShort = activeMinistry.shortTitle.toLowerCase();
+    const mTitle = activeMinistry.title.toLowerCase();
+    return all.filter((d) => {
+      const dMin = (d.ministry || '').toLowerCase();
+      const dFull = (d.full || '').toLowerCase();
+      const dId = d.id.toLowerCase();
+      if (mShort === 'mowt' && (dId.includes('unra') || dId.includes('works') || dId.includes('kura') || dId.includes('ferma') || dMin.includes('works') || dMin.includes('transport'))) return true;
+      if (mShort === 'moh' && (dId.includes('nms') || dId.includes('health') || dId.includes('moh') || dMin.includes('health'))) return true;
+      if (mShort === 'mowe' && (dId.includes('nwsc') || dId.includes('water') || dId.includes('nema') || dMin.includes('water'))) return true;
+      if (mShort === 'mofped' && (dId.includes('ura') || dId.includes('kra') || dId.includes('firs') || dMin.includes('finance') || dMin.includes('treasury'))) return true;
+      if (mShort === 'moes' && (dId.includes('uneb') || dId.includes('educ') || dMin.includes('education'))) return true;
+      if (mShort === 'moict' && (dId.includes('ucc') || dId.includes('nita') || dId.includes('ict') || dMin.includes('ict') || dMin.includes('communications'))) return true;
+      if (mShort === 'memd' && (dId.includes('era') || dId.includes('umeme') || dId.includes('uedcl') || dMin.includes('energy'))) return true;
+      if (mShort === 'maaif' && (dId.includes('naads') || dId.includes('agric') || dMin.includes('agric'))) return true;
+      return dMin.includes(mShort) || dMin.includes(mTitle) || dFull.includes(mShort);
+    });
+  }, [currentCountry, activeMinistry]);
 
   const handleRequireAccessCodeForOtherAccount = (targetLabel?: string) => {
     toast(
@@ -403,17 +426,19 @@ export const PsExecutiveDeskView: React.FC = () => {
           </div>
         )}
 
-        {/* APEX ARCHITECTURE EXPLAINER BANNER: WHO IT IS FOR & ITS 4 CORE FUNCTIONS */}
+        {/* APEX ARCHITECTURE EXPLAINER BANNER: SCOPED CLEANLY TO THE ACTIVE DESK */}
         {showApexExplainer && (
           <div className="p-4 sm:p-5 bg-white dark:bg-[#161a22] rounded-xl border border-[#e3e6ea] dark:border-[#262b36] space-y-3.5">
             <div className="flex items-start justify-between gap-3">
               <div className="space-y-1">
                 <div className="text-[10px] font-mono uppercase tracking-wider text-emerald-600 dark:text-emerald-400 font-semibold flex items-center gap-1.5">
                   <Compass className="w-3.5 h-3.5" />
-                  <span>Ministry Guide · Understanding the Executive Desk</span>
+                  <span>Ministry Guide · {activeMinistry.shortTitle} Executive Desk</span>
                 </div>
                 <h3 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white">
-                  Who This Desk Is For &amp; How It Differs from the {gov.superadminMinistryShort} National Desk
+                  {isPureLinePs
+                    ? `How the ${activeMinistry.title} Executive Desk Works`
+                    : `Who This Desk Is For & Constitutional Mandate (${activeMinistry.shortTitle})`}
                 </h3>
               </div>
               <button
@@ -426,22 +451,27 @@ export const PsExecutiveDeskView: React.FC = () => {
             </div>
 
             <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-              In {countryMeta.name}&apos;s public service setup, accountability is cleanly separated between:
-              <strong> (1) National Cross-MDA M&amp;E Superadmin</strong> (led by <strong>{gov.superadminTitle}</strong>, coordinating central MDAs, utilities, and Baraza / citizen accountability without altering citizen ratings), and
-              <strong> (2) Domain &amp; Sector Line Ministries</strong> (including Local Government administration for {gov.tier3Plural}, {gov.tier2Plural}, {gov.tier1Plural}, plus Health, Finance, Works, Water &amp; ICT).
-              <strong> This Executive Desk is strictly isolated to {activeMinistry.title}.</strong>
+              {isPureLinePs ? (
+                <>
+                  This executive workspace is strictly scoped to <strong>{activeMinistry.title}</strong> ({countryMeta.name}). Unrelated ministries, district local-government rollout controls, and national cross-MDA superadmin controls are excluded from this console.
+                </>
+              ) : (
+                <>
+                  In {countryMeta.name}&apos;s public service setup, accountability is cleanly separated between National Cross-MDA M&amp;E ({gov.superadminTitle}) and Domain Ministries. <strong>This Executive Desk is isolated to {activeMinistry.title}.</strong>
+                </>
+              )}
             </p>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 text-xs">
               <div className="p-3 rounded-lg bg-[#f8f9fa] dark:bg-[#0e1116] border border-[#e3e6ea] dark:border-[#262b36] space-y-1">
                 <div className="text-[10px] font-mono font-bold text-emerald-600 dark:text-emerald-400 uppercase">
-                  1 · Who It Is For
+                  1 · Jurisdiction Lock
                 </div>
                 <div className="font-semibold text-slate-900 dark:text-white">
-                  Line Ministry PS &amp; Cabinet Minister
+                  {activeMinistry.shortTitle} PS &amp; Cabinet Minister
                 </div>
                 <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-snug">
-                  Strictly locked to {activeMinistry.title} ({countryMeta.name}). Other countries and unrelated ministries are never shown.
+                  Strictly locked to {activeMinistry.title} ({countryMeta.name}). Other ministries and countries never appear.
                 </p>
               </div>
 
@@ -453,7 +483,7 @@ export const PsExecutiveDeskView: React.FC = () => {
                   {activeMinistry.uniqueFeatureBadge}
                 </div>
                 <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-snug">
-                  Tracks sector-specific public assets (such as Road Graders GPS, Treasury Budget Holds, Medical Stock Audits, and Water Point Repairs).
+                  Monitors {activeMinistry.shortTitle}-specific facilities, field deployments, contracts, and citizen verification.
                 </p>
               </div>
 
@@ -465,7 +495,7 @@ export const PsExecutiveDeskView: React.FC = () => {
                   Invite Your Minister &amp; Directors
                 </div>
                 <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-snug">
-                  Via <strong>Ministry Admin</strong> &amp; <strong>Team</strong>, the PS invites the Cabinet Minister (View-Only Oversight), State Ministers, and Directors.
+                  Via <strong>Ministry Admin</strong> &amp; <strong>Team</strong>, the PS invites the sector Cabinet Minister (View-Only Oversight), State Ministers, and Directors.
                 </p>
               </div>
 
@@ -477,7 +507,7 @@ export const PsExecutiveDeskView: React.FC = () => {
                   48h Cross-Ministry Link
                 </div>
                 <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-snug">
-                  Send official Ministry directives to field staff or issue 48-hour referrals to sister ministries.
+                  Issue directives inside {activeMinistry.shortTitle} or dispatch formal 48-hour bilateral referrals when cases span sister agencies.
                 </p>
               </div>
             </div>
@@ -558,17 +588,31 @@ export const PsExecutiveDeskView: React.FC = () => {
               <span>Sector Operations &amp; Live Tracking</span>
             </button>
 
-            <button
-              onClick={() => setActiveTab('cabinet_league')}
-              className={`text-xs font-mono font-semibold px-3.5 py-2 rounded-lg transition-colors flex items-center gap-1.5 cursor-pointer border ${
-                activeTab === 'cabinet_league'
-                  ? 'bg-emerald-600 text-white border-emerald-600'
-                  : 'bg-white dark:bg-[#161a22] text-slate-700 dark:text-slate-300 border-[#e3e6ea] dark:border-[#262b36] hover:border-slate-400'
-              }`}
-            >
-              <ShieldCheck className="w-3.5 h-3.5" />
-              <span>Cabinet Delivery Rankings</span>
-            </button>
+            {showCabinetLeagueTab ? (
+              <button
+                onClick={() => setActiveTab('cabinet_league')}
+                className={`text-xs font-mono font-semibold px-3.5 py-2 rounded-lg transition-colors flex items-center gap-1.5 cursor-pointer border ${
+                  activeTab === 'cabinet_league'
+                    ? 'bg-emerald-600 text-white border-emerald-600'
+                    : 'bg-white dark:bg-[#161a22] text-slate-700 dark:text-slate-300 border-[#e3e6ea] dark:border-[#262b36] hover:border-slate-400'
+                }`}
+              >
+                <ShieldCheck className="w-3.5 h-3.5" />
+                <span>Cabinet Delivery Rankings</span>
+              </button>
+            ) : (
+              <button
+                onClick={() => setActiveTab('supervised_units')}
+                className={`text-xs font-mono font-semibold px-3.5 py-2 rounded-lg transition-colors flex items-center gap-1.5 cursor-pointer border ${
+                  activeTab === 'supervised_units'
+                    ? 'bg-emerald-600 text-white border-emerald-600'
+                    : 'bg-white dark:bg-[#161a22] text-slate-700 dark:text-slate-300 border-[#e3e6ea] dark:border-[#262b36] hover:border-slate-400'
+                }`}
+              >
+                <Building2 className="w-3.5 h-3.5" />
+                <span>Supervised Agencies &amp; Units ({scopedMinistryDepts.length})</span>
+              </button>
+            )}
 
             <button
               onClick={() => setActiveTab('circulars')}
@@ -1375,8 +1419,8 @@ export const PsExecutiveDeskView: React.FC = () => {
               </div>
             )}
 
-            {/* SECTOR 7: CABINET DELIVERY / OPM */}
-            {(activeMinistry.sector === 'CABINET_DELIVERY' || (activeMinistry.sector === 'GOVERNANCE' && activeMinistry.isSuperadmin)) && (
+            {/* SECTOR 7: CABINET DELIVERY / OPM (Strictly restricted to National Superadmin only) */}
+            {!isPureLinePs && (activeMinistry.sector === 'CABINET_DELIVERY' || (activeMinistry.sector === 'GOVERNANCE' && activeMinistry.isSuperadmin)) && (
               <div className="space-y-4">
                 <div className="p-4 bg-white dark:bg-[#161a22] border border-[#e3e6ea] dark:border-[#262b36] rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
                   <div className="space-y-0.5">
@@ -1452,8 +1496,8 @@ export const PsExecutiveDeskView: React.FC = () => {
           </div>
         )}
 
-        {/* TAB 2: CABINET DELIVERY LEAGUE TABLE */}
-        {activeTab === 'cabinet_league' && (
+        {/* TAB 2A: CABINET DELIVERY LEAGUE TABLE (OPM National Superadmin Only) */}
+        {activeTab === 'cabinet_league' && showCabinetLeagueTab && (
           <div className="space-y-4">
             <div className="bg-white dark:bg-[#161a22] rounded-xl border border-[#e3e6ea] dark:border-[#262b36] p-4 sm:p-5 space-y-4">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -1539,6 +1583,74 @@ export const PsExecutiveDeskView: React.FC = () => {
                   </div>
                 ))}
               </div>
+            </div>
+          </div>
+        )}
+
+        {/* TAB 2B: SUPERVISED AGENCIES & UNITS (Scoped Strictly to Active Ministry) */}
+        {activeTab === 'supervised_units' && (
+          <div className="space-y-4">
+            <div className="bg-white dark:bg-[#161a22] rounded-xl border border-[#e3e6ea] dark:border-[#262b36] p-4 sm:p-5 space-y-4">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                  <h3 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white">
+                    {activeMinistry.title} — Supervised Agencies &amp; Statutory Units
+                  </h3>
+                  <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5">
+                    Public entities, authorities, and service desks operating under {activeMinistry.shortTitle} Vote supervision. Cross-ministry cases require a formal 48h bilateral referral.
+                  </p>
+                </div>
+                <button
+                  onClick={() => setReferralModalOpen(true)}
+                  className="text-xs font-mono font-semibold px-3.5 py-1.5 bg-amber-500/10 border border-amber-500/30 text-amber-700 dark:text-amber-300 rounded-lg flex items-center gap-1.5 self-start cursor-pointer"
+                >
+                  <Send className="w-3.5 h-3.5" />
+                  <span>48h Inter-Ministry Referral</span>
+                </button>
+              </div>
+
+              {scopedMinistryDepts.length === 0 ? (
+                <div className="p-4 rounded-xl bg-[#f8f9fa] dark:bg-[#0e1116] border border-[#e3e6ea] dark:border-[#262b36] text-xs font-mono text-slate-500">
+                  All policy, inspection, and accounting functions are managed directly through {activeMinistry.title} headquarters directorates.
+                </div>
+              ) : (
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+                  {scopedMinistryDepts.map((dept) => (
+                    <div
+                      key={dept.id}
+                      className="p-4 rounded-xl border border-[#e3e6ea] dark:border-[#262b36] bg-[#f8f9fa] dark:bg-[#0e1116] flex flex-col justify-between gap-3"
+                    >
+                      <div className="space-y-1">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-[10px] font-mono font-bold uppercase text-emerald-600 dark:text-emerald-400">
+                            {activeMinistry.shortTitle} Statutory Unit
+                          </span>
+                          <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-700 dark:text-emerald-400">
+                            Active
+                          </span>
+                        </div>
+                        <h4 className="text-sm font-bold text-slate-900 dark:text-white">{dept.name}</h4>
+                        <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-snug">{dept.full}</p>
+                      </div>
+
+                      <div className="flex items-center justify-between pt-2 border-t border-[#e3e6ea] dark:border-[#262b36]">
+                        <span className="text-[10px] font-mono text-slate-500">{dept.head_title || 'Accounting Officer'}</span>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setActiveDept(dept.id);
+                            setActiveDeptCountry(currentCountry);
+                            go('dept_wall');
+                          }}
+                          className="text-[10.5px] font-mono font-semibold px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white cursor-pointer"
+                        >
+                          Inspect Public Wall →
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
           </div>
         )}

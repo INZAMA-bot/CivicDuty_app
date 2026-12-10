@@ -278,7 +278,10 @@ export const GovLoginView: React.FC = () => {
         labelStr.toUpperCase().includes('MINISTER');
 
       const psCheck = getPsMinistryInfo(newUser);
-      if (psCheck.isNationalSuperadmin && !isMinisterLogin) {
+      if (psCheck.isNationalSuperadmin && !psCheck.isMoLG && !isMinisterLogin) {
+        go('opm_command');
+      } else if (psCheck.isMoLG && !isMinisterLogin) {
+        setSelectedMinistryId('PS-MOLG');
         go('ps_molg_rollout');
       } else if (
         (psCheck.isPs && psCheck.ministryId) ||
@@ -722,6 +725,11 @@ export const GovLoginView: React.FC = () => {
                             <div className="text-[11px] font-mono text-slate-600 dark:text-slate-300 mt-0.5">
                               {tier.roleLabel}
                             </div>
+                            {tier.secondaryDesk && (
+                              <div className="text-[11px] font-mono text-indigo-700 dark:text-indigo-300 mt-0.5">
+                                {tier.secondaryDesk.roleLabel}
+                              </div>
+                            )}
                             <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1 leading-snug">
                               {tier.subtitle}
                             </p>
@@ -739,57 +747,121 @@ export const GovLoginView: React.FC = () => {
 
                       {/* Inline Desk-Specific Access Code Entry Drawer */}
                       {isExpanded && (
-                        <div className="px-3.5 pb-3.5 pt-2.5 border-t border-[#e3e6ea] dark:border-[#262b36] bg-[#f8f9fa] dark:bg-[#0e1116] space-y-2.5 animate-fade-in">
-                          <div className="flex items-center justify-between gap-2 flex-wrap">
-                            <label className="text-[10px] font-mono uppercase tracking-wider font-bold text-slate-600 dark:text-slate-300 flex items-center gap-1.5">
-                              <KeyRound size={12} className="text-emerald-600 dark:text-emerald-400" />
-                              <span>Enter {tier.badge} Access Code</span>
-                            </label>
-                            {showDemos && (
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  setDeskCodes((prev) => ({ ...prev, [itemKey]: tier.sampleCode }));
+                        <div className="px-3.5 pb-3.5 pt-2.5 border-t border-[#e3e6ea] dark:border-[#262b36] bg-[#f8f9fa] dark:bg-[#0e1116] space-y-3 animate-fade-in">
+                          <div className="space-y-2">
+                            <div className="flex items-center justify-between gap-2 flex-wrap">
+                              <label className="text-[10px] font-mono uppercase tracking-wider font-bold text-slate-600 dark:text-slate-300 flex items-center gap-1.5">
+                                <KeyRound size={12} className="text-emerald-600 dark:text-emerald-400" />
+                                <span>
+                                  {tier.secondaryDesk ? `4A · Enter ${tier.roleLabel.replace(/^4A · /, '')} Code` : `Enter ${tier.badge} Access Code`}
+                                </span>
+                              </label>
+                              {showDemos && (
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    setDeskCodes((prev) => ({ ...prev, [itemKey]: tier.sampleCode }));
+                                    setError('');
+                                  }}
+                                  className="text-[10px] font-mono font-semibold px-2 py-0.5 rounded bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-700 dark:text-emerald-400 border border-emerald-500/25 cursor-pointer"
+                                >
+                                  Auto-fill: {tier.sampleCode}
+                                </button>
+                              )}
+                            </div>
+
+                            <div className="flex flex-col sm:flex-row gap-2">
+                              <input
+                                type="text"
+                                value={codeVal}
+                                onChange={(e) => {
+                                  setDeskCodes((prev) => ({ ...prev, [itemKey]: e.target.value }));
                                   setError('');
                                 }}
-                                className="text-[10px] font-mono font-semibold px-2 py-0.5 rounded bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-700 dark:text-emerald-400 border border-emerald-500/25 cursor-pointer"
+                                onKeyDown={(e) => {
+                                  if (e.key === 'Enter') {
+                                    authenticateWithCode(
+                                      codeVal || (showDemos ? tier.sampleCode : ''),
+                                      tier.sampleCode,
+                                      tier.title
+                                    );
+                                  }
+                                }}
+                                placeholder={showDemos ? `e.g. ${tier.sampleCode}` : 'Enter official desk access code...'}
+                                className="flex-1 px-3 py-2 rounded-lg bg-white dark:bg-[#161a22] border border-[#e3e6ea] dark:border-[#262b36] text-xs font-mono font-bold uppercase tracking-wider text-slate-900 dark:text-white focus:outline-none focus:border-emerald-500"
+                              />
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  authenticateWithCode(codeVal, tier.sampleCode, tier.title)
+                                }
+                                className="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer shrink-0"
                               >
-                                Auto-fill: {tier.sampleCode}
+                                <span>Sign In</span>
+                                <ArrowRight size={13} />
                               </button>
-                            )}
+                            </div>
                           </div>
 
-                          <div className="flex flex-col sm:flex-row gap-2">
-                            <input
-                              type="text"
-                              value={codeVal}
-                              onChange={(e) => {
-                                setDeskCodes((prev) => ({ ...prev, [itemKey]: e.target.value }));
-                                setError('');
-                              }}
-                              onKeyDown={(e) => {
-                                if (e.key === 'Enter') {
-                                  authenticateWithCode(
-                                    codeVal || (showDemos ? tier.sampleCode : ''),
-                                    tier.sampleCode,
-                                    tier.title
-                                  );
-                                }
-                              }}
-                              placeholder={showDemos ? `e.g. ${tier.sampleCode}` : 'Enter official desk access code...'}
-                              className="flex-1 px-3 py-2 rounded-lg bg-white dark:bg-[#161a22] border border-[#e3e6ea] dark:border-[#262b36] text-xs font-mono font-bold uppercase tracking-wider text-slate-900 dark:text-white focus:outline-none focus:border-emerald-500"
-                            />
-                            <button
-                              type="button"
-                              onClick={() =>
-                                authenticateWithCode(codeVal, tier.sampleCode, tier.title)
-                              }
-                              className="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer shrink-0"
-                            >
-                              <span>Sign In</span>
-                              <ArrowRight size={13} />
-                            </button>
-                          </div>
+                          {tier.secondaryDesk && (() => {
+                            const secDesk = tier.secondaryDesk;
+                            const secKey = `${itemKey}-sec`;
+                            const secCodeVal = deskCodes[secKey] ?? '';
+                            return (
+                              <div className="pt-2.5 border-t border-[#e3e6ea] dark:border-[#262b36] space-y-2">
+                                <div className="flex items-center justify-between gap-2 flex-wrap">
+                                  <label className="text-[10px] font-mono uppercase tracking-wider font-bold text-indigo-700 dark:text-indigo-300 flex items-center gap-1.5">
+                                    <KeyRound size={12} className="text-indigo-600 dark:text-indigo-400" />
+                                    <span>{secDesk.title} ({secDesk.badge})</span>
+                                  </label>
+                                  {showDemos && (
+                                    <button
+                                      type="button"
+                                      onClick={() => {
+                                        setDeskCodes((prev) => ({ ...prev, [secKey]: secDesk.sampleCode }));
+                                        setError('');
+                                      }}
+                                      className="text-[10px] font-mono font-semibold px-2 py-0.5 rounded bg-indigo-500/10 hover:bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 border border-indigo-500/25 cursor-pointer"
+                                    >
+                                      Auto-fill: {secDesk.sampleCode}
+                                    </button>
+                                  )}
+                                </div>
+
+                                <div className="flex flex-col sm:flex-row gap-2">
+                                  <input
+                                    type="text"
+                                    value={secCodeVal}
+                                    onChange={(e) => {
+                                      setDeskCodes((prev) => ({ ...prev, [secKey]: e.target.value }));
+                                      setError('');
+                                    }}
+                                    onKeyDown={(e) => {
+                                      if (e.key === 'Enter') {
+                                        authenticateWithCode(
+                                          secCodeVal || (showDemos ? secDesk.sampleCode : ''),
+                                          secDesk.sampleCode,
+                                          secDesk.title
+                                        );
+                                      }
+                                    }}
+                                    placeholder={showDemos ? `e.g. ${secDesk.sampleCode}` : 'Enter statutory utility access code...'}
+                                    className="flex-1 px-3 py-2 rounded-lg bg-white dark:bg-[#161a22] border border-[#e3e6ea] dark:border-[#262b36] text-xs font-mono font-bold uppercase tracking-wider text-slate-900 dark:text-white focus:outline-none focus:border-indigo-500"
+                                  />
+                                  <button
+                                    type="button"
+                                    onClick={() =>
+                                      authenticateWithCode(secCodeVal, secDesk.sampleCode, secDesk.title)
+                                    }
+                                    className="px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer shrink-0"
+                                  >
+                                    <span>Sign In</span>
+                                    <ArrowRight size={13} />
+                                  </button>
+                                </div>
+                              </div>
+                            );
+                          })()}
                         </div>
                       )}
                     </div>

@@ -10,6 +10,13 @@ export interface EscalationTierItem {
   sampleCode: string;
   roleLabel: string;
   bg: string;
+  secondaryDesk?: {
+    title: string;
+    subtitle: string;
+    badge: string;
+    sampleCode: string;
+    roleLabel: string;
+  };
 }
 
 export interface AccountingDeskPreset {
@@ -92,12 +99,19 @@ const BESPOKE_PROFILES: Record<string, CountryDesksProfile> = {
       },
       {
         rank: 4,
-        title: 'Tier 4: Statutory Agency',
-        subtitle: 'MDs & Executive Directors',
-        badge: 'NWSC / UNRA / URA',
-        sampleCode: 'UG-NWSC-ADMIN',
-        roleLabel: 'MD NWSC',
+        title: 'Tier 4: Local Gov Apex (MoLG) & Statutory Utilities',
+        subtitle: 'PS MoLG (Vote 011 · CAOs & Districts) alongside Utility & Agency MDs',
+        badge: 'MoLG · Vote 011 / NWSC',
+        sampleCode: 'PS-MOLG-2026',
+        roleLabel: '4A · Ben Kumumanya — PS MoLG (146 Districts, Cities & Parishes)',
         bg: 'from-indigo-500/15 to-indigo-600/5 border-indigo-400/40 text-indigo-900 dark:text-indigo-300',
+        secondaryDesk: {
+          title: '4B · Statutory Utilities & National Authorities',
+          subtitle: 'NWSC, UNRA, UEDCL, URA & Central Regulatory Agencies',
+          badge: 'NWSC / UNRA / URA',
+          sampleCode: 'UG-NWSC-ADMIN',
+          roleLabel: '4B · Dr. Eng. Silver Mugisha — MD NWSC',
+        },
       },
       {
         rank: 5,
@@ -190,12 +204,19 @@ const BESPOKE_PROFILES: Record<string, CountryDesksProfile> = {
       },
       {
         rank: 4,
-        title: 'Tier 4: Statutory Parastatal',
-        subtitle: 'KPLC / Nairobi Water / KeNHA / KRA',
-        badge: 'Parastatal MD',
-        sampleCode: 'KE-KPLC-ADMIN',
-        roleLabel: 'Managing Director, Kenya Power (KPLC)',
+        title: 'Tier 4: Devolution Apex & Statutory Parastatals',
+        subtitle: 'State Dept for Devolution (County Apex) & Utility/Parastatal MDs',
+        badge: 'Devolution / Parastatal MD',
+        sampleCode: 'PS-DEV-KE-2026',
+        roleLabel: '4A · PS State Dept for Devolution (47 Counties & Wards)',
         bg: 'from-indigo-500/15 to-indigo-600/5 border-indigo-400/40 text-indigo-900 dark:text-indigo-300',
+        secondaryDesk: {
+          title: '4B · Statutory Parastatals & National Utilities',
+          subtitle: 'KPLC, Nairobi Water, KeNHA & KRA Executive Desks',
+          badge: 'Parastatal MD',
+          sampleCode: 'KE-KPLC-ADMIN',
+          roleLabel: '4B · Managing Director, Kenya Power (KPLC)',
+        },
       },
       {
         rank: 5,
@@ -897,6 +918,20 @@ export function registerProfileInGovCodes(profile: CountryDesksProfile) {
         hierarchy_level: `tier${t.rank}_rank` as any,
         escalation_rank: t.rank,
         officer_name: t.roleLabel,
+      };
+    }
+    if (t.secondaryDesk && !GOV_CODES[t.secondaryDesk.sampleCode]) {
+      GOV_CODES[t.secondaryDesk.sampleCode] = {
+        country: profile.countryCode,
+        dept: 'utility',
+        scope: profile.countryCode,
+        role: 'node_admin',
+        is_utility: true,
+        role_label: `${t.secondaryDesk.title} (${t.secondaryDesk.roleLabel})`,
+        real_title_short: t.secondaryDesk.badge,
+        hierarchy_level: `tier${t.rank}_rank` as any,
+        escalation_rank: t.rank,
+        officer_name: t.secondaryDesk.roleLabel,
       };
     }
   });

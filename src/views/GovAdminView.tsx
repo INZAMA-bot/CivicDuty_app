@@ -95,10 +95,12 @@ export const GovAdminView: React.FC = () => {
       user?.role_label?.toUpperCase().includes('MINISTER') ||
       user?.deskCode?.includes('-MIN')
   );
+  const isMoLGDomain = !isMinisterUser && psInfo.isMoLG;
   const isSuperadminDept =
     !isMinisterUser &&
+    !isMoLGDomain &&
     (psInfo.isNationalSuperadmin || user?.dept?.toLowerCase() === gov.superadminDeptId.toLowerCase());
-  const isLinePs = psInfo.isPs && !isSuperadminDept && !isMinisterUser;
+  const isLinePs = psInfo.isPs && !isSuperadminDept && !isMoLGDomain && !isMinisterUser;
 
   // Match Line Ministry metadata for activeCountry
   const matchedMinistry = useMemo(() => {
@@ -130,9 +132,12 @@ export const GovAdminView: React.FC = () => {
       if (mShort === 'mowe' && (dId.includes('nwsc') || dId.includes('water') || dId.includes('nema') || dMin.includes('water'))) return true;
       if (mShort === 'mofped' && (dId.includes('ura') || dId.includes('kra') || dId.includes('firs') || dMin.includes('finance') || dMin.includes('treasury'))) return true;
       if (mShort === 'moes' && (dId.includes('uneb') || dId.includes('educ') || dMin.includes('education'))) return true;
-      return dMin.includes(mName) || dFull.includes(mName);
+      if (mShort === 'moict' && (dId.includes('ucc') || dId.includes('nita') || dId.includes('ict') || dMin.includes('ict') || dMin.includes('communications'))) return true;
+      if (mShort === 'memd' && (dId.includes('era') || dId.includes('umeme') || dId.includes('uedcl') || dMin.includes('energy'))) return true;
+      if (mShort === 'maaif' && (dId.includes('naads') || dId.includes('agric') || dMin.includes('agric'))) return true;
+      return (Boolean(mName) && (dMin.includes(mName) || dFull.includes(mName))) || (Boolean(mShort) && dMin.includes(mShort));
     });
-    return filtered.length > 0 ? filtered : allCountryDepts.slice(0, 3);
+    return filtered;
   }, [activeCountry, isLinePs, psInfo]);
 
   // Role options strictly scoped to the official's jurisdiction
@@ -317,8 +322,7 @@ export const GovAdminView: React.FC = () => {
     const countryPosts = posts.filter((p) => (p.country || 'UG') === activeCountry && (showDemos || !p.is_demo));
     if (!isLinePs) return countryPosts;
     const deptIds = new Set(scopedDepts.map((d) => d.id));
-    const filtered = countryPosts.filter((p) => deptIds.has(p.dept));
-    return filtered.length > 0 ? filtered : countryPosts.slice(0, 4);
+    return countryPosts.filter((p) => deptIds.has(p.dept));
   }, [posts, activeCountry, isLinePs, scopedDepts, showDemos]);
 
   const resolvedPosts = scopedPosts.filter(
@@ -373,13 +377,15 @@ export const GovAdminView: React.FC = () => {
 
   const isNationalSuperadmin =
     !isMinisterUser &&
+    !isMoLGDomain &&
+    !isLinePs &&
     (user?.role === 'platform_admin' ||
       Boolean(user?.is_superadmin) ||
       isSuperadminDept);
 
-  // If a non-Superadmin & non-Line-PS officer (e.g. Minister, CAO, Town Clerk, Subcounty Chief, Parish Chief)
+  // If a non-Superadmin, non-MoLG & non-Line-PS officer (e.g. Minister, CAO, Town Clerk, Subcounty Chief, Parish Chief)
   // navigates directly to gov_admin, enforce strict jurisdictional isolation and route them to their own jurisdiction desk.
-  if (!isNationalSuperadmin && !isLinePs) {
+  if (!isNationalSuperadmin && !isMoLGDomain && !isLinePs) {
     return (
       <div className="px-3.5 sm:px-5 pt-6 pb-24 max-w-2xl mx-auto animate-fade-in text-slate-900 dark:text-slate-100">
         <div className="bg-white dark:bg-[#161a22] p-5 sm:p-6 rounded-xl border border-[#e3e6ea] dark:border-[#262b36] space-y-4">
@@ -442,6 +448,8 @@ export const GovAdminView: React.FC = () => {
                 <span>
                   {isLinePs
                     ? `Assigned Sector: ${psInfo.ministryName}`
+                    : isMoLGDomain
+                    ? `Local Gov Domain · ${psInfo.ministryName}`
                     : `National Lead Admin · ${superadminMinistryName}`}
                 </span>
               </span>
@@ -450,14 +458,18 @@ export const GovAdminView: React.FC = () => {
             <h1 className="text-lg sm:text-xl font-bold tracking-tight text-slate-900 dark:text-white">
               {isLinePs
                 ? `${psInfo.ministryName} (${countryMeta.name}) — Ministry & Cabinet Console`
-                : `${countryMeta.name} — National Operations & Admin Console`}
+                : isMoLGDomain
+                ? `${psInfo.ministryName} (${countryMeta.name}) — Local Government Admin Console`
+                : `${countryMeta.name} — OPM National Operations & MDA Console`}
             </h1>
 
             <p className="text-xs text-slate-600 dark:text-slate-400 max-w-3xl leading-relaxed">
               {isLinePs
                 ? psInfo.mandateSummary ||
                   `Scoped to ${psInfo.ministryName} in ${countryMeta.name}. Onboard your Cabinet Minister, Ministers of State, Technical Directors, and affiliated public agencies in one focused view.`
-                : `Adapted to ${countryMeta.name}'s ${countryTiers.length}-level structure under ${superadminOfficerTitle} (${superadminOfficerName}). Oversees ${rolloutNodes.length} regional and district offices and ${countrySisterMinistries.length} ministries.`}
+                : isMoLGDomain
+                ? `Scoped strictly to Local Governments in ${countryMeta.name} under Cap. 243. Supervises ${rolloutNodes.length} District & Urban Accounting Officers (CAOs, Town Clerks & Parish Chiefs).`
+                : `Adapted to ${countryMeta.name}'s ${countryTiers.length}-level structure under ${superadminOfficerTitle} (${superadminOfficerName}). Oversees central MDAs, statutory agencies, and ${countrySisterMinistries.length} ministries.`}
             </p>
           </div>
 
@@ -467,10 +479,10 @@ export const GovAdminView: React.FC = () => {
               <span className="text-emerald-600 dark:text-emerald-400 font-bold">LOCKED ({activeCountry})</span>
             </div>
             <div className="text-xs font-bold text-slate-900 dark:text-white leading-snug break-words">
-              {user?.name || (isLinePs ? psInfo.officerTitle : superadminOfficerName)}
+              {user?.name || (isLinePs || isMoLGDomain ? psInfo.officerTitle : superadminOfficerName)}
             </div>
             <div className="text-[10.5px] font-mono text-slate-500 dark:text-slate-400 leading-snug break-words">
-              {isLinePs ? psInfo.officerTitle : superadminOfficerTitle}
+              {isLinePs || isMoLGDomain ? psInfo.officerTitle : superadminOfficerTitle}
             </div>
           </div>
         </div>
@@ -484,7 +496,9 @@ export const GovAdminView: React.FC = () => {
             <span>
               {isLinePs
                 ? `Manage ${psInfo.shortTitle} Ministry Team & Cabinet Roster →`
-                : `Manage ${countryMeta.name} Territorial Roster & Invites →`}
+                : isMoLGDomain
+                ? `Manage Local Gov CAOs & District Roster →`
+                : `Manage ${countryMeta.name} National & MDA Roster →`}
             </span>
           </button>
 
@@ -499,13 +513,21 @@ export const GovAdminView: React.FC = () => {
               <Building2 size={13} className="text-emerald-600 dark:text-emerald-400" />
               <span>Open {psInfo.shortTitle} Executive Apex Desk →</span>
             </button>
-          ) : (
+          ) : isMoLGDomain ? (
             <button
               onClick={() => go('ps_molg_rollout')}
               className="px-3.5 py-2 bg-[#f8f9fa] dark:bg-[#0e1116] hover:border-emerald-500 text-slate-800 dark:text-slate-200 border border-[#e3e6ea] dark:border-[#262b36] text-xs font-mono font-semibold rounded-lg transition-colors flex items-center gap-1.5 cursor-pointer"
             >
               <Compass size={13} className="text-emerald-600 dark:text-emerald-400" />
-              <span>Open {countryMeta.name} National Rollout &amp; Passcodes →</span>
+              <span>Open MoLG Local Gov Command &amp; Passcodes →</span>
+            </button>
+          ) : (
+            <button
+              onClick={() => go('opm_command')}
+              className="px-3.5 py-2 bg-[#f8f9fa] dark:bg-[#0e1116] hover:border-emerald-500 text-slate-800 dark:text-slate-200 border border-[#e3e6ea] dark:border-[#262b36] text-xs font-mono font-semibold rounded-lg transition-colors flex items-center gap-1.5 cursor-pointer"
+            >
+              <Compass size={13} className="text-emerald-600 dark:text-emerald-400" />
+              <span>Open {countryMeta.name} OPM Cross-MDA Command →</span>
             </button>
           )}
 
@@ -524,19 +546,23 @@ export const GovAdminView: React.FC = () => {
         <div className="p-3.5 rounded-xl bg-white dark:bg-[#161a22] border border-[#e3e6ea] dark:border-[#262b36]">
           <div className="flex items-center justify-between text-slate-500 text-xs mb-1">
             <span className="font-mono font-semibold uppercase tracking-wider text-[10px]">
-              {isLinePs ? 'Ministry Desks' : 'Supervised Offices'}
+              {isLinePs ? 'Ministry Desks' : isMoLGDomain ? 'Local Gov Units' : 'Supervised Offices'}
             </span>
             <Building2 size={14} className="text-emerald-600 dark:text-emerald-400" />
           </div>
           <div className="text-xl font-bold font-mono text-slate-900 dark:text-white">
             {isLinePs
               ? commissionedCabinet.length + 3 + scopedDepts.length
+              : isMoLGDomain
+              ? rolloutNodes.length
               : rolloutNodes.length + countrySisterMinistries.length}
           </div>
           <div className="text-[10.5px] font-mono text-slate-500 mt-0.5">
             {isLinePs
               ? `${commissionedCabinet.length} Cabinet · ${scopedDepts.length} Agencies`
-              : `${rolloutNodes.length} Regional Offices · ${countrySisterMinistries.length} Ministries`}
+              : isMoLGDomain
+              ? `${rolloutNodes.length} Districts & Urban Councils`
+              : `${countrySisterMinistries.length} Ministries · ${rolloutNodes.length} Gov Rollups`}
           </div>
         </div>
 
@@ -826,25 +852,31 @@ export const GovAdminView: React.FC = () => {
                 Supervised Agencies &amp; Public Walls
               </div>
               <div className="space-y-1.5">
-                {scopedDepts.slice(0, 4).map((d) => (
-                  <div
-                    key={d.id}
-                    onClick={() => {
-                      setActiveDept(d.id);
-                      setActiveDeptCountry(activeCountry);
-                      go('dept_wall');
-                    }}
-                    className="p-2.5 rounded bg-white dark:bg-[#161a22] border border-[#e3e6ea] dark:border-[#262b36] hover:border-emerald-500/50 flex items-center justify-between text-xs cursor-pointer transition-colors"
-                  >
-                    <div>
-                      <div className="font-semibold text-slate-900 dark:text-white">{d.name}</div>
-                      <div className="text-[10px] font-mono text-slate-500">{d.full}</div>
-                    </div>
-                    <span className="text-[10px] font-mono text-emerald-600 dark:text-emerald-400 font-semibold">
-                      Inspect Wall →
-                    </span>
+                {scopedDepts.length === 0 ? (
+                  <div className="p-3 rounded bg-white dark:bg-[#161a22] border border-[#e3e6ea] dark:border-[#262b36] text-[11px] font-mono text-slate-500">
+                    Direct Ministerial Directorates active under {psInfo.ministryName}. No external parastatals mapped outside your vote.
                   </div>
-                ))}
+                ) : (
+                  scopedDepts.slice(0, 6).map((d) => (
+                    <div
+                      key={d.id}
+                      onClick={() => {
+                        setActiveDept(d.id);
+                        setActiveDeptCountry(activeCountry);
+                        go('dept_wall');
+                      }}
+                      className="p-2.5 rounded bg-white dark:bg-[#161a22] border border-[#e3e6ea] dark:border-[#262b36] hover:border-emerald-500/50 flex items-center justify-between text-xs cursor-pointer transition-colors"
+                    >
+                      <div>
+                        <div className="font-semibold text-slate-900 dark:text-white">{d.name}</div>
+                        <div className="text-[10px] font-mono text-slate-500">{d.full}</div>
+                      </div>
+                      <span className="text-[10px] font-mono text-emerald-600 dark:text-emerald-400 font-semibold">
+                        Inspect Wall →
+                      </span>
+                    </div>
+                  ))
+                )}
               </div>
             </div>
           </div>
@@ -860,14 +892,16 @@ export const GovAdminView: React.FC = () => {
                 </span>
               </h4>
               <p className="text-xs text-slate-500 mt-0.5">
-                Adapted to {countryMeta.name}&apos;s official administrative levels under {superadminOfficerTitle}.
+                {isMoLGDomain
+                  ? `Local Government administrative levels supervised by PS MoLG under ${gov.localGovLawTier3}.`
+                  : `Adapted to ${countryMeta.name}'s official administrative levels under ${superadminOfficerTitle}.`}
               </p>
             </div>
             <button
-              onClick={() => go('ps_molg_rollout')}
+              onClick={() => go(isMoLGDomain ? 'ps_molg_rollout' : 'opm_command')}
               className="text-xs font-mono font-semibold text-emerald-600 dark:text-emerald-400 hover:underline flex items-center gap-1 cursor-pointer"
             >
-              <span>Open National Rollout &amp; Passcodes</span>
+              <span>{isMoLGDomain ? 'Open MoLG Local Gov Command' : 'Open OPM Cross-MDA Command'}</span>
               <ChevronRight size={14} />
             </button>
           </div>

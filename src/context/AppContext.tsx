@@ -3926,11 +3926,12 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         (cleanCode === 'PS-MOLG-ROLLOUT' || data.role === 'platform_admin') &&
         !cleanCode.startsWith('CD-'))
     ) {
-      toast(`${codeGov.superadminTitle} (${codeGov.superadminMinistryShort}) National Superadmin mounted (${data.officer_name || codeGov.superadminHolder}).`, 'emerald');
-      go('ps_molg_rollout');
+      setSelectedMinistryId(codeCountry === 'UG' ? 'PS-OPM' : `PS-${codeCountry}`);
+      toast(`${codeGov.superadminTitle} (${codeGov.superadminMinistryShort}) National M&E Superadmin mounted (${data.officer_name || codeGov.superadminHolder}).`, 'emerald');
+      go('opm_command');
       return true;
     }
-    // Uganda MoLG Local Government Domain Admin Desk (Scoped strictly to Local Governments & Districts)
+    // Uganda MoLG Local Government Domain Admin Desk (Scoped strictly to 146 Districts, Cities & Parishes)
     if (
       cleanCode === 'UG-MOLG-PS-011' ||
       cleanCode === 'PS-MOLG-2026' ||
@@ -3938,8 +3939,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       cleanCode === 'PS-MOLG-01'
     ) {
       setSelectedMinistryId('PS-MOLG');
-      toast(`Local Government Domain Admin Desk mounted: ${data.officer_name || 'Ben Kumumanya (PS MoLG)'} · 146 Districts & Urban Councils (Vote 011).`, 'emerald');
-      go('ps_executive_desk');
+      toast(`Local Government Domain Admin Console mounted: ${data.officer_name || 'Ben Kumumanya (PS MoLG)'} · 146 Districts, Cities & Parishes (Vote 011).`, 'emerald');
+      go('ps_molg_rollout');
       return true;
     }
     // NITA-U / MoICT Technical & Infrastructure Admin (Read-Only Gateway & Hosting Telemetry)

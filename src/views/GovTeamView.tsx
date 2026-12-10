@@ -281,7 +281,9 @@ export const GovTeamView: React.FC = () => {
   const rolloutConfig = useMemo(() => getCountryRolloutConfig(country), [country]);
   const gov = useMemo(() => getCountryGovernanceSchema(country), [country]);
   const psInfo = useMemo(() => getPsMinistryInfo(user), [user]);
-  const isLinePs = psInfo.isPs && !psInfo.isNationalSuperadmin && user?.dept !== gov.superadminDeptId;
+  const isOpmTeam = psInfo.isNationalSuperadmin && !psInfo.isMoLG;
+  const isMoLGTeam = psInfo.isMoLG;
+  const isLinePs = psInfo.isPs && !isOpmTeam && !isMoLGTeam;
   const dists = user ? TERRITORY[user.country] || [] : [];
 
   // Compute exact statutory supervisory context
@@ -842,6 +844,8 @@ export const GovTeamView: React.FC = () => {
             <span className="text-[10.5px] font-mono font-bold uppercase tracking-wider px-2.5 py-1 rounded-md bg-emerald-500/10 text-emerald-800 dark:text-emerald-300 border border-emerald-500/25">
               {isLinePs
                 ? `Tier 5 · ${psInfo.ministryName} (${countryMeta.name}) · Strict Ministry Jurisdiction`
+                : isMoLGTeam
+                ? `Tier 5 · ${psInfo.ministryName} (Vote 011 · ${countryMeta.name}) · Local Gov Domain`
                 : tier === 5
                 ? `Tier 5 · ${rolloutConfig.superadmin.title} (${countryMeta.name})`
                 : isOmbudsman
@@ -863,8 +867,10 @@ export const GovTeamView: React.FC = () => {
           <h1 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white tracking-tight leading-tight">
             {isLinePs
               ? `${psInfo.ministryName} — Ministerial Cabinet & Sector Team Roster`
+              : isMoLGTeam
+              ? `${psInfo.ministryName} — Local Government Supervisory Roster`
               : tier === 5
-              ? `${rolloutConfig.superadmin.ministry} (${countryMeta.name}) — National Supervisory Roster`
+              ? `${rolloutConfig.superadmin.ministry} (${countryMeta.name}) — National Cross-MDA Roster`
               : isOmbudsman
               ? `${gov.ombudsman.name} (${gov.ombudsman.shortName}) — Ombudsman Chambers & Regional Bureau Roster`
               : isStatutoryAgency || tier === 4
@@ -910,8 +916,10 @@ export const GovTeamView: React.FC = () => {
           <span className="text-[10px] font-mono text-emerald-800 dark:text-emerald-300 bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/25 font-semibold">
             {isLinePs
               ? `Ministry Mandate Only (${psInfo.shortTitle})`
+              : isMoLGTeam
+              ? `Local Gov Domain Mandate (Vote 011)`
               : tier === 5
-              ? `National Territorial Oversight (${countryMeta.name})`
+              ? `National Cross-MDA Oversight (${countryMeta.name})`
               : isOmbudsman
               ? `Constitutional Oversight Mandate (${gov.ombudsman.shortName})`
               : isStatutoryAgency || tier === 4
@@ -930,9 +938,14 @@ export const GovTeamView: React.FC = () => {
               As <strong>{psInfo.officerTitle}</strong> (Chief Accounting Officer of <strong>{psInfo.ministryName}</strong> in {countryMeta.name}), your team roster and commissioning authority are strictly isolated to your Ministry. Use the presets below to invite your <strong>Cabinet Minister ({psInfo.cabinetMinisterTitle})</strong>, <strong>Ministers of State</strong>, <strong>Undersecretary</strong>, and <strong>Technical Directors</strong>.
             </>
           )}
-          {!isLinePs && tier === 5 && (
+          {!isLinePs && isMoLGTeam && (
             <>
-              As <strong>{rolloutConfig.superadmin.title} ({rolloutConfig.superadmin.name})</strong>, you oversee national territorial decentralization across <strong>{countryMeta.name}</strong> ({rolloutConfig.nodes.length} {gov.tier3Plural.toLowerCase()} nodes), including commissioning of {gov.tier3Short} Accounting Officers and coordination with {countryMeta.name}&apos;s Sister Ministries.
+              As <strong>Permanent Secretary, Ministry of Local Government (Ben Kumumanya · Vote 011)</strong>, your supervisory roster covers Local Governments under Cap. 243 across <strong>{countryMeta.name}</strong> ({rolloutConfig.nodes.length} {gov.tier3Plural.toLowerCase()} nodes: CAOs, Town Clerks, SAS &amp; Parish Chiefs). Sister central ministries are managed separately under OPM.
+            </>
+          )}
+          {!isLinePs && !isMoLGTeam && tier === 5 && (
+            <>
+              As <strong>{rolloutConfig.superadmin.title} ({rolloutConfig.superadmin.name})</strong>, you hold National Cross-MDA oversight across <strong>{countryMeta.name}</strong>, coordinating Central Line Ministries, Statutory Utilities, and Baraza accountability across {rolloutConfig.nodes.length} {gov.tier3Plural.toLowerCase()} rollups.
             </>
           )}
           {isOmbudsman && (
@@ -988,24 +1001,85 @@ export const GovTeamView: React.FC = () => {
             }`}
           >
             <BarChart2 size={14} />
-            <span>Performance Summary (Level {tier})</span>
+            <span>{isLinePs ? `${psInfo.shortTitle} Sector Summary` : `Performance Summary (Level ${tier})`}</span>
           </button>
         </div>
       </div>
 
       {govViewTab === 'analytics' ? (
-        <div className="space-y-4 pt-2">
-          <ExecutiveTierAnalytics
-            initialCountry={user.country}
-            initialTier={tier}
-            initialScope={user.scope}
-          />
-        </div>
+        isLinePs ? (
+          <div className="space-y-4 pt-2">
+            <div className="bg-white dark:bg-[#161a22] border border-[#e3e6ea] dark:border-[#262b36] rounded-2xl p-5 space-y-4">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[#e3e6ea] dark:border-[#262b36] pb-3">
+                <div>
+                  <div className="text-[10px] font-mono uppercase tracking-wider text-emerald-600 dark:text-emerald-400 font-bold">
+                    Strictly Scoped Ministry Sector Telemetry · {psInfo.shortTitle}
+                  </div>
+                  <h3 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white">
+                    {psInfo.ministryName} — Sector Directorate &amp; Agency Summary
+                  </h3>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">
+                    Limited strictly to officers, cabinet oversight warrants, and statutory agencies within {psInfo.ministryName}. National district rollouts and other ministries are hidden.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => go('ps_executive_desk')}
+                  className="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-mono font-semibold shrink-0 cursor-pointer"
+                >
+                  Open {psInfo.shortTitle} Executive Desk →
+                </button>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div className="p-3.5 rounded-xl bg-[#f8f9fa] dark:bg-[#0e1116] border border-[#e3e6ea] dark:border-[#262b36]">
+                  <div className="text-[10px] font-mono uppercase text-slate-500">Active Ministry Officers</div>
+                  <div className="text-xl font-bold font-mono text-slate-900 dark:text-white mt-1">
+                    {teamMembers.filter((m) => m.active && m.country === country && (m.title.toLowerCase().includes((psInfo.shortTitle || '').toLowerCase()) || m.dept === user?.dept)).length}
+                  </div>
+                  <div className="text-[10.5px] font-mono text-emerald-600 dark:text-emerald-400 mt-0.5">
+                    Commissioned Under {psInfo.shortTitle}
+                  </div>
+                </div>
+                <div className="p-3.5 rounded-xl bg-[#f8f9fa] dark:bg-[#0e1116] border border-[#e3e6ea] dark:border-[#262b36]">
+                  <div className="text-[10px] font-mono uppercase text-slate-500">Pending Ministry Invites</div>
+                  <div className="text-xl font-bold font-mono text-amber-600 dark:text-amber-400 mt-1">
+                    {invites.filter((i) => !i.used && i.country === country && (i.scope === psInfo.ministryId || i.dept === user?.dept)).length}
+                  </div>
+                  <div className="text-[10.5px] font-mono text-slate-500 mt-0.5">
+                    Awaiting First Mount
+                  </div>
+                </div>
+                <div className="p-3.5 rounded-xl bg-[#f8f9fa] dark:bg-[#0e1116] border border-[#e3e6ea] dark:border-[#262b36]">
+                  <div className="text-[10px] font-mono uppercase text-slate-500">Ministry Authority</div>
+                  <div className="text-sm font-bold font-mono text-emerald-600 dark:text-emerald-400 mt-1">
+                    {psInfo.officerTitle}
+                  </div>
+                  <div className="text-[10.5px] font-mono text-slate-500 mt-0.5">
+                    Isolated Vote Scope
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        ) : (
+          <div className="space-y-4 pt-2">
+            <ExecutiveTierAnalytics
+              initialCountry={user.country}
+              initialTier={tier}
+              initialScope={user.scope}
+              hideSisterMinistries={isMoLGTeam}
+            />
+          </div>
+        )
       ) : (
         <>
           {/* TIER-TAILORED SUPERVISION MATRIX */}
           {isLinePs ? null : tier === 5 ? (
-            <RolloutSupervisionStructure onPrefillManualForm={handlePrefillManual} />
+            <RolloutSupervisionStructure
+              mode={isMoLGTeam ? 'local_gov_only' : 'mda_only'}
+              onPrefillManualForm={handlePrefillManual}
+            />
           ) : isOmbudsman ? (
             <OmbudsmanSupervisionStructure onPrefillManualForm={handlePrefillManual} />
           ) : isStatutoryAgency || tier === 4 ? (

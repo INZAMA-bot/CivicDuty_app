@@ -32,11 +32,13 @@ import {
 
 interface SovereignBatchCommissioningProps {
   country?: CountryCode;
+  mode?: 'all' | 'local_gov_only' | 'mda_only';
   onClose?: () => void;
 }
 
 export const SovereignBatchCommissioning: React.FC<SovereignBatchCommissioningProps> = ({
   country,
+  mode = 'all',
   onClose
 }) => {
   const { user, toast, mintGovAccessCode, addInvite, logAudit, directLoginWithGovCode } = useApp();
@@ -65,7 +67,13 @@ export const SovereignBatchCommissioning: React.FC<SovereignBatchCommissioningPr
 
   // Search & Filter
   const [districtSearch, setDistrictSearch] = useState('');
-  const [activeCategory, setActiveCategory] = useState<'both' | 'caos' | 'sister_ps'>('both');
+  const [activeCategory, setActiveCategory] = useState<'both' | 'caos' | 'sister_ps'>(
+    mode === 'local_gov_only' ? 'caos' : mode === 'mda_only' ? 'sister_ps' : 'both'
+  );
+
+  useEffect(() => {
+    setActiveCategory(mode === 'local_gov_only' ? 'caos' : mode === 'mda_only' ? 'sister_ps' : 'both');
+  }, [mode]);
 
   // Minted Results state
   const [mintedResults, setMintedResults] = useState<{
@@ -108,8 +116,8 @@ export const SovereignBatchCommissioning: React.FC<SovereignBatchCommissioningPr
   );
 
   const handleExecuteBatchCommissioning = () => {
-    const shouldMintDistricts = activeCategory === 'both' || activeCategory === 'caos';
-    const shouldMintMinistries = activeCategory === 'both' || activeCategory === 'sister_ps';
+    const shouldMintDistricts = mode !== 'mda_only' && (activeCategory === 'both' || activeCategory === 'caos');
+    const shouldMintMinistries = mode !== 'local_gov_only' && (activeCategory === 'both' || activeCategory === 'sister_ps');
 
     const targetDistricts = shouldMintDistricts
       ? districtNodes.filter(d => selectedDistrictIds.includes(d.id))
@@ -323,17 +331,29 @@ ${gov.superadminHolder} · ${gov.superadminTitle} (${gov.superadminMinistry})`;
           <div className="space-y-0.5">
             <div className="flex items-center gap-2 flex-wrap">
               <span className="px-2.5 py-0.5 rounded-full text-[10px] mono font-black uppercase tracking-wider bg-emerald-100 dark:bg-emerald-950 text-emerald-900 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-700">
-                Sovereign Batch Authority · {gov.superadminTitle} ({gov.superadminMinistryShort})
+                {mode === 'local_gov_only'
+                  ? `Local Government Batch Authority · ${activeCountry === 'UG' ? 'PS MoLG (Vote 011)' : 'Local Gov Admin'}`
+                  : mode === 'mda_only'
+                  ? `National MDA Batch Authority · ${gov.superadminTitle} (${gov.superadminMinistryShort})`
+                  : `Sovereign Batch Authority · ${gov.superadminTitle} (${gov.superadminMinistryShort})`}
               </span>
               <span className="px-2 py-0.5 rounded text-[10px] mono font-bold bg-[#f1f3f4] dark:bg-[#1e232d] text-slate-700 dark:text-slate-300 border border-[#e3e6ea] dark:border-[#262b36]">
                 {activeCountry} · {countryObj.name}
               </span>
             </div>
             <h3 className="text-xl font-black text-slate-950 dark:text-white tracking-tight">
-              Sovereign Batch Commissioning Gateway
+              {mode === 'local_gov_only'
+                ? 'Local Government Batch Commissioning Gateway'
+                : mode === 'mda_only'
+                ? 'Central MDA & Ministry Commissioning Gateway'
+                : 'Sovereign Batch Commissioning Gateway'}
             </h3>
             <p className="text-xs text-slate-600 dark:text-slate-400 font-medium max-w-2xl leading-relaxed">
-              As {gov.superadminTitle} / National Superadmin, your constitutional prerogative is batch minting credentials for all Sub-Sovereign {gov.tier3Plural} and Sister Line Ministry Accounting Heads.
+              {mode === 'local_gov_only'
+                ? `Scoped strictly to Local Governments under Cap. 243: mint access codes for ${gov.tier3Plural}, City Clerks, and Municipal officers. Central Line Ministries and statutory parastatals are commissioned separately by OPM.`
+                : mode === 'mda_only'
+                ? `Scoped strictly to Central Ministries, Departments & Agencies under ${gov.constitutionalAuthority}. Local Government CAOs, Town Clerks, and Parish Chiefs are commissioned by ${activeCountry === 'UG' ? 'PS MoLG (Vote 011)' : 'the Local Government Ministry'}.`
+                : `As ${gov.superadminTitle} / National Superadmin, your constitutional prerogative is batch minting credentials for all Sub-Sovereign ${gov.tier3Plural} and Sister Line Ministry Accounting Heads.`}
             </p>
           </div>
         </div>
@@ -355,43 +375,53 @@ ${gov.superadminHolder} · ${gov.superadminTitle} (${gov.superadminMinistry})`;
           Statutory Separation of Administrative Powers
         </div>
         <p className="text-xs text-emerald-900/90 dark:text-emerald-200/90 font-medium">
-          Under {gov.localGovLawTier3} and {gov.constitutionalAuthority}, individual grassroots appointments ({gov.tier2Plural}, {gov.tier1Plural}, Field Staff) are statutorily reserved for their respective {gov.tier3Plural}. The National Superadmin executes horizontal cabinet sync and vertical territorial delegation.
+          {mode === 'local_gov_only'
+            ? `Under ${gov.localGovLawTier3}, PS MoLG supervises District CAOs, City/Municipal Town Clerks, and local council offices, while individual Sub-County/Parish field staff report upward inside each Local Government.`
+            : mode === 'mda_only'
+            ? `Under ${gov.constitutionalAuthority}, OPM coordinates all Central Ministries and Statutory Agencies without overlapping Local Government HR management under ${activeCountry === 'UG' ? 'PS MoLG (Vote 011)' : 'Local Gov'}.`
+            : `Under ${gov.localGovLawTier3} and ${gov.constitutionalAuthority}, individual grassroots appointments (${gov.tier2Plural}, ${gov.tier1Plural}, Field Staff) are statutorily reserved for their respective ${gov.tier3Plural}. The National Superadmin executes horizontal cabinet sync and vertical territorial delegation.`}
         </p>
       </div>
 
       {/* Category Filter Tabs */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-1.5 p-1 bg-slate-100 dark:bg-slate-800 rounded-xl">
-          <button
-            onClick={() => setActiveCategory('both')}
-            className={`px-3 py-1.5 rounded-lg text-xs font-black transition-all ${
-              activeCategory === 'both'
-                ? 'bg-emerald-700 text-white shadow-xs'
-                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
-            }`}
-          >
-            All Sovereign Nodes ({districtNodes.length + sisterMinistries.length})
-          </button>
-          <button
-            onClick={() => setActiveCategory('caos')}
-            className={`px-3 py-1.5 rounded-lg text-xs font-black transition-all ${
-              activeCategory === 'caos'
-                ? 'bg-emerald-700 text-white shadow-xs'
-                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
-            }`}
-          >
-            {gov.tier3Plural} ({districtNodes.length})
-          </button>
-          <button
-            onClick={() => setActiveCategory('sister_ps')}
-            className={`px-3 py-1.5 rounded-lg text-xs font-black transition-all ${
-              activeCategory === 'sister_ps'
-                ? 'bg-emerald-700 text-white shadow-xs'
-                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
-            }`}
-          >
-            Sister Line Ministries ({sisterMinistries.length})
-          </button>
+          {mode === 'all' && (
+            <button
+              onClick={() => setActiveCategory('both')}
+              className={`px-3 py-1.5 rounded-lg text-xs font-black transition-all ${
+                activeCategory === 'both'
+                  ? 'bg-emerald-700 text-white shadow-xs'
+                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+              }`}
+            >
+              All Sovereign Nodes ({districtNodes.length + sisterMinistries.length})
+            </button>
+          )}
+          {mode !== 'mda_only' && (
+            <button
+              onClick={() => setActiveCategory('caos')}
+              className={`px-3 py-1.5 rounded-lg text-xs font-black transition-all ${
+                activeCategory === 'caos'
+                  ? 'bg-emerald-700 text-white shadow-xs'
+                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+              }`}
+            >
+              {gov.tier3Plural} ({districtNodes.length})
+            </button>
+          )}
+          {mode !== 'local_gov_only' && (
+            <button
+              onClick={() => setActiveCategory('sister_ps')}
+              className={`px-3 py-1.5 rounded-lg text-xs font-black transition-all ${
+                activeCategory === 'sister_ps'
+                  ? 'bg-emerald-700 text-white shadow-xs'
+                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+              }`}
+            >
+              Central Line Ministries ({sisterMinistries.length})
+            </button>
+          )}
         </div>
 
         {/* Execute Batch Action CTA */}
@@ -400,14 +430,14 @@ ${gov.superadminHolder} · ${gov.superadminTitle} (${gov.superadminMinistry})`;
           className="px-5 py-2.5 bg-emerald-700 hover:bg-emerald-600 text-white rounded-xl text-xs uppercase tracking-wider font-black transition-all shadow-md flex items-center gap-2 cursor-pointer shrink-0"
         >
           <Key size={16} />
-          <span>Mint Selected Sovereign Desks</span>
+          <span>{mode === 'local_gov_only' ? 'Mint Selected Local Gov Desks' : mode === 'mda_only' ? 'Mint Selected Ministry Desks' : 'Mint Selected Sovereign Desks'}</span>
         </button>
       </div>
 
       {/* SELECTION GRID */}
       <div className="space-y-4">
         {/* Tier 3 Section */}
-        {(activeCategory === 'both' || activeCategory === 'caos') && (
+        {mode !== 'mda_only' && (activeCategory === 'both' || activeCategory === 'caos') && (
           <div className="space-y-2.5">
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2">
@@ -467,7 +497,7 @@ ${gov.superadminHolder} · ${gov.superadminTitle} (${gov.superadminMinistry})`;
         )}
 
         {/* Sister Ministries Section */}
-        {(activeCategory === 'both' || activeCategory === 'sister_ps') && (
+        {mode !== 'local_gov_only' && (activeCategory === 'both' || activeCategory === 'sister_ps') && (
           <div className="space-y-2.5 pt-2">
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2">

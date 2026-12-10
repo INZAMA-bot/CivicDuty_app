@@ -1244,6 +1244,7 @@ export type ViewType =
   | 'docs'
   | 'verify'
   | 'ps_opm_analytics'
+  | 'opm_command'
   | 'ps_molg_rollout'
   | 'ps_executive_desk'
   | 'company_management'
