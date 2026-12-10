@@ -17,6 +17,7 @@ interface DossierMultimediaUploaderProps {
   onChange: (nextMedia: MediaItem[]) => void;
   onNotify?: (msg: string, tone?: 'emerald' | 'amber' | 'rose') => void;
   compact?: boolean;
+  country?: string;
 }
 
 const MAX_CLOUD_DATAURL_CHARS = 240_000;
@@ -26,7 +27,7 @@ function formatBytes(bytes: number): string {
   return `${Math.max(1, Math.round(bytes / 1024))} KB`;
 }
 
-async function compressImageToDataUrl(file: File): Promise<{ url: string; sizeLabel: string }> {
+async function compressImageToDataUrl(file: File): Promise<{ url: string; blob: Blob; sizeLabel: string }> {
   const rawUrl = await new Promise<string>((resolve, reject) => {
     const reader = new FileReader();
     reader.onload = () => resolve(String(reader.result || ''));
@@ -35,7 +36,7 @@ async function compressImageToDataUrl(file: File): Promise<{ url: string; sizeLa
   });
 
   if (typeof Image === 'undefined') {
-    return { url: rawUrl, sizeLabel: formatBytes(file.size) };
+    return { url: rawUrl, blob: file, sizeLabel: formatBytes(file.size) };
   }
 
   return new Promise((resolve) => {
@@ -57,15 +58,25 @@ async function compressImageToDataUrl(file: File): Promise<{ url: string; sizeLa
       canvas.height = height;
       const ctx = canvas.getContext('2d');
       if (!ctx) {
-        resolve({ url: rawUrl, sizeLabel: formatBytes(file.size) });
+        resolve({ url: rawUrl, blob: file, sizeLabel: formatBytes(file.size) });
         return;
       }
       ctx.drawImage(img, 0, 0, width, height);
       const compressed = canvas.toDataURL('image/jpeg', 0.78);
       const approxBytes = Math.round((compressed.length * 3) / 4);
-      resolve({ url: compressed, sizeLabel: formatBytes(approxBytes) });
+      canvas.toBlob(
+        (canvasBlob) => {
+          resolve({
+            url: compressed,
+            blob: canvasBlob || file,
+            sizeLabel: formatBytes(approxBytes),
+          });
+        },
+        'image/jpeg',
+        0.78
+      );
     };
-    img.onerror = () => resolve({ url: rawUrl, sizeLabel: formatBytes(file.size) });
+    img.onerror = () => resolve({ url: rawUrl, blob: file, sizeLabel: formatBytes(file.size) });
     img.src = rawUrl;
   });
 }
@@ -104,6 +115,7 @@ export const DossierMultimediaUploader: React.FC<DossierMultimediaUploaderProps>
   onChange,
   onNotify,
   compact = false,
+  country = 'UG',
 }) => {
   const imageInputRef = useRef<HTMLInputElement>(null);
   const videoInputRef = useRef<HTMLInputElement>(null);
@@ -131,13 +143,21 @@ export const DossierMultimediaUploader: React.FC<DossierMultimediaUploaderProps>
     if (!e.target.files?.length) return;
     const files: File[] = Array.from(e.target.files) as File[];
     const added: MediaItem[] = [];
+    const { uploadEvidenceBlob } = await import('../services/storageService');
 
     for (const f of files.slice(0, 6)) {
       try {
-        const { url, sizeLabel } = await compressImageToDataUrl(f);
+        const { url: compressedDataUrl, blob, sizeLabel } = await compressImageToDataUrl(f);
+        const uploaded = await uploadEvidenceBlob(blob, {
+          country,
+          category: 'image',
+          filename: f.name,
+          mimeType: 'image/jpeg',
+          fallbackDataUrl: compressedDataUrl,
+        });
         added.push({
           type: 'image',
-          url,
+          url: uploaded.url,
           name: f.name,
           size: sizeLabel,
           mimeType: 'image/jpeg',
@@ -159,24 +179,34 @@ export const DossierMultimediaUploader: React.FC<DossierMultimediaUploaderProps>
     if (!e.target.files?.length) return;
     const files: File[] = Array.from(e.target.files) as File[];
     const added: MediaItem[] = [];
+    const { uploadEvidenceBlob } = await import('../services/storageService');
 
     for (const f of files.slice(0, 3)) {
       const sizeLabel = formatBytes(f.size);
-      let url = URL.createObjectURL(f);
-      const duration = await getVideoDurationLabel(url);
+      const localObjUrl = URL.createObjectURL(f);
+      const duration = await getVideoDurationLabel(localObjUrl);
 
+      let fallbackUrl = localObjUrl;
       if (f.size <= 350 * 1024) {
         try {
           const dataUrl = await readFileAsDataUrl(f);
           if (dataUrl.length <= MAX_CLOUD_DATAURL_CHARS * 2) {
-            url = dataUrl;
+            fallbackUrl = dataUrl;
           }
         } catch {}
       }
 
+      const uploaded = await uploadEvidenceBlob(f, {
+        country,
+        category: 'video',
+        filename: f.name,
+        mimeType: f.type || 'video/mp4',
+        fallbackDataUrl: fallbackUrl,
+      });
+
       added.push({
         type: 'video',
-        url,
+        url: uploaded.url,
         name: f.name,
         size: sizeLabel,
         duration,
@@ -196,13 +226,21 @@ export const DossierMultimediaUploader: React.FC<DossierMultimediaUploaderProps>
     if (!e.target.files?.length) return;
     const files: File[] = Array.from(e.target.files) as File[];
     const added: MediaItem[] = [];
+    const { uploadEvidenceBlob } = await import('../services/storageService');
 
     for (const f of files.slice(0, 3)) {
       const sizeLabel = formatBytes(f.size);
-      const url = f.size <= 450 * 1024 ? await readFileAsDataUrl(f) : URL.createObjectURL(f);
+      const fallbackUrl = f.size <= 450 * 1024 ? await readFileAsDataUrl(f) : URL.createObjectURL(f);
+      const uploaded = await uploadEvidenceBlob(f, {
+        country,
+        category: 'voice',
+        filename: f.name,
+        mimeType: f.type || 'audio/mpeg',
+        fallbackDataUrl: fallbackUrl,
+      });
       added.push({
         type: 'voice',
-        url,
+        url: uploaded.url,
         name: f.name,
         size: sizeLabel,
         duration: '0:28',
@@ -223,19 +261,35 @@ export const DossierMultimediaUploader: React.FC<DossierMultimediaUploaderProps>
     if (!e.target.files?.length) return;
     const files: File[] = Array.from(e.target.files) as File[];
     const added: MediaItem[] = [];
+    const { uploadEvidenceBlob } = await import('../services/storageService');
 
     for (const f of files.slice(0, 4)) {
       const sizeLabel = formatBytes(f.size);
       const isImg = f.type.startsWith('image/');
-      const url = isImg
-        ? (await compressImageToDataUrl(f)).url
-        : f.size <= 350 * 1024
-        ? await readFileAsDataUrl(f)
-        : URL.createObjectURL(f);
+      let uploadTarget: Blob = f;
+      let fallbackUrl: string;
+      let mime = f.type || 'application/pdf';
+
+      if (isImg) {
+        const compressed = await compressImageToDataUrl(f);
+        uploadTarget = compressed.blob;
+        fallbackUrl = compressed.url;
+        mime = 'image/jpeg';
+      } else {
+        fallbackUrl = f.size <= 350 * 1024 ? await readFileAsDataUrl(f) : URL.createObjectURL(f);
+      }
+
+      const uploaded = await uploadEvidenceBlob(uploadTarget, {
+        country,
+        category: 'doc',
+        filename: f.name,
+        mimeType: mime,
+        fallbackDataUrl: fallbackUrl,
+      });
 
       added.push({
         type: 'doc',
-        url,
+        url: uploaded.url,
         name: f.name,
         size: sizeLabel,
         mimeType: f.type || 'application/pdf',
@@ -286,11 +340,23 @@ export const DossierMultimediaUploader: React.FC<DossierMultimediaUploaderProps>
         const elapsed = Math.max(1, Math.round((Date.now() - startedAt) / 1000));
         const durLabel = `${Math.floor(elapsed / 60)}:${String(elapsed % 60).padStart(2, '0')}`;
         const reader = new FileReader();
-        reader.onloadend = () => {
-          const url = String(reader.result || '');
+        reader.onloadend = async () => {
+          const dataUrl = String(reader.result || '');
+          let resolvedUrl = dataUrl;
+          try {
+            const { uploadEvidenceBlob } = await import('../services/storageService');
+            const uploaded = await uploadEvidenceBlob(blob, {
+              country,
+              category: 'voice',
+              filename: `witness_voice_${Date.now()}.webm`,
+              mimeType: blob.type || 'audio/webm',
+              fallbackDataUrl: dataUrl,
+            });
+            if (uploaded?.url) resolvedUrl = uploaded.url;
+          } catch {}
           const voiceItem: MediaItem = {
             type: 'voice',
-            url,
+            url: resolvedUrl,
             name: 'Live Witness Voice Testimony',
             size: formatBytes(blob.size),
             duration: durLabel,

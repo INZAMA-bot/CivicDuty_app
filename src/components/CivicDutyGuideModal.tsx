@@ -427,7 +427,7 @@ export const CivicDutyGuideModal: React.FC<CivicDutyGuideModalProps> = ({
               </div>
 
               <div className="p-3.5 bg-[#f8f9fa] dark:bg-[#0e1116] rounded-xl border border-[#e3e6ea] dark:border-[#262b36] text-xs text-slate-700 dark:text-slate-300">
-                <strong className="text-slate-900 dark:text-white">No Administrative Silos:</strong> When you file a report in {countryData.name}, CivicDuty automatically links it across all 5 tiers. If a grassroots officer attempts to bury an incident, the {branding.fieldManual.accountingOfficerTitle} and {branding.fieldManual.antiCorruptionAgency.acronym} see the audit log immediately.
+                <strong className="text-slate-900 dark:text-white">No Administrative Silos:</strong> When you file a report in {countryData.name}, CivicDuty automatically links it across all 5 tiers. {guideCountry === 'UG' ? 'Local government units report through PS MoLG (Vote 011), while cross-MDA bottlenecks and national M&E escalate directly to PS OPM (National Superadmin, Vote 003).' : ''} If a grassroots officer attempts to bury an incident, the {branding.fieldManual.accountingOfficerTitle} and {branding.fieldManual.antiCorruptionAgency.acronym} see the audit log immediately.
               </div>
             </div>
           )}

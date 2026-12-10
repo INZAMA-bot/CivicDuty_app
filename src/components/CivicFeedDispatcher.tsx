@@ -560,15 +560,17 @@ export const CivicFeedDispatcher: React.FC<CivicFeedDispatcherProps> = ({
             if (navigator.onLine) {
               setIsUploadingVoice(true);
               try {
-                const upResp = await fetch('/api/audio/upload', {
-                  method: 'POST',
-                  headers: { 'Content-Type': 'application/json' },
-                  body: JSON.stringify({ base64Data: base64Audio, mimeType: cleanMime }),
+                const { uploadEvidenceBlob } = await import('../services/storageService');
+                const uploaded = await uploadEvidenceBlob(blob, {
+                  country: user?.country || selectedCountry || 'UG',
+                  category: 'voice',
+                  filename: `citizen_voice_${Date.now()}.webm`,
+                  mimeType: cleanMime,
+                  fallbackDataUrl: base64Audio,
                 });
-                const upData = await upResp.json();
-                if (upResp.ok && upData?.audioUrl) {
-                  storedUrl = upData.audioUrl;
-                  setRecordedAudioUrl(upData.audioUrl);
+                if (uploaded?.url) {
+                  storedUrl = uploaded.url;
+                  setRecordedAudioUrl(uploaded.url);
                 }
               } catch (upErr) {
                 console.warn('Voice upload fallback to inline data URL:', upErr);
@@ -576,8 +578,13 @@ export const CivicFeedDispatcher: React.FC<CivicFeedDispatcherProps> = ({
                 setIsUploadingVoice(false);
               }
 
+              const canServerFetchUrl =
+                storedUrl.startsWith('/api/audio/file/') ||
+                storedUrl.startsWith('https://firebasestorage.googleapis.com/') ||
+                storedUrl.startsWith('https://storage.googleapis.com/');
+
               await transcribeVoiceClip({
-                ...(storedUrl.startsWith('/api/audio/file/')
+                ...(canServerFetchUrl
                   ? { audioUrl: storedUrl, mimeType: cleanMime }
                   : { base64Data: base64Audio, mimeType: cleanMime }),
               });

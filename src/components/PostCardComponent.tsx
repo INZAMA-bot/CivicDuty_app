@@ -310,28 +310,42 @@ export const PostCardComponent: React.FC<PostCardComponentProps> = ({
       return;
     }
     let mounted = true;
-    setIsPostTranslating(true);
-    setPostTranslationError(null);
-    fetch('/api/translate', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ text: raw, targetLang: selectedTargetLang }),
-    })
-      .then(async (res) => {
-        const data = await res.json();
-        if (!res.ok || !data?.translatedText) {
-          throw new Error(data?.error || 'Translation unavailable');
+    import('../services/translationCacheService')
+      .then(({ getCachedTranslation, setCachedTranslation }) => {
+        if (!mounted) return;
+        const stored = getCachedTranslation(selectedTargetLang, raw);
+        if (stored) {
+          setPostTranslationsCache((prev) => ({ ...prev, [cacheKey]: stored }));
+          setPostTranslationError(null);
+          return;
         }
-        if (mounted) {
-          setPostTranslationsCache((prev) => ({ ...prev, [cacheKey]: data.translatedText }));
-        }
+        setIsPostTranslating(true);
+        setPostTranslationError(null);
+        fetch('/api/translate', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ text: raw, targetLang: selectedTargetLang }),
+        })
+          .then(async (res) => {
+            const data = await res.json();
+            if (!res.ok || !data?.translatedText) {
+              throw new Error(data?.error || 'Translation unavailable');
+            }
+            setCachedTranslation(selectedTargetLang, raw, data.translatedText);
+            if (mounted) {
+              setPostTranslationsCache((prev) => ({ ...prev, [cacheKey]: data.translatedText }));
+            }
+          })
+          .catch((err: any) => {
+            if (mounted) {
+              setPostTranslationError(err?.message || 'Unable to translate right now.');
+            }
+          })
+          .finally(() => {
+            if (mounted) setIsPostTranslating(false);
+          });
       })
-      .catch((err: any) => {
-        if (mounted) {
-          setPostTranslationError(err?.message || 'Unable to translate right now.');
-        }
-      })
-      .finally(() => {
+      .catch(() => {
         if (mounted) setIsPostTranslating(false);
       });
     return () => {

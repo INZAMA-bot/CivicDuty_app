@@ -26,15 +26,26 @@ async function startServer() {
 
   // --- API ROUTES FIRST ---
 
-  // Health check endpoint
+  // Health & Production Readiness check endpoint
   app.get('/api/health', (req, res) => {
+    const sandboxMode = process.env.VITE_SANDBOX_MODE !== 'false';
     res.json({
       status: 'online',
       app: 'CivicDuty Sovereign Governance Platform',
-      version: '14.1.0',
+      version: '14.2.0',
       uptime: process.uptime(),
       timestamp: new Date().toISOString(),
       node: process.version,
+      sandboxMode,
+      services: {
+        gemini: Boolean(process.env.GEMINI_API_KEY),
+        maps: Boolean(process.env.VITE_GOOGLE_MAPS_API_KEY || process.env.GOOGLE_MAPS_API_KEY),
+        emailOtp: Boolean(process.env.RESEND_API_KEY),
+        cloudStorage: 'tokyo-scene-67c1c.firebasestorage.app',
+        errorMonitoring: Boolean(process.env.SENTRY_DSN) ? 'sentry_and_buffer' : 'server_buffer',
+        paymentsUganda: Boolean(process.env.PESAPAL_CONSUMER_KEY || process.env.FLUTTERWAVE_SECRET_KEY) ? 'live' : 'sandbox',
+        africasTalking: Boolean(process.env.AFRICASTALKING_API_KEY) ? 'live' : 'sandbox',
+      },
     });
   });
 
@@ -1849,6 +1860,47 @@ For each option, provide:
       const ext = filename.split('.').pop()?.toLowerCase() || 'webm';
       resolvedMime = EXT_TO_AUDIO_MIME[ext] || 'audio/webm';
       resolvedBase64 = fs.readFileSync(targetPath).toString('base64');
+    } else if (typeof audioUrl === 'string' && audioUrl.startsWith('https://')) {
+      let parsedUrl: URL;
+      try {
+        parsedUrl = new URL(audioUrl);
+      } catch {
+        return res.status(400).json({ error: 'Invalid audio URL.' });
+      }
+      const ALLOWED_STORAGE_HOSTS = new Set([
+        'firebasestorage.googleapis.com',
+        'storage.googleapis.com',
+      ]);
+      const EXPECTED_BUCKET = 'tokyo-scene-67c1c.firebasestorage.app';
+      if (
+        parsedUrl.protocol !== 'https:' ||
+        !ALLOWED_STORAGE_HOSTS.has(parsedUrl.hostname) ||
+        !parsedUrl.pathname.includes(EXPECTED_BUCKET)
+      ) {
+        return res.status(400).json({ error: 'Audio URL must originate from CivicDuty cloud storage.' });
+      }
+      try {
+        const remoteResp = await fetch(parsedUrl.toString());
+        if (!remoteResp.ok) {
+          return res.status(404).json({ error: 'Stored cloud audio could not be retrieved.' });
+        }
+        const contentLen = Number(remoteResp.headers.get('content-length') || 0);
+        if (contentLen > MAX_AUDIO_BYTES) {
+          return res.status(413).json({ error: 'Audio file exceeds 10 MB limit.' });
+        }
+        const arrBuf = await remoteResp.arrayBuffer();
+        if (!arrBuf.byteLength || arrBuf.byteLength > MAX_AUDIO_BYTES) {
+          return res.status(400).json({ error: 'Audio recording must be non-empty and under 10 MB.' });
+        }
+        const ct = (remoteResp.headers.get('content-type') || resolvedMime).split(';')[0].trim().toLowerCase();
+        if (ALLOWED_AUDIO_MIME_EXT[ct]) {
+          resolvedMime = ct;
+        }
+        resolvedBase64 = Buffer.from(arrBuf).toString('base64');
+      } catch (fetchErr: any) {
+        console.warn('Cloud audio fetch error:', fetchErr?.message);
+        return res.status(502).json({ error: 'Unable to fetch cloud audio for transcription.' });
+      }
     } else {
       return res.status(400).json({ error: 'Provide base64Data or a valid stored audioUrl.' });
     }
@@ -1931,7 +1983,17 @@ For each option, provide:
     }
   });
 
-  // Live 20-Language AI Translation Engine
+  // Live 20-Language AI Translation Engine with Cost-Saving LRU Cache
+  interface CachedTranslationEntry {
+    translatedText: string;
+    detectedLanguage: string;
+    cachedAt: string;
+  }
+  const MAX_TRANSLATION_CACHE = 2000;
+  const translationCache = new Map<string, CachedTranslationEntry>();
+  let translationCacheHits = 0;
+  let translationCacheMisses = 0;
+
   app.post('/api/translate', async (req, res) => {
     const { text, targetLang, sourceLang } = req.body || {};
     if (typeof text !== 'string' || !text.trim()) {
@@ -1966,6 +2028,26 @@ For each option, provide:
 
     const normalizedTarget = String(targetLang || 'EN').toUpperCase();
     const targetName = langNames[normalizedTarget] || normalizedTarget || 'English';
+    const normSource = typeof sourceLang === 'string' && sourceLang.trim() ? sourceLang.trim().toLowerCase() : 'auto';
+    const cacheKey = crypto
+      .createHash('sha256')
+      .update(`${normalizedTarget}:${normSource}:${text.trim()}`)
+      .digest('hex');
+
+    const cached = translationCache.get(cacheKey);
+    if (cached) {
+      translationCacheHits += 1;
+      // Refresh LRU insertion order
+      translationCache.delete(cacheKey);
+      translationCache.set(cacheKey, cached);
+      return res.json({
+        success: true,
+        translatedText: cached.translatedText,
+        detectedLanguage: cached.detectedLanguage,
+        targetLang: normalizedTarget,
+        cached: true,
+      });
+    }
 
     if (!process.env.GEMINI_API_KEY) {
       return res.status(503).json({
@@ -1974,6 +2056,7 @@ For each option, provide:
     }
 
     try {
+      translationCacheMisses += 1;
       const ai = new GoogleGenAI({
         apiKey: process.env.GEMINI_API_KEY,
         httpOptions: {
@@ -2012,11 +2095,23 @@ Return a JSON object with:
       if (!parsed.translatedText) {
         return res.status(502).json({ error: 'Translation model returned empty output.' });
       }
+
+      if (translationCache.size >= MAX_TRANSLATION_CACHE) {
+        const oldestKey = translationCache.keys().next().value;
+        if (oldestKey) translationCache.delete(oldestKey);
+      }
+      translationCache.set(cacheKey, {
+        translatedText: parsed.translatedText,
+        detectedLanguage: parsed.detectedLanguage || 'auto',
+        cachedAt: new Date().toISOString(),
+      });
+
       return res.json({
         success: true,
         translatedText: parsed.translatedText,
         detectedLanguage: parsed.detectedLanguage || 'auto',
         targetLang: normalizedTarget,
+        cached: false,
       });
     } catch (err: any) {
       console.error('Gemini translation error:', err?.message || err);
@@ -2111,7 +2206,7 @@ Return a JSON object with:
     { emailNorm: string; phoneNorm: string; verifiedAt: string; token: string }
   >();
 
-  app.post('/api/entity/claim/request-otp', (req, res) => {
+  app.post('/api/entity/claim/request-otp', async (req, res) => {
     const { deptId, country, email, phone, businessName } = req.body || {};
     const cleanDept = typeof deptId === 'string' ? deptId.trim().slice(0, 128) : '';
     const cleanCountry = typeof country === 'string' ? country.trim().toUpperCase().slice(0, 8) : 'UG';
@@ -2168,12 +2263,74 @@ Return a JSON object with:
 
     const emailParts = cleanEmail.split('@');
     const maskedEmail = `${emailParts[0].slice(0, 2)}***@${emailParts[1]}`;
+    const resendApiKey = (process.env.RESEND_API_KEY || '').trim();
+    const resendFrom = (process.env.RESEND_FROM_EMAIL || 'CivicDuty Verification <onboarding@resend.dev>').trim();
+
+    if (resendApiKey) {
+      try {
+        const escapeHtml = (s: string) =>
+          s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        const safeBiz = escapeHtml(cleanBiz);
+        const emailResp = await fetch('https://api.resend.com/emails', {
+          method: 'POST',
+          headers: {
+            Authorization: `Bearer ${resendApiKey}`,
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            from: resendFrom,
+            to: [cleanEmail],
+            subject: `CivicDuty Desk Ownership Code: ${otpCode} (${cleanBiz})`,
+            html: `<div style="font-family:sans-serif;max-width:520px;margin:0 auto;padding:24px;border:1px solid #e3e6ea;border-radius:12px;">
+              <h2 style="margin:0 0 8px;color:#0f172a;">CivicDuty Desk Verification</h2>
+              <p style="color:#475569;font-size:14px;line-height:1.5;">Use the 6-digit verification code below to verify ownership of <strong>${safeBiz}</strong> (${escapeHtml(cleanCountry)}):</p>
+              <div style="margin:20px 0;padding:16px;background:#f8f9fa;border:1px solid #e3e6ea;border-radius:8px;text-align:center;font-family:monospace;font-size:28px;font-weight:700;letter-spacing:6px;color:#059669;">${otpCode}</div>
+              <p style="color:#64748b;font-size:12px;">This code expires in 10 minutes. If you did not initiate this desk claim on CivicDuty, ignore this message.</p>
+            </div>`,
+            text: `CivicDuty Verification Code for ${cleanBiz} (${cleanCountry}): ${otpCode}. Valid for 10 minutes.`,
+          }),
+        });
+
+        if (!emailResp.ok) {
+          const errBody = await emailResp.text().catch(() => '');
+          console.error('Resend OTP email delivery failed:', emailResp.status, errBody.slice(0, 200));
+          claimOtpChallenges.delete(challengeId);
+          return res.status(502).json({
+            error: 'Could not deliver verification email. Check recipient email or mail provider configuration.',
+          });
+        }
+
+        return res.json({
+          success: true,
+          challengeId,
+          expiresInSec: 600,
+          deliveryMode: 'email',
+          deliveryHint: `6-digit code sent via email to ${maskedEmail}`,
+        });
+      } catch (mailErr: any) {
+        console.error('Resend network error:', mailErr?.message);
+        claimOtpChallenges.delete(challengeId);
+        return res.status(502).json({
+          error: 'Email delivery service temporarily unavailable. Please retry.',
+        });
+      }
+    }
+
+    const isStrictProduction =
+      process.env.NODE_ENV === 'production' && process.env.VITE_SANDBOX_MODE === 'false';
+    if (isStrictProduction) {
+      claimOtpChallenges.delete(challengeId);
+      return res.status(503).json({
+        error: 'Transactional email provider (RESEND_API_KEY) must be configured for live OTP verification.',
+      });
+    }
 
     return res.json({
       success: true,
       challengeId,
       expiresInSec: 600,
-      deliveryHint: `Verification code issued for ${maskedEmail}`,
+      deliveryMode: 'sandbox_preview',
+      deliveryHint: `Sandbox preview issued for ${maskedEmail} (set RESEND_API_KEY for live inbox delivery)`,
       previewCode: otpCode,
     });
   });
@@ -2306,6 +2463,436 @@ Return a JSON object with:
           : settlementStatus === 'trial_active'
           ? '30-Day Founding Partner Trial activated ($0 due today).'
           : 'Free single-unit community desk activated ($0 forever).',
+    });
+  });
+
+  // =========================================================================
+  // SERVER-VERIFIED CD-OPS AUTHENTICATION (FIREBASE ID TOKEN + SCRYPT PASSKEY)
+  // =========================================================================
+  const FIREBASE_PROJECT_ID = 'tokyo-scene-67c1c';
+  const CDOPS_SESSION_SECRET =
+    (process.env.CDOPS_SESSION_SECRET || '').trim() || crypto.randomBytes(32).toString('hex');
+  const cdOpsAuthDir = path.resolve(process.cwd(), 'data');
+  const cdOpsAuthFile = path.resolve(cdOpsAuthDir, 'cdops-auth.json');
+
+  interface StoredBootstrapPasskey {
+    salt: string;
+    hash: string;
+    claimedAt: string;
+    claimedByEmail?: string;
+  }
+
+  const readBootstrapPasskey = (): StoredBootstrapPasskey | null => {
+    try {
+      if (fs.existsSync(cdOpsAuthFile)) {
+        const raw = JSON.parse(fs.readFileSync(cdOpsAuthFile, 'utf-8'));
+        if (raw && typeof raw.salt === 'string' && typeof raw.hash === 'string') {
+          return raw;
+        }
+      }
+    } catch {}
+    return null;
+  };
+
+  let inMemoryBootstrapPasskey: StoredBootstrapPasskey | null = readBootstrapPasskey();
+
+  const getAllowedCdOpsEmails = (): string[] => {
+    const raw = (process.env.CDOPS_ALLOWED_EMAILS || 'inzamarobin279@gmail.com').trim();
+    return raw
+      .split(',')
+      .map((s) => s.trim().toLowerCase())
+      .filter(Boolean);
+  };
+
+  const signCdOpsToken = (payload: {
+    sub: string;
+    email: string;
+    name: string;
+    authMethod: 'firebase_google' | 'server_passkey' | 'bootstrap_passkey';
+  }) => {
+    const exp = Date.now() + 12 * 60 * 60 * 1000;
+    const body = Buffer.from(JSON.stringify({ ...payload, exp })).toString('base64url');
+    const sig = crypto.createHmac('sha256', CDOPS_SESSION_SECRET).update(body).digest('base64url');
+    return { token: `${body}.${sig}`, expiresAt: new Date(exp).toISOString() };
+  };
+
+  const verifyCdOpsSessionToken = (token: string | undefined) => {
+    if (!token || !token.includes('.')) return null;
+    const [body, sig] = token.split('.');
+    if (!body || !sig) return null;
+    const expectedSig = crypto
+      .createHmac('sha256', CDOPS_SESSION_SECRET)
+      .update(body)
+      .digest('base64url');
+    const sigBuf = Buffer.from(sig);
+    const expBuf = Buffer.from(expectedSig);
+    if (sigBuf.length !== expBuf.length || !crypto.timingSafeEqual(sigBuf, expBuf)) {
+      return null;
+    }
+    try {
+      const parsed = JSON.parse(Buffer.from(body, 'base64url').toString('utf-8'));
+      if (!parsed?.exp || Date.now() > Number(parsed.exp)) return null;
+      return parsed as {
+        sub: string;
+        email: string;
+        name: string;
+        authMethod: string;
+        exp: number;
+      };
+    } catch {
+      return null;
+    }
+  };
+
+  // Cache Google Firebase public x509 signing certs cleanly
+  let cachedFirebaseCerts: { certs: Record<string, string>; expiresAt: number } | null = null;
+  const getFirebasePublicCerts = async (): Promise<Record<string, string>> => {
+    if (cachedFirebaseCerts && Date.now() < cachedFirebaseCerts.expiresAt) {
+      return cachedFirebaseCerts.certs;
+    }
+    const resp = await fetch(
+      'https://www.googleapis.com/robot/v1/metadata/x509/securetoken@system.gserviceaccount.com'
+    );
+    if (!resp.ok) {
+      throw new Error('Could not fetch Firebase signing certificates.');
+    }
+    const certs = (await resp.json()) as Record<string, string>;
+    const cc = resp.headers.get('cache-control') || '';
+    const maxAgeMatch = cc.match(/max-age=(\d+)/);
+    const ttlMs = maxAgeMatch ? Number(maxAgeMatch[1]) * 1000 : 3600 * 1000;
+    cachedFirebaseCerts = { certs, expiresAt: Date.now() + ttlMs };
+    return certs;
+  };
+
+  const verifyFirebaseIdToken = async (idToken: string) => {
+    const parts = idToken.split('.');
+    if (parts.length !== 3) throw new Error('Malformed Firebase ID token.');
+    const [headerB64, payloadB64, sigB64] = parts;
+    const header = JSON.parse(Buffer.from(headerB64, 'base64url').toString('utf-8'));
+    const payload = JSON.parse(Buffer.from(payloadB64, 'base64url').toString('utf-8'));
+    if (header.alg !== 'RS256' || !header.kid) {
+      throw new Error('Unsupported token algorithm.');
+    }
+    const certs = await getFirebasePublicCerts();
+    const cert = certs[header.kid];
+    if (!cert) {
+      throw new Error('Unknown signing key.');
+    }
+    const verifier = crypto.createVerify('RSA-SHA256');
+    verifier.update(`${headerB64}.${payloadB64}`);
+    verifier.end();
+    const signatureValid = verifier.verify(cert, Buffer.from(sigB64, 'base64url'));
+    if (!signatureValid) {
+      throw new Error('Invalid Firebase token signature.');
+    }
+    const nowSec = Math.floor(Date.now() / 1000);
+    if (payload.aud !== FIREBASE_PROJECT_ID) {
+      throw new Error('Token audience mismatch.');
+    }
+    if (payload.iss !== `https://securetoken.google.com/${FIREBASE_PROJECT_ID}`) {
+      throw new Error('Token issuer mismatch.');
+    }
+    if (typeof payload.exp !== 'number' || payload.exp <= nowSec) {
+      throw new Error('Firebase token expired.');
+    }
+    if (typeof payload.sub !== 'string' || !payload.sub) {
+      throw new Error('Token subject missing.');
+    }
+    return payload as {
+      sub: string;
+      email?: string;
+      email_verified?: boolean;
+      name?: string;
+    };
+  };
+
+  const cdOpsLoginFailures = new Map<string, { count: number; lockedUntil: number }>();
+
+  app.get('/api/cdops/auth/status', (_req, res) => {
+    const hasEnvMasterKey = Boolean((process.env.CDOPS_MASTER_KEY || '').trim());
+    const hasClaimedBootstrapPassphrase = Boolean(inMemoryBootstrapPasskey);
+    res.json({
+      hasEnvMasterKey,
+      hasClaimedBootstrapPassphrase,
+      needsFirstRunBootstrap: !hasEnvMasterKey && !hasClaimedBootstrapPassphrase,
+      firebaseGoogleAuthEnabled: true,
+      firebaseProjectId: FIREBASE_PROJECT_ID,
+    });
+  });
+
+  app.post('/api/cdops/auth/bootstrap', (req, res) => {
+    const envKey = (process.env.CDOPS_MASTER_KEY || '').trim();
+    if (envKey) {
+      return res.status(409).json({
+        error: 'Operator key is managed via server environment configuration (CDOPS_MASTER_KEY).',
+      });
+    }
+    if (inMemoryBootstrapPasskey) {
+      return res.status(409).json({
+        error: 'First-run operator passphrase has already been claimed. Enter your passphrase to sign in.',
+      });
+    }
+
+    const { passphrase, operatorEmail } = req.body || {};
+    const cleanPass = typeof passphrase === 'string' ? passphrase.trim() : '';
+    if (cleanPass.length < 8 || cleanPass.length > 128) {
+      return res.status(400).json({
+        error: 'Choose an operator passphrase between 8 and 128 characters.',
+      });
+    }
+
+    const salt = crypto.randomBytes(16).toString('hex');
+    const hash = crypto.scryptSync(cleanPass, salt, 64).toString('hex');
+    const record: StoredBootstrapPasskey = {
+      salt,
+      hash,
+      claimedAt: new Date().toISOString(),
+      claimedByEmail: typeof operatorEmail === 'string' ? operatorEmail.trim().slice(0, 128) : undefined,
+    };
+
+    try {
+      fs.mkdirSync(cdOpsAuthDir, { recursive: true });
+      fs.writeFileSync(cdOpsAuthFile, JSON.stringify(record, null, 2), { mode: 0o600 });
+    } catch (writeErr: any) {
+      console.warn('Could not persist cdops-auth.json to disk, keeping in memory:', writeErr?.message);
+    }
+    inMemoryBootstrapPasskey = record;
+
+    const allowed = getAllowedCdOpsEmails();
+    const issued = signCdOpsToken({
+      sub: 'cd-internal-01',
+      email: allowed[0] || 'inzamarobin279@gmail.com',
+      name: 'Inzama Robin (Lead Architect / Founder)',
+      authMethod: 'bootstrap_passkey',
+    });
+
+    return res.json({
+      success: true,
+      ...issued,
+      authMethod: 'bootstrap_passkey',
+      operatorEmail: allowed[0] || 'inzamarobin279@gmail.com',
+      operatorName: 'Inzama Robin (Lead Architect / Founder)',
+    });
+  });
+
+  app.post('/api/cdops/auth/key', (req, res) => {
+    const clientIp = req.ip || 'unknown';
+    const failState = cdOpsLoginFailures.get(clientIp);
+    if (failState && failState.lockedUntil > Date.now()) {
+      return res.status(429).json({
+        error: 'Too many incorrect passphrase attempts. Wait 60 seconds and try again.',
+      });
+    }
+
+    const { passphrase } = req.body || {};
+    const candidate = typeof passphrase === 'string' ? passphrase.trim() : '';
+    if (!candidate) {
+      return res.status(400).json({ error: 'Enter your CD-Ops operator key.' });
+    }
+
+    const envKey = (process.env.CDOPS_MASTER_KEY || '').trim();
+    let authenticated = false;
+
+    if (envKey) {
+      const candDigest = crypto.createHash('sha256').update(candidate).digest();
+      const envDigest = crypto.createHash('sha256').update(envKey).digest();
+      authenticated = crypto.timingSafeEqual(candDigest, envDigest);
+    } else if (inMemoryBootstrapPasskey) {
+      const candHash = crypto.scryptSync(candidate, inMemoryBootstrapPasskey.salt, 64);
+      const storedHash = Buffer.from(inMemoryBootstrapPasskey.hash, 'hex');
+      authenticated =
+        candHash.length === storedHash.length && crypto.timingSafeEqual(candHash, storedHash);
+    } else {
+      return res.status(412).json({
+        error: 'No server operator passphrase configured yet. Claim your first-run passphrase or sign in with Google.',
+        needsFirstRunBootstrap: true,
+      });
+    }
+
+    if (!authenticated) {
+      const nextCount = (failState?.count || 0) + 1;
+      cdOpsLoginFailures.set(clientIp, {
+        count: nextCount,
+        lockedUntil: nextCount >= 8 ? Date.now() + 60_000 : 0,
+      });
+      return res.status(401).json({
+        error: 'Invalid CD-Ops Operator Key. Access restricted to authorized staff.',
+      });
+    }
+
+    cdOpsLoginFailures.delete(clientIp);
+    const allowed = getAllowedCdOpsEmails();
+    const issued = signCdOpsToken({
+      sub: 'cd-internal-01',
+      email: allowed[0] || 'inzamarobin279@gmail.com',
+      name: 'Inzama Robin (Lead Architect / Founder)',
+      authMethod: 'server_passkey',
+    });
+
+    return res.json({
+      success: true,
+      ...issued,
+      authMethod: 'server_passkey',
+      operatorEmail: allowed[0] || 'inzamarobin279@gmail.com',
+      operatorName: 'Inzama Robin (Lead Architect / Founder)',
+    });
+  });
+
+  app.post('/api/cdops/auth/firebase', async (req, res) => {
+    const authHeader = req.headers.authorization || '';
+    const bearer = authHeader.startsWith('Bearer ') ? authHeader.slice(7).trim() : '';
+    const idToken = bearer || (typeof req.body?.idToken === 'string' ? req.body.idToken.trim() : '');
+    if (!idToken) {
+      return res.status(401).json({ error: 'Missing Firebase ID token.' });
+    }
+
+    try {
+      const verified = await verifyFirebaseIdToken(idToken);
+      const email = (verified.email || '').trim().toLowerCase();
+      if (!email || verified.email_verified !== true) {
+        return res.status(403).json({ error: 'Verified Google account email is required.' });
+      }
+      const allowedEmails = getAllowedCdOpsEmails();
+      if (!allowedEmails.includes(email)) {
+        return res.status(403).json({
+          error: `${email} is not on the authorized CivicDuty CD-Ops staff allowlist.`,
+        });
+      }
+
+      const issued = signCdOpsToken({
+        sub: verified.sub,
+        email,
+        name: verified.name || email,
+        authMethod: 'firebase_google',
+      });
+
+      return res.json({
+        success: true,
+        ...issued,
+        authMethod: 'firebase_google',
+        operatorEmail: email,
+        operatorName: verified.name || email,
+      });
+    } catch (err: any) {
+      console.warn('CD-Ops Firebase auth error:', err?.message);
+      return res.status(401).json({ error: err?.message || 'Firebase authentication failed.' });
+    }
+  });
+
+  app.get('/api/cdops/auth/session', (req, res) => {
+    const authHeader = req.headers.authorization || '';
+    const token = authHeader.startsWith('Bearer ') ? authHeader.slice(7).trim() : '';
+    const session = verifyCdOpsSessionToken(token);
+    if (!session) {
+      return res.status(401).json({ authenticated: false });
+    }
+    return res.json({
+      authenticated: true,
+      operatorEmail: session.email,
+      operatorName: session.name,
+      authMethod: session.authMethod,
+      expiresAt: new Date(session.exp).toISOString(),
+    });
+  });
+
+  // =========================================================================
+  // RUNTIME ERROR & UPTIME TELEMETRY (WITH OPTIONAL SENTRY FORWARDING)
+  // =========================================================================
+  interface TelemetryErrorRecord {
+    id: string;
+    message: string;
+    source: string;
+    view?: string;
+    stack?: string;
+    timestamp: string;
+  }
+  const recentRuntimeErrors: TelemetryErrorRecord[] = [];
+
+  const forwardErrorToSentry = async (rec: TelemetryErrorRecord) => {
+    const rawDsn = (process.env.SENTRY_DSN || '').trim();
+    if (!rawDsn) return;
+    try {
+      const dsnUrl = new URL(rawDsn);
+      if (dsnUrl.protocol !== 'https:') return;
+      const projectId = dsnUrl.pathname.replace(/^\/+/, '');
+      const publicKey = dsnUrl.username;
+      if (!projectId || !publicKey) return;
+      const storeUrl = `https://${dsnUrl.host}/api/${projectId}/store/`;
+      await fetch(storeUrl, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-Sentry-Auth': `Sentry sentry_version=7, sentry_key=${publicKey}, sentry_client=civicduty-node/1.0`,
+        },
+        body: JSON.stringify({
+          event_id: crypto.randomBytes(16).toString('hex'),
+          timestamp: rec.timestamp,
+          platform: 'javascript',
+          level: 'error',
+          message: rec.message,
+          tags: {
+            source: rec.source,
+            view: rec.view || 'unknown',
+          },
+          extra: rec.stack ? { stack: rec.stack } : undefined,
+        }),
+      });
+    } catch {
+      // Never throw from telemetry forwarder
+    }
+  };
+
+  app.post('/api/telemetry/error', (req, res) => {
+    const { message, source, view, stack } = req.body || {};
+    if (typeof message !== 'string' || !message.trim()) {
+      return res.status(400).json({ error: 'Error message is required.' });
+    }
+    const rec: TelemetryErrorRecord = {
+      id: `err_${crypto.randomBytes(6).toString('hex')}`,
+      message: message.trim().slice(0, 400),
+      source: typeof source === 'string' ? source.trim().slice(0, 64) : 'client',
+      view: typeof view === 'string' ? view.trim().slice(0, 64) : undefined,
+      stack: typeof stack === 'string' ? stack.trim().slice(0, 1200) : undefined,
+      timestamp: new Date().toISOString(),
+    };
+    recentRuntimeErrors.unshift(rec);
+    if (recentRuntimeErrors.length > 100) {
+      recentRuntimeErrors.length = 100;
+    }
+    void forwardErrorToSentry(rec);
+    return res.json({ success: true, id: rec.id });
+  });
+
+  app.get('/api/telemetry/summary', (req, res) => {
+    const authHeader = req.headers.authorization || '';
+    const token = authHeader.startsWith('Bearer ') ? authHeader.slice(7).trim() : '';
+    const session = verifyCdOpsSessionToken(token);
+    if (!session) {
+      return res.status(401).json({ error: 'Authorized CD-Ops session required.' });
+    }
+
+    res.json({
+      success: true,
+      uptimeSeconds: Math.round(process.uptime()),
+      sandboxMode: process.env.VITE_SANDBOX_MODE !== 'false',
+      integrations: {
+        emailOtpResend: Boolean((process.env.RESEND_API_KEY || '').trim()),
+        geminiAi: Boolean((process.env.GEMINI_API_KEY || '').trim()),
+        googleMaps: Boolean(
+          (process.env.VITE_GOOGLE_MAPS_API_KEY || process.env.GOOGLE_MAPS_API_KEY || '').trim()
+        ),
+        sentryDsn: Boolean((process.env.SENTRY_DSN || '').trim()),
+        firebaseStorageBucket: 'tokyo-scene-67c1c.firebasestorage.app',
+        pesapalUganda: Boolean((process.env.PESAPAL_CONSUMER_KEY || '').trim()),
+        flutterwave: Boolean((process.env.FLUTTERWAVE_SECRET_KEY || '').trim()),
+        africasTalking: Boolean((process.env.AFRICASTALKING_API_KEY || '').trim()),
+      },
+      translationCache: {
+        entries: translationCache.size,
+        hits: translationCacheHits,
+        misses: translationCacheMisses,
+      },
+      recentErrors: recentRuntimeErrors.slice(0, 25),
     });
   });
 

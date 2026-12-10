@@ -24,6 +24,9 @@ import {
   Landmark,
   CheckCircle2,
   XCircle,
+  RefreshCw,
+  AlertTriangle,
+  Database,
 } from 'lucide-react';
 import {
   SOVEREIGN_PARTNERSHIPS,
@@ -41,10 +44,12 @@ import { CdOpsDispatchMatrix } from '../components/cdops/CdOpsDispatchMatrix';
 import { CdOpsAccessCodesVault } from '../components/cdops/CdOpsAccessCodesVault';
 import { SearchableSelect } from '../components/SearchableSelect';
 import {
-  validateMasterKey,
-  unlockPlatform,
+  CdOpsOperatorSession,
+  getCdOpsBearerToken,
   isPlatformUnlocked,
+  lockPlatform,
 } from '../constants/masterAuth';
+import { CdOpsAuthForm } from '../components/CdOpsAuthForm';
 import { CdOpsCampaignStudio } from '../components/cdops/CdOpsCampaignStudio';
 import { CdOpsLaunchCountdown } from '../components/cdops/CdOpsLaunchCountdown';
 import { CdOpsOfficialDossiersPanel } from '../components/cdops/CdOpsOfficialDossiersPanel';
@@ -71,9 +76,32 @@ export const CompanyManagementView: React.FC = () => {
   } = useApp();
 
   const [internalUnlocked, setInternalUnlocked] = useState<boolean>(
-    () => user?.role === 'platform_admin' && (user as any)?.is_civicduty_internal === true
+    () => isPlatformUnlocked() && user?.role === 'platform_admin' && (user as any)?.is_civicduty_internal === true
   );
-  const [inputKey, setInputKey] = useState<string>('');
+  const [telemetrySummary, setTelemetrySummary] = useState<{
+    uptimeSeconds: number;
+    sandboxMode: boolean;
+    integrations: {
+      emailOtpResend: boolean;
+      geminiAi: boolean;
+      googleMaps: boolean;
+      sentryDsn: boolean;
+      firebaseStorageBucket: string;
+      pesapalUganda: boolean;
+      flutterwave: boolean;
+      africasTalking: boolean;
+    };
+    translationCache: { entries: number; hits: number; misses: number };
+    recentErrors: Array<{
+      id: string;
+      message: string;
+      source: string;
+      view?: string;
+      timestamp: string;
+    }>;
+  } | null>(null);
+  const [telemetryLoading, setTelemetryLoading] = useState(false);
+  const [telemetryError, setTelemetryError] = useState<string | null>(null);
 
   // Active navigation tab — includes launch_countdown & bilateral_desk
   const [activeTab, setActiveTab] = useState<
@@ -103,25 +131,49 @@ export const CompanyManagementView: React.FC = () => {
   const [isResponseModalOpen, setIsResponseModalOpen] = useState(false);
   const [isNewDirectiveModalOpen, setIsNewDirectiveModalOpen] = useState(false);
 
-  // Authentication handler — Unified Sovereign Master Code (Works for Homepage & CD-Ops)
-  const handleUnlock = (e: React.FormEvent) => {
-    e.preventDefault();
-    const cleanKey = inputKey.trim().toUpperCase();
-    if (validateMasterKey(cleanKey)) {
-      unlockPlatform();
-      setInternalUnlocked(true);
-      setUser({
-        id: 'cd-internal-01',
-        name: 'Inzama Robin (Lead Architect / Founder)',
-        country: 'UG',
-        email: 'inzamarobin279@gmail.com',
-        role: 'platform_admin',
-        is_civicduty_internal: true,
-      } as any);
-      toast('CivicDuty Operations Studio signed in. Platform unlocked.', 'emerald');
-    } else {
-      toast('Invalid Master Key. CD-Ops access restricted to authorized founders and command staff.', 'red');
+  const loadTelemetrySummary = async () => {
+    const bearer = getCdOpsBearerToken();
+    if (!bearer) {
+      setTelemetryError('Sign in with Google or your server operator key to load protected telemetry.');
+      return;
     }
+    setTelemetryLoading(true);
+    setTelemetryError(null);
+    try {
+      const resp = await fetch('/api/telemetry/summary', {
+        headers: { Authorization: `Bearer ${bearer}` },
+      });
+      const data = await resp.json();
+      if (!resp.ok || !data?.success) {
+        setTelemetryError(data?.error || 'Could not load telemetry summary.');
+        return;
+      }
+      setTelemetrySummary(data);
+    } catch {
+      setTelemetryError('Network error while loading live telemetry.');
+    } finally {
+      setTelemetryLoading(false);
+    }
+  };
+
+  React.useEffect(() => {
+    if (internalUnlocked && activeTab === 'infrastructure') {
+      void loadTelemetrySummary();
+    }
+  }, [internalUnlocked, activeTab]);
+
+  // Authentication handler — Server-Verified Google Sign-In or Passkey
+  const handleCdOpsAuthenticated = (session: CdOpsOperatorSession) => {
+    setInternalUnlocked(true);
+    setUser({
+      id: 'cd-internal-01',
+      name: session.operatorName || 'Inzama Robin (Lead Architect / Founder)',
+      country: 'UG',
+      email: session.operatorEmail || 'inzamarobin279@gmail.com',
+      role: 'platform_admin',
+      is_civicduty_internal: true,
+    } as any);
+    toast('CivicDuty Operations Studio signed in. Platform unlocked.', 'emerald');
   };
 
   // Strictly enforce 2-stage sovereignty: CD-Ops only interacts directly with National Superadmin-vetted directives
@@ -228,34 +280,15 @@ export const CompanyManagementView: React.FC = () => {
             <strong>Review Workflow:</strong> CivicDuty Team (CD-Ops) works directly with each country&apos;s <strong>National Office Head</strong> (e.g., Permanent Secretary / Ministerial Lead). Local Lead Officer update requests are reviewed by their country&apos;s National Office Head first.
           </div>
 
-          <form onSubmit={handleUnlock} className="space-y-3 pt-1">
-            <div>
-              <label className="text-[10px] font-mono text-slate-500 dark:text-slate-400 font-semibold uppercase tracking-wider block mb-1">
-                CivicDuty Master Operator Key
-              </label>
-              <div className="relative">
-                <input
-                  type="password"
-                  value={inputKey}
-                  onChange={(e) => setInputKey(e.target.value)}
-                  placeholder="Enter Master Operator Code..."
-                  className="w-full bg-[#f8f9fa] dark:bg-[#0e1116] border border-[#e3e6ea] dark:border-[#262b36] focus:border-emerald-500 rounded-lg px-3 py-2.5 text-xs text-slate-900 dark:text-white font-mono outline-none"
-                />
-                <KeyRound size={15} className="absolute right-3 top-2.5 text-slate-400" />
-              </div>
-            </div>
-
-            <button
-              type="submit"
-              className="w-full py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-lg text-xs font-mono uppercase tracking-wider transition-colors flex items-center justify-center gap-2 cursor-pointer"
-            >
-              <ShieldCheck size={15} /> Authenticate CD-Ops Studio
-            </button>
-          </form>
+          <CdOpsAuthForm
+            onAuthenticated={handleCdOpsAuthenticated}
+            submitLabel="Authenticate CD-Ops Studio"
+            autoFocus
+          />
 
           <div className="pt-2.5 border-t border-[#e3e6ea] dark:border-[#262b36] flex items-center justify-between text-[10px] font-mono text-slate-400 dark:text-slate-500">
-            <span>Public Demo Access Disabled</span>
-            <span>Encrypted Operative Gate</span>
+            <span>Server-Verified Staff Gate</span>
+            <span>In-Memory Bearer Session</span>
           </div>
         </div>
       </div>
@@ -344,7 +377,9 @@ export const CompanyManagementView: React.FC = () => {
 
           <button
             onClick={() => {
+              lockPlatform();
               setInternalUnlocked(false);
+              setTelemetrySummary(null);
               toast('Locked CD-Ops Studio.', 'amber');
             }}
             className="px-2.5 py-2 rounded-lg bg-[#f8f9fa] dark:bg-[#0e1116] border border-[#e3e6ea] dark:border-[#262b36] text-slate-700 dark:text-slate-300 text-xs font-mono font-semibold hover:border-rose-500 hover:text-rose-600 transition-colors flex items-center gap-1 cursor-pointer"
@@ -1117,6 +1152,145 @@ export const CompanyManagementView: React.FC = () => {
                 </table>
               </div>
             </div>
+          </div>
+
+          {/* Live Production Readiness, Error Telemetry & Gemini Cache Monitor */}
+          <div className="p-4 sm:p-5 space-y-4 bg-white dark:bg-[#161a22] border border-[#e3e6ea] dark:border-[#262b36] rounded-xl">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#e3e6ea] dark:border-[#262b36] pb-3">
+              <div>
+                <div className="flex items-center gap-2">
+                  <Database size={15} className="text-emerald-600 dark:text-emerald-400" />
+                  <h4 className="text-sm font-bold text-slate-900 dark:text-white font-mono">
+                    Production Readiness, Error Telemetry &amp; Cache Guard
+                  </h4>
+                </div>
+                <p className="text-[11px] text-slate-500 mt-0.5 font-mono">
+                  Live server readiness across Resend Email OTP, Firebase Cloud Storage, Sentry/Error Ring Buffer, and Gemini Translation Cache
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={loadTelemetrySummary}
+                disabled={telemetryLoading}
+                className="px-3 py-1.5 rounded-lg bg-[#f8f9fa] dark:bg-[#0e1116] hover:border-emerald-500 border border-[#e3e6ea] dark:border-[#262b36] text-slate-800 dark:text-slate-200 font-semibold text-xs font-mono flex items-center gap-1.5 transition-colors cursor-pointer disabled:opacity-60"
+              >
+                <RefreshCw size={12} className={telemetryLoading ? 'animate-spin' : ''} />
+                <span>{telemetryLoading ? 'Refreshing...' : 'Refresh Diagnostics'}</span>
+              </button>
+            </div>
+
+            {telemetryError && (
+              <div className="p-3 rounded-lg bg-amber-500/10 border border-amber-500/30 text-xs font-mono text-amber-800 dark:text-amber-200">
+                {telemetryError}
+              </div>
+            )}
+
+            {telemetrySummary && (
+              <div className="space-y-4">
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs font-mono">
+                  {[
+                    {
+                      label: 'Resend Email OTP',
+                      active: telemetrySummary.integrations.emailOtpResend,
+                      activeText: 'Live Email Active',
+                      idleText: 'Sandbox Fallback',
+                    },
+                    {
+                      label: 'Cloud Object Storage',
+                      active: true,
+                      activeText: 'Firebase Bucket Wired',
+                      idleText: 'Local Disk',
+                    },
+                    {
+                      label: 'Sentry Forwarding',
+                      active: telemetrySummary.integrations.sentryDsn,
+                      activeText: 'Sentry DSN Active',
+                      idleText: 'Local Ring Buffer',
+                    },
+                    {
+                      label: 'Gemini / Maps / AT',
+                      active: telemetrySummary.integrations.geminiAi && telemetrySummary.integrations.googleMaps,
+                      activeText: 'Core APIs Ready',
+                      idleText: 'Partial Secrets',
+                    },
+                  ].map((svc, idx) => (
+                    <div
+                      key={idx}
+                      className="p-3 rounded-lg bg-[#f8f9fa] dark:bg-[#0e1116] border border-[#e3e6ea] dark:border-[#262b36] space-y-1"
+                    >
+                      <span className="text-[10px] text-slate-500 uppercase block">{svc.label}</span>
+                      <div className="flex items-center gap-1.5 font-semibold">
+                        <span
+                          className={`w-2 h-2 rounded-full shrink-0 ${
+                            svc.active ? 'bg-emerald-500' : 'bg-amber-500'
+                          }`}
+                        />
+                        <span className={svc.active ? 'text-emerald-700 dark:text-emerald-400' : 'text-amber-700 dark:text-amber-300'}>
+                          {svc.active ? svc.activeText : svc.idleText}
+                        </span>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+
+                {/* Cache & Uptime Metrics */}
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs font-mono">
+                  <div className="p-2.5 rounded-lg bg-[#f8f9fa] dark:bg-[#0e1116] border border-[#e3e6ea] dark:border-[#262b36]">
+                    <span className="text-[10px] text-slate-500 block">Server Uptime</span>
+                    <span className="font-bold text-slate-900 dark:text-white tabular-nums">
+                      {telemetrySummary.uptimeSeconds}s
+                    </span>
+                  </div>
+                  <div className="p-2.5 rounded-lg bg-[#f8f9fa] dark:bg-[#0e1116] border border-[#e3e6ea] dark:border-[#262b36]">
+                    <span className="text-[10px] text-slate-500 block">Translation Cache Keys</span>
+                    <span className="font-bold text-slate-900 dark:text-white tabular-nums">
+                      {telemetrySummary.translationCache.entries}
+                    </span>
+                  </div>
+                  <div className="p-2.5 rounded-lg bg-[#f8f9fa] dark:bg-[#0e1116] border border-[#e3e6ea] dark:border-[#262b36]">
+                    <span className="text-[10px] text-slate-500 block">Cache Hits / Misses</span>
+                    <span className="font-bold text-emerald-600 dark:text-emerald-400 tabular-nums">
+                      {telemetrySummary.translationCache.hits} / {telemetrySummary.translationCache.misses}
+                    </span>
+                  </div>
+                  <div className="p-2.5 rounded-lg bg-[#f8f9fa] dark:bg-[#0e1116] border border-[#e3e6ea] dark:border-[#262b36]">
+                    <span className="text-[10px] text-slate-500 block">Storage Bucket</span>
+                    <span className="font-semibold text-slate-700 dark:text-slate-300 truncate block" title={telemetrySummary.integrations.firebaseStorageBucket}>
+                      {telemetrySummary.integrations.firebaseStorageBucket}
+                    </span>
+                  </div>
+                </div>
+
+                {/* Recent Runtime Errors Buffer */}
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between text-[11px] font-mono">
+                    <span className="font-bold text-slate-800 dark:text-slate-200 flex items-center gap-1.5">
+                      <AlertTriangle size={13} className="text-amber-500" />
+                      Recent Client Runtime Diagnostics ({telemetrySummary.recentErrors.length})
+                    </span>
+                    <span className="text-slate-500">Sanitized 100-entry buffer</span>
+                  </div>
+
+                  {telemetrySummary.recentErrors.length === 0 ? (
+                    <div className="p-3 rounded-lg bg-[#f8f9fa] dark:bg-[#0e1116] border border-[#e3e6ea] dark:border-[#262b36] text-[11px] font-mono text-emerald-700 dark:text-emerald-400">
+                      Zero client runtime errors captured in this server instance.
+                    </div>
+                  ) : (
+                    <div className="max-h-52 overflow-y-auto rounded-lg border border-[#e3e6ea] dark:border-[#262b36] bg-[#f8f9fa] dark:bg-[#0e1116] divide-y divide-[#e3e6ea] dark:divide-[#262b36]">
+                      {telemetrySummary.recentErrors.map((err) => (
+                        <div key={err.id} className="p-2.5 text-[11px] font-mono space-y-0.5">
+                          <div className="flex items-center justify-between gap-2 text-[10px] text-slate-500">
+                            <span>{err.source} · {err.view || 'root'}</span>
+                            <span>{new Date(err.timestamp).toLocaleTimeString()}</span>
+                          </div>
+                          <p className="text-rose-700 dark:text-rose-400 break-words">{err.message}</p>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              </div>
+            )}
           </div>
         </div>
       )}

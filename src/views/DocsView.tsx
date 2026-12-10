@@ -55,11 +55,8 @@ import {
 } from 'lucide-react';
 import { InteractiveRoleSandboxGrid } from '../components/InteractiveRoleSandboxGrid';
 import { trackVisitorInteraction } from '../services/analyticsService';
-import {
-  validateMasterKey,
-  isPlatformUnlocked,
-  unlockPlatform,
-} from '../constants/masterAuth';
+import { isPlatformUnlocked } from '../constants/masterAuth';
+import { CdOpsAuthForm } from '../components/CdOpsAuthForm';
 import { StatutoryPipelineCard } from '../components/StatutoryPipelineCard';
 import { getCountryGovernanceSchema } from '../data/countryGovernance';
 import { getCountryPerks } from '../data/countryPerks';
@@ -70,8 +67,6 @@ export const DocsView: React.FC = () => {
   const [docsUnlocked, setDocsUnlocked] = useState<boolean>(() => {
     return isPlatformUnlocked() || user?.role === 'platform_admin' || (user as any)?.is_civicduty_internal === true;
   });
-  const [docsKeyInput, setDocsKeyInput] = useState<string>('');
-  const [docsAuthError, setDocsAuthError] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<'architecture' | 'journeys' | 'perks_guide' | 'pitch' | 'partner' | 'handbook'>(() => {
     try {
       const saved = localStorage.getItem('cd_docs_initial_tab');
@@ -340,17 +335,9 @@ export const DocsView: React.FC = () => {
     toast(`Partnership Inquiry ${ref} logged! CivicDuty Secretariat notified.`, 'emerald');
   };
 
-  const handleDocsAuthorize = (e: React.FormEvent) => {
-    e.preventDefault();
-    const clean = docsKeyInput.trim().toUpperCase();
-    if (validateMasterKey(clean)) {
-      unlockPlatform();
-      setDocsUnlocked(true);
-      setDocsAuthError(null);
-      toast('Master Key Verified. Technical architecture & documentation unlocked.', 'emerald');
-    } else {
-      setDocsAuthError('Invalid Master Access Code. Please enter your authorized access key or contact your administrator.');
-    }
+  const handleDocsAuthenticated = () => {
+    setDocsUnlocked(true);
+    toast('Operator Verified. Technical architecture & documentation unlocked.', 'emerald');
   };
 
   // -------------------------------------------------------------
@@ -375,66 +362,29 @@ export const DocsView: React.FC = () => {
               </div>
             </div>
             <span className="text-[9.5px] font-mono uppercase tracking-wider px-2 py-0.5 rounded bg-amber-500/15 border border-amber-500/30 text-amber-800 dark:text-amber-300 font-bold">
-              Key Required
+              Staff Auth Required
             </span>
           </div>
 
-          <form onSubmit={handleDocsAuthorize} className="p-5 space-y-4">
+          <div className="p-5 space-y-4">
             <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-[#0e1116] border border-[#e3e6ea] dark:border-[#262b36] text-[11px] text-slate-600 dark:text-slate-300 leading-relaxed space-y-1.5">
               <div className="flex items-center gap-1.5 font-semibold text-slate-900 dark:text-slate-100">
                 <ShieldAlert size={14} className="text-amber-500 shrink-0" />
-                <span>Master Key Access Required</span>
+                <span>Authorized Staff Access Required</span>
               </div>
               <p>
                 Access to CivicDuty system architecture, response escalation rules, USSD gateway routing rules, and inter-ministry data guides is restricted to authorized staff.
               </p>
             </div>
 
-            <div className="space-y-1.5">
-              <label className="text-[11px] font-mono font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400 block">
-                Enter Master Key Code
-              </label>
-              <div className="relative">
-                <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
-                  <KeyRound size={15} />
-                </div>
-                <input
-                  type="text"
-                  value={docsKeyInput}
-                  onChange={(e) => {
-                    setDocsKeyInput(e.target.value.toUpperCase());
-                    setDocsAuthError(null);
-                  }}
-                  placeholder="ENTER MASTER KEY"
-                  autoFocus
-                  className="w-full pl-9 pr-3 py-2.5 rounded-xl border border-[#e3e6ea] dark:border-[#262b36] bg-[#f8f9fa] dark:bg-[#0e1116] text-xs font-mono font-semibold text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 uppercase tracking-wider"
-                />
-              </div>
-              {docsAuthError && (
-                <p className="text-[11px] text-rose-600 dark:text-rose-400 font-medium">
-                  {docsAuthError}
-                </p>
-              )}
-            </div>
-
-            <div className="flex items-center justify-between gap-2 pt-2">
-              <button
-                type="button"
-                onClick={() => go('splash')}
-                className="px-3.5 py-2 rounded-xl text-xs font-mono font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer flex items-center gap-1"
-              >
-                <ChevronLeft size={13} />
-                <span>Return to Home</span>
-              </button>
-              <button
-                type="submit"
-                className="px-4 py-2 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition-all cursor-pointer flex items-center gap-1.5"
-              >
-                <span>Authorize &amp; View Docs</span>
-                <ArrowRight size={13} />
-              </button>
-            </div>
-          </form>
+            <CdOpsAuthForm
+              onAuthenticated={handleDocsAuthenticated}
+              onCancel={() => go('splash')}
+              cancelLabel="Return to Home"
+              submitLabel="Authorize & View Docs"
+              autoFocus
+            />
+          </div>
         </div>
       </div>
     );

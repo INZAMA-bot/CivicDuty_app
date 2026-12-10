@@ -317,7 +317,12 @@ export const ProviderClaimModal: React.FC<ProviderClaimModalProps> = ({
       setOtpDeliveryHint(data.deliveryHint || `Code dispatched to ${workEmail.trim()}`);
       setOtpPreviewCode(data.previewCode || '');
       setVerifiedToken('');
-      toast('6-digit ownership code issued. Enter the code below to verify.', 'emerald');
+      toast(
+        data.deliveryMode === 'email' && !data.previewCode
+          ? `6-digit ownership code emailed to ${workEmail.trim()}. Check your inbox.`
+          : '6-digit ownership code issued. Enter the code below to verify.',
+        'emerald'
+      );
     } catch {
       setOtpError('Network error while requesting verification code.');
       toast('Network error while requesting verification code.', 'red');

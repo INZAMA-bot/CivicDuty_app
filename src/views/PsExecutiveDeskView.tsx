@@ -82,6 +82,7 @@ export const PsExecutiveDeskView: React.FC = () => {
   const [frozenDistricts, setFrozenDistricts] = useState<Record<string, boolean>>({});
   const [dispatchedMechanics, setDispatchedMechanics] = useState<Record<string, boolean>>({});
   const [inspectedFacilities, setInspectedFacilities] = useState<Record<string, boolean>>({});
+  const [dispatchedInspections, setDispatchedInspections] = useState<Record<string, boolean>>({});
   const [sanctionModalOpen, setSanctionModalOpen] = useState(false);
   const [selectedDistrictForSanction, setSelectedDistrictForSanction] = useState<string | null>(null);
   const [referralModalOpen, setReferralModalOpen] = useState(false);
@@ -1187,8 +1188,195 @@ export const PsExecutiveDeskView: React.FC = () => {
               </div>
             )}
 
+            {/* SECTOR 6B: LOCAL GOVERNMENT DOMAIN / MOLG (VOTE 011) & BILATERAL OPM COORDINATION */}
+            {activeMinistry.sector === 'GOVERNANCE' && !activeMinistry.isSuperadmin && (
+              <div className="space-y-4">
+                <div className="p-4 bg-white dark:bg-[#161a22] border border-[#e3e6ea] dark:border-[#262b36] rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+                  <div className="space-y-0.5">
+                    <strong className="text-sm font-bold text-slate-900 dark:text-white block">
+                      {isUg
+                        ? 'MoLG Local Government Domain & Bilateral OPM Coordination (Vote 011 · Local Governments Act Cap. 243)'
+                        : `${activeMinistry.title} — Decentralized Local Government Supervision & National M&E Coordination`}
+                    </strong>
+                    <span className="text-slate-600 dark:text-slate-400">
+                      {isUg
+                        ? 'PS MoLG (Ben Kumumanya) acts as Accounting Officer for Vote 011 and supervises 146 District CAOs, 10 Cities + KCCA Town Clerks, Sub-Counties (SAS), and 10,595 Parishes (PDM Pillar VII), coordinating upward and bilaterally with PS OPM (Dunstan Balaba · Vote 003) on cross-MDA utilities and Baraza M&E.'
+                        : `Supervises ${gov.tier3Plural}, ${gov.tier2Plural}, and ${gov.tier1Plural}, while escalating cross-MDA utility bottlenecks to ${gov.superadminTitle}.`}
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-2 shrink-0">
+                    <span className="text-[10.5px] font-mono font-semibold text-emerald-600 dark:text-emerald-400">
+                      {isUg ? 'Vote 011 ↔ OPM Vote 003 Sync' : 'Domain Admin Active'}
+                    </span>
+                  </div>
+                </div>
+
+                {/* 3-Column PS MoLG <-> PS OPM Coordination Matrix */}
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+                  <div className="p-3.5 rounded-xl bg-white dark:bg-[#161a22] border border-[#e3e6ea] dark:border-[#262b36] space-y-1">
+                    <div className="text-[10px] font-mono font-bold uppercase text-emerald-600 dark:text-emerald-400">
+                      1 · Downward Local Gov Command
+                    </div>
+                    <div className="font-bold text-slate-900 dark:text-white">
+                      {isUg ? '146 CAOs, 10 Cities + KCCA & 10,595 Parishes' : `${gov.tier3Plural}, ${gov.tier2Plural} & ${gov.tier1Plural}`}
+                    </div>
+                    <p className="text-[11px] text-slate-600 dark:text-slate-400 leading-relaxed">
+                      Enforces council compliance, District &amp; Urban Inspection directives, Sub-County (SAS) field turnaround, and {gov.fiscalProgramName} parish ledger verification.
+                    </p>
+                  </div>
+
+                  <div className="p-3.5 rounded-xl bg-white dark:bg-[#161a22] border border-[#e3e6ea] dark:border-[#262b36] space-y-1">
+                    <div className="text-[10px] font-mono font-bold uppercase text-amber-600 dark:text-amber-400">
+                      2 · Upward &amp; Bilateral Coordination → {gov.superadminMinistryShort}
+                    </div>
+                    <div className="font-bold text-slate-900 dark:text-white">
+                      {isUg ? 'PS MoLG ↔ PS OPM (Dunstan Balaba · Vote 003)' : `${gov.superadminTitle}`}
+                    </div>
+                    <p className="text-[11px] text-slate-600 dark:text-slate-400 leading-relaxed">
+                      {isUg
+                        ? 'When local tickets involve central agencies (NWSC water, UEDCL power, UNRA trunk roads, NMS/MoH medicines) or MoFPED PFMA S.45 / DDEG grant holds, PS MoLG escalates bilaterally to PS OPM.'
+                        : `Escalates cross-agency utility dependencies and statutory fiscal holds to ${gov.superadminTitle} for national inter-ministerial action.`}
+                    </p>
+                  </div>
+
+                  <div className="p-3.5 rounded-xl bg-white dark:bg-[#161a22] border border-[#e3e6ea] dark:border-[#262b36] space-y-1">
+                    <div className="text-[10px] font-mono font-bold uppercase text-rose-600 dark:text-rose-400">
+                      3 · Joint Baraza &amp; {gov.ombudsman.shortName} Escalation
+                    </div>
+                    <div className="font-bold text-slate-900 dark:text-white">
+                      {isUg ? 'OPM Baraza M&E + IGG Chapter 13 Custody' : `National M&E + ${gov.ombudsman.shortName}`}
+                    </div>
+                    <p className="text-[11px] text-slate-600 dark:text-slate-400 leading-relaxed">
+                      All District LGMSD assessments, Baraza citizen feedback, and MoLG inspection audits feed OPM national M&amp;E while corruption seals remain immutable in {gov.ombudsman.shortName}.
+                    </p>
+                  </div>
+                </div>
+
+                {/* District CAOs & City Town Clerks Compliance Table */}
+                <div className="bg-white dark:bg-[#161a22] rounded-xl border border-[#e3e6ea] dark:border-[#262b36] overflow-hidden">
+                  <div className="p-4 border-b border-[#e3e6ea] dark:border-[#262b36] flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <h3 className="text-sm font-bold text-slate-900 dark:text-white">
+                        {isUg ? 'District CAOs & City Town Clerks Compliance Roster' : `${gov.tier3Plural} & Municipal Accounting Compliance Roster`}
+                      </h3>
+                      <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                        Dispatch MoLG District/Urban Inspections locally or escalate cross-MDA utility bottlenecks to {gov.superadminMinistryShort} ({gov.superadminVoteLabel}).
+                      </p>
+                    </div>
+                    <span className="text-xs font-mono text-slate-500">
+                      {isUg ? 'Cap. 243 Supervision Live' : 'Local Gov Supervision Live'}
+                    </span>
+                  </div>
+
+                  <div className="overflow-x-auto">
+                    <table className="w-full text-left text-xs">
+                      <thead className="bg-[#f8f9fa] dark:bg-[#0e1116] text-[10px] font-mono uppercase text-slate-500 dark:text-slate-400 border-b border-[#e3e6ea] dark:border-[#262b36]">
+                        <tr>
+                          <th className="py-3 px-4">Local Government Unit</th>
+                          <th className="py-3 px-4">Accounting Officer</th>
+                          <th className="py-3 px-4">48h SLA Rate</th>
+                          <th className="py-3 px-4">Cross-MDA Dependency</th>
+                          <th className="py-3 px-4 text-right">Domain &amp; OPM Actions</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-[#e3e6ea] dark:divide-[#262b36]">
+                        {(isUg
+                          ? [
+                              { unit: 'Wakiso District LG', officer: 'CAO Alfred Malinga', sla: '91%', dependency: 'UNRA Feeder / NWSC Water', openCrossMda: 4 },
+                              { unit: 'KCCA (Kampala Capital City)', officer: 'ED / Town Clerk Office', sla: '94%', dependency: 'UEDCL Grid & Drainage Trunk', openCrossMda: 6 },
+                              { unit: 'Gulu City Council', officer: 'Town Clerk Innocent Asaba', sla: '89%', dependency: 'NMS Hospital Stock / NWSC', openCrossMda: 2 },
+                              { unit: 'Mbarara City Council', officer: 'Town Clerk Assy Abireebe', sla: '93%', dependency: 'MoWT Solar Streetlight Spares', openCrossMda: 1 },
+                              { unit: 'Arua City Council', officer: 'Town Clerk David Kyasanku', sla: '86%', dependency: 'UEDCL / Rural Borehole Pumps', openCrossMda: 3 },
+                              { unit: 'Jinja City Council', officer: 'Town Clerk Edward Lwanga', sla: '90%', dependency: 'Industrial Waste / NWSC Mains', openCrossMda: 2 },
+                            ]
+                          : (gov.sampleJurisdictions || []).slice(0, 5).map((jur, idx) => ({
+                              unit: jur,
+                              officer: `${gov.tier3Short} Accounting Officer`,
+                              sla: `${88 + (idx % 7)}%`,
+                              dependency: 'National Water / Grid / Trunk Roads',
+                              openCrossMda: (idx % 4) + 1,
+                            }))
+                        ).map((row) => {
+                          const isDispatched = Boolean(dispatchedInspections[row.unit]);
+                          return (
+                            <tr key={row.unit} className="hover:bg-[#f8f9fa] dark:hover:bg-[#0e1116] transition-colors">
+                              <td className="py-3 px-4 font-semibold text-slate-900 dark:text-white">{row.unit}</td>
+                              <td className="py-3 px-4 font-mono text-slate-600 dark:text-slate-300">{row.officer}</td>
+                              <td className="py-3 px-4 font-mono font-bold text-emerald-600 dark:text-emerald-400">{row.sla}</td>
+                              <td className="py-3 px-4 text-slate-600 dark:text-slate-400">
+                                <div>{row.dependency}</div>
+                                <div className="text-[10px] font-mono text-amber-600 dark:text-amber-400">
+                                  {row.openCrossMda} cross-MDA cases
+                                </div>
+                              </td>
+                              <td className="py-3 px-4 text-right">
+                                <div className="inline-flex items-center gap-1.5 flex-wrap justify-end">
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      if (isMinisterReadOnly) {
+                                        logAudit(
+                                          'minister_policy_advisory_flag',
+                                          row.unit,
+                                          `Cabinet Minister flagged ${row.unit} to ${activeMinistry.permSecretary} for District/Urban Inspection.`,
+                                          currentCountry
+                                        );
+                                        toast(`[READ-ONLY MINISTER VIEW] Policy note sent to PS (${activeMinistry.permSecretary}) for ${row.unit}.`, 'amber');
+                                        return;
+                                      }
+                                      setDispatchedInspections((prev) => ({ ...prev, [row.unit]: true }));
+                                      logAudit(
+                                        'molg_inspection_dispatched',
+                                        row.unit,
+                                        `Local Gov District/Urban Inspection team dispatched to ${row.unit} (${row.officer}) by ${activeMinistry.permSecretary}.`,
+                                        currentCountry
+                                      );
+                                      toast(`MoLG Inspection team dispatched to ${row.unit}.`, 'emerald');
+                                    }}
+                                    className={`text-[10.5px] font-mono font-semibold px-2.5 py-1 rounded-lg cursor-pointer ${
+                                      isMinisterReadOnly
+                                        ? 'bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30'
+                                        : isDispatched
+                                        ? 'bg-emerald-700 text-white'
+                                        : 'bg-emerald-600 hover:bg-emerald-700 text-white'
+                                    }`}
+                                  >
+                                    {isMinisterReadOnly
+                                      ? 'View-Only · Flag PS'
+                                      : isDispatched
+                                      ? 'Inspection En Route'
+                                      : 'Dispatch Inspection'}
+                                  </button>
+
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      logAudit(
+                                        'molg_opm_cross_mda_escalation',
+                                        row.unit,
+                                        `${activeMinistry.permSecretary} (${activeMinistry.shortTitle}) escalated ${row.dependency} bottleneck in ${row.unit} bilaterally to ${gov.superadminTitle} (${gov.superadminHolder}).`,
+                                        currentCountry
+                                      );
+                                      toast(`Cross-MDA escalation logged to ${gov.superadminTitle} (${gov.superadminHolder}) for ${row.unit}.`, 'amber');
+                                    }}
+                                    className="text-[10.5px] font-mono font-semibold px-2.5 py-1 rounded-lg bg-[#f8f9fa] dark:bg-[#0e1116] border border-[#e3e6ea] dark:border-[#262b36] hover:border-amber-500 text-slate-800 dark:text-slate-200 cursor-pointer"
+                                  >
+                                    Escalate Cross-MDA → {gov.superadminMinistryShort}
+                                  </button>
+                                </div>
+                              </td>
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+            )}
+
             {/* SECTOR 7: CABINET DELIVERY / OPM */}
-            {activeMinistry.sector === 'CABINET_DELIVERY' && (
+            {(activeMinistry.sector === 'CABINET_DELIVERY' || (activeMinistry.sector === 'GOVERNANCE' && activeMinistry.isSuperadmin)) && (
               <div className="space-y-4">
                 <div className="p-4 bg-white dark:bg-[#161a22] border border-[#e3e6ea] dark:border-[#262b36] rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
                   <div className="space-y-0.5">

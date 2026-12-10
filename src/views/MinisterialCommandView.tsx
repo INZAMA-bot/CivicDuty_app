@@ -55,6 +55,21 @@ export const MinisterialCommandView: React.FC = () => {
   const isUg = activeCountry === 'UG';
   const gov = useMemo(() => getCountryGovernanceSchema(activeCountry), [activeCountry]);
 
+  // In Uganda, Cabinet & State Ministers (Hon. Balaam Barugahara & Hon. Justine Nameere) oversee the MoLG portfolio (Vote 011),
+  // executing through PS MoLG (Ben Kumumanya) on local government units while escalating cross-MDA cases to PS OPM (Dunstan Balaba, Vote 003).
+  const portfolioMinistry = isUg ? 'Ministry of Local Government (MoLG)' : gov.superadminMinistry;
+  const portfolioMinistryShort = isUg ? 'MoLG' : gov.superadminMinistryShort;
+  const portfolioVoteLabel = isUg ? 'Vote 011' : gov.superadminVoteLabel;
+  const portfolioPsTitle = isUg
+    ? 'Permanent Secretary, Ministry of Local Government (PS MoLG)'
+    : gov.superadminTitle;
+  const portfolioPsHolder = isUg ? 'Ben Kumumanya' : gov.superadminHolder;
+  const portfolioCabinetMinister = isUg ? 'Hon. Balaam Barugahara Ateenyi' : gov.cabinetMinisterName;
+  const portfolioStateMinister = isUg ? 'Hon. Justine Nameere' : gov.stateMinisterName;
+  const portfolioConstitutionalBasis = isUg
+    ? 'Article 174 & Local Governments Act Cap. 243'
+    : gov.constitutionalAuthority;
+
   // Active Minister Profile selection
   const isStateMinDefault =
     Boolean(user?.officer_name?.includes('Nameere')) ||
@@ -117,22 +132,22 @@ export const MinisterialCommandView: React.FC = () => {
   const ministerInfo = useMemo(() => {
     if (selectedMinister === 'cabinet') {
       return {
-        name: gov.cabinetMinisterName,
-        title: `Cabinet Minister — ${gov.superadminMinistry}`,
+        name: portfolioCabinetMinister,
+        title: `Cabinet Minister — ${portfolioMinistry}`,
         code: cabinetDeskCode,
         mandateType: 'cabinet_minister_policy' as const,
         term: isUg ? '26 May 2026 – Present (Cabinet Reshuffle)' : `Active Executive Mandate (${gov.countryName})`,
         roleLabel: 'Apex Political Command & Anti-Corruption Oversight',
         mandateSummary: isUg
-          ? 'Fearless eradication of extortion cartels across all 146 districts & 11 cities, illegal market stall fees, and unauthorized boda-boda levies. Direct coordination with Frontline Scouts and Cabinet.'
+          ? 'Fearless eradication of extortion cartels across all 146 districts & 10 cities (+ KCCA), illegal market stall fees, and unauthorized boda-boda levies. Routes administrative enforcement through PS MoLG (Vote 011) and escalates cross-MDA bottlenecks to PS OPM (Vote 003).'
           : `Executive policy oversight eliminating illegal levies and extortion across all ${gov.tier3Plural.toLowerCase()} and ${gov.tier1Plural.toLowerCase()} in ${gov.countryName}. Direct coordination with Frontline Scouts and Cabinet.`,
         badgeColor: 'bg-emerald-600 text-white',
         borderTheme: 'border-emerald-500/50',
       };
     } else {
       return {
-        name: gov.stateMinisterName,
-        title: `Minister of State / Deputy Minister — ${gov.superadminMinistry}`,
+        name: portfolioStateMinister,
+        title: `Minister of State / Deputy Minister — ${portfolioMinistry}`,
         code: stateDeskCode,
         mandateType: 'state_minister_grassroots' as const,
         term: isUg ? '26 May 2026 – Present (Cabinet Reshuffle)' : `Active Executive Mandate (${gov.countryName})`,
@@ -144,7 +159,7 @@ export const MinisterialCommandView: React.FC = () => {
         borderTheme: 'border-purple-500/50',
       };
     }
-  }, [selectedMinister, gov, isUg, cabinetDeskCode, stateDeskCode]);
+  }, [selectedMinister, gov, isUg, cabinetDeskCode, stateDeskCode, portfolioCabinetMinister, portfolioStateMinister, portfolioMinistry]);
 
   const handleDispatchDirective = (e: React.FormEvent) => {
     e.preventDefault();
@@ -219,19 +234,29 @@ export const MinisterialCommandView: React.FC = () => {
               <span>Cabinet Minister &amp; Anti-Corruption Oversight</span>
             </h1>
             <p className="text-xs sm:text-sm text-slate-300 max-w-3xl leading-relaxed">
-              Executive policy desk of the {gov.superadminMinistry}. Set policy, deploy rapid anti-extortion taskforces, protect {gov.fiscalProgramName} funds, and send official follow-ups directly to {gov.superadminTitle} and {gov.ombudsman.name}.
+              Executive policy desk of the {portfolioMinistry}. Set policy, deploy rapid anti-extortion taskforces, protect {gov.fiscalProgramName} funds, and send official directives directly to {portfolioPsTitle}{isUg ? `, ${gov.superadminTitle} (Cross-MDA M&E),` : ''} and {gov.ombudsman.name}.
             </p>
           </div>
 
           {/* Quick Desk Navigation */}
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 shrink-0">
+            {isUg && (
+              <button
+                onClick={() => go('ps_executive_desk')}
+                className="inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-xl bg-emerald-900/70 hover:bg-emerald-800/80 text-emerald-100 text-xs font-bold border border-emerald-600/50 transition-colors shadow-sm"
+                title="View MoLG Accounting Officer Desk"
+              >
+                <Building2 className="w-4 h-4 text-emerald-300" />
+                <span>{portfolioMinistryShort} Desk ({portfolioVoteLabel})</span>
+              </button>
+            )}
             <button
               onClick={() => go('ps_molg_rollout')}
               className="inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold border border-slate-600 transition-colors shadow-sm"
-              title="View National Lead Officer Desk"
+              title="View National Superadmin & Cross-MDA M&E Console"
             >
               <Building2 className="w-4 h-4 text-emerald-400" />
-              <span>{gov.superadminMinistryShort} Desk ({gov.superadminVoteLabel})</span>
+              <span>{gov.superadminMinistryShort} Superadmin ({gov.superadminVoteLabel})</span>
             </button>
             <button
               onClick={() => go('gov_audit')}
@@ -260,7 +285,7 @@ export const MinisterialCommandView: React.FC = () => {
               }`}
             >
               <div className="w-2 h-2 rounded-full bg-emerald-300" />
-              <span>{gov.cabinetMinisterName} (Cabinet Minister)</span>
+              <span>{portfolioCabinetMinister} (Cabinet Minister)</span>
             </button>
 
             <button
@@ -275,7 +300,7 @@ export const MinisterialCommandView: React.FC = () => {
               }`}
             >
               <div className="w-2 h-2 rounded-full bg-purple-300" />
-              <span>{gov.stateMinisterName} ({isUg ? 'State Minister' : 'Deputy Minister'})</span>
+              <span>{portfolioStateMinister} ({isUg ? 'State Minister' : 'Deputy Minister'})</span>
             </button>
           </div>
 
@@ -304,8 +329,8 @@ export const MinisterialCommandView: React.FC = () => {
         </div>
         <p className="leading-relaxed text-slate-700 dark:text-slate-300">
           <strong>Ministers hold Policy &amp; Oversight Authority</strong>: Setting policy, defending budgets in Parliament, dispatching anti-extortion taskforces, and issuing formal ministerial directives.
-          <strong> {gov.superadminTitle} holds Financial &amp; Administrative Authority</strong>: Sole signatory for {gov.superadminVoteLabel} payment approvals, fund releases, contract approvals, and staff disciplinary actions under {gov.fiscalAct}.
-          Directives issued from this desk automatically go to the {gov.superadminMinistryShort} Lead Officer and {gov.ombudsman.shortName} queues.
+          <strong> {portfolioPsTitle} holds Financial &amp; Administrative Authority</strong>: Sole signatory for {portfolioVoteLabel} payment approvals, fund releases, contract approvals, and local government disciplinary actions under {gov.fiscalAct}.{isUg ? ` Cross-MDA and central utility escalations route upward to ${gov.superadminTitle} (${gov.superadminVoteLabel}).` : ''}
+          Directives issued from this desk automatically go to the {portfolioMinistryShort} Lead Officer{isUg ? `, ${gov.superadminMinistryShort} National M&E,` : ''} and {gov.ombudsman.shortName} queues.
         </p>
       </div>
 
@@ -355,7 +380,7 @@ export const MinisterialCommandView: React.FC = () => {
                 <span>Issue Ministerial Directive</span>
               </h2>
               <p className="text-xs text-slate-500 dark:text-slate-400">
-                Issues an official directive with a tamper-proof audit record and sends follow-ups directly to {gov.superadminTitle} (Administrative) and {gov.ombudsman.shortName} (Independent Oversight).
+                Issues an official directive with a tamper-proof audit record and sends follow-ups directly to {portfolioPsTitle} (Administrative){isUg ? `, ${gov.superadminTitle} (Cross-MDA M&E),` : ''} and {gov.ombudsman.shortName} (Independent Oversight).
               </p>
             </div>
 
@@ -458,7 +483,7 @@ export const MinisterialCommandView: React.FC = () => {
                 <div>
                   <div className="flex items-center gap-1.5 text-xs font-bold text-slate-800 dark:text-slate-200 mb-1">
                     <Building2 className="w-3.5 h-3.5 text-emerald-600" />
-                    <span>Action Required by {gov.superadminMinistryShort} ({gov.superadminVoteLabel})</span>
+                    <span>Action Required by {portfolioMinistryShort} ({portfolioVoteLabel})</span>
                   </div>
                   <input
                     type="text"
@@ -466,7 +491,7 @@ export const MinisterialCommandView: React.FC = () => {
                     onChange={(e) => setPsRequirement(e.target.value)}
                     className="w-full p-2 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[11px] text-slate-900 dark:text-slate-100"
                   />
-                  <span className="text-[10px] text-slate-500">Sent to {gov.superadminHolder}</span>
+                  <span className="text-[10px] text-slate-500">Sent to {portfolioPsHolder}{isUg ? ` (with copy to ${gov.superadminHolder} · ${gov.superadminMinistryShort})` : ''}</span>
                 </div>
 
                 <div>
@@ -538,10 +563,10 @@ export const MinisterialCommandView: React.FC = () => {
               <div className="space-y-2">
                 <button
                   type="button"
-                  onClick={() => triggerConstitutionalGuardrail(`Direct ${gov.superadminVoteLabel} Treasury Disbursement`)}
+                  onClick={() => triggerConstitutionalGuardrail(`Direct ${portfolioVoteLabel} Treasury Disbursement`)}
                   className="w-full text-left p-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200 flex items-center justify-between border border-slate-700 transition-colors"
                 >
-                  <span>Attempt {gov.superadminVoteLabel} Cash Release</span>
+                  <span>Attempt {portfolioVoteLabel} Cash Release</span>
                   <Lock className="w-3.5 h-3.5 text-amber-400" />
                 </button>
                 <button
@@ -577,7 +602,7 @@ export const MinisterialCommandView: React.FC = () => {
                   {gov.countryName} Administrative Separation Archive
                 </div>
                 <p className="text-slate-600 dark:text-slate-400 text-[11px] leading-relaxed">
-                  All policy circulars issued by {gov.cabinetMinisterName} and financial actions by {gov.superadminHolder} ({gov.superadminVoteLabel}) are permanently logged for {gov.ombudsman.shortName} review.
+                  All policy circulars issued by {portfolioCabinetMinister} and financial actions by {portfolioPsHolder} ({portfolioVoteLabel}) are permanently logged for {gov.ombudsman.shortName} review.
                 </p>
               </div>
             )}
@@ -691,7 +716,7 @@ export const MinisterialCommandView: React.FC = () => {
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-2 text-xs pt-1">
                   <div className="p-2 rounded-lg bg-emerald-50/60 dark:bg-emerald-950/20 border border-emerald-200 dark:border-emerald-800/40">
                     <span className="text-[10px] font-bold text-emerald-800 dark:text-emerald-300 block mb-0.5">
-                      Action Required by {gov.superadminMinistryShort} Lead Officer:
+                      Action Required by {portfolioMinistryShort} Lead Officer:
                     </span>
                     <span className="text-slate-700 dark:text-slate-300 text-[11px]">{d.psActionRequired}</span>
                   </div>
@@ -920,7 +945,7 @@ export const MinisterialCommandView: React.FC = () => {
               Division of Responsibilities in {gov.countryName}
             </h2>
             <p className="text-xs text-slate-500 dark:text-slate-400">
-              Clear separation between Cabinet Ministers, Lead Officers ({gov.superadminTitle}), and {gov.ombudsman.name}.
+              Clear separation between Cabinet Ministers ({portfolioMinistryShort}), {portfolioPsTitle}{isUg ? `, ${gov.superadminTitle} (National Superadmin · ${gov.superadminVoteLabel}),` : ','} and {gov.ombudsman.name}.
             </p>
           </div>
 
@@ -930,10 +955,10 @@ export const MinisterialCommandView: React.FC = () => {
                 <tr className="border-b border-slate-200 dark:border-slate-800 text-slate-500">
                   <th className="py-2.5 px-3 font-bold">Dimension</th>
                   <th className="py-2.5 px-3 font-bold text-emerald-600 dark:text-emerald-400">
-                    Cabinet Ministers ({gov.cabinetMinisterName} &amp; {gov.stateMinisterName})
+                    Cabinet Ministers ({portfolioCabinetMinister} &amp; {portfolioStateMinister})
                   </th>
                   <th className="py-2.5 px-3 font-bold text-blue-600 dark:text-blue-400">
-                    {gov.superadminTitle} ({gov.superadminHolder})
+                    {portfolioPsTitle} ({portfolioPsHolder})
                   </th>
                   <th className="py-2.5 px-3 font-bold text-rose-600 dark:text-rose-400">
                     {gov.ombudsman.shortName} ({gov.ombudsman.headName})
@@ -944,25 +969,25 @@ export const MinisterialCommandView: React.FC = () => {
                 <tr>
                   <td className="py-3 px-3 font-bold">Mandate Basis</td>
                   <td className="py-3 px-3"><strong>{gov.cabinetMandateCitation}</strong> (Policy &amp; Public Direction)</td>
-                  <td className="py-3 px-3"><strong>{gov.constitutionalAuthority}</strong> ({gov.superadminVoteLabel} Lead Officer)</td>
+                  <td className="py-3 px-3"><strong>{portfolioConstitutionalBasis}</strong> ({portfolioVoteLabel} Lead Officer){isUg ? ` · Coordinates with ${gov.superadminTitle} (${gov.superadminVoteLabel})` : ''}</td>
                   <td className="py-3 px-3"><strong>{gov.ombudsman.constitutionalBasis}</strong> (Independent Watchdog)</td>
                 </tr>
                 <tr>
                   <td className="py-3 px-3 font-bold">Financial Authority</td>
                   <td className="py-3 px-3 text-rose-600 dark:text-rose-400 font-bold">NO direct payment signing or cash release (Blocked under {gov.fiscalAct})</td>
-                  <td className="py-3 px-3 text-emerald-600 dark:text-emerald-400 font-bold">SOLE legal signatory for {gov.superadminVoteLabel} approvals, {gov.fiscalProgramName} grants, and procurements</td>
+                  <td className="py-3 px-3 text-emerald-600 dark:text-emerald-400 font-bold">SOLE legal signatory for {portfolioVoteLabel} approvals, {gov.fiscalProgramName} local releases, and procurements</td>
                   <td className="py-3 px-3">Can order account freezes under {gov.ombudsman.shortName} oversight powers</td>
                 </tr>
                 <tr>
                   <td className="py-3 px-3 font-bold">Civil Service Oversight</td>
                   <td className="py-3 px-3">No direct hire/fire powers (Managed by Public Service Commission)</td>
-                  <td className="py-3 px-3">Supervises {gov.tier3Plural}, {gov.tier2Plural}, {gov.tier1Plural}; starts disciplinary reviews</td>
+                  <td className="py-3 px-3">Supervises {gov.tier3Plural}, {gov.tier2Plural}, {gov.tier1Plural}; escalates cross-MDA utility bottlenecks to {gov.superadminTitle}</td>
                   <td className="py-3 px-3">Can recommend or order suspension and prosecution of officials</td>
                 </tr>
                 <tr>
                   <td className="py-3 px-3 font-bold">CivicDuty Actions</td>
                   <td className="py-3 px-3">Issue Directives, Dispatch Taskforces, Review Whistleblower Reports</td>
-                  <td className="py-3 px-3">Approve Milestone Releases, Track {gov.tier3Short} Response Targets, Onboard Regional Offices</td>
+                  <td className="py-3 px-3">Approve Local Gov Compliance, Track {gov.tier3Short} Response Targets, Coordinate Bilateral Escalations with {gov.superadminMinistryShort}</td>
                   <td className="py-3 px-3">Issue Formal Summons, Investigate Extortion, Audit Asset Declarations</td>
                 </tr>
               </tbody>
@@ -990,7 +1015,7 @@ export const MinisterialCommandView: React.FC = () => {
             </div>
 
             <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-              Under <strong>{gov.constitutionalAuthority}</strong> and <strong>{gov.fiscalAct}</strong>, direct execution of treasury approvals, {gov.superadminVoteLabel} fund releases, and civil service staffing actions are reserved for the <strong>{gov.superadminTitle}</strong>.
+              Under <strong>{portfolioConstitutionalBasis}</strong> and <strong>{gov.fiscalAct}</strong>, direct execution of treasury approvals, {portfolioVoteLabel} fund releases, and civil service staffing actions are reserved for the <strong>{portfolioPsTitle}</strong>.
             </p>
 
             <div className="p-3.5 rounded-xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800 text-xs text-amber-900 dark:text-amber-200 space-y-1">

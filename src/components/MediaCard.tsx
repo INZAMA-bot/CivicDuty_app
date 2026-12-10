@@ -222,32 +222,46 @@ export const MediaCard: React.FC<MediaCardProps> = ({ media, postId, countryCode
     }
 
     let isMounted = true;
-    setIsTranslating(true);
-    setTranslationError(null);
-    fetch('/api/translate', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        text: effectiveVoice.transcript,
-        targetLang: voiceLang,
-        sourceLang: effectiveVoice.sourceLang,
-      }),
-    })
-      .then(async (res) => {
-        const data = await res.json();
-        if (!res.ok || !data?.translatedText) {
-          throw new Error(data?.error || 'Translation unavailable');
+    import('../services/translationCacheService')
+      .then(({ getCachedTranslation, setCachedTranslation }) => {
+        if (!isMounted) return;
+        const stored = getCachedTranslation(voiceLang, effectiveVoice.transcript);
+        if (stored) {
+          setTranslationsCache((prev) => ({ ...prev, [cleanKey]: stored }));
+          setTranslationError(null);
+          return;
         }
-        if (isMounted) {
-          setTranslationsCache((prev) => ({ ...prev, [cleanKey]: data.translatedText }));
-        }
+        setIsTranslating(true);
+        setTranslationError(null);
+        fetch('/api/translate', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            text: effectiveVoice.transcript,
+            targetLang: voiceLang,
+            sourceLang: effectiveVoice.sourceLang,
+          }),
+        })
+          .then(async (res) => {
+            const data = await res.json();
+            if (!res.ok || !data?.translatedText) {
+              throw new Error(data?.error || 'Translation unavailable');
+            }
+            setCachedTranslation(voiceLang, effectiveVoice.transcript, data.translatedText);
+            if (isMounted) {
+              setTranslationsCache((prev) => ({ ...prev, [cleanKey]: data.translatedText }));
+            }
+          })
+          .catch((err: any) => {
+            if (isMounted) {
+              setTranslationError(err?.message || 'Unable to translate right now.');
+            }
+          })
+          .finally(() => {
+            if (isMounted) setIsTranslating(false);
+          });
       })
-      .catch((err: any) => {
-        if (isMounted) {
-          setTranslationError(err?.message || 'Unable to translate right now.');
-        }
-      })
-      .finally(() => {
+      .catch(() => {
         if (isMounted) setIsTranslating(false);
       });
 

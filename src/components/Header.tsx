@@ -134,7 +134,7 @@ export const Header: React.FC = () => {
     } else if (psInfo.isPs && !psInfo.isNationalSuperadmin && psInfo.ministryId) {
       setSelectedMinistryId(psInfo.ministryId);
       go('ps_executive_desk');
-    } else if (psInfo.isNationalSuperadmin || psInfo.isMoLG) {
+    } else if (psInfo.isNationalSuperadmin) {
       go('ps_molg_rollout');
     } else {
       go(activeUser.role === 'platform_admin' ? 'gov_admin' : 'gov_team');
@@ -232,7 +232,7 @@ export const Header: React.FC = () => {
                   title={
                     psInfo.isPs && !psInfo.isNationalSuperadmin
                       ? `Open ${psInfo.ministryName || 'Domain / Line Ministry Executive Desk'}`
-                      : psInfo.isNationalSuperadmin || psInfo.isMoLG
+                      : psInfo.isNationalSuperadmin
                       ? `Open ${rolloutData.superadminTitle || 'National Government Superadmin Desk'}`
                       : 'Open Official Jurisdiction Desk'
                   }

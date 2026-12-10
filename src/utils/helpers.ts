@@ -399,14 +399,14 @@ export function getPsMinistryInfo(user: any): PsMinistryInfo {
     return {
       isPs: true,
       isNationalSuperadmin: true,
-      isMoLG: true,
+      isMoLG: false,
       ministryId: isUganda ? 'PS-OPM' : `PS-${countryCode}-${gov.superadminMinistryShort.toUpperCase().replace(/[^A-Z0-9]/g, '')}`,
       ministryName: isUganda ? 'Office of the Prime Minister (OPM)' : gov.superadminMinistry,
       shortTitle: isUganda ? 'OPM Superadmin' : gov.superadminMinistryShort,
       officerTitle: user.real_title_short || user.role_label || gov.superadminTitle,
       cabinetMinisterTitle: gov.cabinetMinisterName,
       stateMinisterTitles: isUganda
-        ? ['Hon. Rose Akello (State Minister OPM)', 'Hon. Justine Nameere (State Minister MoLG)']
+        ? ['Hon. Rose Akello (State Minister OPM)']
         : [gov.stateMinisterName],
       mandateSummary: isUganda
         ? `National Government Superadmin (Article 108A / Vote 003) — Cross-MDA monitoring across central ministries, national utilities (NWSC/UEDCL/UNRA), Local Governments (MoLG), and Baraza citizen M&E. Citizen ratings & IGG files remain immutable.`
@@ -506,16 +506,23 @@ export function getPsMinistryInfo(user: any): PsMinistryInfo {
     if (sc.match) {
       const profile = findCountryMinistry(sc.keywords, sc.sector);
       const minName = profile?.title || sc.fallbackName;
+      const isLocalGovDomain =
+        sc.sector === 'GOVERNANCE' &&
+        (rawDept === 'molg' || rawCode.includes('MOLG') || rawTitle.includes('LOCAL GOV') || rawName.includes('KUMUMANYA'));
       return {
         isPs: true,
         isNationalSuperadmin: false,
-        isMoLG: false,
+        isMoLG: isLocalGovDomain,
         ministryId: profile?.id || sc.fallbackId,
         ministryName: minName,
         shortTitle: profile?.shortTitle || sc.fallbackShort,
         officerTitle: user.real_title_short || profile?.roleTitle || `PS ${sc.fallbackShort}`,
-        cabinetMinisterTitle: `Cabinet Minister — ${minName}`,
-        stateMinisterTitles: [`Deputy / State Minister — ${profile?.shortTitle || sc.fallbackShort}`],
+        cabinetMinisterTitle: isUganda && isLocalGovDomain
+          ? 'Hon. Balaam Barugahara Ateenyi (Cabinet Minister of Local Government)'
+          : `Cabinet Minister — ${minName}`,
+        stateMinisterTitles: isUganda && isLocalGovDomain
+          ? ['Hon. Justine Nameere (Minister of State for Local Government)']
+          : [`Deputy / State Minister — ${profile?.shortTitle || sc.fallbackShort}`],
         mandateSummary: profile?.mandate || `Chief Accounting Officer & Administrative Head of ${minName} (${gov.fiscalAct}).`,
       };
     }

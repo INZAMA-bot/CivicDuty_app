@@ -25,11 +25,8 @@ import { InstallPwaBanner } from '../components/InstallPwaBanner';
 import { StatutoryPipelineCard } from '../components/StatutoryPipelineCard';
 import { Footer } from '../components/Footer';
 import { trackVisitorInteraction } from '../services/analyticsService';
-import {
-  validateMasterKey,
-  isPlatformUnlocked,
-  unlockPlatform,
-} from '../constants/masterAuth';
+import { CdOpsOperatorSession } from '../constants/masterAuth';
+import { CdOpsAuthForm } from '../components/CdOpsAuthForm';
 
 export const SplashView: React.FC = () => {
   const {
@@ -45,8 +42,6 @@ export const SplashView: React.FC = () => {
   } = useApp();
 
   const [showAccessModal, setShowAccessModal] = useState(false);
-  const [accessCodeInput, setAccessCodeInput] = useState('');
-  const [accessError, setAccessError] = useState<string | null>(null);
   const [pendingRoute, setPendingRoute] = useState<string | null>(null);
 
   const sectorMode = getCountrySectorMode(selectedCountry);
@@ -72,8 +67,6 @@ export const SplashView: React.FC = () => {
       const customEvent = e as CustomEvent<{ target?: string }>;
       const target = customEvent.detail?.target || 'company_management';
       setPendingRoute(target);
-      setAccessCodeInput('');
-      setAccessError(null);
       setShowAccessModal(true);
     };
 
@@ -83,8 +76,6 @@ export const SplashView: React.FC = () => {
     if (pendingTarget) {
       delete (window as any).__cdPendingMasterAuth;
       setPendingRoute(pendingTarget);
-      setAccessCodeInput('');
-      setAccessError(null);
       setShowAccessModal(true);
     }
 
@@ -121,22 +112,23 @@ export const SplashView: React.FC = () => {
     go(target as any);
   };
 
-  const handleVerifyAccessCode = (e?: React.FormEvent) => {
-    if (e) e.preventDefault();
-    const clean = accessCodeInput.trim().toUpperCase();
-    if (validateMasterKey(clean)) {
-      trackVisitorInteraction('access_code_attempt', 'Master Code Authorized', undefined, { success: true });
-      unlockPlatform();
-      setShowAccessModal(false);
-      const dest = pendingRoute || 'ob1';
-      if (dest === 'feed' && !user) {
-        setUser(ensureCitizenSession());
-      }
-      go(dest as any);
-    } else {
-      trackVisitorInteraction('access_code_attempt', 'Invalid Code Entered', undefined, { success: false });
-      setAccessError('Invalid Master Access Code. Please enter your authorized sovereign key or contact administrator.');
+  const handleOperatorAuthenticated = (session: CdOpsOperatorSession) => {
+    trackVisitorInteraction('access_code_attempt', 'CD-Ops Session Authorized', undefined, { success: true });
+    setShowAccessModal(false);
+    const dest = pendingRoute || 'ob1';
+    if (dest === 'company_management' || dest === 'cd_ops') {
+      setUser({
+        id: 'cd-internal-01',
+        name: session.operatorName || 'Inzama Robin (Lead Architect / Founder)',
+        country: 'UG',
+        email: session.operatorEmail || 'inzamarobin279@gmail.com',
+        role: 'platform_admin',
+        is_civicduty_internal: true,
+      } as any);
+    } else if (dest === 'feed' && !user) {
+      setUser(ensureCitizenSession());
     }
+    go(dest as any);
   };
 
   return (
@@ -443,61 +435,24 @@ export const SplashView: React.FC = () => {
               </button>
             </div>
 
-            <form onSubmit={handleVerifyAccessCode} className="p-4 sm:p-5 space-y-4">
+            <div className="p-4 sm:p-5 space-y-4">
               <div className="p-3 rounded-xl bg-slate-50 dark:bg-[#0e1116] border border-[#e3e6ea] dark:border-[#262b36] text-[11px] text-slate-600 dark:text-slate-300 leading-relaxed space-y-1.5">
                 <div className="flex items-center gap-1.5 font-semibold text-slate-900 dark:text-slate-100">
                   <ShieldAlert size={13} className="text-amber-500 shrink-0" />
-                  <span>Public Preview &amp; Pre-Launch Staging</span>
+                  <span>Restricted Operations &amp; Documentation Gate</span>
                 </div>
                 <p>
-                  The public may freely view the Homepage and sovereign About CivicDuty charter below. Access into active Citizen workflows, Government Desks, and Provider Hubs requires the master platform code.
+                  Sign in with your authorized CivicDuty staff Google account or enter your server-verified operator key.
                 </p>
               </div>
 
-              <div className="space-y-1.5">
-                <label className="text-[11px] font-mono font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400 block">
-                  Access Code
-                </label>
-                <div className="relative">
-                  <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
-                    <KeyRound size={15} />
-                  </div>
-                  <input
-                    type="text"
-                    value={accessCodeInput}
-                    onChange={(e) => {
-                      setAccessCodeInput(e.target.value.toUpperCase());
-                      setAccessError(null);
-                    }}
-                    placeholder="ENTER ACCESS CODE"
-                    autoFocus
-                    className="w-full pl-9 pr-3 py-2.5 rounded-xl border border-[#e3e6ea] dark:border-[#262b36] bg-[#f8f9fa] dark:bg-[#0e1116] text-xs font-mono font-semibold text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 uppercase tracking-wider"
-                  />
-                </div>
-                {accessError && (
-                  <p className="text-[11px] text-rose-600 dark:text-rose-400 font-medium">
-                    {accessError}
-                  </p>
-                )}
-              </div>
-
-              <div className="flex items-center justify-end gap-2 pt-2">
-                <button
-                  type="button"
-                  onClick={() => setShowAccessModal(false)}
-                  className="px-3.5 py-2 rounded-xl text-xs font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  className="px-4 py-2 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition-all cursor-pointer flex items-center gap-1.5"
-                >
-                  <span>Authorize</span>
-                  <ArrowRight size={13} />
-                </button>
-              </div>
-            </form>
+              <CdOpsAuthForm
+                onAuthenticated={handleOperatorAuthenticated}
+                onCancel={() => setShowAccessModal(false)}
+                submitLabel="Authorize"
+                autoFocus
+              />
+            </div>
           </div>
         </div>
       )}

@@ -281,7 +281,7 @@ export const GovTeamView: React.FC = () => {
   const rolloutConfig = useMemo(() => getCountryRolloutConfig(country), [country]);
   const gov = useMemo(() => getCountryGovernanceSchema(country), [country]);
   const psInfo = useMemo(() => getPsMinistryInfo(user), [user]);
-  const isLinePs = psInfo.isPs && !psInfo.isNationalSuperadmin && !psInfo.isMoLG && user?.dept !== gov.superadminDeptId;
+  const isLinePs = psInfo.isPs && !psInfo.isNationalSuperadmin && user?.dept !== gov.superadminDeptId;
   const dists = user ? TERRITORY[user.country] || [] : [];
 
   // Compute exact statutory supervisory context
@@ -1029,7 +1029,7 @@ export const GovTeamView: React.FC = () => {
 
           {/* ========================================================================= */}
           {/* SECTION 1: APPOINTMENT / INVITATION SECTION                                */}
-          {/* Tier 5 (MoLG Territorial Superadmin): Handled inside RolloutSupervision   */}
+          {/* Tier 5 (OPM National Superadmin): Handled inside RolloutSupervision       */}
           {/* Statutory Agency / Ombudsman: Handled inside dedicated structure tools  */}
           {/* Line Ministry PS OR Tier 1-3: Direct-Report Statutory Appointment Form    */}
           {/* ========================================================================= */}

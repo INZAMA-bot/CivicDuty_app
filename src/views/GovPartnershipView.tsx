@@ -91,7 +91,7 @@ export const GovPartnershipView: React.FC = () => {
     currentPartnership?.focalRole && currentPartnership?.focalOfficer
       ? `${currentPartnership.focalOfficer} (${currentPartnership.focalRole})`
       : activeCountry === 'UG'
-      ? 'Permanent Secretary, Ministry of Local Government (PS MoLG)'
+      ? 'Permanent Secretary, Office of the Prime Minister (PS OPM)'
       : `${countryObj?.name || activeCountry} National Office Head (Permanent Secretary)`;
 
   // Filter feedback for currently selected country
@@ -121,7 +121,7 @@ export const GovPartnershipView: React.FC = () => {
       senderMinistry:
         fMinistry.trim() ||
         (isSuperadmin
-          ? currentPartnership?.leadMinistry || 'Ministry of Local Government'
+          ? currentPartnership?.leadMinistry || 'Office of the Prime Minister (OPM)'
           : 'District / Municipal Accounting Desk'),
       senderTitle:
         fTitle.trim() ||
@@ -138,7 +138,7 @@ export const GovPartnershipView: React.FC = () => {
       ...(isSuperadmin
         ? {
             endorsedBySuperadmin:
-              fOfficer.trim() || currentPartnership?.focalOfficer || 'National Office Head (PS MoLG)',
+              fOfficer.trim() || currentPartnership?.focalOfficer || 'National Office Head (PS OPM)',
             endorsedAt: new Date().toISOString().replace('T', ' ').slice(0, 16),
             superadminNotes: 'Sent directly by National Lead Admin / Office Head.',
           }
@@ -227,7 +227,7 @@ export const GovPartnershipView: React.FC = () => {
               Government Communication &amp; Platform Update Queue
             </h1>
             <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
-              Any Lead Officer (CAO, Town Clerk, SAS, Sector Engineer) can request custom workflow updates. Requests go to the country&apos;s <strong>National Office Head</strong> (e.g., Uganda PS MoLG), who either declines them locally or approves them for the <strong>CivicDuty Team (CD-Ops)</strong>. CivicDuty coordinates directly with each country&apos;s National Lead Admin.
+              Any Lead Officer (CAO, Town Clerk, SAS, Sector Engineer) can request custom workflow updates. Requests go to the country&apos;s <strong>National Office Head</strong> (e.g., Uganda PS OPM coordinating with PS MoLG), who either declines them locally or approves them for the <strong>CivicDuty Team (CD-Ops)</strong>. CivicDuty coordinates directly with each country&apos;s National Lead Admin.
             </p>
           </div>
 
@@ -273,7 +273,7 @@ export const GovPartnershipView: React.FC = () => {
                 STEP 2 · NATIONAL OFFICE HEAD
               </div>
               <div className="font-bold text-slate-900 dark:text-white text-xs">
-                Review by PS MoLG / National Admin
+                Review by PS OPM / National Admin
               </div>
               <p className="text-[10.5px] text-slate-500 leading-snug">
                 Country Office Head declines duplicate requests or approves valid ones.
@@ -412,7 +412,7 @@ export const GovPartnershipView: React.FC = () => {
                         Lead Officer (CAO, Town Clerk, SAS, Sector)
                       </div>
                       <div className="text-[10.5px] font-mono text-emerald-600 dark:text-emerald-400 mt-0.5">
-                        → Sent to {countryObj?.name || activeCountry} National Office Head (PS MoLG)
+                        → Sent to {countryObj?.name || activeCountry} National Office Head (PS OPM)
                       </div>
                     </button>
 
@@ -426,7 +426,7 @@ export const GovPartnershipView: React.FC = () => {
                       }`}
                     >
                       <div className="text-xs font-bold text-slate-900 dark:text-white">
-                        National Office Head / Lead Admin (e.g. PS MoLG)
+                        National Office Head / Lead Admin (e.g. PS OPM)
                       </div>
                       <div className="text-[10.5px] font-mono text-amber-600 dark:text-amber-400 mt-0.5">
                         → Sent Directly to CivicDuty Team (CD-Ops)
@@ -446,7 +446,7 @@ export const GovPartnershipView: React.FC = () => {
                       onChange={(e) => setFMinistry(e.target.value)}
                       placeholder={
                         senderTier === 'national_superadmin'
-                          ? currentPartnership?.leadMinistry || 'Ministry of Local Government'
+                          ? currentPartnership?.leadMinistry || 'Office of the Prime Minister (OPM)'
                           : 'e.g. Gulu District Local Government / KCCA'
                       }
                       className="w-full bg-white dark:bg-[#161a22] border border-[#e3e6ea] dark:border-[#262b36] rounded-lg px-3 py-2 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-emerald-500"
@@ -463,7 +463,7 @@ export const GovPartnershipView: React.FC = () => {
                       onChange={(e) => setFOfficer(e.target.value)}
                       placeholder={
                         senderTier === 'national_superadmin'
-                          ? 'e.g. Ben Kumumanya (PS MoLG)'
+                          ? 'e.g. Dunstan Balaba (PS OPM) / Ben Kumumanya (PS MoLG)'
                           : 'e.g. Innocent Asaba (Chief Administrative Officer)'
                       }
                       className="w-full bg-white dark:bg-[#161a22] border border-[#e3e6ea] dark:border-[#262b36] rounded-lg px-3 py-2 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-emerald-500"
@@ -536,7 +536,7 @@ export const GovPartnershipView: React.FC = () => {
                     <Send size={12} />
                     <span>
                       {senderTier === 'accounting_officer'
-                        ? 'Submit to National Office Head (PS MoLG)'
+                        ? 'Submit to National Office Head (PS OPM)'
                         : 'Send Directly to CivicDuty Team'}
                     </span>
                   </button>
@@ -613,7 +613,7 @@ export const GovPartnershipView: React.FC = () => {
             </div>
           )}
 
-          {/* TAB 2: NATIONAL OFFICE REVIEW QUEUE (PS MoLG Vetting Queue) */}
+          {/* TAB 2: NATIONAL OFFICE REVIEW QUEUE (PS OPM Vetting Queue) */}
           {activeTab === 'clearinghouse' && (
             <div className="space-y-3">
               <div className="p-3.5 rounded-xl bg-[#f8f9fa] dark:bg-[#0e1116] border border-[#e3e6ea] dark:border-[#262b36] space-y-1">
@@ -709,7 +709,7 @@ export const GovPartnershipView: React.FC = () => {
               {[
                 {
                   title: '1. Single National Lead Admin Contact',
-                  body: 'To keep operations organized and avoid fragmented software updates across hundreds of districts, the CivicDuty Team (CD-Ops) only rolls out platform changes approved by each nation’s designated National Lead Admin (e.g., Permanent Secretary, Ministry of Local Government).',
+                  body: 'To keep operations organized and avoid fragmented software updates across hundreds of districts and central agencies, the CivicDuty Team (CD-Ops) only rolls out platform changes approved by each nation’s designated National Lead Admin (e.g., Permanent Secretary, Office of the Prime Minister coordinating with MoLG).',
                 },
                 {
                   title: '2. National Data Hosting Guarantees',

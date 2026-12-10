@@ -275,7 +275,7 @@ export const PsMolgRolloutView: React.FC = () => {
 
   return (
     <div className="p-3.5 sm:p-5 space-y-5 bg-slate-50 dark:bg-slate-950 min-h-screen text-slate-950 dark:text-white">
-      {/* Top Navigation & PS MoLG Identity */}
+      {/* Top Navigation & PS OPM Superadmin Identity */}
       <div className="flex flex-wrap items-center justify-between border-b border-slate-300 dark:border-slate-800 pb-3 gap-2">
         <div className="flex items-center gap-2">
           <button
@@ -667,7 +667,7 @@ export const PsMolgRolloutView: React.FC = () => {
                   <span>Sector Minister Enrollment Console ({enrolledSectorMinisters.length})</span>
                 </h3>
                 <p className="text-[11px] text-slate-500">
-                  Except for MoLG political leaders (Hon. Balaam &amp; Hon. Justine Nameere), ministers in other ministries are enrolled by the Permanent Secretary to preserve ministry independence.
+                  Except for MoLG political leaders (Hon. Balaam &amp; Hon. Justine Nameere), ministers in sister line ministries are enrolled through their Permanent Secretaries under OPM cross-MDA coordination.
                 </p>
               </div>
               <button
@@ -892,7 +892,7 @@ export const PsMolgRolloutView: React.FC = () => {
         </div>
       )}
 
-      {/* National Review Queue (Local Office Requests -> PS MoLG -> CD-Ops) */}
+      {/* National Review Queue (Local Office Requests -> PS OPM -> CD-Ops) */}
       {(govFeedbackMessages || []).filter(
         (m) => m.countryCode === currentCountry && m.clearanceStage === 'pending_national_superadmin'
       ).length > 0 && (
@@ -1159,7 +1159,7 @@ export const PsMolgRolloutView: React.FC = () => {
               </strong>
               <span>
                 {isUg
-                  ? 'The Permanent Secretary of Local Government serves as National Lead Admin, connecting all ministries in one shared issue-resolution system.'
+                  ? 'The Permanent Secretary, Office of the Prime Minister (PS OPM · Vote 003) serves as National Superadmin across central MDAs and utilities, coordinating bilaterally with PS MoLG (Vote 011) over all 146 districts and 10 cities.'
                   : `${gov.superadminTitle} (${gov.superadminMinistryShort}) serves as National Lead Admin, connecting ${gov.countryName} ministries in one shared issue-resolution system.`}
               </span>
             </div>

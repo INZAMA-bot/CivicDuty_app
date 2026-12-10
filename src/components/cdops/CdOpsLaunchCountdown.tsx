@@ -109,7 +109,7 @@ const INITIAL_LAUNCH_ITEMS: LaunchChecklistItem[] = [
     category: 'design_aistudio',
     title: '6. Sovereign Partnership Hub & 2-Stage Modification Clearinghouse',
     description:
-      'Refined to aistudio.google aesthetic with Accounting Officer → National Node Head (PS MoLG) → CivicDuty CD-Ops two-stage modification workflow.',
+      'Refined to aistudio.google aesthetic with Accounting Officer → National Node Head (PS OPM coordinating with PS MoLG) → CivicDuty CD-Ops two-stage modification workflow.',
     statusNote: 'Polished to AI Studio',
     targetView: 'gov_partnership',
     targetLabel: 'Inspect Partnership Hub',
@@ -166,7 +166,7 @@ const INITIAL_LAUNCH_ITEMS: LaunchChecklistItem[] = [
     category: 'sovereign_hierarchy',
     title: '11. 2-Stage App Modification Protocol (Accounting Officer → Node Head → CD-Ops)',
     description:
-      'Accounting Officers submit modification requests to their National Node Head (e.g. Uganda PS MoLG), who rejects or endorses them to CD-Ops.',
+      'Accounting Officers submit modification requests to their National Node Head (e.g. Uganda PS OPM coordinating with PS MoLG), who rejects or endorses them to CD-Ops.',
     statusNote: 'Live & Operational',
     targetView: 'gov_partnership',
     targetLabel: 'Test 2-Stage Flow',
@@ -197,9 +197,9 @@ const INITIAL_LAUNCH_ITEMS: LaunchChecklistItem[] = [
   {
     id: 'gov-ministerial-ps-separation',
     category: 'sovereign_hierarchy',
-    title: '13B. Apex Ministerial Command & PS MoLG Separation (Arts 111/117 vs Art 174 & PFMA S.45)',
+    title: '13B. Apex Ministerial Command & PS MoLG / PS OPM Separation (Arts 111/117 vs Cap. 243 & Art. 108A)',
     description:
-      'Dedicated full-screen desk for Hon. Balaam Barugahara & Hon. Justine Nameere with automatic directive auto-routing to PS MoLG (Accounting Officer Vote 011) and IGG queues. Superadmin desk strictly restricted to Permanent Secretaries.',
+      'Dedicated full-screen desk for Hon. Balaam Barugahara & Hon. Justine Nameere with automatic directive routing to PS MoLG (Vote 011) and cross-MDA escalation to PS OPM (Vote 003) and IGG queues. National Superadmin desk strictly restricted to PS OPM.',
     statusNote: 'Constitutional Standard Met',
     targetView: 'ministerial_desk',
     targetLabel: 'Open Ministerial Desk',
@@ -348,7 +348,7 @@ const CATEGORY_META: Record<
   },
   sovereign_hierarchy: {
     label: '2. Sovereign Hierarchy & Bilateral Governance',
-    badge: 'PS MoLG ↔ CD-Ops',
+    badge: 'PS OPM ↔ CD-Ops',
     icon: Layers,
   },
   audit_security: {

@@ -185,8 +185,55 @@ export const LegalTrustModal: React.FC<LegalTrustModalProps> = ({
                   </span>
                 </div>
                 <p className="text-[11.5px] text-slate-600 dark:text-slate-300 leading-relaxed">
-                  Whether operating in Uganda (OPM/MoLG → 146 District CAOs → Sub-Counties → 10,595 Parishes), Kenya (Devolution PS → 47 Counties → Sub-Counties → 1,450 Wards), Nigeria (Federal PS → 36 States → 774 LGAs → 8,812 Wards), Germany, the United Kingdom, India, or the United States, CivicDuty automatically adapts its administrative desks, statutory references, and currency.
+                  Whether operating in Uganda (PS OPM National Superadmin ↔ PS MoLG Local Gov → 146 District CAOs → Sub-Counties → 10,595 Parishes), Kenya (Devolution PS → 47 Counties → Sub-Counties → 1,450 Wards), Nigeria (Federal PS → 36 States → 774 LGAs → 8,812 Wards), Germany, the United Kingdom, India, or the United States, CivicDuty automatically adapts its administrative desks, statutory references, and currency.
                 </p>
+              </div>
+
+              {/* Sovereign Role Separation (Uganda Reference Architecture) */}
+              <div className="p-4 rounded-xl border border-[#e3e6ea] dark:border-[#262b36] bg-[#f8f9fa] dark:bg-[#0e1116] space-y-2.5">
+                <div className="flex items-center justify-between gap-2 flex-wrap">
+                  <h3 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                    <Scale size={15} strokeWidth={1.75} className="text-emerald-600 dark:text-emerald-400" />
+                    <span>Sovereign Role Separation (Uganda Reference Architecture)</span>
+                  </h3>
+                  <span className="text-[10px] font-mono text-slate-500 dark:text-slate-400">
+                    Check &amp; Balance Custody
+                  </span>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-[11px]">
+                  <div className="p-3 rounded-lg bg-white dark:bg-[#161a22] border border-[#e3e6ea] dark:border-[#262b36] space-y-0.5">
+                    <strong className="text-emerald-700 dark:text-emerald-400 font-mono block">
+                      OPM · Vote 003 (Art. 108A) · National Superadmin
+                    </strong>
+                    <span className="text-slate-600 dark:text-slate-300 leading-snug block">
+                      PS OPM (Dunstan Balaba) holds cross-sector national M&amp;E visibility across central MDAs, national utilities (NWSC, UEDCL, UNRA, MoH, Police), Baraza forums, and districts.
+                    </span>
+                  </div>
+                  <div className="p-3 rounded-lg bg-white dark:bg-[#161a22] border border-[#e3e6ea] dark:border-[#262b36] space-y-0.5">
+                    <strong className="text-teal-700 dark:text-teal-400 font-mono block">
+                      MoLG · Vote 011 (Cap. 243) · Local Gov Domain Admin
+                    </strong>
+                    <span className="text-slate-600 dark:text-slate-300 leading-snug block">
+                      PS MoLG (Ben Kumumanya) supervises 146 District CAOs, 10 Cities + KCCA, Sub-Counties, and 10,595 Parishes (PDM Pillar VII), coordinating bilaterally with PS OPM on cross-MDA issues.
+                    </span>
+                  </div>
+                  <div className="p-3 rounded-lg bg-white dark:bg-[#161a22] border border-[#e3e6ea] dark:border-[#262b36] space-y-0.5">
+                    <strong className="text-rose-700 dark:text-rose-400 font-mono block">
+                      IGG · Chapter 13 · Independent Watchdog
+                    </strong>
+                    <span className="text-slate-600 dark:text-slate-300 leading-snug block">
+                      Hon. Beti Kamya holds constitutional custody over corruption files and SHA-256 evidence seals; exempt from executive override or ticket alteration.
+                    </span>
+                  </div>
+                  <div className="p-3 rounded-lg bg-white dark:bg-[#161a22] border border-[#e3e6ea] dark:border-[#262b36] space-y-0.5">
+                    <strong className="text-slate-900 dark:text-white font-mono block">
+                      NITA-U / MoICT · Technical &amp; Infra Admin
+                    </strong>
+                    <span className="text-slate-600 dark:text-slate-300 leading-snug block">
+                      Dr. Aminah Zawedde / NITA-U manages sovereign hosting, NIRA ID bridge, and *3030# USSD gateways with zero mutation rights on citizen ratings or tickets.
+                    </span>
+                  </div>
+                </div>
               </div>
 
               {/* Foundational Philosophy */}

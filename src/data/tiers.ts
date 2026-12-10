@@ -1344,7 +1344,6 @@ export const GOV_CODES: Record<string, GovCodeData> = {
   },
 
   // Legacy & Specific Desks
-  'CD-CORP-9999': { country: 'UG', dept: 'kcca', scope: 'UG', role: 'platform_admin', is_utility: false },
   'PRJ-PERF-KPV89826': { country: 'UG', dept: 'kcca', scope: 'nakawa', role: 'spokesperson', is_utility: true },
   'UG-KCCA-2847': { country: 'UG', dept: 'kcca', scope: 'nakawa', role: 'spokesperson', is_utility: false, role_label: 'Nakawa Works Liaison', real_title_short: 'Works Officer (Nakawa)' },
   'UG-KCCA-3301': { country: 'UG', dept: 'kcca', scope: 'kawempe', role: 'spokesperson', is_utility: false, role_label: 'Kawempe Public Health Lead', real_title_short: 'Health Lead (Kawempe)' },

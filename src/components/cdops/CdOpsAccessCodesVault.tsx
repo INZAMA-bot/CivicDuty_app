@@ -109,6 +109,11 @@ export const CdOpsAccessCodesVault: React.FC = () => {
   const memoTargetCode = selectedMemoCode || 'PS-OPM-2026';
   const memoTargetData = allCodesMap[memoTargetCode] || GOV_CODES['PS-OPM-2026'];
   const memoTargetCountry = COUNTRIES[memoTargetData?.country as any] || { name: 'Uganda', flag: 'UG' };
+  const dispatchPrefix = memoTargetCode.includes('OPM')
+    ? 'CD-OPM'
+    : memoTargetCode.includes('MOLG')
+    ? 'CD-MOLG'
+    : 'CD-OPS';
 
   return (
     <div className="space-y-6 animate-fade-in text-slate-800 dark:text-slate-100">
@@ -144,7 +149,7 @@ export const CdOpsAccessCodesVault: React.FC = () => {
         </p>
       </div>
 
-      {/* SPOTLIGHT: MoLG Permanent Secretary Credential Protocol */}
+      {/* SPOTLIGHT: OPM Permanent Secretary Credential Protocol */}
       <div className="p-5 rounded-3xl bg-white dark:bg-slate-900 border-2 border-teal-500/40 shadow-lg space-y-4 relative overflow-hidden">
         <div className="absolute top-0 right-0 w-64 h-64 bg-teal-500/5 rounded-full blur-3xl pointer-events-none" />
 
@@ -297,14 +302,14 @@ TO: The Permanent Secretary, ${memoTargetData.dept.toUpperCase()}
 OFFICER: ${memoTargetData.officer_name || 'Designated Accounting Officer'}
 JURISDICTION: ${memoTargetCountry.name}
 ------------------------------------------------------------
-CIVICDUTY CD-OPS DISPATCH REF: CD-MOLG-${new Date().getFullYear()}-001
+CIVICDUTY CD-OPS DISPATCH REF: ${dispatchPrefix}-${new Date().getFullYear()}-001
 MASTER ACCESS CODE: ${memoTargetCode}
 PLATFORM ROLE: ${memoTargetData.role.toUpperCase()} (${memoTargetData.hierarchy_level || 'Tier 5'})
 USSD ZERO-RATED SHORTCODE: *3030*256# (MTN / Airtel Uganda)
 DIRECT SECURE PORTAL URL: ${typeof window !== 'undefined' ? `${window.location.origin}/?gov_code=${memoTargetCode}` : `/?gov_code=${memoTargetCode}`}
 
 SECURITY CLEARANCE:
-Pursuant to statutory mandates under Section 45 of the Public Finance Management Act, this credential permits apex circular broadcasting to all 135 Districts & 10 Cities, PDM Parish Chief tablet telemetry synchronization, and statutory SLA recalibration.
+Pursuant to statutory mandates under Section 45 of the Public Finance Management Act, this credential permits apex circular broadcasting across central MDAs, utilities, 146 Districts & 10 Cities, PDM Parish Chief tablet telemetry synchronization, and statutory SLA recalibration.
 
 SIGNED:
 Eng. Ronald Ssematimba (Lead Sovereign Infrastructure Architect)
@@ -321,7 +326,7 @@ CivicDuty Platform Operations (CD-Ops)`;
 
           <div className="p-4 rounded-2xl bg-slate-950/80 border border-slate-800 font-mono text-[11px] text-slate-300 space-y-2 leading-relaxed">
             <div className="flex items-center justify-between text-slate-500 border-b border-slate-800/80 pb-2">
-              <span>DISPATCH REF: CD-MOLG-{new Date().getFullYear()}-001</span>
+              <span>DISPATCH REF: {dispatchPrefix}-{new Date().getFullYear()}-001</span>
               <span>SECURITY LEVEL: APEX STATUTORY RESTRICTED</span>
             </div>
             <p>

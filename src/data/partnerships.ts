@@ -225,7 +225,7 @@ export const INITIAL_FEEDBACK_MESSAGES: GovFeedbackMessage[] = [
     priority: 'urgent',
     status: 'sent',
     clearanceStage: 'pending_national_superadmin',
-    nationalSuperadminTitle: 'Permanent Secretary, Ministry of Local Government (PS MoLG)',
+    nationalSuperadminTitle: 'Permanent Secretary, Office of the Prime Minister (PS OPM)',
   },
   {
     id: 'MOD-UG-TC-02',
@@ -242,7 +242,7 @@ export const INITIAL_FEEDBACK_MESSAGES: GovFeedbackMessage[] = [
     priority: 'routine',
     status: 'sent',
     clearanceStage: 'pending_national_superadmin',
-    nationalSuperadminTitle: 'Permanent Secretary, Ministry of Local Government (PS MoLG)',
+    nationalSuperadminTitle: 'Permanent Secretary, Office of the Prime Minister (PS OPM)',
   },
   {
     id: 'FDBK-UG-01',

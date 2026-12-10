@@ -89,9 +89,16 @@ export const GovAdminView: React.FC = () => {
     rolloutArrangement.superadminSubtitle || user?.name || `Lead Officer (${countryMeta.name})`;
 
   const psInfo = useMemo(() => getPsMinistryInfo(user), [user]);
+  const isMinisterUser = Boolean(
+    user?.role === 'read_only' ||
+      user?.real_title_short?.toUpperCase().includes('MINISTER') ||
+      user?.role_label?.toUpperCase().includes('MINISTER') ||
+      user?.deskCode?.includes('-MIN')
+  );
   const isSuperadminDept =
-    psInfo.isNationalSuperadmin || psInfo.isMoLG || user?.dept?.toLowerCase() === gov.superadminDeptId.toLowerCase();
-  const isLinePs = psInfo.isPs && !isSuperadminDept;
+    !isMinisterUser &&
+    (psInfo.isNationalSuperadmin || user?.dept?.toLowerCase() === gov.superadminDeptId.toLowerCase());
+  const isLinePs = psInfo.isPs && !isSuperadminDept && !isMinisterUser;
 
   // Match Line Ministry metadata for activeCountry
   const matchedMinistry = useMemo(() => {
@@ -268,7 +275,7 @@ export const GovAdminView: React.FC = () => {
       title: inviteRole,
       role: assignedRole,
       scope: isLinePs ? psInfo.ministryId || 'MINISTRY' : activeCountry,
-      dept: isLinePs ? psInfo.ministryId || 'ministry' : gov.superadminDeptId || 'molg',
+      dept: isLinePs ? psInfo.ministryId || 'ministry' : gov.superadminDeptId || 'opm',
       is_utility: false,
       used: false,
       country: activeCountry,
@@ -279,7 +286,7 @@ export const GovAdminView: React.FC = () => {
 
     mintGovAccessCode(generatedCode, {
       country: activeCountry,
-      dept: isLinePs ? psInfo.ministryId?.toLowerCase() || 'sector' : gov.superadminDeptId || 'molg',
+      dept: isLinePs ? psInfo.ministryId?.toLowerCase() || 'sector' : gov.superadminDeptId || 'opm',
       scope: isLinePs ? psInfo.ministryId || activeCountry : activeCountry,
       scope_label: isLinePs ? psInfo.ministryName || 'Line Ministry' : superadminMinistryName,
       role: assignedRole,
@@ -365,14 +372,14 @@ export const GovAdminView: React.FC = () => {
   }, [rolloutNodes]);
 
   const isNationalSuperadmin =
-    user?.role === 'platform_admin' ||
-    Boolean(user?.is_superadmin) ||
-    isSuperadminDept ||
-    user?.dept === 'molg';
+    !isMinisterUser &&
+    (user?.role === 'platform_admin' ||
+      Boolean(user?.is_superadmin) ||
+      isSuperadminDept);
 
-  // If any non-Superadmin Accounting Officer (e.g. Line Ministry PS, CAO, Town Clerk, Subcounty Chief, Parish Chief)
+  // If a non-Superadmin & non-Line-PS officer (e.g. Minister, CAO, Town Clerk, Subcounty Chief, Parish Chief)
   // navigates directly to gov_admin, enforce strict jurisdictional isolation and route them to their own jurisdiction desk.
-  if (!isNationalSuperadmin) {
+  if (!isNationalSuperadmin && !isLinePs) {
     return (
       <div className="px-3.5 sm:px-5 pt-6 pb-24 max-w-2xl mx-auto animate-fade-in text-slate-900 dark:text-slate-100">
         <div className="bg-white dark:bg-[#161a22] p-5 sm:p-6 rounded-xl border border-[#e3e6ea] dark:border-[#262b36] space-y-4">
@@ -968,7 +975,7 @@ export const GovAdminView: React.FC = () => {
                 </div>
                 <div className="text-[10.5px] font-mono text-slate-500">
                   Ticket: {entry.ticket_id || 'Jurisdiction Gateway'} · Officer:{' '}
-                  {entry.actor_name || (psInfo.isMoLG ? superadminOfficerTitle : psInfo.officerTitle || 'Permanent Secretary')}
+                  {entry.actor_name || (psInfo.isNationalSuperadmin ? superadminOfficerTitle : psInfo.officerTitle || 'Permanent Secretary')}
                 </div>
               </div>
               <span className="text-[10px] font-mono text-slate-400 shrink-0">

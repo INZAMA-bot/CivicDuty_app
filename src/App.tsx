@@ -55,6 +55,7 @@ import { TesterFeedbackWidget } from './components/TesterFeedbackWidget';
 import { isPlatformUnlocked } from './constants/masterAuth';
 import { ViewType } from './types';
 import { ErrorBoundary } from './components/ErrorBoundary';
+import { initGlobalErrorMonitoring } from './services/monitoringService';
 
 const CommunitySnapshotSidebar: React.FC = () => {
   const { user, selectedCountry, posts, go, trafficSignalFilter, setTrafficSignalFilter, t } = useApp();
@@ -439,7 +440,11 @@ export default function App() {
   React.useEffect(() => {
     const onQuotaExceeded = () => setGmpQuotaExceeded(true);
     window.addEventListener('gmp-quota-exceeded', onQuotaExceeded);
-    return () => window.removeEventListener('gmp-quota-exceeded', onQuotaExceeded);
+    const cleanupTelemetry = initGlobalErrorMonitoring();
+    return () => {
+      window.removeEventListener('gmp-quota-exceeded', onQuotaExceeded);
+      cleanupTelemetry();
+    };
   }, []);
 
   return (

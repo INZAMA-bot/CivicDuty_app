@@ -1,5 +1,6 @@
 import React from 'react';
 import { RefreshCw, ArrowLeft, ShieldAlert } from 'lucide-react';
+import { reportClientError } from '../services/monitoringService';
 
 interface ErrorBoundaryProps {
   children: React.ReactNode;
@@ -48,6 +49,9 @@ export class ErrorBoundary extends BaseComponent {
     if (typeof console !== 'undefined') {
       console.error('[CivicDuty ErrorBoundary]', error);
     }
+    reportClientError(error?.message || 'Unexpected React ErrorBoundary failure', 'react_error_boundary', {
+      stack: error?.stack,
+    });
   }
 
   handleRecoverView = () => {

@@ -96,7 +96,6 @@ export const Navigation: React.FC<NavigationProps> = () => {
     !isMinister &&
     activeUser.entity_type !== 'non_government_entity' &&
     (psInfo.isNationalSuperadmin ||
-      psInfo.isMoLG ||
       (activeUser.role === 'platform_admin' && !activeUser.is_civicduty_internal));
 
   // Statutory Accounting Officers and Grassroots Desk Leads who manage staff teams (PS, CAO, Town Clerk, Utility MD, Parish Chief)
@@ -173,12 +172,12 @@ export const Navigation: React.FC<NavigationProps> = () => {
       ? [
           {
             id: 'gov_team' as ViewType,
-            label: isGrassrootsChief ? 'Parish Team' : psInfo.isPs && !psInfo.isMoLG ? 'Ministry Team' : 'Team Roster',
+            label: isGrassrootsChief ? 'Parish Team' : psInfo.isPs && !psInfo.isNationalSuperadmin ? 'Ministry Team' : 'Team Roster',
             icon: Users,
           },
         ]
       : []),
-    ...(psInfo.isPs && !psInfo.isMoLG
+    ...(psInfo.isPs && !psInfo.isNationalSuperadmin && !isMinister
       ? [
           {
             id: 'ps_executive_desk' as ViewType,

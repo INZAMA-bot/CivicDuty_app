@@ -3901,11 +3901,6 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       return false;
     }
     execGovLoginByData(data);
-    if (cleanCode === 'CD-CORP-9999') {
-      toast('Company & Tenant Management access granted.', 'amber');
-      go('company_management');
-      return true;
-    }
     // Ministers (Cabinet & State) standard: open ps_executive_desk matching MIN-MOWT-UG-2026 standard
     const codeCountry = (data.country || 'UG').toUpperCase();
     const codeGov = getCountryGovernanceSchema(codeCountry);
