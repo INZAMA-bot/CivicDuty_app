@@ -42,8 +42,8 @@ export const PITCH_PROFILES: Record<string, CountryPitchData> = {
     flag: 'UG',
     idLabel: 'NIN (National ID Number)',
     motto: 'Parish Development Model (PDM) Digital Accountability Canvas',
-    leadMinistry: 'Office of the Prime Minister (OPM) & Ministry of Local Government',
-    level1Title: 'Office of the Prime Minister (OPM) & Cabinet',
+    leadMinistry: 'Office of the Prime Minister (OPM — Superadmin) · MoLG (Local Gov Domain)',
+    level1Title: 'Office of the Prime Minister (OPM) National M&E & Cabinet',
     level2Title: '146 Chief Administrative Officers (CAOs) & City Directors',
     level3Title: '1,438 Sub-County Chiefs & 10,515 Parish Chiefs',
     level4Title: 'Universal Access via Smartphone Web App & USSD *3030#',
@@ -86,7 +86,7 @@ export const PITCH_PROFILES: Record<string, CountryPitchData> = {
         color: 'from-amber-500/20 to-indigo-500/10',
         borderColor: 'border-amber-500/30',
         points: [
-          { label: 'L1 Cabinet Oversight', text: 'OPM & MoLG monitor national compliance indexes and regional resolution times.' },
+          { label: 'L1 OPM Superadmin & MoLG Domain', text: 'OPM monitors national MDA/utility compliance & Barazas; MoLG supervises all Local Governments.' },
           { label: 'L2 CAO District Control', text: '146 Chief Administrative Officers assign budgets, issue officer access codes, and track departments.' },
           { label: 'L3 Grassroots Parish Chiefs', text: '10,515 Parish Chiefs act as local desk owners receiving and resolving geotagged field tickets.' },
         ],
@@ -106,7 +106,7 @@ export const PITCH_PROFILES: Record<string, CountryPitchData> = {
       },
     ],
     hierarchy: [
-      { level: 'LEVEL 1', title: 'Office of the Prime Minister (OPM) / MoLG', badge: 'National Oversight', desc: 'National policy, IGG whistleblower pipeline, cabinet performance ranking.', borderColor: 'border-teal-500/40', textColor: 'text-teal-300' },
+      { level: 'LEVEL 1', title: 'Office of the Prime Minister (OPM) · National Superadmin', badge: 'Cross-MDA M&E', desc: 'Cross-sector MDA & utility coordination, Baraza forums, IGG whistleblower pipeline, and aggregated Local Gov rollups from MoLG.', borderColor: 'border-teal-500/40', textColor: 'text-teal-300' },
       { level: 'LEVEL 2', title: '146 Chief Administrative Officers (CAOs) & Cities', badge: 'District Admin', desc: 'CAO desks manage local budgets, assign department heads, issue officer access codes.', borderColor: 'border-indigo-500/40', textColor: 'text-indigo-300' },
       { level: 'LEVEL 3', title: '1,438 Sub-Counties & 10,515 Parish Chiefs', badge: 'Grassroots Executive', desc: 'Sub-County & Parish Chiefs receive geotagged field tickets and manage resolution proof.', borderColor: 'border-amber-500/40', textColor: 'text-amber-300' },
       { level: 'LEVEL 4', title: 'Universal Citizens & USSD *3030# Users', badge: 'Public Access', desc: 'Verified citizens across all 10,515 parishes lodge geotagged reports or dial USSD.', borderColor: 'border-emerald-500/40', textColor: 'text-emerald-300' },

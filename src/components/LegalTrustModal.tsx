@@ -206,7 +206,7 @@ export const LegalTrustModal: React.FC<LegalTrustModalProps> = ({
                       OPM · Vote 003 (Art. 108A) · National Superadmin
                     </strong>
                     <span className="text-slate-600 dark:text-slate-300 leading-snug block">
-                      PS OPM (Dunstan Balaba) holds cross-sector national M&amp;E visibility across central MDAs, national utilities (NWSC, UEDCL, UNRA, MoH, Police), Baraza forums, and districts.
+                      PS OPM (Dunstan Balaba) holds cross-sector national M&amp;E visibility across central MDAs, national utilities (NWSC, UEDCL, UNRA, MoH, Police), Baraza forums, and aggregated Local Government rollups via MoLG.
                     </span>
                   </div>
                   <div className="p-3 rounded-lg bg-white dark:bg-[#161a22] border border-[#e3e6ea] dark:border-[#262b36] space-y-0.5">
