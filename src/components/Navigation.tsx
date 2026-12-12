@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useApp } from '../context/AppContext';
 import { ViewType } from '../types';
-import { getPsMinistryInfo } from '../utils/helpers';
+import { getPsMinistryInfo, isMinisterSession } from '../utils/helpers';
 import {
   Shield,
   Building2,
@@ -72,12 +72,7 @@ export const Navigation: React.FC<NavigationProps> = () => {
 
 
   // Check if political minister (Constitution Arts 111 & 117 - strategic policy oversight, apolitical head, no civil service team execution)
-  const isMinister =
-    activeUser.real_title_short?.includes('Minister') ||
-    activeUser.role_label?.includes('Minister') ||
-    activeUser.deskCode?.includes('-MIN') ||
-    activeUser.deskCode === 'UG-MOLG-CABINET-MIN' ||
-    activeUser.deskCode === 'UG-MOLG-STATE-MIN';
+  const isMinister = isMinisterSession(activeUser);
 
   // Check if grassroots lowest administrative officer (Parish Chief / Town Agent / Ward Officer)
   const isGrassrootsChief = Boolean(

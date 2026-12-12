@@ -262,6 +262,43 @@ export interface PsMinistryInfo {
   mandateSummary?: string;
 }
 
+export function isMinisterSession(userOrLabels: any): boolean {
+  if (!userOrLabels) return false;
+  const rawCode = String(userOrLabels.code || userOrLabels.deskCode || userOrLabels.id || '').toUpperCase();
+  const rawShort = String(userOrLabels.real_title_short || userOrLabels.shortTitle || '').toUpperCase();
+  const rawRoleLabel = String(userOrLabels.role_label || userOrLabels.label || '').toUpperCase();
+  const rawOfficer = String(userOrLabels.officer_name || '').toUpperCase();
+
+  if (
+    rawCode.startsWith('MIN-') ||
+    rawCode.startsWith('STM-') ||
+    rawCode.endsWith('-CABINET-MIN') ||
+    rawCode.endsWith('-STATE-MIN')
+  ) {
+    return true;
+  }
+
+  // Permanent Secretaries (including PS OPM: "Permanent Secretary, Office of the Prime Minister") are accounting officers, never political ministers
+  if (
+    rawCode.startsWith('PS-') ||
+    Boolean(userOrLabels.is_superadmin) ||
+    rawShort.startsWith('PS ') ||
+    rawShort.includes('SUPERADMIN') ||
+    rawRoleLabel.includes('PERMANENT SECRETARY') ||
+    rawRoleLabel.includes('PRINCIPAL SECRETARY') ||
+    rawRoleLabel.includes('SECRETARY TO THE TREASURY')
+  ) {
+    return false;
+  }
+
+  const combined = `${rawShort} ${rawRoleLabel} ${rawOfficer}`.replace(/OFFICE OF THE PRIME MINISTER/g, '');
+  return (
+    /\bMINISTER\b/.test(combined) &&
+    (userOrLabels.role === 'read_only' ||
+      /\b(CABINET|STATE|PRIME)\s+MINISTER\b|\bMINISTER\s+(OF|FOR|IN)\b|^MINISTER\b|\(RO\)/.test(combined))
+  );
+}
+
 /**
  * Determines whether a user session belongs to a Permanent Secretary / Line Ministry executive,
  * distinguishing the National Government Superadmin (OPM in Uganda / Cabinet Superadmin globally)
@@ -283,12 +320,7 @@ export function getPsMinistryInfo(user: any): PsMinistryInfo {
   const rawName = (user.name || user.officer_name || '').toUpperCase();
   const rawCode = (user.code || user.deskCode || user.id || '').toUpperCase();
 
-  const isMinister =
-    rawTitle.includes('MINISTER') ||
-    rawCode.startsWith('MIN-') ||
-    rawCode.startsWith('STM-') ||
-    rawCode.endsWith('-CABINET-MIN') ||
-    rawCode.endsWith('-STATE-MIN');
+  const isMinister = isMinisterSession(user);
 
   const isPs =
     isMinister ||

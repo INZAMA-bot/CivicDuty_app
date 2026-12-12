@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useApp } from '../context/AppContext';
-import { catByID, getDept, pathStr, slaStatus, srcLabel, timeAgo } from '../utils/helpers';
+import { catByID, getDept, isMinisterSession, pathStr, slaStatus, srcLabel, timeAgo } from '../utils/helpers';
 import { AccountabilityDocket } from '../components/AccountabilityDocket';
 import {
   AlertTriangle,
@@ -478,13 +478,7 @@ export const GovInboxView: React.FC = () => {
         ].includes(d.category))
   );
 
-  const isMinister = Boolean(
-    user.real_title_short?.includes('Minister') ||
-      user.role_label?.includes('Minister') ||
-      user.deskCode?.includes('-MIN') ||
-      user.deskCode === 'UG-MOLG-CABINET-MIN' ||
-      user.deskCode === 'UG-MOLG-STATE-MIN'
-  );
+  const isMinister = isMinisterSession(user);
 
   const isGrassrootsChief = Boolean(
     user.role === 'parish_chief' ||

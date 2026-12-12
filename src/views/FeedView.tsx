@@ -54,7 +54,7 @@ import { TrafficSignalHUD, SignalGlyphRed, SignalGlyphAmber, SignalGlyphGreen } 
 import { PromotionalAdFeedCard } from '../components/PromotionalAdFeedCard';
 import { getCountryPromotionalAds } from '../data/promotionalAds';
 import { getCountryGovernanceSchema } from '../data/countryGovernance';
-import { catByID, getDept, getPostGrassroots, slaStatus } from '../utils/helpers';
+import { catByID, getDept, getPostGrassroots, isMinisterSession, slaStatus } from '../utils/helpers';
 import { filterProjectsForUser, getProjectCoverageSummary } from '../utils/projectCoverage';
 import { distanceKm, getEntityCoordinates, isGovernmentDept } from '../utils/geolocation';
 import { CountryCode, TicketCategory } from '../types';
@@ -207,13 +207,7 @@ export const FeedView: React.FC = () => {
       activeUser.real_title_short?.toLowerCase().includes('ward admin')
   );
 
-  const isMinister = Boolean(
-    activeUser.real_title_short?.includes('Minister') ||
-      activeUser.role_label?.includes('Minister') ||
-      activeUser.deskCode?.includes('-MIN') ||
-      activeUser.deskCode === 'UG-MOLG-CABINET-MIN' ||
-      activeUser.deskCode === 'UG-MOLG-STATE-MIN'
-  );
+  const isMinister = isMinisterSession(activeUser);
 
   const followed = activeUser.followed || [];
   const normFollowed = followed.map((f) => f.replace(/^[a-z]{2}-/i, ''));

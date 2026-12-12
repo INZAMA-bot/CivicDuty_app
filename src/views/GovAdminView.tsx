@@ -5,7 +5,7 @@ import { getNationalRolloutArrangements, tiersFor } from '../data/tiers';
 import { getRolloutNodesForCountry, getSisterMinistriesForCountry } from '../data/nationalRolloutNodes';
 import { getMinistriesForCountry } from '../data/countryMinistries';
 import { CountryCode } from '../types';
-import { getPsMinistryInfo } from '../utils/helpers';
+import { getPsMinistryInfo, isMinisterSession } from '../utils/helpers';
 import { getCountryGovernanceSchema } from '../data/countryGovernance';
 import {
   ChevronRight,
@@ -90,10 +90,7 @@ export const GovAdminView: React.FC = () => {
 
   const psInfo = useMemo(() => getPsMinistryInfo(user), [user]);
   const isMinisterUser = Boolean(
-    user?.role === 'read_only' ||
-      user?.real_title_short?.toUpperCase().includes('MINISTER') ||
-      user?.role_label?.toUpperCase().includes('MINISTER') ||
-      user?.deskCode?.includes('-MIN')
+    user?.role === 'read_only' || isMinisterSession(user)
   );
   const isMoLGDomain = !isMinisterUser && psInfo.isMoLG;
   const isSuperadminDept =

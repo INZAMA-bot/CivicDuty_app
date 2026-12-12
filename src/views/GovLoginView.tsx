@@ -5,7 +5,7 @@ import { COUNTRIES } from '../data/countries';
 import { getCountryDesksProfile, EscalationTierItem, AccountingDeskPreset } from '../data/countryDesks';
 import { getCountryGovernanceSchema } from '../data/countryGovernance';
 import { findBranchByCode } from '../data/enterpriseBranches';
-import { getPsMinistryInfo } from '../utils/helpers';
+import { getPsMinistryInfo, isMinisterSession } from '../utils/helpers';
 import {
   KeyRound,
   Building,
@@ -247,12 +247,14 @@ export const GovLoginView: React.FC = () => {
         real_title_short: shortStr,
         dept: match.dept || 'molg',
         scope: match.scope || targetCountry,
+        deskCode: clean,
         scope_label: match.scope_label || match.scope || targetCountry,
         entity_type: match.entity_type === 'non_government_entity' ? 'non_government_entity' : 'government',
         entity_category: match.entity_category,
         organization_name: match.organization_name,
         officer_name: match.officer_name,
         hierarchy_level: match.hierarchy_level,
+        escalation_rank: match.escalation_rank,
         is_admin: match.role === 'platform_admin' || match.role === 'node_admin' || Boolean(match.is_admin),
         is_utility: Boolean(match.is_utility),
       };
@@ -270,14 +272,15 @@ export const GovLoginView: React.FC = () => {
         return;
       }
 
-      const isMinisterLogin =
-        clean.startsWith('MIN-') ||
-        clean.startsWith('STM-') ||
-        clean.endsWith('-CABINET-MIN') ||
-        clean.endsWith('-STATE-MIN') ||
-        labelStr.toUpperCase().includes('MINISTER');
+      const isMinisterLogin = isMinisterSession({
+        ...newUser,
+        is_superadmin: Boolean(match.is_superadmin),
+      });
 
-      const psCheck = getPsMinistryInfo(newUser);
+      const psCheck = getPsMinistryInfo({
+        ...newUser,
+        is_superadmin: Boolean(match.is_superadmin),
+      });
       if (psCheck.isNationalSuperadmin && !psCheck.isMoLG && !isMinisterLogin) {
         go('opm_command');
       } else if (psCheck.isMoLG && !isMinisterLogin) {
@@ -315,11 +318,11 @@ export const GovLoginView: React.FC = () => {
       }
 
       const isStateMin = clean.startsWith('STM-') || matchedInvite?.title?.toUpperCase().includes('STATE');
-      const isMinister =
-        clean.startsWith('MIN-') ||
-        clean.startsWith('STM-') ||
-        matchedInvite?.title?.toUpperCase().includes('MINISTER') ||
-        matchedInvite?.role === 'read_only';
+      const isMinister = isMinisterSession({
+        code: clean,
+        role: matchedInvite?.role,
+        role_label: matchedInvite?.title,
+      });
 
       // Extract ministry code if present in MIN-UG-MOWT-2026 -> PS-MOWT
       const minSegment = codeParts[2] && codeParts[2] !== '2026' ? `PS-${codeParts[2]}` : 'PS-MOWT';

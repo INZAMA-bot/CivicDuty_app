@@ -7,7 +7,7 @@ import {
   MinistrySector
 } from '../data/countryMinistries';
 import { CountryCode } from '../types';
-import { getPsMinistryInfo } from '../utils/helpers';
+import { getPsMinistryInfo, isMinisterSession } from '../utils/helpers';
 import { getCountryGovernanceSchema } from '../data/countryGovernance';
 import {
   Building2,
@@ -68,9 +68,7 @@ export const PsExecutiveDeskView: React.FC = () => {
   const gov = useMemo(() => getCountryGovernanceSchema(currentCountry), [currentCountry]);
   const psInfo = useMemo(() => getPsMinistryInfo(user), [user]);
   const isMinisterReadOnly = Boolean(
-    user?.role === 'read_only' ||
-      user?.real_title_short?.toUpperCase().includes('MINISTER') ||
-      user?.role_label?.toUpperCase().includes('MINISTER')
+    user?.role === 'read_only' || isMinisterSession(user)
   );
   const isPureLinePs =
     (psInfo.isPs && !psInfo.isNationalSuperadmin && !psInfo.isMoLG) ||

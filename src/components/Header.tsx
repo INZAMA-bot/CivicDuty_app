@@ -1,6 +1,6 @@
 import React from 'react';
 import { useApp } from '../context/AppContext';
-import { getDept, getPsMinistryInfo } from '../utils/helpers';
+import { getDept, getPsMinistryInfo, isMinisterSession } from '../utils/helpers';
 import {
   ShieldCheck,
   Building,
@@ -119,12 +119,7 @@ export const Header: React.FC = () => {
     title: localizedTitleMap[view] || rawViewInfo.title,
   };
 
-  const isMinister =
-    activeUser.real_title_short?.includes('Minister') ||
-    activeUser.role_label?.includes('Minister') ||
-    activeUser.deskCode?.includes('-MIN') ||
-    activeUser.deskCode === 'UG-MOLG-CABINET-MIN' ||
-    activeUser.deskCode === 'UG-MOLG-STATE-MIN';
+  const isMinister = isMinisterSession(activeUser);
 
   const handleOpenGovHomeDesk = () => {
     if (isMinister) {
