@@ -16,8 +16,10 @@ import {
   HelpCircle,
   FileCheck2,
   MessageCircle,
+  Scale,
 } from 'lucide-react';
 import { COUNTRIES, allDepts } from '../data/countries';
+import { getCountryPitch } from '../data/countryPitches';
 import { isGovernmentDept } from '../utils/geolocation';
 import { TrafficLightLogo } from '../components/TrafficLightLogo';
 import { HeaderSettingsMenu } from '../components/HeaderSettingsMenu';
@@ -57,6 +59,11 @@ export const SplashView: React.FC = () => {
   const corrupt = metricPosts.filter((p) => p.category === 'corruption').length;
   const privateDesksCount = allDepts(selectedCountry).filter((d) => !isGovernmentDept(d)).length;
   const countriesCount = Object.keys(COUNTRIES).length;
+  const countryPitch = getCountryPitch(selectedCountry);
+  const civicExamples =
+    selectedCountry === 'UG'
+      ? 'KCCA, UNRA, NWSC, Umeme'
+      : [...countryPitch.agenciesCivic.slice(0, 2), ...countryPitch.agenciesUtility.slice(0, 2)].join(', ');
 
   useEffect(() => {
     trackVisitorInteraction('page_view', `Homepage Loaded (${selectedCountry})`, selectedCountry, {
@@ -404,8 +411,64 @@ export const SplashView: React.FC = () => {
           </div>
         </div>
 
-        {/* 5-Stage Statutory Pipeline Card (Dual Public & Private Tracks) */}
+        {/* 5-Stage Statutory Pipeline Card (Part A: Closed Accountability Loop) */}
         <StatutoryPipelineCard variant="full" govEnabled={govEnabled} />
+
+        {/* Part B: Two-Lane Accountability Structure (Brief Overview) */}
+        <section
+          aria-label="Two-Lane Accountability Structure"
+          className="p-4 sm:p-5 rounded-2xl bg-white dark:bg-[#161a22] border border-[#e3e6ea] dark:border-[#262b36] space-y-3 shadow-2xs"
+        >
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 sm:gap-2 font-mono text-xs uppercase tracking-wider text-slate-600 dark:text-slate-400">
+            <div className="flex items-center gap-2 min-w-0">
+              <Scale className="text-emerald-600 dark:text-emerald-400 shrink-0" size={16} />
+              <span className="font-semibold text-slate-700 dark:text-slate-300 leading-snug">
+                Two-Lane Accountability
+              </span>
+            </div>
+            <span className="text-[11px] font-mono text-slate-500 dark:text-slate-400 sm:shrink-0">
+              Civic SLA · Consumer Market
+            </span>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            {/* Lane 1 (Civic) — Emerald Border */}
+            <div className="p-3.5 rounded-xl border border-emerald-500/55 dark:border-emerald-500/45 bg-emerald-50/40 dark:bg-emerald-950/15 space-y-1.5">
+              <div className="flex items-center justify-between gap-2 text-xs font-mono">
+                <span className="font-bold text-emerald-800 dark:text-emerald-300">
+                  Lane 1 · Civic
+                </span>
+                <span className="text-[11px] font-semibold tabular-nums text-emerald-700 dark:text-emerald-400">
+                  24h–48h Mandatory
+                </span>
+              </div>
+              <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                Government MDAs &amp; regulated public utilities ({civicExamples}). Automatic hierarchy escalation on delay.
+              </p>
+              <div className="text-[11px] font-mono text-emerald-700 dark:text-emerald-400 pt-0.5">
+                Emerald border · {govEnabled ? 'Auto-escalation active' : `Gov partnership pending in ${countryName}`}
+              </div>
+            </div>
+
+            {/* Lane 2 (Consumer) — Zinc Border */}
+            <div className="p-3.5 rounded-xl border border-zinc-400/75 dark:border-zinc-600 bg-zinc-50/80 dark:bg-zinc-900/45 space-y-1.5">
+              <div className="flex items-center justify-between gap-2 text-xs font-mono">
+                <span className="font-bold text-zinc-900 dark:text-zinc-100">
+                  Lane 2 · Consumer
+                </span>
+                <span className="text-[11px] font-semibold tabular-nums text-zinc-600 dark:text-zinc-400">
+                  72h Voluntary
+                </span>
+              </div>
+              <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                Private companies &amp; contractors (Telecoms, Banks, Private Contractors). Flags an unanswered record after 72 hours.
+              </p>
+              <div className="text-[11px] font-mono text-zinc-600 dark:text-zinc-400 pt-0.5">
+                Zinc border · Public &lsquo;No Response&rsquo; record on failure
+              </div>
+            </div>
+          </div>
+        </section>
       </main>
 
       {/* Master Platform Access Code Modal */}
