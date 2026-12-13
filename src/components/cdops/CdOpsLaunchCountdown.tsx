@@ -208,13 +208,13 @@ const INITIAL_LAUNCH_ITEMS: LaunchChecklistItem[] = [
   {
     id: 'reg-rwanda-rdb',
     category: 'sovereign_hierarchy',
-    title: '13C. Rwanda Inaugural Legal Incorporation (RDB REG-2026-181906)',
+    title: '13C. Formal Legal Incorporation & Business Registry',
     description:
-      'CivicDuty Technologies Limited officially incorporated under Rwanda Development Board (RDB). Statutory operating vehicle approved for City of Kigali, REG, WASAC, and Kigali commercial rollouts.',
-    statusNote: 'Approved & Incorporated (REG-2026-181906)',
+      'Formal registration of CivicDuty Technologies Limited and commercial tax/payment compliance certificates (scheduled Dec 23, 2026).',
+    statusNote: 'Scheduled Dec 23, 2026',
     targetView: 'depts',
-    targetLabel: 'Inspect Rwanda Registry',
-    defaultDone: true,
+    targetLabel: 'Review Registry Setup',
+    defaultDone: false,
   },
 
   // Category 3: Cryptographic Audit & Statutory Security

@@ -51,9 +51,9 @@ export const LegalTrustModal: React.FC<LegalTrustModalProps> = ({
   ];
 
   const handleCopySummary = () => {
-    const text = `CivicDuty Sovereign Trust & Legal Charter (${activeTab.toUpperCase()}) — Speak · Serve · Be Heard. 100+ Country Adaptive Administrative Engine · Zero-Knowledge NIN/Passport & Foreign Resident Permit Verification · 3-Signal Citizen Ratification · ISO 26000 Ethical Field Cost Reimbursement Standard.`;
+    const text = `About CivicDuty — Speak · Serve · Be Heard. Free public service & consumer accountability platform across 100+ countries. 5-Step Closed Loop (Speak, Serve, Proof Required, Be Heard, Resolved), Privacy-first ID verification, and ISO 26000 ethical citizen rewards.`;
     navigator.clipboard?.writeText(text);
-    toast('Copied CivicDuty Legal & Trust Charter digest to clipboard', 'emerald');
+    toast('Copied CivicDuty summary to clipboard', 'emerald');
   };
 
   return (
@@ -74,15 +74,15 @@ export const LegalTrustModal: React.FC<LegalTrustModalProps> = ({
             <div className="min-w-0">
               <div className="flex items-center gap-2 text-[10px] font-mono text-slate-500 dark:text-slate-400 flex-wrap">
                 <span className="font-semibold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
-                  Sovereign Governance &amp; Legal Charter
+                  Trust &amp; Legal Center
                 </span>
                 <span aria-hidden="true">·</span>
-                <span>100+ Sovereign Nations</span>
+                <span>100+ Countries</span>
                 <span aria-hidden="true">·</span>
-                <span>SHA-256 Audited</span>
+                <span>Tamper-Proof Records</span>
               </div>
               <h2 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white tracking-tight mt-0.5 leading-snug">
-                About CivicDuty · Privacy Charter · Terms of Use · Ethics Covenant
+                About CivicDuty · Privacy · Terms of Use · Ethics Rules
               </h2>
             </div>
           </div>
@@ -97,7 +97,7 @@ export const LegalTrustModal: React.FC<LegalTrustModalProps> = ({
           </button>
         </div>
 
-        {/* Clean Segmented Navigation Bar (aistudio.google style) */}
+        {/* Clean Segmented Navigation Bar */}
         <div className="px-4 py-2.5 bg-white dark:bg-[#161a22] border-b border-[#e3e6ea] dark:border-[#262b36] shrink-0">
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-1 p-1 rounded-lg bg-[#f8f9fa] dark:bg-[#0e1116] border border-[#e3e6ea] dark:border-[#262b36]">
             {tabs.map((tItem) => {
@@ -126,148 +126,135 @@ export const LegalTrustModal: React.FC<LegalTrustModalProps> = ({
         {/* Scrollable Content Body */}
         <div className="p-4 sm:p-5 overflow-y-auto space-y-4 text-xs leading-relaxed flex-1 bg-white dark:bg-[#161a22]">
           {/* ============================================================ */}
-          {/* TAB 1: ABOUT CIVICDUTY & FOUNDER'S MISSION */}
+          {/* TAB 1: ABOUT CIVICDUTY (PLAIN-LANGUAGE CITIZEN GUIDE)         */}
           {/* ============================================================ */}
           {activeTab === 'about' && (
             <div className="space-y-4 animate-fade-in">
               <div className="p-4 rounded-xl bg-[#f8f9fa] dark:bg-[#0e1116] border border-[#e3e6ea] dark:border-[#262b36] space-y-2">
-                <div className="flex items-center gap-2 text-emerald-700 dark:text-emerald-400 font-mono font-semibold uppercase text-[10.5px]">
+                <div className="flex items-center gap-2 text-emerald-700 dark:text-emerald-400 font-semibold uppercase text-[11px] tracking-wider">
                   <ShieldCheck size={14} strokeWidth={1.75} />
-                  <span>Sovereign Mission · Speak · Serve · Be Heard</span>
+                  <span>Our Mission · Speak · Serve · Be Heard</span>
                 </div>
                 <p className="text-slate-700 dark:text-slate-200 text-xs sm:text-[13px] leading-relaxed">
-                  <strong>CivicDuty</strong> is a global Digital Public Infrastructure (DPI) and Consumer Accountability Utility supporting <strong>100+ sovereign nations</strong>. Powered by an <strong>Adaptive Administrative Engine</strong> that automatically configures to each country&apos;s constitutional hierarchy, CivicDuty eliminates bureaucratic ghosting, infrastructure neglect, and service delivery opacity.
+                  <strong>CivicDuty</strong> is a free platform where any citizen can report broken public services or poor customer care, thank hardworking staff, see real photo proof of repairs, and confirm when a problem is actually fixed. It works across <strong>100+ countries</strong> so service complaints never disappear into silence.
                 </p>
               </div>
 
-              {/* 3-Signal Sovereign Accountability Loop */}
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                <div className="p-3.5 rounded-xl border border-[#e3e6ea] dark:border-[#262b36] bg-[#f8f9fa] dark:bg-[#0e1116] space-y-1.5">
-                  <div className="font-mono font-bold text-rose-600 dark:text-rose-400 flex items-center gap-1.5 text-xs">
-                    <span className="w-2 h-2 rounded-full bg-rose-500 inline-block" />
-                    <span>1. RED · Citizen Speaks</span>
-                  </div>
-                  <p className="text-[11px] text-slate-600 dark:text-slate-300 leading-relaxed">
-                    Citizens &amp; verified residents file geotagged multimedia dispatches via Web or offline via <strong>*3030# USSD</strong>. When 5+ witnesses report the same hazard, CivicDuty auto-compiles a <strong>Master Dossier</strong>.
-                  </p>
-                </div>
-
-                <div className="p-3.5 rounded-xl border border-[#e3e6ea] dark:border-[#262b36] bg-[#f8f9fa] dark:bg-[#0e1116] space-y-1.5">
-                  <div className="font-mono font-bold text-amber-600 dark:text-amber-400 flex items-center gap-1.5 text-xs">
-                    <span className="w-2 h-2 rounded-full bg-amber-500 inline-block" />
-                    <span>2. AMBER · Duty Bearers Serve</span>
-                  </div>
-                  <p className="text-[11px] text-slate-600 dark:text-slate-300 leading-relaxed">
-                    Dispatches route directly to the statutory government desk (Parish/Ward, Sub-County/LGA, District/County, Ministry) or private provider with an immutable <strong>48h SLA Countdown</strong>.
-                  </p>
-                </div>
-
-                <div className="p-3.5 rounded-xl border border-[#e3e6ea] dark:border-[#262b36] bg-[#f8f9fa] dark:bg-[#0e1116] space-y-1.5">
-                  <div className="font-mono font-bold text-emerald-600 dark:text-emerald-400 flex items-center gap-1.5 text-xs">
-                    <span className="w-2 h-2 rounded-full bg-emerald-500 inline-block" />
-                    <span>3. GREEN · Citizen Ratifies</span>
-                  </div>
-                  <p className="text-[11px] text-slate-600 dark:text-slate-300 leading-relaxed">
-                    No official can close a ticket unilaterally. A report only turns Green when the filing citizen or community witnesses inspect the physical fix and seal it with a <strong>SHA-256 Ratification Hash</strong>.
-                  </p>
-                </div>
-              </div>
-
-              {/* Adaptive Administrative Engine Card */}
+              {/* How Every Report Works (5-Step Loop) */}
               <div className="p-4 rounded-xl border border-[#e3e6ea] dark:border-[#262b36] bg-[#f8f9fa] dark:bg-[#0e1116] space-y-2.5">
-                <div className="flex items-center justify-between gap-2 flex-wrap">
-                  <h3 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                    <Compass size={15} strokeWidth={1.75} className="text-emerald-600 dark:text-emerald-400" />
-                    <span>Adaptive Administrative Engine (100+ Countries)</span>
-                  </h3>
-                  <span className="text-[10px] font-mono text-slate-500 dark:text-slate-400">
-                    Auto-Syncs Constitutional Tiers &amp; SLAs
-                  </span>
+                <h3 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white">
+                  How Every Report Works (5 Simple Steps)
+                </h3>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11.5px]">
+                  <div className="p-3 rounded-lg bg-white dark:bg-[#161a22] border border-[#e3e6ea] dark:border-[#262b36]">
+                    <strong className="text-rose-600 dark:text-rose-400 block mb-0.5">1. You Speak</strong>
+                    <span className="text-slate-600 dark:text-slate-300">
+                      Send a report with location, photos, voice notes, or offline USSD (<code>*3030#</code>). If 5+ neighbors report the same hazard, CivicDuty combines them into one priority case.
+                    </span>
+                  </div>
+                  <div className="p-3 rounded-lg bg-white dark:bg-[#161a22] border border-[#e3e6ea] dark:border-[#262b36]">
+                    <strong className="text-amber-600 dark:text-amber-400 block mb-0.5">2. The Office Serves</strong>
+                    <span className="text-slate-600 dark:text-slate-300">
+                      Your report goes straight to the responsible public office or private company with a visible response timer.
+                    </span>
+                  </div>
+                  <div className="p-3 rounded-lg bg-white dark:bg-[#161a22] border border-[#e3e6ea] dark:border-[#262b36]">
+                    <strong className="text-slate-900 dark:text-white block mb-0.5">3. Proof Required</strong>
+                    <span className="text-slate-600 dark:text-slate-300">
+                      The <strong>Resolve</strong> button stays locked until the office uploads a real photo, video, or work document showing the repair.
+                    </span>
+                  </div>
+                  <div className="p-3 rounded-lg bg-white dark:bg-[#161a22] border border-[#e3e6ea] dark:border-[#262b36]">
+                    <strong className="text-emerald-600 dark:text-emerald-400 block mb-0.5">4 &amp; 5. You Confirm · Resolved</strong>
+                    <span className="text-slate-600 dark:text-slate-300">
+                      You answer <em>&ldquo;Is your issue resolved? Yes / No&rdquo;</em>. Clicking <strong>No</strong> re-opens the case; clicking <strong>Yes</strong> closes it on the public record.
+                    </span>
+                  </div>
                 </div>
-                <p className="text-[11.5px] text-slate-600 dark:text-slate-300 leading-relaxed">
-                  Whether operating in Uganda (PS OPM National Superadmin ↔ PS MoLG Local Gov → 146 District CAOs → Sub-Counties → 10,595 Parishes), Kenya (Devolution PS → 47 Counties → Sub-Counties → 1,450 Wards), Nigeria (Federal PS → 36 States → 774 LGAs → 8,812 Wards), Germany, the United Kingdom, India, or the United States, CivicDuty automatically adapts its administrative desks, statutory references, and currency.
-                </p>
               </div>
 
-              {/* Sovereign Role Separation (Uganda Reference Architecture) */}
+              {/* Two Lanes & Oversight */}
               <div className="p-4 rounded-xl border border-[#e3e6ea] dark:border-[#262b36] bg-[#f8f9fa] dark:bg-[#0e1116] space-y-2.5">
                 <div className="flex items-center justify-between gap-2 flex-wrap">
                   <h3 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
                     <Scale size={15} strokeWidth={1.75} className="text-emerald-600 dark:text-emerald-400" />
-                    <span>Sovereign Role Separation (Uganda Reference Architecture)</span>
+                    <span>Two Lanes &amp; Fair Checks and Balances</span>
                   </h3>
-                  <span className="text-[10px] font-mono text-slate-500 dark:text-slate-400">
-                    Check &amp; Balance Custody
+                  <span className="text-[11px] text-slate-500 dark:text-slate-400">
+                    Public Services · Private Businesses
                   </span>
                 </div>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-[11px]">
-                  <div className="p-3 rounded-lg bg-white dark:bg-[#161a22] border border-[#e3e6ea] dark:border-[#262b36] space-y-0.5">
-                    <strong className="text-emerald-700 dark:text-emerald-400 font-mono block">
-                      OPM · Vote 003 (Art. 108A) · National Superadmin
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-[11.5px]">
+                  <div className="p-3 rounded-lg bg-white dark:bg-[#161a22] border border-[#e3e6ea] dark:border-[#262b36] space-y-1">
+                    <strong className="text-emerald-700 dark:text-emerald-400 block">
+                      Public Offices &amp; Utilities (24h–48h)
                     </strong>
-                    <span className="text-slate-600 dark:text-slate-300 leading-snug block">
-                      PS OPM (Dunstan Balaba) holds cross-sector national M&amp;E visibility across central MDAs, national utilities (NWSC, UEDCL, UNRA, MoH, Police), Baraza forums, and aggregated Local Government rollups via MoLG.
-                    </span>
+                    <p className="text-slate-600 dark:text-slate-300 leading-relaxed">
+                      Covers roads, water, power, health centers, schools, and local councils. If a local office delays, the report automatically escalates to senior district and national supervisors.
+                    </p>
                   </div>
-                  <div className="p-3 rounded-lg bg-white dark:bg-[#161a22] border border-[#e3e6ea] dark:border-[#262b36] space-y-0.5">
-                    <strong className="text-teal-700 dark:text-teal-400 font-mono block">
-                      MoLG · Vote 011 (Cap. 243) · Local Gov Domain Admin
+                  <div className="p-3 rounded-lg bg-white dark:bg-[#161a22] border border-[#e3e6ea] dark:border-[#262b36] space-y-1">
+                    <strong className="text-slate-900 dark:text-white block">
+                      Private Companies &amp; Contractors (72h)
                     </strong>
-                    <span className="text-slate-600 dark:text-slate-300 leading-snug block">
-                      PS MoLG (Ben Kumumanya) supervises 146 District CAOs, 10 Cities + KCCA, Sub-Counties, and 10,595 Parishes (PDM Pillar VII), coordinating bilaterally with PS OPM on cross-MDA issues.
-                    </span>
+                    <p className="text-slate-600 dark:text-slate-300 leading-relaxed">
+                      Covers banks, telecoms, shops, private schools, and road contractors. If they fail to reply within 72 hours, the ticket stays flagged publicly as <strong>No Response</strong>.
+                    </p>
                   </div>
-                  <div className="p-3 rounded-lg bg-white dark:bg-[#161a22] border border-[#e3e6ea] dark:border-[#262b36] space-y-0.5">
-                    <strong className="text-rose-700 dark:text-rose-400 font-mono block">
-                      IGG · Chapter 13 · Independent Watchdog
+                  <div className="p-3 rounded-lg bg-white dark:bg-[#161a22] border border-[#e3e6ea] dark:border-[#262b36] space-y-1">
+                    <strong className="text-rose-700 dark:text-rose-400 block">
+                      Protected Anti-Corruption Reporting
                     </strong>
-                    <span className="text-slate-600 dark:text-slate-300 leading-snug block">
-                      Hon. Beti Kamya holds constitutional custody over corruption files and SHA-256 evidence seals; exempt from executive override or ticket alteration.
-                    </span>
+                    <p className="text-slate-600 dark:text-slate-300 leading-relaxed">
+                      Bribery and extortion reports are routed straight to independent anti-corruption watchdogs with identity protection and tamper-proof evidence seals so no official can erase them.
+                    </p>
                   </div>
-                  <div className="p-3 rounded-lg bg-white dark:bg-[#161a22] border border-[#e3e6ea] dark:border-[#262b36] space-y-0.5">
-                    <strong className="text-slate-900 dark:text-white font-mono block">
-                      NITA-U / MoICT · Technical &amp; Infra Admin
+                  <div className="p-3 rounded-lg bg-white dark:bg-[#161a22] border border-[#e3e6ea] dark:border-[#262b36] space-y-1">
+                    <strong className="text-slate-900 dark:text-white block flex items-center gap-1.5">
+                      <Compass size={13} className="text-emerald-600 dark:text-emerald-400 shrink-0" />
+                      <span>Built for Every Country</span>
                     </strong>
-                    <span className="text-slate-600 dark:text-slate-300 leading-snug block">
-                      Dr. Aminah Zawedde / NITA-U manages sovereign hosting, NIRA ID bridge, and *3030# USSD gateways with zero mutation rights on citizen ratings or tickets.
-                    </span>
+                    <p className="text-slate-600 dark:text-slate-300 leading-relaxed">
+                      Whenever you choose a country, CivicDuty automatically adapts to its local districts, parishes or wards, public offices, languages, and local currency.
+                    </p>
                   </div>
                 </div>
               </div>
 
-              {/* Foundational Philosophy */}
+              {/* Foundational Philosophy & Honest Company Status */}
               <div className="p-4 rounded-xl border border-[#e3e6ea] dark:border-[#262b36] bg-[#f8f9fa] dark:bg-[#0e1116] space-y-2.5">
                 <h3 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
                   <Award size={15} strokeWidth={1.75} className="text-amber-500" />
-                  <span>Foundational Philosophy · Business Ethics &amp; Community Service</span>
+                  <span>Who Built CivicDuty &amp; Our Promise</span>
                 </h3>
                 <p className="text-[11.5px] text-slate-600 dark:text-slate-300 leading-relaxed">
-                  Rooted in university training in <strong>Business Ethics and Community Service (USIU-Africa)</strong> and architected by Founder &amp; Lead System Architect <strong>Inzama Robin</strong>, CivicDuty bridges constitutional public accountability and ethical private-sector corporate social responsibility (CSR).
+                  Inspired by <strong>Hon. Alioni Yorke Odria</strong>&rsquo;s call for Ugandan youth to counter corruption with technology, Founder &amp; Lead Architect <strong>Inzama Robin</strong> shaped CivicDuty from <strong>USIU-Africa</strong> coursework in Business Ethics and Community Service alongside three years managing Seed Secondary School builds across Agago, Lira, and Gulu. Those studies anchored the platform&rsquo;s focus on integrity and public trust, while working alongside district and ministry teams showed how clear, time-stamped tracking prevents quiet delays.
                 </p>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1 text-[11px]">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1 text-[11.5px]">
                   <div className="p-3 rounded-lg bg-white dark:bg-[#161a22] border border-[#e3e6ea] dark:border-[#262b36]">
-                    <strong className="text-emerald-700 dark:text-emerald-400 font-mono block mb-0.5">
+                    <strong className="text-emerald-700 dark:text-emerald-400 block mb-0.5">
                       100% Free for Citizens Forever
                     </strong>
-                    Citizens never pay subscription fees to report broken boreholes, hospital drug stockouts, grid outages, or consumer service failures.
+                    Citizens never pay a fee to report broken roads, burst pipes, missing hospital supplies, or poor customer service.
                   </div>
                   <div className="p-3 rounded-lg bg-white dark:bg-[#161a22] border border-[#e3e6ea] dark:border-[#262b36]">
-                    <strong className="text-slate-900 dark:text-white font-mono block mb-0.5">
-                      Praise &amp; Civic Honours Spotlight
+                    <strong className="text-slate-900 dark:text-white block mb-0.5">
+                      Praise Hardworking Staff
                     </strong>
-                    Citizens publicly commend heroic nurses, honest police officers, diligent teachers, and responsive utilities via verified commendations.
+                    Citizens can also thank honest officers, dedicated nurses, helpful teachers, and responsive businesses so good service gets noticed.
                   </div>
                 </div>
 
-                {/* Statutory Registration Badge */}
-                <div className="p-3 rounded-lg bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800/50 text-[11px] text-emerald-900 dark:text-emerald-200 flex items-center justify-between gap-2 flex-wrap">
+                {/* Truthful Corporate Incorporation Status */}
+                <div className="p-3 rounded-lg bg-white dark:bg-[#161a22] border border-[#e3e6ea] dark:border-[#262b36] text-[11.5px] text-slate-700 dark:text-slate-200 flex items-center justify-between gap-2 flex-wrap">
                   <div className="flex items-center gap-2">
-                    <Building2 size={15} className="text-emerald-600 dark:text-emerald-400 shrink-0" />
-                    <span><strong>Statutory Entity:</strong> CivicDuty Technologies Limited · Registered under RDB (<strong>REG-2026-181906</strong>)</span>
+                    <Building2 size={15} className="text-slate-500 dark:text-slate-400 shrink-0" />
+                    <span>
+                      <strong>Entity Status:</strong> CivicDuty Technologies Limited · Formal company incorporation scheduled (Dec 23, 2026)
+                    </span>
                   </div>
-                  <span className="font-mono text-[9.5px] px-2 py-0.5 rounded-full bg-emerald-600 text-white font-bold tracking-wider uppercase">
-                    Launch Entity Live
+                  <span className="font-mono text-[10px] text-slate-500 dark:text-slate-400 font-medium">
+                    Pre-Incorporation
                   </span>
                 </div>
               </div>

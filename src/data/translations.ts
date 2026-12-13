@@ -156,7 +156,7 @@ export const TRANSLATIONS: Record<LanguageCode, Translations> = {
     charterText: 'As taxpayers, citizens have a sovereign civic duty to demand quality public service. CivicDuty is the lawful, documented operational channel.',
     loopSpeaks: 'Citizen SPEAKS',
     loopServes: 'Office / Provider SERVES',
-    loopProof: 'Uploads PROOF',
+    loopProof: 'Proof Required',
     loopHeard: 'Citizen confirms HEARD',
     loopResolved: 'Resolved',
     enter: 'Enter',
