@@ -457,7 +457,7 @@ export const GovAdminView: React.FC = () => {
                 ? `${psInfo.ministryName} (${countryMeta.name}) — Ministry & Cabinet Console`
                 : isMoLGDomain
                 ? `${psInfo.ministryName} (${countryMeta.name}) — Local Government Admin Console`
-                : `${countryMeta.name} — OPM National Operations & MDA Console`}
+                : `${countryMeta.name} — ${gov.superadminMinistryShort} National Operations & MDA Console`}
             </h1>
 
             <p className="text-xs text-slate-600 dark:text-slate-400 max-w-3xl leading-relaxed">
@@ -465,7 +465,9 @@ export const GovAdminView: React.FC = () => {
                 ? psInfo.mandateSummary ||
                   `Scoped to ${psInfo.ministryName} in ${countryMeta.name}. Onboard your Cabinet Minister, Ministers of State, Technical Directors, and affiliated public agencies in one focused view.`
                 : isMoLGDomain
-                ? `Scoped strictly to Local Governments in ${countryMeta.name} under Cap. 243. Supervises ${rolloutNodes.length} District & Urban Accounting Officers (CAOs, Town Clerks & Parish Chiefs).`
+                ? activeCountry === 'UG'
+                  ? `Scoped strictly to Local Governments in ${countryMeta.name} under Cap. 243. Supervises ${rolloutNodes.length} District & Urban Accounting Officers (CAOs, Town Clerks & Parish Chiefs).`
+                  : `Scoped strictly to Local Governments in ${countryMeta.name} under ${gov.localGovLawCitation}. Supervises ${rolloutNodes.length} ${gov.tier3UnitLabel} & Municipal Accounting Officers (${gov.tier3Short}, ${gov.tier2Short} & ${gov.tier1Short}).`
                 : `Adapted to ${countryMeta.name}'s ${countryTiers.length}-level structure under ${superadminOfficerTitle} (${superadminOfficerName}). Oversees central MDAs, statutory agencies, and ${countrySisterMinistries.length} ministries.`}
             </p>
           </div>
@@ -516,7 +518,7 @@ export const GovAdminView: React.FC = () => {
               className="px-3.5 py-2 bg-[#f8f9fa] dark:bg-[#0e1116] hover:border-emerald-500 text-slate-800 dark:text-slate-200 border border-[#e3e6ea] dark:border-[#262b36] text-xs font-mono font-semibold rounded-lg transition-colors flex items-center gap-1.5 cursor-pointer"
             >
               <Compass size={13} className="text-emerald-600 dark:text-emerald-400" />
-              <span>Open MoLG Local Gov Command &amp; Passcodes →</span>
+              <span>Open {gov.localGovMinistryShort} Local Gov Command &amp; Passcodes →</span>
             </button>
           ) : (
             <button
@@ -524,7 +526,7 @@ export const GovAdminView: React.FC = () => {
               className="px-3.5 py-2 bg-[#f8f9fa] dark:bg-[#0e1116] hover:border-emerald-500 text-slate-800 dark:text-slate-200 border border-[#e3e6ea] dark:border-[#262b36] text-xs font-mono font-semibold rounded-lg transition-colors flex items-center gap-1.5 cursor-pointer"
             >
               <Compass size={13} className="text-emerald-600 dark:text-emerald-400" />
-              <span>Open {countryMeta.name} OPM Cross-MDA Command →</span>
+              <span>Open {countryMeta.name} {gov.superadminMinistryShort} Cross-MDA Command →</span>
             </button>
           )}
 
@@ -890,7 +892,7 @@ export const GovAdminView: React.FC = () => {
               </h4>
               <p className="text-xs text-slate-500 mt-0.5">
                 {isMoLGDomain
-                  ? `Local Government administrative levels supervised by PS MoLG under ${gov.localGovLawTier3}.`
+                  ? `Local Government administrative levels supervised by ${gov.localGovTitle} under ${gov.localGovLawTier3}.`
                   : `Adapted to ${countryMeta.name}'s official administrative levels under ${superadminOfficerTitle}.`}
               </p>
             </div>
@@ -898,7 +900,11 @@ export const GovAdminView: React.FC = () => {
               onClick={() => go(isMoLGDomain ? 'ps_molg_rollout' : 'opm_command')}
               className="text-xs font-mono font-semibold text-emerald-600 dark:text-emerald-400 hover:underline flex items-center gap-1 cursor-pointer"
             >
-              <span>{isMoLGDomain ? 'Open MoLG Local Gov Command' : 'Open OPM Cross-MDA Command'}</span>
+              <span>
+                {isMoLGDomain
+                  ? `Open ${gov.localGovMinistryShort} Local Gov Command`
+                  : `Open ${gov.superadminMinistryShort} Cross-MDA Command`}
+              </span>
               <ChevronRight size={14} />
             </button>
           </div>

@@ -268,8 +268,20 @@ export const GovLoginView: React.FC = () => {
       logAudit('gov_login', newUser.dept || 'gov', `${labelStr} signed in via code ${clean}`);
       toast(`Authenticated: ${labelStr}`, 'emerald');
 
-      // Check if this is a Read-Only External Auditor Subpoena Token (e.g. AUDIT-RO-UG-2026) or IGG Ombudsman Desk
-      if (clean.startsWith('AUDIT-RO-') || match.targetView === 'gov_audit' || clean.includes('IGG') || clean.includes('OMBUDSMAN') || newUser.dept === 'igg') {
+      // Check if this is a Read-Only External Auditor Subpoena Token (e.g. AUDIT-RO-UG-2026) or Constitutional Ombudsman Desk
+      if (
+        clean.startsWith('AUDIT-RO-') ||
+        match.targetView === 'gov_audit' ||
+        clean.endsWith('-9999') ||
+        clean.includes('IGG') ||
+        clean.includes('OMBUDSMAN') ||
+        clean.includes('EACC') ||
+        clean.includes('CHRAJ') ||
+        clean.includes('PCCB') ||
+        clean.includes('PPSA') ||
+        clean.includes('LOKPAL') ||
+        newUser.dept === 'igg'
+      ) {
         go('gov_audit');
         return;
       }
@@ -284,15 +296,16 @@ export const GovLoginView: React.FC = () => {
         is_superadmin: Boolean(match.is_superadmin),
       });
       if (psCheck.isNationalSuperadmin && !psCheck.isMoLG && !isMinisterLogin) {
+        setSelectedMinistryId(psCheck.ministryId || (targetCountry === 'UG' ? 'PS-OPM' : `PS-${targetCountry}-CABINET`));
         go('opm_command');
       } else if (psCheck.isMoLG && !isMinisterLogin) {
-        setSelectedMinistryId('PS-MOLG');
+        setSelectedMinistryId(psCheck.ministryId || gov.localGovMinistryId);
         go('ps_molg_rollout');
       } else if (
         (psCheck.isPs && psCheck.ministryId) ||
         isMinisterLogin
       ) {
-        setSelectedMinistryId(psCheck.ministryId || (clean.includes('OPM') ? 'PS-OPM' : clean.includes('MOLG') ? 'PS-MOLG' : 'PS-MOWT'));
+        setSelectedMinistryId(psCheck.ministryId || (clean.includes('OPM') ? 'PS-OPM' : clean.includes('MOLG') ? gov.localGovMinistryId : `PS-${targetCountry}-WORKS`));
         go('ps_executive_desk');
       } else {
         go('gov_inbox');
@@ -304,7 +317,7 @@ export const GovLoginView: React.FC = () => {
     const matchedInvite = invites?.find((inv) => inv.code?.toUpperCase() === clean);
     if (matchedInvite || clean.startsWith('MIN-') || clean.startsWith('STM-')) {
       const codeParts = clean.split('-');
-      const codeCountry = codeParts[1] && COUNTRIES[codeParts[1] as any] ? codeParts[1] : undefined;
+      const codeCountry = codeParts.find((seg, idx) => idx >= 1 && Boolean(COUNTRIES[seg as any]));
       const targetCountry = (matchedInvite?.country || codeCountry || selectedCountry) as any;
       if (targetCountry !== selectedCountry) {
         setError(
@@ -326,10 +339,17 @@ export const GovLoginView: React.FC = () => {
         role_label: matchedInvite?.title,
       });
 
-      // Extract ministry code if present in MIN-UG-MOWT-2026 -> PS-MOWT
-      const minSegment = codeParts[2] && codeParts[2] !== '2026' ? `PS-${codeParts[2]}` : 'PS-MOWT';
+      // Extract ministry code if present in MIN-MOWT-UG-2026 or MIN-UG-MOWT-2026 or MIN-WORKS-KE-2026
+      const minToken = codeParts.find((seg, idx) => idx >= 1 && seg !== '2026' && !COUNTRIES[seg as any]);
+      const minSegment = minToken
+        ? targetCountry === 'UG'
+          ? `PS-${minToken}`
+          : `PS-${targetCountry}-${minToken}`
+        : targetCountry === 'UG'
+        ? 'PS-MOWT'
+        : `PS-${targetCountry}-WORKS`;
       const boundMinistryId = matchedInvite?.scope?.startsWith('PS-') ? matchedInvite.scope : minSegment;
-      const boundDept = matchedInvite?.dept || (codeParts[2] && codeParts[2] !== '2026' ? codeParts[2].toLowerCase() : 'mowt');
+      const boundDept = matchedInvite?.dept || (minToken ? minToken.toLowerCase() : 'works');
 
       const roleTitle =
         matchedInvite?.title ||
@@ -1033,47 +1053,59 @@ export const GovLoginView: React.FC = () => {
                         },
                       ]
                     : [
-                        ...profile.escalationLadder.map((tier: EscalationTierItem, tIdx: number) => ({
-                          code: tier.sampleCode,
-                          title: tier.title,
-                          official: tier.subtitle,
-                          tier: `Tier ${tier.rank} · ${gov.countryName}`,
-                          badge: tier.badge,
-                          role: tier.rank >= 4 ? 'platform_admin' : tier.rank === 3 ? 'node_admin' : 'spokesperson',
-                          desc: `${tier.roleLabel} · ${tier.subtitle} (${gov.countryName})`,
-                          border:
-                            tIdx === profile.escalationLadder.length - 1
-                              ? 'border-emerald-600 dark:border-emerald-400 bg-emerald-500/10 ring-1 ring-emerald-500/30'
-                              : 'border-[#e3e6ea] dark:border-[#262b36] bg-[#f8f9fa] dark:bg-[#0e1116]',
-                        })),
+                        ...profile.escalationLadder.flatMap((tier: EscalationTierItem, tIdx: number) => {
+                          const cards = [
+                            {
+                              code: tier.sampleCode,
+                              title: tier.title,
+                              official: tier.rank === 5 ? `${gov.superadminHolder} (${gov.superadminVoteLabel})` : tier.rank === 4 ? `${gov.localGovHolder} (${gov.localGovVoteLabel})` : tier.subtitle,
+                              tier: tier.rank === 5 ? `Tier 5 · National Apex (${gov.countryName})` : tier.rank === 4 ? `Tier 4A · Local Gov Domain (${gov.localGovMinistryShort})` : `Tier ${tier.rank} · ${gov.countryName}`,
+                              badge: tier.rank === 5 ? 'National Government Superadmin' : tier.rank === 4 ? 'Local Gov Domain Admin' : tier.badge,
+                              role: tier.rank === 5 ? 'platform_admin' : tier.rank >= 2 ? 'node_admin' : 'spokesperson',
+                              desc: `${tier.roleLabel} · ${tier.subtitle} (${gov.countryName})`,
+                              border:
+                                tIdx === profile.escalationLadder.length - 1
+                                  ? 'border-emerald-600 dark:border-emerald-400 bg-emerald-500/10 ring-1 ring-emerald-500/30'
+                                  : tier.rank === 4
+                                  ? 'border-teal-500/60 dark:border-teal-400/50 bg-teal-500/5'
+                                  : 'border-[#e3e6ea] dark:border-[#262b36] bg-[#f8f9fa] dark:bg-[#0e1116]',
+                            },
+                          ];
+                          if (tier.secondaryDesk) {
+                            cards.push({
+                              code: tier.secondaryDesk.sampleCode,
+                              title: tier.secondaryDesk.title,
+                              official: tier.secondaryDesk.roleLabel,
+                              tier: `Tier 4B · Statutory Utility (${gov.countryName})`,
+                              badge: tier.secondaryDesk.badge,
+                              role: 'node_admin',
+                              desc: `${tier.secondaryDesk.subtitle} — Statutory service utility SLA desk monitored by ${gov.superadminMinistryShort}.`,
+                              border: 'border-indigo-400/50 dark:border-indigo-500/40 bg-indigo-500/5',
+                            });
+                          }
+                          return cards;
+                        }),
                         {
-                          code: profile.escalationLadder[0]?.sampleCode || `${gov.codePrefix}-T1-2026`,
-                          title: `${gov.grassrootsUnits.villageLabel} Coordinator`,
-                          official: `${gov.sampleJurisdictions[0] || gov.countryName} · ${gov.tier1CommitteeName}`,
-                          tier: `Tier 1 · ${gov.tier1UnitLabel}`,
-                          badge: 'Grassroots Mobilization',
-                          role: 'spokesperson',
-                          desc: `Frontline ${gov.grassrootsUnits.villageLabel} hearings, community dispute log & neighborhood emergency verification.`,
-                          border: 'border-amber-400/50 dark:border-amber-500/40 bg-amber-500/5',
+                          code: gov.techInfraCode,
+                          title: `${gov.techInfraAgency} Infra Admin`,
+                          official: `${gov.techInfraHolder} (Gateways & Hosting)`,
+                          tier: 'Technical Infra Layer',
+                          badge: 'Zero Case-Mutation',
+                          role: 'read_only',
+                          desc: `Manages sovereign digital gateways, citizen USSD/SMS trunks, and API infrastructure in ${gov.countryName} without rights to edit or delete citizen tickets.`,
+                          border: 'border-slate-300 dark:border-slate-700 bg-slate-500/5',
                         },
                         {
-                          code: profile.escalationLadder[1]?.sampleCode || `${gov.codePrefix}-T2-2026`,
-                          title: `${gov.tier2Short} · Development Officer`,
-                          official: `${gov.sampleJurisdictions[1] || gov.countryName} · ${gov.tier2UnitLabel}`,
-                          tier: `Tier 2 · ${gov.tier2UnitLabel}`,
-                          badge: `${gov.fiscalProgramName} Lead`,
-                          role: 'spokesperson',
-                          desc: `Oversees ${gov.fiscalProgramName} allocations, feeder road maintenance & local service compliance under ${gov.localGovLawTier2}.`,
-                          border: 'border-blue-400/50 dark:border-blue-500/40 bg-blue-500/5',
-                        },
-                        {
-                          code: profile.escalationLadder[2]?.sampleCode || `${gov.codePrefix}-T3-2026`,
-                          title: `${gov.tier3Short} · Ombudsman Liaison`,
+                          code:
+                            profile.accountingDesks.find((d) =>
+                              /WATCHDOG|OMBUDSMAN|PUBLIC PROTECTOR/i.test(d.badge)
+                            )?.code || `${gov.codePrefix}-OMBUDSMAN-9999`,
+                          title: `${gov.ombudsman.shortName} Constitutional Watchdog`,
                           official: `${gov.ombudsman.headName} (${gov.ombudsman.shortName})`,
-                          tier: `Tier 3 · ${gov.tier3UnitLabel}`,
+                          tier: `Independent Ch./Art. Oversight`,
                           badge: `${gov.ombudsman.shortName} Compliance`,
                           role: 'read_only',
-                          desc: `Audits capital projects and whistleblower dossiers under ${gov.ombudsman.whistleblowingAct} & ${gov.localGovLawTier3}.`,
+                          desc: `Audits capital projects, anti-corruption referrals, and whistleblower dossiers under ${gov.ombudsman.constitutionalBasis}.`,
                           border: 'border-rose-400/50 dark:border-rose-500/40 bg-rose-500/5',
                         },
                       ]
@@ -1127,7 +1159,7 @@ export const GovLoginView: React.FC = () => {
               <div className="space-y-2.5">
                 {/* Featured: Cabinet Minister & Minister of State (Read-Only Executive Oversight) */}
                 {(() => {
-                  const minSampleCode = `MIN-MOWT-${selectedCountry}-2026`;
+                  const minSampleCode = selectedCountry === 'UG' ? 'MIN-MOWT-UG-2026' : `MIN-WORKS-${selectedCountry}-2026`;
                   const minKey = `min-cabinet-${selectedCountry}`;
                   const isMinExpanded = selectedDeskKey === minKey;
                   const minCodeVal = deskCodes[minKey] ?? '';

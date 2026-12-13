@@ -49,7 +49,7 @@ import { GOV_CODES, resolveTitle, tiersFor, scopeName } from '../data/tiers';
 import { getCountryGovernanceSchema } from '../data/countryGovernance';
 import { allDepts, getDept, COUNTRIES, DEPARTMENTS } from '../data/countries';
 import { addScoreToProfile } from '../utils/score';
-import { makeCode, sanitizePostEmojis } from '../utils/helpers';
+import { makeCode, sanitizePostEmojis, getPsMinistryInfo } from '../utils/helpers';
 import { TRANSLATIONS, Translations } from '../data/translations';
 import {
   savePostToCloud,
@@ -3895,15 +3895,63 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   const directLoginWithGovCode = (code: string): boolean => {
     const cleanCode = code.trim().toUpperCase();
-    const data = customGovCodes[cleanCode] || GOV_CODES[cleanCode];
+    let data: GovCodeData | undefined = customGovCodes[cleanCode] || GOV_CODES[cleanCode];
+    if (!data && (cleanCode.startsWith('MIN-') || cleanCode.startsWith('STM-'))) {
+      const parts = cleanCode.split('-');
+      const inferredCountry =
+        (parts.find((seg, idx) => idx >= 1 && Boolean(COUNTRIES[seg as any])) as CountryCode | undefined) ||
+        selectedCountry ||
+        'UG';
+      const govSchema = getCountryGovernanceSchema(inferredCountry);
+      const isStateMin = cleanCode.startsWith('STM-');
+      data = {
+        country: inferredCountry,
+        dept: govSchema.localGovDeptId,
+        scope: govSchema.localGovMinistryId,
+        role: 'read_only',
+        is_utility: false,
+        is_admin: false,
+        role_label: isStateMin
+          ? `${govSchema.stateMinisterName} · ${govSchema.localGovMinistryShort} (Read-Only Oversight)`
+          : `${govSchema.cabinetMinisterName} · ${govSchema.localGovMinistryShort} (Read-Only Oversight)`,
+        real_title_short: isStateMin ? 'STATE MINISTER (RO)' : 'CABINET MINISTER (RO)',
+        hierarchy_level: 'tier5_perm_sec',
+        escalation_rank: 5,
+        officer_name: isStateMin ? govSchema.stateMinisterName : govSchema.cabinetMinisterName,
+      };
+    }
     if (!data) {
       toast(`No credential record found for ${cleanCode}`, 'red');
       return false;
     }
     execGovLoginByData(data);
-    // Ministers (Cabinet & State) standard: open ps_executive_desk matching MIN-MOWT-UG-2026 standard
     const codeCountry = (data.country || 'UG').toUpperCase();
     const codeGov = getCountryGovernanceSchema(codeCountry);
+    const psInfo = getPsMinistryInfo({
+      ...data,
+      code: cleanCode,
+      country: codeCountry,
+    });
+
+    // 1. Independent Constitutional Watchdog / Ombudsman -> Statutory Audit Suite
+    if (
+      cleanCode.startsWith('AUDIT-RO-') ||
+      data.targetView === 'gov_audit' ||
+      cleanCode.endsWith('-9999') ||
+      cleanCode.includes('IGG') ||
+      cleanCode.includes('OMBUDSMAN') ||
+      cleanCode.includes('EACC') ||
+      cleanCode.includes('CHRAJ') ||
+      cleanCode.includes('PCCB') ||
+      cleanCode.includes('PPSA') ||
+      cleanCode.includes('LOKPAL')
+    ) {
+      toast(`${codeGov.ombudsman.shortName} Ombudsman Portal mounted (${data.officer_name || codeGov.ombudsman.headName}).`, 'rose' as any);
+      go('gov_audit');
+      return true;
+    }
+
+    // 2. Ministers (Cabinet & State) standard: open ps_executive_desk (Read-Only Oversight)
     if (
       cleanCode.startsWith('MIN-') ||
       cleanCode.startsWith('STM-') ||
@@ -3912,57 +3960,60 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       cleanCode.endsWith('-CABINET-MIN') ||
       cleanCode.endsWith('-STATE-MIN')
     ) {
-      const minScope = data.scope && data.scope.startsWith('PS-') ? data.scope : `PS-${(data.dept || codeGov.superadminDeptId).toUpperCase()}`;
+      const minScope =
+        data.scope && data.scope.startsWith('PS-')
+          ? data.scope
+          : psInfo.ministryId || `PS-${(data.dept || codeGov.superadminDeptId).toUpperCase()}`;
       setSelectedMinistryId(minScope);
       toast(`Apex Ministerial Desk Mounted: ${data.officer_name || data.real_title_short} (${codeGov.cabinetMandateCitation} · Strict Jurisdictional Isolation)`, 'emerald');
       go('ps_executive_desk');
       return true;
     }
-    // National Government Superadmin Desk (OPM in Uganda; Territorial/Cabinet Apex in other countries)
-    if (
-      cleanCode === 'PS-OPM-2026' ||
-      cleanCode === 'PS-OPM-01' ||
-      (codeCountry !== 'UG' &&
-        (cleanCode === 'PS-MOLG-ROLLOUT' || data.role === 'platform_admin') &&
-        !cleanCode.startsWith('CD-'))
-    ) {
-      setSelectedMinistryId(codeCountry === 'UG' ? 'PS-OPM' : `PS-${codeCountry}`);
+
+    // 3. National Government Superadmin Desk (OPM in Uganda; Cabinet/Presidency/Primature Apex globally)
+    if (psInfo.isNationalSuperadmin && !psInfo.isMoLG) {
+      setSelectedMinistryId(codeCountry === 'UG' ? 'PS-OPM' : psInfo.ministryId || `PS-${codeCountry}-CABINET`);
       toast(`${codeGov.superadminTitle} (${codeGov.superadminMinistryShort}) National M&E Superadmin mounted (${data.officer_name || codeGov.superadminHolder}).`, 'emerald');
       go('opm_command');
       return true;
     }
-    // Uganda MoLG Local Government Domain Admin Desk (Scoped strictly to 146 Districts, Cities & Parishes)
+
+    // 4. Local Government / Devolution Domain Admin Desk (MoLG in UG; Devolution/MINALOC/LGA/MLGDRD/TAMISEMI/COGTA/MHCLG/MoPR globally)
     if (
       cleanCode === 'UG-MOLG-PS-011' ||
       cleanCode === 'PS-MOLG-2026' ||
       cleanCode === 'PS-MOLG-ROLLOUT' ||
-      cleanCode === 'PS-MOLG-01'
+      cleanCode === 'PS-MOLG-01' ||
+      psInfo.isMoLG
     ) {
-      setSelectedMinistryId('PS-MOLG');
-      toast(`Local Government Domain Admin Console mounted: ${data.officer_name || 'Ben Kumumanya (PS MoLG)'} · 146 Districts, Cities & Parishes (Vote 011).`, 'emerald');
+      setSelectedMinistryId(codeCountry === 'UG' ? 'PS-MOLG' : psInfo.ministryId || codeGov.localGovMinistryId);
+      toast(
+        codeCountry === 'UG'
+          ? `Local Government Domain Admin Console mounted: ${data.officer_name || 'Ben Kumumanya (PS MoLG)'} · 146 Districts, Cities & Parishes (Vote 011).`
+          : `Local Government Domain Admin Console mounted: ${data.officer_name || codeGov.localGovHolder} · ${codeGov.tier3Plural} (${codeGov.localGovVoteLabel}).`,
+        'emerald'
+      );
       go('ps_molg_rollout');
       return true;
     }
-    // NITA-U / MoICT Technical & Infrastructure Admin (Read-Only Gateway & Hosting Telemetry)
-    if (cleanCode === 'NITA-TECH-01') {
-      setSelectedMinistryId('PS-MOICT');
-      toast('NITA-U / MoICT Technical Infrastructure Telemetry mounted (Zero Case-Mutation Mode).', 'emerald');
+
+    // 5. Technical & Infrastructure Admin (Gateways & Hosting — Zero Case Mutation)
+    if (cleanCode === 'NITA-TECH-01' || cleanCode.includes('-TECH-')) {
+      setSelectedMinistryId(psInfo.ministryId || (codeCountry === 'UG' ? 'PS-MOICT' : `PS-${codeCountry}-ICT`));
+      toast(`${codeGov.techInfraAgency} Technical Infrastructure Telemetry mounted (Zero Case-Mutation Mode).`, 'emerald');
       go('ps_executive_desk');
       return true;
     }
-    // Line Ministry Permanent Secretaries -> Line Executive Desk
-    if (cleanCode.startsWith('PS-')) {
-      const minId = cleanCode.replace('-2026', '');
+
+    // 6. Line Ministry Permanent Secretaries / Chief Directors / Union Secretaries -> Line Executive Desk
+    if ((psInfo.isPs && psInfo.ministryId) || cleanCode.startsWith('PS-')) {
+      const minId = psInfo.ministryId || cleanCode.replace('-2026', '');
       setSelectedMinistryId(minId);
       toast(`Line Ministry Accounting Officer Desk mounted: ${data.officer_name || cleanCode}`, 'emerald');
       go('ps_executive_desk');
       return true;
     }
-    if (cleanCode === 'UG-IGG-9999' || cleanCode.endsWith('-IGG-9999')) {
-      toast(`${codeGov.ombudsman.shortName} Ombudsman Portal mounted (${data.officer_name || codeGov.ombudsman.headName}).`, 'rose' as any);
-      go('gov_audit');
-      return true;
-    }
+
     toast(`Logged in as ${data.officer_name || data.role_label || cleanCode}`, 'emerald');
     if (data.role === 'platform_admin') {
       go('gov_admin');

@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useApp } from '../context/AppContext';
 import { ViewType } from '../types';
 import { getPsMinistryInfo, isMinisterSession } from '../utils/helpers';
+import { getCountryGovernanceSchema } from '../data/countryGovernance';
 import {
   Shield,
   Building2,
@@ -59,6 +60,7 @@ export const Navigation: React.FC<NavigationProps> = () => {
   const activeUser = user || ensureCitizenSession();
   const psInfo = getPsMinistryInfo(activeUser);
   const navCountry = (activeUser.country || selectedCountry || 'UG') as any;
+  const navGov = getCountryGovernanceSchema(navCountry);
   const govEnabled = isGovEnabled(navCountry);
 
   const isPrivateProvider = Boolean(
@@ -207,17 +209,17 @@ export const Navigation: React.FC<NavigationProps> = () => {
       ? [
           {
             id: 'ps_molg_rollout' as ViewType,
-            label: 'Local Gov Command',
+            label: navCountry === 'UG' ? 'Local Gov Command' : `${navGov.localGovMinistryShort} Command`,
             icon: Landmark,
             onClick: () => {
-              setSelectedMinistryId('PS-MOLG');
+              setSelectedMinistryId(psInfo.ministryId || navGov.localGovMinistryId);
               go('ps_molg_rollout');
             },
             active: view === 'ps_molg_rollout',
           },
           {
             id: 'ps_executive_desk' as ViewType,
-            label: 'Vote 011 Operations',
+            label: navCountry === 'UG' ? 'Vote 011 Operations' : `${navGov.localGovVoteLabel} Ops`,
             icon: SlidersHorizontal,
             onClick: handleApexClick,
             active: view === 'ps_executive_desk',
@@ -239,7 +241,7 @@ export const Navigation: React.FC<NavigationProps> = () => {
       ? [
           {
             id: 'opm_command' as ViewType,
-            label: 'OPM Cross-MDA Command',
+            label: navCountry === 'UG' ? 'OPM Cross-MDA Command' : `${navGov.superadminMinistryShort} Apex Command`,
             icon: Landmark,
             onClick: () => go('opm_command'),
             active: view === 'opm_command',
@@ -635,13 +637,15 @@ export const Navigation: React.FC<NavigationProps> = () => {
                   }`}
                 >
                   <SlidersHorizontal size={18} strokeWidth={1.75} />
-                  <span className="text-[9.5px] font-mono">OPM</span>
+                  <span className="text-[9.5px] font-mono">
+                    {navCountry === 'UG' ? 'OPM' : navGov.superadminMinistryShort}
+                  </span>
                 </button>
               )}
               {isMoLGDomain && (
                 <button
                   onClick={() => {
-                    setSelectedMinistryId('PS-MOLG');
+                    setSelectedMinistryId(psInfo.ministryId || navGov.localGovMinistryId);
                     go('ps_molg_rollout');
                   }}
                   className={`flex-1 min-h-[46px] flex flex-col items-center justify-center gap-0.5 rounded-xl transition-colors cursor-pointer ${

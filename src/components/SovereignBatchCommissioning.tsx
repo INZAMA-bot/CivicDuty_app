@@ -332,7 +332,7 @@ ${gov.superadminHolder} · ${gov.superadminTitle} (${gov.superadminMinistry})`;
             <div className="flex items-center gap-2 flex-wrap">
               <span className="px-2.5 py-0.5 rounded-full text-[10px] mono font-black uppercase tracking-wider bg-emerald-100 dark:bg-emerald-950 text-emerald-900 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-700">
                 {mode === 'local_gov_only'
-                  ? `Local Government Batch Authority · ${activeCountry === 'UG' ? 'PS MoLG (Vote 011)' : 'Local Gov Admin'}`
+                  ? `Local Government Batch Authority · ${gov.localGovMinistryShort} (${gov.localGovVoteLabel})`
                   : mode === 'mda_only'
                   ? `National MDA Batch Authority · ${gov.superadminTitle} (${gov.superadminMinistryShort})`
                   : `Sovereign Batch Authority · ${gov.superadminTitle} (${gov.superadminMinistryShort})`}
@@ -350,9 +350,9 @@ ${gov.superadminHolder} · ${gov.superadminTitle} (${gov.superadminMinistry})`;
             </h3>
             <p className="text-xs text-slate-600 dark:text-slate-400 font-medium max-w-2xl leading-relaxed">
               {mode === 'local_gov_only'
-                ? `Scoped strictly to Local Governments under Cap. 243: mint access codes for ${gov.tier3Plural}, City Clerks, and Municipal officers. Central Line Ministries and statutory parastatals are commissioned separately by OPM.`
+                ? `Scoped strictly to Local Governments under ${gov.localGovLawCitation}: mint access codes for ${gov.tier3Plural}, City/Municipal Clerks, and sub-national officers. Central Line Ministries and statutory parastatals are commissioned separately by ${gov.superadminMinistryShort}.`
                 : mode === 'mda_only'
-                ? `Scoped strictly to Central Ministries, Departments & Agencies under ${gov.constitutionalAuthority}. Local Government CAOs, Town Clerks, and Parish Chiefs are commissioned by ${activeCountry === 'UG' ? 'PS MoLG (Vote 011)' : 'the Local Government Ministry'}.`
+                ? `Scoped strictly to Central Ministries, Departments & Agencies under ${gov.constitutionalAuthority}. Sub-national authorities (${gov.tier3Plural}, ${gov.tier2Plural}, and ${gov.tier1Plural}) are commissioned by ${gov.localGovTitle} (${gov.localGovVoteLabel}).`
                 : `As ${gov.superadminTitle} / National Superadmin, your constitutional prerogative is batch minting credentials for all Sub-Sovereign ${gov.tier3Plural} and Sister Line Ministry Accounting Heads.`}
             </p>
           </div>
@@ -376,9 +376,9 @@ ${gov.superadminHolder} · ${gov.superadminTitle} (${gov.superadminMinistry})`;
         </div>
         <p className="text-xs text-emerald-900/90 dark:text-emerald-200/90 font-medium">
           {mode === 'local_gov_only'
-            ? `Under ${gov.localGovLawTier3}, PS MoLG supervises District CAOs, City/Municipal Town Clerks, and local council offices, while individual Sub-County/Parish field staff report upward inside each Local Government.`
+            ? `Under ${gov.localGovLawTier3}, ${gov.localGovTitle} supervises ${gov.tier3Plural}, City/Municipal Clerks, and local council offices, while individual ${gov.tier2Short}/${gov.tier1Short} field staff report upward inside each Local Government.`
             : mode === 'mda_only'
-            ? `Under ${gov.constitutionalAuthority}, OPM coordinates all Central Ministries and Statutory Agencies without overlapping Local Government HR management under ${activeCountry === 'UG' ? 'PS MoLG (Vote 011)' : 'Local Gov'}.`
+            ? `Under ${gov.constitutionalAuthority}, ${gov.superadminMinistryShort} coordinates all Central Ministries and Statutory Agencies without overlapping Local Government HR management under ${gov.localGovTitle} (${gov.localGovVoteLabel}).`
             : `Under ${gov.localGovLawTier3} and ${gov.constitutionalAuthority}, individual grassroots appointments (${gov.tier2Plural}, ${gov.tier1Plural}, Field Staff) are statutorily reserved for their respective ${gov.tier3Plural}. The National Superadmin executes horizontal cabinet sync and vertical territorial delegation.`}
         </p>
       </div>

@@ -1370,10 +1370,10 @@ export const PsExecutiveDeskView: React.FC = () => {
                                       logAudit(
                                         'molg_inspection_dispatched',
                                         row.unit,
-                                        `Local Gov District/Urban Inspection team dispatched to ${row.unit} (${row.officer}) by ${activeMinistry.permSecretary}.`,
+                                        `Local Gov ${gov.tier3UnitLabel}/Urban Inspection team dispatched to ${row.unit} (${row.officer}) by ${activeMinistry.permSecretary}.`,
                                         currentCountry
                                       );
-                                      toast(`MoLG Inspection team dispatched to ${row.unit}.`, 'emerald');
+                                      toast(`${activeMinistry.shortTitle} Inspection team dispatched to ${row.unit}.`, 'emerald');
                                     }}
                                     className={`text-[10.5px] font-mono font-semibold px-2.5 py-1 rounded-lg cursor-pointer ${
                                       isMinisterReadOnly

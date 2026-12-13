@@ -606,6 +606,7 @@ export interface GovCodeData {
   branch_parish?: string;
   is_superadmin?: boolean;
   is_branch_manager?: boolean;
+  targetView?: ViewType;
 }
 
 export interface Invite {

@@ -589,20 +589,20 @@ export const RolloutSupervisionStructure: React.FC<RolloutSupervisionStructurePr
             <div className="flex items-center gap-2 flex-wrap">
               <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-teal-100 dark:bg-teal-950/80 text-teal-700 dark:text-teal-300 border border-teal-200 dark:border-teal-800">
                 {mode === 'local_gov_only'
-                  ? 'Local Government Domain — Cap. 243 Supervision'
+                  ? `Local Government Domain — ${gov.localGovLawCitation} Supervision`
                   : mode === 'mda_only'
                   ? 'Tier 5 — National Cross-MDA Coordination'
                   : 'Tier 5 — Apex National Accounting Authority'}
               </span>
               <span className="px-2 py-0.5 rounded text-[10px] font-bold mono bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
                 {mode === 'local_gov_only'
-                  ? `${activeCountry === 'UG' ? 'MoLG Vote 011' : 'Local Gov'} (${gov.countryName})`
+                  ? `${gov.localGovMinistryShort} · ${gov.localGovVoteLabel} (${gov.countryName})`
                   : `${gov.superadminMinistryShort} National Command Desk (${gov.countryName})`}
               </span>
             </div>
             <h3 className="text-xl font-black text-slate-900 dark:text-white mt-1">
               {mode === 'local_gov_only'
-                ? `${activeCountry === 'UG' ? 'PS MoLG (Local Government)' : 'Local Government Domain Admin'} — Supervision & Telemetry`
+                ? `${gov.localGovTitle} — Supervision & Telemetry`
                 : `${gov.superadminTitle} — Supervision & Telemetry`}
             </h3>
             <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 max-w-3xl leading-relaxed">

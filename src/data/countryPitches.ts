@@ -132,8 +132,8 @@ Key Capabilities & Economic Revenue Model:
     flag: 'KE',
     idLabel: 'National ID / Huduma Namba',
     motto: '47 Counties Devolved Governance & Citizen Service Engine',
-    leadMinistry: 'Council of Governors & Ministry of Interior & National Administration',
-    level1Title: 'Council of Governors & Executive Office of the President',
+    leadMinistry: 'Executive Office of the President (Head of Public Service) & State Dept for Devolution',
+    level1Title: 'Head of Public Service (OP) · State Dept for Devolution & 47 County Executives',
     level2Title: '47 County Governors & Executive Committee Members (CECMs)',
     level3Title: '290 Sub-County Administrators & 1,450 Ward Administrators',
     level4Title: 'Universal Access via Web App & Huduma USSD Integration',
@@ -171,12 +171,12 @@ Key Capabilities & Economic Revenue Model:
       {
         id: 'hierarchy',
         tag: '03 · KENYA DEVOLUTION ARCHITECTURE',
-        title: 'Structured for County Executive Committees (CECMs)',
-        subtitle: 'From the Council of Governors down to County Ministers, Sub-County Administrators, and Ward Desks.',
+        title: 'Structured for Head of Public Service & Devolution',
+        subtitle: 'From Executive Office of the President (OP) & State Dept for Devolution down to County Ministers, Sub-County Admins, and Ward Desks.',
         color: 'from-amber-500/20 to-indigo-500/10',
         borderColor: 'border-amber-500/30',
         points: [
-          { label: 'L1 Council of Governors', text: 'National benchmark comparison and inter-county service rating index.' },
+          { label: 'L1 Head of Public Service & Devolution', text: 'Cross-MDA Presidential Delivery Unit M&E alongside Devolution county benchmarks.' },
           { label: 'L2 47 County Executive Desks', text: 'Governors and CECMs assign department budgets and monitor ward SLAs.' },
           { label: 'L3 1,450 Ward Administrators', text: 'Local ward officers manage field dispatch and upload photographic work proof.' },
         ],
@@ -196,22 +196,22 @@ Key Capabilities & Economic Revenue Model:
       },
     ],
     hierarchy: [
-      { level: 'LEVEL 1', title: 'Council of Governors & Ministry of Interior', badge: 'National Oversight', desc: 'Inter-county benchmarks, EACC anti-corruption pipelines, executive monitoring.', borderColor: 'border-teal-500/40', textColor: 'text-teal-300' },
+      { level: 'LEVEL 1', title: 'Head of Public Service (OP) & State Dept for Devolution', badge: 'National Oversight', desc: 'Cross-MDA Presidential Delivery M&E, Devolution county coordination & EACC watchdog pipelines.', borderColor: 'border-teal-500/40', textColor: 'text-teal-300' },
       { level: 'LEVEL 2', title: '47 County Governors & Executive Committees (CECMs)', badge: 'County Executive', desc: 'Governors & CECMs issue officer access codes, oversee county budgets and departments.', borderColor: 'border-indigo-500/40', textColor: 'text-indigo-300' },
       { level: 'LEVEL 3', title: '290 Sub-Counties & 1,450 Ward Administrators', badge: 'Ward Executive', desc: 'Ward Administrators receive geotagged reports, dispatch field crews, upload resolution photos.', borderColor: 'border-amber-500/40', textColor: 'text-amber-300' },
       { level: 'LEVEL 4', title: 'Verified Citizens & Huduma USSD Users', badge: 'Public Access', desc: 'Citizens across all 47 counties submit geotagged issues via Web App or feature phone USSD.', borderColor: 'border-emerald-500/40', textColor: 'text-emerald-300' },
     ],
     proposalText: `[OFFICIAL] CIVICDUTY GOVERNMENT PROPOSAL: REPUBLIC OF KENYA
 ------------------------------------------------------------
-Target Body: Council of Governors & County Executive Committee Members (CECMs)
-Core Objective: 47 Counties Devolved Service & Ward Accountability Engine
+Target Body: Executive Office of the President (OP), State Dept for Devolution & 47 Counties
+Core Objective: 47 Counties Devolved Service & Cross-MDA Accountability Engine
 Access Layer: Web App + USSD + County Government Desks
 Key Metric: Full coverage for 47 Counties, 290 Sub-Counties & 1,450 Wards.
 
 Key Capabilities:
 1. Kenya ID / Huduma verified reporting with EACC anti-corruption channel.
 2. Automated access code generation for all Ward Administrators & Department Heads.
-3. Real-time SLA enforcement (24h-48h) with escalation to County Executive.
+3. Real-time SLA enforcement (24h-48h) with escalation to County Executive & Head of Public Service.
 4. Integrated utilities: KPLC, Nairobi Water, KRA, and County Enforcement.`,
   },
 
@@ -221,8 +221,8 @@ Key Capabilities:
     flag: 'NG',
     idLabel: 'NIN (National Identification Number)',
     motto: '774 LGAs Digital Governance & Public Service Engine',
-    leadMinistry: 'Federal Ministry of Special Duties & Inter-Governmental Affairs / State Executive Councils',
-    level1Title: 'Federal Inter-Governmental Affairs & State Cabinet',
+    leadMinistry: 'Office of the Secretary to the Government of the Federation (OSGF) & Intergovernmental Affairs',
+    level1Title: 'OSGF Cross-MDA Delivery · Intergovernmental LGA Affairs & State Cabinets',
     level2Title: '36 State Governors & FCT Minister Executive Desks',
     level3Title: '774 Local Government Area (LGA) Chairmen & Ward Executive Officers',
     level4Title: 'Universal Access via Web App & NIN USSD Channel',
@@ -260,12 +260,12 @@ Key Capabilities:
       {
         id: 'hierarchy',
         tag: '03 · NIGERIA ADMINISTRATIVE ARCHITECTURE',
-        title: 'Federal, State & LGA Hierarchy Integration',
-        subtitle: 'Structured across State Governors, 774 LGA Chairmen, and Ward Executive Officers.',
+        title: 'OSGF, State & LGA Hierarchy Integration',
+        subtitle: 'Structured across OSGF Federal Coordination, Intergovernmental LGA Affairs, State Governors, 774 LGA Chairmen, and Ward Officers.',
         color: 'from-amber-500/20 to-indigo-500/10',
         borderColor: 'border-amber-500/30',
         points: [
-          { label: 'L1 State Executive Oversight', text: 'Governors and State Commissioners review cross-LGA resolution metrics.' },
+          { label: 'L1 OSGF & State Executive Oversight', text: 'OSGF tracks cross-MDA utility compliance while State Commissioners oversee LGA resolution metrics.' },
           { label: 'L2 774 LGA Chairmen Desks', text: 'LGA Chairmen issue officer access codes to department heads and field engineers.' },
           { label: 'L3 Ward Officers & Contractors', text: 'Field teams upload photo proof before resolving geotagged resident complaints.' },
         ],
@@ -278,29 +278,29 @@ Key Capabilities:
         color: 'from-emerald-500/20 to-teal-500/10',
         borderColor: 'border-emerald-500/30',
         points: [
-          { label: '24h–72h SLA Timers', text: 'Automatic escalation to State Ministry if LGA fails to address critical hazards.' },
-          { label: 'ICPC Whistleblower Pipeline', text: 'Immutable digital logs for anti-corruption oversight.' },
+          { label: '24h–72h SLA Timers', text: 'Automatic escalation to State Ministry & OSGF if LGA or DisCo fails to address critical hazards.' },
+          { label: 'PCC / ICPC Whistleblower Pipeline', text: 'Immutable digital logs for anti-corruption oversight.' },
           { label: 'Citizen Proof Sign-Off', text: 'Residents verify completed road and drainage repairs in app.' },
         ],
       },
     ],
     hierarchy: [
-      { level: 'LEVEL 1', title: 'Federal Inter-Gov & State Executive Cabinets', badge: 'National Oversight', desc: 'Statewide benchmarks, ICPC anti-corruption monitoring, commissioner oversight.', borderColor: 'border-teal-500/40', textColor: 'text-teal-300' },
+      { level: 'LEVEL 1', title: 'OSGF Federal Delivery & Intergovernmental LGA Domain', badge: 'National Oversight', desc: 'Cross-MDA utility benchmarks, PCC / ICPC anti-corruption pipeline, State & LGA oversight.', borderColor: 'border-teal-500/40', textColor: 'text-teal-300' },
       { level: 'LEVEL 2', title: '36 State Governors & 774 LGA Chairmen', badge: 'LGA Executive', desc: 'LGA Chairmen manage local budgets, assign department heads, issue officer access codes.', borderColor: 'border-indigo-500/40', textColor: 'text-indigo-300' },
       { level: 'LEVEL 3', title: 'Ward Executive Officers & Municipal Field Chiefs', badge: 'Ward Executive', desc: 'Ward officers oversee localized field works, waste collection, road repairs.', borderColor: 'border-amber-500/40', textColor: 'text-amber-300' },
       { level: 'LEVEL 4', title: 'Verified Citizens & NIN USSD Users', badge: 'Public Access', desc: 'Citizens across all 774 LGAs lodge verified reports via Web App or USSD.', borderColor: 'border-emerald-500/40', textColor: 'text-emerald-300' },
     ],
     proposalText: `[OFFICIAL] CIVICDUTY GOVERNMENT PROPOSAL: FEDERAL REPUBLIC OF NIGERIA
 ------------------------------------------------------------
-Target Body: State Executive Councils & 774 Local Government Area (LGA) Chairmen
-Core Objective: 774 LGAs Digital Service Delivery & Accountability Engine
+Target Body: OSGF, Intergovernmental Affairs, State Councils & 774 LGAs
+Core Objective: 774 LGAs Digital Service Delivery & Federal Accountability Engine
 Access Layer: Web App + USSD + LGA Government Desks
 Key Metric: Full digital coverage for 36 States, FCT, and 774 LGAs.
 
 Key Capabilities:
-1. 11-Digit NIN authenticated citizen reporting with ICPC corruption whistleblowing.
+1. 11-Digit NIN authenticated citizen reporting with PCC / ICPC corruption whistleblowing.
 2. 1-Click automated access code generation for all LGA Chairmen & Ward Officers.
-3. Strict 24h-72h SLA timers with automatic escalation to State Commissioners.
+3. Strict 24h-72h SLA timers with automatic escalation to State Commissioners & OSGF.
 4. Integrated state agencies: LAWMA, DisCos, Nigeria Police, State Water Boards.`,
   },
 
@@ -310,8 +310,8 @@ Key Capabilities:
     flag: 'GH',
     idLabel: 'Ghana Card Number',
     motto: '261 MMDAs Digital Governance & Decentralization Engine',
-    leadMinistry: 'Ministry of Local Government, Decentralisation and Rural Development (MLGDRD)',
-    level1Title: 'Ministry of Local Government (MLGDRD) & Regional Co-ordinating Councils',
+    leadMinistry: 'Office of the Head of the Civil Service (OHCS) & MLGDRD',
+    level1Title: 'OHCS Cabinet Delivery · Ministry of Local Government (MLGDRD) & 16 RCCs',
     level2Title: '261 Metropolitan, Municipal & District Chief Executives (MCEs/DCEs)',
     level3Title: 'Sub-Metropolitan, Zonal & Unit Committee Officers',
     level4Title: 'Universal Access via Web App & Ghana Card Integration',
@@ -341,7 +341,7 @@ Key Capabilities:
         color: 'from-teal-500/20 to-emerald-500/10',
         borderColor: 'border-teal-500/30',
         points: [
-          { label: 'Ghana Card Verification', text: 'Validates accounts via NIA numbers with confidential OSP anti-corruption reporting.' },
+          { label: 'Ghana Card Verification', text: 'Validates accounts via NIA numbers with confidential CHRAJ / OSP anti-corruption reporting.' },
           { label: 'MMDA Local Desks', text: 'All 261 assemblies get structured officer dashboards with 1-click access code minting.' },
           { label: 'ECG & GWCL Integration', text: 'Direct dispatch pipeline to Electricity Company of Ghana and Ghana Water Company.' },
         ],
@@ -349,12 +349,12 @@ Key Capabilities:
       {
         id: 'hierarchy',
         tag: '03 · GHANA ADMINISTRATIVE ARCHITECTURE',
-        title: 'Structured for MLGDRD & Regional Co-ordinating Councils',
-        subtitle: 'Connecting Regional Ministers down to MCEs, DCEs, and Electoral Area Unit Committees.',
+        title: 'Structured for OHCS, MLGDRD & Regional Councils',
+        subtitle: 'From OHCS Cross-MDA Oversight & MLGDRD down to Regional Co-ordinating Councils, MCEs, DCEs, and Unit Committees.',
         color: 'from-amber-500/20 to-indigo-500/10',
         borderColor: 'border-amber-500/30',
         points: [
-          { label: 'L1 National Ministry (MLGDRD)', text: 'National MMDA service index and performance benchmarks.' },
+          { label: 'L1 OHCS & MLGDRD Oversight', text: 'OHCS monitors central utilities while MLGDRD leads MMDA performance benchmarks.' },
           { label: 'L2 261 MMDAs (e.g. Accra, Kumasi)', text: 'DCEs and MCEs oversee local budgets, department heads, and field dispatch.' },
           { label: 'L3 Unit Committees & Electoral Wards', text: 'Local officers manage physical repairs and upload photographic work proof.' },
         ],
@@ -368,28 +368,28 @@ Key Capabilities:
         borderColor: 'border-emerald-500/30',
         points: [
           { label: '48h MMDA SLA Timer', text: 'Unacknowledged tickets automatically escalate to Regional Co-ordinating Council.' },
-          { label: 'Office of Special Prosecutor Link', text: 'Immutable digital logs assist corruption investigations.' },
+          { label: 'CHRAJ / OSP Watchdog Link', text: 'Immutable digital logs assist corruption investigations.' },
           { label: 'District Performance Ranks', text: 'Public rating map highlights top-performing assemblies in Ghana.' },
         ],
       },
     ],
     hierarchy: [
-      { level: 'LEVEL 1', title: 'Ministry of Local Govt (MLGDRD) & Regional Councils', badge: 'National Oversight', desc: 'National MMDA ranking, OSP corruption reporting, regional ministerial oversight.', borderColor: 'border-teal-500/40', textColor: 'text-teal-300' },
+      { level: 'LEVEL 1', title: 'OHCS Cabinet Delivery · MLGDRD & Regional Councils', badge: 'National Oversight', desc: 'Cross-MDA utility coordination, MMDA ranking, CHRAJ corruption reporting.', borderColor: 'border-teal-500/40', textColor: 'text-teal-300' },
       { level: 'LEVEL 2', title: '261 MMDAs (MCEs / DCEs) & Assemblies', badge: 'District Executive', desc: 'MCEs and DCEs manage district budgets, assign department heads, issue officer codes.', borderColor: 'border-indigo-500/40', textColor: 'text-indigo-300' },
       { level: 'LEVEL 3', title: 'Sub-Metros, Zonal Councils & Electoral Area Units', badge: 'Unit Executive', desc: 'Unit Committees receive geotagged field issues and supervise repair completion.', borderColor: 'border-amber-500/40', textColor: 'text-amber-300' },
       { level: 'LEVEL 4', title: 'Verified Citizens & Ghana Card Holders', badge: 'Public Access', desc: 'Citizens across all 16 regions log geotagged reports via Web App or USSD.', borderColor: 'border-emerald-500/40', textColor: 'text-emerald-300' },
     ],
     proposalText: `[OFFICIAL] CIVICDUTY GOVERNMENT PROPOSAL: REPUBLIC OF GHANA
 ------------------------------------------------------------
-Target Body: Ministry of Local Government (MLGDRD) & 261 MMDAs
-Core Objective: 261 MMDAs Digital Governance & Public Service Delivery Canvas
+Target Body: OHCS, Ministry of Local Government (MLGDRD) & 261 MMDAs
+Core Objective: 261 MMDAs Digital Governance & Cross-MDA Delivery Canvas
 Access Layer: Web App + USSD + MMDA Government Desks
 Key Metric: Full digital coverage for 16 Regions and 261 MMDAs.
 
 Key Capabilities:
-1. Ghana Card authenticated citizen reporting with OSP anti-corruption logging.
+1. Ghana Card authenticated citizen reporting with CHRAJ / OSP anti-corruption logging.
 2. 1-Click access code minting for MCEs, DCEs, and Assembly Officers.
-3. Live 24h-48h SLA timers with automatic escalation to Regional Ministers.
+3. Live 24h-48h SLA timers with automatic escalation to Regional Ministers & OHCS.
 4. Integrated essential utilities: ECG, GWCL, Ghana Police, and Urban Roads.`,
   },
 
@@ -399,8 +399,8 @@ Key Capabilities:
     flag: 'RW',
     idLabel: 'NIDA National ID',
     motto: 'Imihigo Digital Accountability & Citizen Satisfaction Engine',
-    leadMinistry: 'Ministry of Local Government (MINALOC) & MINICT',
-    level1Title: 'Ministry of Local Government (MINALOC) & MINICT',
+    leadMinistry: 'Office of the Prime Minister (Primature) & MINALOC',
+    level1Title: 'Primature Cross-MDA Delivery · MINALOC (30 Districts) & MINICT',
     level2Title: '30 District Mayors (Akarere) & City of Kigali',
     level3Title: '416 Sectors (Umurenge), 2,148 Cells (Akagari), & 14,837 Villages',
     level4Title: 'Universal Access via Web App & Irembo USSD Layer',
@@ -438,12 +438,12 @@ Key Capabilities:
       {
         id: 'hierarchy',
         tag: '03 · RWANDA ADMINISTRATIVE ARCHITECTURE',
-        title: 'Mapped 1:1 to Rwanda’s Administrative Hierarchy',
-        subtitle: 'From MINALOC down to 30 District Mayors, 416 Sectors, 2,148 Cells, and 14,837 Villages.',
+        title: 'Mapped 1:1 to Primature, MINALOC & Akarere',
+        subtitle: 'From Primature National M&E and MINALOC down to 30 District Mayors, 416 Sectors, 2,148 Cells, and 14,837 Villages.',
         color: 'from-amber-500/20 to-indigo-500/10',
         borderColor: 'border-amber-500/30',
         points: [
-          { label: 'L1 MINALOC National Cabinet', text: 'National Imihigo scorecards and district ranking analytics.' },
+          { label: 'L1 Primature & MINALOC Oversight', text: 'Primature leads cross-MDA NST2 delivery while MINALOC oversees 30 Districts & Imihigo.' },
           { label: 'L2 30 District Mayors (Akarere)', text: 'Mayors issue officer codes to Sector Executive Secretaries and Department Chiefs.' },
           { label: 'L3 2,148 Cells (Akagari)', text: 'Cell Executive Secretaries act as local desk owners supervising field execution.' },
         ],
@@ -463,14 +463,14 @@ Key Capabilities:
       },
     ],
     hierarchy: [
-      { level: 'LEVEL 1', title: 'Ministry of Local Government (MINALOC) & MINICT', badge: 'National Oversight', desc: 'National Imihigo benchmarks, Ombudsman whistleblower link, national analytics.', borderColor: 'border-teal-500/40', textColor: 'text-teal-300' },
+      { level: 'LEVEL 1', title: 'Primature Delivery Unit & MINALOC', badge: 'National Oversight', desc: 'Cross-MDA NST2 scorecard, MINALOC Imihigo district oversight & Ombudsman link.', borderColor: 'border-teal-500/40', textColor: 'text-teal-300' },
       { level: 'LEVEL 2', title: '30 District Mayors (Akarere) & City of Kigali', badge: 'District Executive', desc: 'Mayors manage district budgets, assign Sector Executives, issue officer access codes.', borderColor: 'border-indigo-500/40', textColor: 'text-indigo-300' },
       { level: 'LEVEL 3', title: '416 Sectors (Umurenge) & 2,148 Cells (Akagari)', badge: 'Grassroots Executive', desc: 'Executive Secretaries receive geotagged reports and manage resolution proof.', borderColor: 'border-amber-500/40', textColor: 'text-amber-300' },
       { level: 'LEVEL 4', title: 'Verified Citizens & NIDA Card Holders', badge: 'Public Access', desc: 'Citizens across 14,837 villages submit geotagged issues via Web App or USSD.', borderColor: 'border-emerald-500/40', textColor: 'text-emerald-300' },
     ],
     proposalText: `[OFFICIAL] CIVICDUTY GOVERNMENT PROPOSAL: REPUBLIC OF RWANDA
 ------------------------------------------------------------
-Target Body: Ministry of Local Government (MINALOC) & 30 District Mayors
+Target Body: Office of the Prime Minister (Primature), MINALOC & 30 District Mayors
 Core Objective: Digital Imihigo Service Delivery & Akagari Accountability Engine
 Access Layer: Web App + USSD + District Government Desks
 Key Metric: Full coverage for 30 Districts, 416 Sectors, and 2,148 Cells.
@@ -478,7 +478,7 @@ Key Metric: Full coverage for 30 Districts, 416 Sectors, and 2,148 Cells.
 Key Capabilities:
 1. NIDA National ID authenticated reporting with Ombudsman whistleblowing.
 2. 1-Click access code minting for District Mayors, Sector & Cell Executive Secretaries.
-3. Enforceable 24h SLA timers with automatic escalation to MINALOC.
+3. Enforceable 24h SLA timers with automatic escalation to MINALOC & Primature.
 4. Integrated public utilities: REG (Power), WASAC (Water), Rwanda Police.`,
   },
 
@@ -487,9 +487,9 @@ Key Capabilities:
     name: 'Tanzania',
     flag: 'TZ',
     idLabel: 'NIDA Card Number',
-    motto: 'TAMISEMI Local Councils & Citizen Accountability Canvas',
-    leadMinistry: "President's Office - Regional Administration and Local Government (PO-RALG / TAMISEMI)",
-    level1Title: 'PO-RALG (TAMISEMI) & Regional Commissioners (RCs)',
+    motto: 'PMO & TAMISEMI Local Councils Accountability Canvas',
+    leadMinistry: "Office of the Prime Minister (PMO) & PO-RALG (TAMISEMI)",
+    level1Title: 'PMO Cross-MDA Coordination · TAMISEMI & 31 Regional Commissioners',
     level2Title: '184 District Commissioners (DCs) & Executive Directors (DEDs)',
     level3Title: 'Ward Executive Officers (WEOs) & Mtaa / Village Chairpersons',
     level4Title: 'Universal Access via Web App & NIDA USSD Integration',
@@ -527,12 +527,12 @@ Key Capabilities:
       {
         id: 'hierarchy',
         tag: '03 · TANZANIA ADMINISTRATIVE ARCHITECTURE',
-        title: 'Structured for TAMISEMI & 26 Regions',
-        subtitle: 'From Regional Commissioners down to District Directors (DEDs), WEOs, and Mtaa Leaders.',
+        title: 'Structured for PMO, TAMISEMI & 31 Regions',
+        subtitle: 'From PMO Cross-MDA Coordination & TAMISEMI down to Regional Commissioners, District Directors (DEDs), WEOs, and Mtaa Leaders.',
         color: 'from-amber-500/20 to-indigo-500/10',
         borderColor: 'border-amber-500/30',
         points: [
-          { label: 'L1 PO-RALG (TAMISEMI) HQ', text: 'National council performance benchmarks and ministerial oversight.' },
+          { label: 'L1 PMO & TAMISEMI Oversight', text: 'PMO coordinates central agencies while TAMISEMI drives 184 council performance scorecards.' },
           { label: 'L2 184 District Directors (DEDs)', text: 'DEDs manage local budgets, assign department heads, issue officer access codes.' },
           { label: 'L3 Ward Executive Officers (WEOs)', text: 'WEOs supervise field repairs and manage citizen resolution feedback.' },
         ],
@@ -541,7 +541,7 @@ Key Capabilities:
         id: 'impact',
         tag: '04 · MEASURABLE SERVICE IMPACT IN TANZANIA',
         title: 'Fast SLA Compliance & Transparent District Benchmarks',
-        subtitle: 'Driving 24h–48h response timers across all 26 Regions of Tanzania.',
+        subtitle: 'Driving 24h–48h response timers across all Regions of Tanzania.',
         color: 'from-emerald-500/20 to-teal-500/10',
         borderColor: 'border-emerald-500/30',
         points: [
@@ -552,22 +552,22 @@ Key Capabilities:
       },
     ],
     hierarchy: [
-      { level: 'LEVEL 1', title: 'PO-RALG (TAMISEMI) & Regional Commissioners (RCs)', badge: 'National Oversight', desc: 'National TAMISEMI scorecard, TAKUKURU corruption reporting, regional oversight.', borderColor: 'border-teal-500/40', textColor: 'text-teal-300' },
+      { level: 'LEVEL 1', title: 'PMO National Coordination · PO-RALG (TAMISEMI) & RCs', badge: 'National Oversight', desc: 'Cross-MDA utility coordination, TAMISEMI scorecard & TAKUKURU oversight.', borderColor: 'border-teal-500/40', textColor: 'text-teal-300' },
       { level: 'LEVEL 2', title: '184 District Commissioners & Executive Directors (DEDs)', badge: 'District Executive', desc: 'DEDs manage council budgets, assign department heads, issue officer codes.', borderColor: 'border-indigo-500/40', textColor: 'text-indigo-300' },
       { level: 'LEVEL 3', title: 'Ward Executive Officers (WEOs) & Mtaa Leaders', badge: 'Ward Executive', desc: 'WEOs receive geotagged field issues and supervise localized work execution.', borderColor: 'border-amber-500/40', textColor: 'text-amber-300' },
-      { level: 'LEVEL 4', title: 'Verified Citizens & NIDA Card Holders', badge: 'Public Access', desc: 'Citizens across all 26 regions log geotagged reports via Web App or USSD.', borderColor: 'border-emerald-500/40', textColor: 'text-emerald-300' },
+      { level: 'LEVEL 4', title: 'Verified Citizens & NIDA Card Holders', badge: 'Public Access', desc: 'Citizens across all regions log geotagged reports via Web App or USSD.', borderColor: 'border-emerald-500/40', textColor: 'text-emerald-300' },
     ],
     proposalText: `[OFFICIAL] CIVICDUTY GOVERNMENT PROPOSAL: UNITED REPUBLIC OF TANZANIA
 ------------------------------------------------------------
-Target Body: PO-RALG (TAMISEMI) & 184 District Councils
-Core Objective: TAMISEMI Digital Service & Ward Accountability Engine
+Target Body: Office of the Prime Minister (PMO), PO-RALG (TAMISEMI) & 184 Councils
+Core Objective: PMO & TAMISEMI Digital Service & Ward Accountability Engine
 Access Layer: Web App + USSD + Council Government Desks
-Key Metric: Full digital coverage for 26 Regions, 184 Districts & Wards.
+Key Metric: Full digital coverage for 31 Regions, 184 Councils & Wards.
 
 Key Capabilities:
 1. NIDA Card authenticated citizen reporting with TAKUKURU anti-corruption pipeline.
 2. 1-Click access code generation for DEDs, WEOs, and Department Chiefs.
-3. Enforceable 24h-48h SLA timers with automatic escalation to Regional Commissioners.
+3. Enforceable 24h-48h SLA timers with automatic escalation to Regional Commissioners & PMO.
 4. Integrated utilities: TANESCO, DAWASA, TANROADS, and TARURA.`,
   },
 
@@ -576,13 +576,13 @@ Key Capabilities:
     name: 'South Africa',
     flag: 'ZA',
     idLabel: 'SA ID Number (13 digits)',
-    motto: 'COGTA Municipal Service Delivery & Ward Councillor Engine',
-    leadMinistry: 'Department of Cooperative Governance and Traditional Affairs (COGTA)',
-    level1Title: 'COGTA National Department & Provincial Executive Councils',
+    motto: 'DPME & CoGTA Municipal Service Delivery Engine',
+    leadMinistry: 'The Presidency (DPME) & Dept of Cooperative Governance (CoGTA)',
+    level1Title: 'Presidency DPME Cross-MDA Monitoring · CoGTA & Provincial Executives',
     level2Title: '8 Metros & 44 District Municipalities (Municipal Managers)',
-    level3Title: '4,392 Ward Councillors & Sub-Council Action Desks',
+    level3Title: '4,468 Ward Councillors & Sub-Council Action Desks',
     level4Title: 'Universal Access via Web App & SA ID Verification',
-    statUnits: '4,392',
+    statUnits: '4,468',
     statLabel: 'Wards',
     agenciesCivic: ['City of Joburg', 'Ekurhuleni', 'Cape Town Metro', 'SAPS Police'],
     agenciesUtility: ['Eskom Holdings', 'Joburg Water', 'SANRAL Roads', 'Vodacom'],
@@ -590,7 +590,7 @@ Key Capabilities:
       {
         id: 'problem',
         tag: '01 · THE CIVIC CHALLENGE IN SOUTH AFRICA',
-        title: 'Transforming Municipal Service Delivery Across 4,392 Wards',
+        title: 'Transforming Municipal Service Delivery Across 4,468 Wards',
         subtitle: 'Load-shedding infrastructure damage, water leaks, and municipal backlogs require real-time ward accountability.',
         color: 'from-red-500/20 to-amber-500/10',
         borderColor: 'border-red-500/30',
@@ -608,7 +608,7 @@ Key Capabilities:
         color: 'from-teal-500/20 to-emerald-500/10',
         borderColor: 'border-teal-500/30',
         points: [
-          { label: '13-Digit SA ID Sync', text: 'Validates resident identity while offering encrypted SIU anti-corruption reporting.' },
+          { label: '13-Digit SA ID Sync', text: 'Validates resident identity while offering encrypted Public Protector / SIU reporting.' },
           { label: 'Ward Councillor Desks', text: 'Ward Councillors receive geotagged constituent issues with live status badges.' },
           { label: 'Eskom & Joburg Water Direct Link', text: 'Automatic dispatch to technical dispatch centers.' },
         ],
@@ -616,14 +616,14 @@ Key Capabilities:
       {
         id: 'hierarchy',
         tag: '03 · SOUTH AFRICA ADMINISTRATIVE ARCHITECTURE',
-        title: 'Structured for COGTA & Municipal Metros',
-        subtitle: 'From COGTA down to Municipal Managers, Ward Councillors, and Local Depots.',
+        title: 'Structured for DPME, CoGTA & Municipal Metros',
+        subtitle: 'From The Presidency (DPME) & CoGTA down to Municipal Managers, Ward Councillors, and Local Depots.',
         color: 'from-amber-500/20 to-indigo-500/10',
         borderColor: 'border-amber-500/30',
         points: [
-          { label: 'L1 COGTA National HQ', text: 'National municipal audit scorecards and provincial delivery benchmarks.' },
+          { label: 'L1 DPME & CoGTA Oversight', text: 'DPME tracks national SOE/utility SLAs while CoGTA oversees all 257 municipalities.' },
           { label: 'L2 Metros & Municipal Managers', text: 'Managers assign departmental budgets, issue officer access codes, monitor SLAs.' },
-          { label: 'L3 4,392 Ward Councillors', text: 'Ward Councillors oversee field execution and constituent sign-offs.' },
+          { label: 'L3 4,468 Ward Councillors', text: 'Ward Councillors oversee field execution and constituent sign-offs.' },
         ],
       },
       {
@@ -635,33 +635,33 @@ Key Capabilities:
         borderColor: 'border-emerald-500/30',
         points: [
           { label: 'Strict 24h–48h SLA', text: 'Unhandled tickets escalate automatically to Executive Mayor level.' },
-          { label: 'Special Investigating Unit (SIU) Link', text: 'Immutable digital audit logs assist corruption investigations.' },
+          { label: 'Public Protector & SIU Link', text: 'Immutable digital audit logs assist constitutional investigations.' },
           { label: 'Public Ward Ranking Index', text: 'Live public dashboard rates ward repair efficiency.' },
         ],
       },
     ],
     hierarchy: [
-      { level: 'LEVEL 1', title: 'COGTA Department & Provincial Executives', badge: 'National Oversight', desc: 'National municipal index, SIU anti-corruption pipeline, provincial benchmarks.', borderColor: 'border-teal-500/40', textColor: 'text-teal-300' },
+      { level: 'LEVEL 1', title: 'The Presidency (DPME) · CoGTA & Provincial Executives', badge: 'National Oversight', desc: 'Cross-MDA SOE monitoring, CoGTA municipal index & Public Protector pipeline.', borderColor: 'border-teal-500/40', textColor: 'text-teal-300' },
       { level: 'LEVEL 2', title: '8 Metros & 44 Municipal Managers (Joburg, eThekwini, CPT)', badge: 'Metro Executive', desc: 'Municipal Managers manage budgets, assign depot chiefs, issue officer access codes.', borderColor: 'border-indigo-500/40', textColor: 'text-indigo-300' },
-      { level: 'LEVEL 3', title: '4,392 Ward Councillors & Sub-Council Desks', badge: 'Ward Executive', desc: 'Ward Councillors oversee constituent ticket dispatch and verify repair completion.', borderColor: 'border-amber-500/40', textColor: 'text-amber-300' },
+      { level: 'LEVEL 3', title: '4,468 Ward Councillors & Sub-Council Desks', badge: 'Ward Executive', desc: 'Ward Councillors oversee constituent ticket dispatch and verify repair completion.', borderColor: 'border-amber-500/40', textColor: 'text-amber-300' },
       { level: 'LEVEL 4', title: 'Verified Citizens & 13-Digit SA ID Holders', badge: 'Public Access', desc: 'Residents across all 9 provinces submit geotagged issues via Web App or USSD.', borderColor: 'border-emerald-500/40', textColor: 'text-emerald-300' },
     ],
     proposalText: `[OFFICIAL] CIVICDUTY GOVERNMENT PROPOSAL: REPUBLIC OF SOUTH AFRICA
 ------------------------------------------------------------
-Target Body: Department of Cooperative Governance (COGTA) & Municipalities
-Core Objective: Municipal Service Delivery & 4,392 Ward Councillor Accountability Engine
+Target Body: The Presidency (DPME), CoGTA & 257 Municipalities
+Core Objective: Municipal Service Delivery & 4,468 Ward Accountability Engine
 Access Layer: Web App + USSD + Municipal Government Desks
-Key Metric: Coverage across 8 Metros, 44 District Municipalities & 4,392 Wards.
+Key Metric: Coverage across 8 Metros, 44 District Municipalities & 4,468 Wards.
 
 Key Capabilities:
-1. 13-Digit SA ID authenticated reporting with SIU anti-corruption pipeline.
+1. 13-Digit SA ID authenticated reporting with Public Protector / SIU anti-corruption pipeline.
 2. 1-Click access code minting for Municipal Managers, Ward Councillors, and Depot Chiefs.
-3. Enforceable 24h-48h SLA timers with escalation to Executive Mayors.
+3. Enforceable 24h-48h SLA timers with escalation to Executive Mayors & DPME.
 4. Integrated state entities: Eskom, Joburg Water, SAPS Police, SANRAL.`,
   },
 };
 
-// Fallback generator for other countries (ET, EG, SN, ZM, ZW, US, GB, IN)
+// Fallback generator for other countries (ET, EG, SN, ZM, ZW, US, GB, IN, etc.)
 export function getCountryPitch(code: string): CountryPitchData {
   if (PITCH_PROFILES[code]) {
     return PITCH_PROFILES[code];
@@ -675,8 +675,8 @@ export function getCountryPitch(code: string): CountryPitchData {
     flag: country.flag,
     idLabel: country.id_label,
     motto: `${country.name} National Civic Accountability & Field Service Engine`,
-    leadMinistry: `Ministry of Local Government & Internal Administration of ${country.name}`,
-    level1Title: `National Executive Cabinet & Ministry HQ (${country.name})`,
+    leadMinistry: `Office of the Prime Minister / Cabinet Secretariat & Ministry of Local Government of ${country.name}`,
+    level1Title: `National Cabinet Secretariat · Local Government Ministry & Utility Oversight (${country.name})`,
     level2Title: `Regional Governors, Mayors & District Executives`,
     level3Title: `Local Ward Administrators, Municipal Chiefs & Field Desks`,
     level4Title: `Universal Access via Web App & USSD Channel`,

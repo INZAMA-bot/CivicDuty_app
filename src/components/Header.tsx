@@ -17,6 +17,7 @@ import { TrafficSignalHUD } from './TrafficSignalHUD';
 import { TrafficLightLogo } from './TrafficLightLogo';
 import { HeaderSettingsMenu } from './HeaderSettingsMenu';
 import { getNationalRolloutArrangements } from '../data/tiers';
+import { getCountryGovernanceSchema } from '../data/countryGovernance';
 
 const VIEW_LABELS: Record<string, { section: string; title: string }> = {
   feed: { section: 'Citizen', title: 'Home Feed' },
@@ -101,6 +102,7 @@ export const Header: React.FC = () => {
   const profile = profiles[activeUser.id] || { civic_score: 50 };
   const currentCountry = (isGov && !isPortalAuthView ? activeUser.country : selectedCountry || activeUser.country || 'UG').toUpperCase();
   const rolloutData = getNationalRolloutArrangements(currentCountry);
+  const gov = getCountryGovernanceSchema(currentCountry);
   const psInfo = getPsMinistryInfo(activeUser);
 
   const dept = activeUser.dept ? getDept(activeUser.country, activeUser.dept) : null;
@@ -113,6 +115,8 @@ export const Header: React.FC = () => {
     perk_vault: t('perksRewards') || rawViewInfo.title,
     gov_projects: t('worksNearMe') || rawViewInfo.title,
     docs: t('howCivicDutyWorks') || rawViewInfo.title,
+    opm_command: currentCountry === 'UG' ? rawViewInfo.title : `${gov.superadminMinistryShort} Cross-MDA Superadmin`,
+    ps_molg_rollout: currentCountry === 'UG' ? rawViewInfo.title : `${gov.localGovMinistryShort} Local Gov Command`,
   };
   const viewInfo = {
     section: rawViewInfo.section,
@@ -130,7 +134,7 @@ export const Header: React.FC = () => {
     } else if (psInfo.isNationalSuperadmin) {
       go('opm_command');
     } else if (psInfo.isMoLG) {
-      setSelectedMinistryId('PS-MOLG');
+      setSelectedMinistryId(psInfo.ministryId || gov.localGovMinistryId);
       go('ps_molg_rollout');
     } else if (psInfo.isPs && psInfo.ministryId) {
       setSelectedMinistryId(psInfo.ministryId);
@@ -230,9 +234,9 @@ export const Header: React.FC = () => {
                   onClick={handleOpenGovHomeDesk}
                   title={
                     psInfo.isNationalSuperadmin
-                      ? `Open ${rolloutData.superadminTitle || 'OPM Cross-MDA National Superadmin Command'}`
+                      ? `Open ${rolloutData.superadminTitle || `${gov.superadminMinistryShort} Cross-MDA National Superadmin Command`}`
                       : psInfo.isMoLG
-                      ? 'Open Local Government Domain Console (PS MoLG · Vote 011)'
+                      ? `Open Local Government Domain Console (${gov.localGovTitle} · ${gov.localGovVoteLabel})`
                       : psInfo.isPs
                       ? `Open ${psInfo.ministryName || 'Line Ministry Executive Desk'}`
                       : 'Open Official Jurisdiction Desk'

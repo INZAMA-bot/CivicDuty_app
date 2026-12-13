@@ -48,6 +48,7 @@ import { RolloutSupervisionStructure } from '../components/RolloutSupervisionStr
 import { SovereignBatchCommissioning } from '../components/SovereignBatchCommissioning';
 import { getMinistriesForCountry } from '../data/countryMinistries';
 import { getCountryGovernanceSchema } from '../data/countryGovernance';
+import { getCountryDesksProfile } from '../data/countryDesks';
 import { getPsMinistryInfo } from '../utils/helpers';
 import { SearchableSelect } from '../components/SearchableSelect';
 
@@ -79,9 +80,20 @@ export const PsMolgRolloutView: React.FC = () => {
   const [isBroadcasting, setIsBroadcasting] = useState(false);
   const [broadcastSuccess, setBroadcastSuccess] = useState(false);
 
-  // Upward OPM Cross-MDA Escalation Log State
-  const [opmEscalationUnit, setOpmEscalationUnit] = useState('Wakiso District LG');
-  const [opmEscalationTargetMda, setOpmEscalationTargetMda] = useState('NWSC (National Water & Sewerage Corp)');
+  const rolloutArrangement = getNationalRolloutArrangements(currentCountry);
+  const gov = getCountryGovernanceSchema(currentCountry);
+  const isUg = currentCountry === 'UG';
+  const ministryCodeSlug = isUg
+    ? 'MOLG'
+    : gov.localGovMinistryShort.replace(/[^A-Za-z0-9]/g, '') || 'LOCALGOV';
+
+  // Upward National Cross-MDA Escalation Log State
+  const [opmEscalationUnit, setOpmEscalationUnit] = useState(
+    isUg ? 'Wakiso District LG' : gov.sampleJurisdictions[0] || `${gov.tier3UnitLabel} HQ`
+  );
+  const [opmEscalationTargetMda, setOpmEscalationTargetMda] = useState(
+    isUg ? 'NWSC (National Water & Sewerage Corp)' : gov.utilityAgency.waterName
+  );
   const [opmEscalationSummary, setOpmEscalationSummary] = useState('');
   const [opmEscalations, setOpmEscalations] = useState<Array<{
     id: string;
@@ -91,26 +103,49 @@ export const PsMolgRolloutView: React.FC = () => {
     summary: string;
     status: string;
     timestamp: string;
-  }>>([
-    {
-      id: 'esc-ug-1',
-      ref: 'MOLG-OPM-ESC-041',
-      localGovUnit: 'Wakiso District LG (Kira / Nansana)',
-      targetCentralMda: 'UNRA (Trunk Roads) & NWSC (Water Mains)',
-      summary: 'Repeated local resident tickets involve national trunk drainage & NWSC main pipe bursts outside District CAO budget scope.',
-      status: 'Escalated to PS OPM (Vote 003)',
-      timestamp: 'Today · 09:42 EAT',
-    },
-    {
-      id: 'esc-ug-2',
-      ref: 'MOLG-OPM-ESC-039',
-      localGovUnit: 'Gulu City Council',
-      targetCentralMda: 'NMS / Ministry of Health',
-      summary: 'City clinic medicine stockout logged via *3030# requires central NMS delivery manifest verification under OPM coordination.',
-      status: 'Joint Review Active',
-      timestamp: 'Yesterday · 16:15 EAT',
-    },
-  ]);
+  }>>(() =>
+    isUg
+      ? [
+          {
+            id: 'esc-ug-1',
+            ref: 'MOLG-OPM-ESC-041',
+            localGovUnit: 'Wakiso District LG (Kira / Nansana)',
+            targetCentralMda: 'UNRA (Trunk Roads) & NWSC (Water Mains)',
+            summary: 'Repeated local resident tickets involve national trunk drainage & NWSC main pipe bursts outside District CAO budget scope.',
+            status: 'Escalated to PS OPM (Vote 003)',
+            timestamp: 'Today · 09:42 EAT',
+          },
+          {
+            id: 'esc-ug-2',
+            ref: 'MOLG-OPM-ESC-039',
+            localGovUnit: 'Gulu City Council',
+            targetCentralMda: 'NMS / Ministry of Health',
+            summary: 'City clinic medicine stockout logged via *3030# requires central NMS delivery manifest verification under OPM coordination.',
+            status: 'Joint Review Active',
+            timestamp: 'Yesterday · 16:15 EAT',
+          },
+        ]
+      : [
+          {
+            id: `esc-${currentCountry}-1`,
+            ref: `${ministryCodeSlug}-ESC-041`,
+            localGovUnit: gov.sampleJurisdictions[0] || `${gov.tier3UnitLabel} Authority`,
+            targetCentralMda: `${gov.utilityAgency.roadsName} & ${gov.utilityAgency.waterName}`,
+            summary: `Repeated local resident tickets involve national trunk roads & main water supply lines outside ${gov.tier3UnitLabel.toLowerCase()} budget scope.`,
+            status: `Escalated to ${gov.superadminTitle} (${gov.superadminVoteLabel})`,
+            timestamp: 'Today · Live',
+          },
+          {
+            id: `esc-${currentCountry}-2`,
+            ref: `${ministryCodeSlug}-ESC-039`,
+            localGovUnit: gov.sampleJurisdictions[1] || `${gov.tier3MetroLabel}`,
+            targetCentralMda: 'Central Ministry of Health / Medical Supply Chain',
+            summary: `Clinic medicine stockout alert requires central supply manifest verification under ${gov.superadminMinistryShort} coordination.`,
+            status: 'Joint Review Active',
+            timestamp: 'Yesterday',
+          },
+        ]
+  );
 
   // Modals / Interactive Panels
   const [inspectingDistrict, setInspectingDistrict] = useState<any | null>(null);
@@ -124,11 +159,6 @@ export const PsMolgRolloutView: React.FC = () => {
   const [staffUnit, setStaffUnit] = useState('');
   const [staffPhone, setStaffPhone] = useState('');
   const [issuedStaffCode, setIssuedStaffCode] = useState<string | null>(null);
-
-  const rolloutArrangement = getNationalRolloutArrangements(currentCountry);
-  const gov = getCountryGovernanceSchema(currentCountry);
-  const isUg = currentCountry === 'UG';
-  const ministryCodeSlug = isUg ? 'MOLG' : gov.superadminMinistryShort.replace(/[^A-Za-z0-9]/g, '') || 'GOV';
 
   const handleIssueStaffCredential = (e: React.FormEvent) => {
     e.preventDefault();
@@ -257,7 +287,10 @@ export const PsMolgRolloutView: React.FC = () => {
   };
 
   const handleDispatchInspection = (district: any) => {
-    toast(`MoLG District/Urban Inspection Team dispatched to ${district.name}. Order Ref: ${ministryCodeSlug}/INSP/${district.id}/2026.`, 'emerald');
+    toast(
+      `${isUg ? 'MoLG District/Urban' : `${gov.localGovMinistryShort} ${gov.tier3UnitLabel}`} Inspection Team dispatched to ${district.name}. Order Ref: ${ministryCodeSlug}/INSP/${district.id}/2026.`,
+      'emerald'
+    );
   };
 
   const handlePingNode = (district: any) => {
@@ -265,15 +298,24 @@ export const PsMolgRolloutView: React.FC = () => {
   };
 
   const handleIssueSummons = (district: any) => {
-    toast(`Formal Local Gov Summons issued to ${district.cao}. 24-Hour Appearance Notice logged with PS MoLG (Vote 011).`, 'rose');
+    toast(
+      `Formal Local Gov Summons issued to ${district.cao}. 24-Hour Appearance Notice logged with ${gov.localGovTitle} (${gov.localGovVoteLabel}).`,
+      'rose'
+    );
   };
 
   const handleIssueSanction = (district: any) => {
-    toast(`Local Gov Compliance Warning logged for ${district.name}. ${gov.fiscalProgramName} / DDEG grant clearance flagged.`, 'amber');
+    toast(
+      `Local Gov Compliance Warning logged for ${district.name}. ${gov.fiscalProgramName} / ${gov.fiscalGrantName} clearance flagged.`,
+      'amber'
+    );
   };
 
   const handleIssueCommendation = (district: any) => {
-    toast(`MoLG Local Government Service Award sent to ${district.cao} (${district.sla} performance).`, 'emerald');
+    toast(
+      `${gov.localGovMinistryShort} Local Government Service Award sent to ${district.cao} (${district.sla} performance).`,
+      'emerald'
+    );
   };
 
   const handleExportDossier = (district: any) => {
@@ -295,10 +337,13 @@ export const PsMolgRolloutView: React.FC = () => {
             Local Government Domain Access Lock
           </div>
           <h1 className="text-lg font-bold text-slate-900 dark:text-white">
-            Reserved for PS MoLG (Local Government Domain Admin)
+            Reserved for {gov.localGovTitle} (Local Government Domain Admin)
           </h1>
           <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-            This console supervises Local Governments (146 Districts, 10 Cities, CAOs, Town Clerks &amp; 10,595 Parish Chiefs) under Vote 011 / Cap. 243. As <strong>{user?.real_title_short || user?.role_label || 'Ministry Official'}</strong>, your jurisdiction is restricted to your own Ministry desk.
+            {isUg
+              ? 'This console supervises Local Governments (146 Districts, 10 Cities, CAOs, Town Clerks & 10,595 Parish Chiefs) under Vote 011 / Cap. 243.'
+              : `This console supervises Local Governments (${gov.tier3Plural}, ${gov.tier2Plural} & ${gov.tier1Plural}) under ${gov.localGovVoteLabel} / ${gov.localGovLawCitation}.`}{' '}
+            As <strong>{user?.real_title_short || user?.role_label || 'Ministry Official'}</strong>, your jurisdiction is restricted to your own Ministry desk.
           </p>
           <div className="flex flex-wrap gap-2 pt-2">
             {psInfo.isPs && psInfo.ministryId ? (
@@ -329,18 +374,18 @@ export const PsMolgRolloutView: React.FC = () => {
 
   return (
     <div className="p-3.5 sm:p-5 space-y-5 bg-slate-50 dark:bg-slate-950 min-h-screen text-slate-950 dark:text-white">
-      {/* Top Navigation & PS MoLG Local Gov Identity */}
+      {/* Top Navigation & Local Gov Domain Identity */}
       <div className="flex flex-wrap items-center justify-between border-b border-slate-300 dark:border-slate-800 pb-3 gap-2">
         <div className="flex items-center gap-2">
           <button
             onClick={() => {
-              setSelectedMinistryId('PS-MOLG');
+              setSelectedMinistryId(psInfo.ministryId || gov.localGovMinistryId);
               go('ps_executive_desk');
             }}
             className="inline-flex items-center gap-1.5 text-xs font-black px-3 py-1.5 rounded-xl bg-slate-200 dark:bg-slate-800 text-slate-900 dark:text-slate-100 hover:bg-slate-300 dark:hover:bg-slate-700 transition-colors shadow-2xs cursor-pointer"
           >
             <Sliders className="w-3.5 h-3.5 text-emerald-600" />
-            <span>Vote 011 Operations</span>
+            <span>{isUg ? 'Vote 011 Operations' : `${gov.localGovVoteLabel} Ops`}</span>
           </button>
           <button
             onClick={() => go('gov_inbox')}
@@ -353,7 +398,7 @@ export const PsMolgRolloutView: React.FC = () => {
               onClick={() => go('opm_command')}
               className="inline-flex items-center gap-1 text-xs font-bold px-2.5 py-1.5 rounded-xl bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 hover:bg-emerald-500/20 transition-colors cursor-pointer"
             >
-              <span>← Return to OPM Cross-MDA Command</span>
+              <span>← Return to {gov.superadminMinistryShort} Cross-MDA Command</span>
             </button>
           )}
         </div>
@@ -364,15 +409,15 @@ export const PsMolgRolloutView: React.FC = () => {
           </span>
           <span className="inline-flex items-center gap-1.5 text-[10px] mono font-black px-2.5 py-1 rounded-full bg-teal-100 dark:bg-teal-950 text-teal-950 dark:text-teal-200 border border-teal-300 dark:border-teal-700 shadow-2xs">
             <Radio className="w-3 h-3 text-teal-600" />
-            Local Gov Domain Admin (Cap. 243)
+            Local Gov Domain Admin ({gov.localGovLawCitation})
           </span>
           <span className="text-[10.5px] mono text-slate-900 dark:text-slate-200 font-black">
-            {isUg ? 'PS-MOLG-2026 · Vote 011' : rolloutArrangement.superadminRefCode}
+            {isUg ? 'PS-MOLG-2026 · Vote 011' : `${gov.localGovVoteLabel} · ${gov.localGovMinistryShort}`}
           </span>
         </div>
       </div>
 
-      {/* MoLG Local Gov Header Card */}
+      {/* Local Gov Header Card */}
       <div className="relative overflow-hidden bg-slate-900 text-white p-5 sm:p-6 rounded-xl border border-[#262b36]">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="space-y-2">
@@ -380,17 +425,17 @@ export const PsMolgRolloutView: React.FC = () => {
               <Landmark className="w-4 h-4" />
               {isUg
                 ? 'Ministry of Local Government (MoLG — Vote 011 · Cap. 243)'
-                : `${gov.countryName} Local Government & Devolution Domain`}
+                : `${gov.localGovMinistry} (${gov.localGovMinistryShort} — ${gov.localGovVoteLabel} · ${gov.localGovLawCitation})`}
             </div>
             <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-white">
               {isUg
                 ? 'PS MoLG — Local Government Managerial Console (Ben Kumumanya)'
-                : `${gov.tier3Short} & Local Government Managerial Console`}
+                : `${gov.localGovTitle} — Local Government Managerial Console (${gov.localGovHolder})`}
             </h1>
             <p className="text-xs sm:text-sm text-slate-200 max-w-2xl leading-relaxed font-medium">
               {isUg
                 ? 'Strictly restricted to Local Government administration: supervises 146 District CAOs, 10 Cities + KCCA Town Clerks, Sub-Counties (SAS), and 10,595 Parish Chiefs (PDM Pillar VII). Central Ministries & Statutory Utilities are overseen by PS OPM (Vote 003).'
-                : `Strictly scoped to ${gov.tier3Plural}, ${gov.tier2Plural}, and ${gov.tier1Plural}. Escalates central utility & cross-MDA bottlenecks bilaterally to ${gov.superadminTitle}.`}
+                : `Strictly scoped to ${gov.tier3Plural}, ${gov.tier2Plural}, and ${gov.tier1Plural}. Central Ministries & Statutory Utilities are overseen by ${gov.superadminTitle} (${gov.superadminVoteLabel}), receiving bilateral escalations.`}
             </p>
           </div>
 
@@ -424,7 +469,7 @@ export const PsMolgRolloutView: React.FC = () => {
           </div>
 
           <div className="bg-slate-900/80 backdrop-blur-md p-3 rounded-2xl border border-slate-700">
-            <div className="text-[11px] text-slate-300 font-bold">Upward OPM Escalations</div>
+            <div className="text-[11px] text-slate-300 font-bold">Upward {gov.superadminMinistryShort} Escalations</div>
             <div className="text-xl font-black text-rose-300 mt-0.5">{opmEscalations.length} Active</div>
             <div className="text-[10px] text-slate-300 font-semibold">Central MDA Dependencies</div>
           </div>
@@ -443,7 +488,7 @@ export const PsMolgRolloutView: React.FC = () => {
             </h2>
           </div>
           <span className="text-[11px] font-mono text-slate-500 dark:text-slate-400">
-            Citizen Truth &amp; IGG Files Immutable
+            Citizen Truth &amp; {gov.ombudsman.shortName} Files Immutable
           </span>
         </div>
 
@@ -456,21 +501,21 @@ export const PsMolgRolloutView: React.FC = () => {
               {gov.superadminHolder} ({gov.superadminVoteLabel})
             </div>
             <p className="text-[11px] text-slate-600 dark:text-slate-400 leading-relaxed">
-              Cross-sector visibility across central MDAs, utilities, and districts. Can re-route cross-agency cases and escalate SLAs; cannot overwrite citizen ratings.
+              Cross-sector visibility across central MDAs, utilities, and {gov.tier3Plural.toLowerCase()}. Can re-route cross-agency cases and escalate SLAs; cannot overwrite citizen ratings.
             </p>
           </div>
 
           <div className="p-3 rounded-lg bg-[#f8f9fa] dark:bg-[#0e1116] border border-[#e3e6ea] dark:border-[#262b36] space-y-1">
             <div className="text-[11px] font-mono font-semibold text-teal-700 dark:text-teal-400">
-              {isUg ? 'MoLG · Local Gov Domain Admin' : `${gov.tier3Short} Domain Admin`}
+              {gov.localGovMinistryShort} · Local Gov Domain Admin
             </div>
             <div className="font-semibold text-slate-900 dark:text-white">
-              {isUg ? 'Ben Kumumanya (Vote 011)' : `${gov.tier3Plural}`}
+              {gov.localGovHolder} ({gov.localGovVoteLabel})
             </div>
             <p className="text-[11px] text-slate-600 dark:text-slate-400 leading-relaxed">
               {isUg
                 ? 'Scoped strictly to 146 Districts, 10 Cities, CAOs, Town Clerks & Parishes. Peer domain supervised under OPM national M&E.'
-                : `Manages decentralized ${gov.tier3Plural}, ${gov.tier2Plural}, and ${gov.tier1Plural} without central MDA override.`}
+                : `Manages decentralized ${gov.tier3Plural}, ${gov.tier2Plural}, and ${gov.tier1Plural} without central MDA override. Supervised under ${gov.superadminMinistryShort} national M&E.`}
             </p>
           </div>
 
@@ -488,256 +533,293 @@ export const PsMolgRolloutView: React.FC = () => {
 
           <div className="p-3 rounded-lg bg-[#f8f9fa] dark:bg-[#0e1116] border border-[#e3e6ea] dark:border-[#262b36] space-y-1">
             <div className="text-[11px] font-mono font-semibold text-slate-700 dark:text-slate-300">
-              {isUg ? 'NITA-U / MoICT · Technical Infra' : 'Gov Tech & Gateway Admin'}
+              {gov.techInfraAgency} · Technical Infra
             </div>
             <div className="font-semibold text-slate-900 dark:text-white">
-              {isUg ? 'Dr. Aminah Zawedde / NITA-U' : 'Sovereign Hosting & USSD Team'}
+              {gov.techInfraHolder}
             </div>
             <p className="text-[11px] text-slate-600 dark:text-slate-400 leading-relaxed">
-              Hosting, APIs, national ID bridge, and *3030# USSD gateways. Zero mutation rights on citizen tickets, proofs, or ratings.
+              Hosting, APIs, national ID bridge, and {isUg ? '*3030# USSD gateways' : 'civic USSD & web gateways'}. Zero mutation rights on citizen tickets, proofs, or ratings.
             </p>
           </div>
         </div>
       </div>
 
       {/* Ministerial Political Command & Anti-Corruption Oversight Desks */}
-      {currentCountry === 'UG' && (
-        <div className="bg-white dark:bg-[#161a22] border-2 border-emerald-500/40 dark:border-emerald-500/30 rounded-2xl p-4 sm:p-5 shadow-sm space-y-5">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-200 dark:border-slate-800 pb-3">
-            <div className="space-y-1">
-              <div className="flex items-center gap-2 flex-wrap">
-                <span className="px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-800 dark:text-emerald-300 text-[10.5px] font-black uppercase tracking-wider border border-emerald-500/30 flex items-center gap-1.5">
-                  <ShieldAlert className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
-                  Political Leadership · Constitution Articles 111 &amp; 117
-                </span>
-                <span className="text-[11px] font-mono text-slate-500 dark:text-slate-400">
-                  Coordinated under OPM National M&amp;E ({gov.superadminVoteLabel}) &amp; MoLG Local Gov Domain (Vote 011)
-                </span>
-              </div>
-              <h2 className="text-base sm:text-lg font-black text-slate-900 dark:text-white flex items-center gap-2">
-                <span>National M&amp;E, Local Gov Ministerial Desks &amp; IGG Separation</span>
-              </h2>
-            </div>
-            <div className="flex items-center gap-2 shrink-0 flex-wrap">
-              <button
-                onClick={() => go('ministerial_desk')}
-                className="inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white transition-colors shadow-sm cursor-pointer"
-              >
-                <Scale className="w-3.5 h-3.5" />
-                <span>Open MoLG Ministerial Desk &rarr;</span>
-              </button>
-              <button
-                onClick={() => go('gov_audit')}
-                className="inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-xl bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300 border border-rose-300 dark:border-rose-800/60 hover:bg-rose-100 dark:hover:bg-rose-900/40 transition-colors shadow-2xs cursor-pointer"
-              >
-                <ShieldAlert className="w-3.5 h-3.5 text-rose-600" />
-                <span>IGG Desk</span>
-              </button>
-            </div>
-          </div>
+      {(() => {
+        const desksProfile = getCountryDesksProfile(currentCountry);
+        const watchdogDesk = desksProfile.accountingDesks.find((d) => d.code.includes('9999'));
+        const watchdogCode = isUg
+          ? 'UG-IGG-9999'
+          : watchdogDesk?.code || `${currentCountry}-OMBUDSMAN-9999`;
+        const cleanLgSlug = ministryCodeSlug.toUpperCase().slice(0, 8);
+        const cabMinCode = isUg ? 'UG-MOLG-CABINET-MIN' : `MIN-${cleanLgSlug}-${currentCountry}-2026`;
+        const stateMinCode = isUg ? 'UG-MOLG-STATE-MIN' : `STM-${cleanLgSlug}-${currentCountry}-2026`;
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5">
-            {/* 1. Hon. Balaam Barugahara Ateenyi */}
-            <div className="p-4 rounded-xl bg-gradient-to-br from-emerald-50/70 to-white dark:from-emerald-950/20 dark:to-[#12161f] border border-emerald-300/80 dark:border-emerald-600/40 flex flex-col justify-between space-y-3">
-              <div className="space-y-1.5">
-                <div className="flex items-center justify-between">
-                  <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-emerald-600 text-white uppercase tracking-wider">
-                    Cabinet Minister (Art. 111)
+        return (
+          <div className="bg-white dark:bg-[#161a22] border-2 border-emerald-500/40 dark:border-emerald-500/30 rounded-2xl p-4 sm:p-5 shadow-sm space-y-5">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-200 dark:border-slate-800 pb-3">
+              <div className="space-y-1">
+                <div className="flex items-center gap-2 flex-wrap">
+                  <span className="px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-800 dark:text-emerald-300 text-[10.5px] font-black uppercase tracking-wider border border-emerald-500/30 flex items-center gap-1.5">
+                    <ShieldAlert className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+                    {isUg
+                      ? 'Political Leadership · Constitution Articles 111 & 117'
+                      : `Political Leadership · ${gov.cabinetMandateCitation}`}
                   </span>
-                  <span className="text-[10px] font-bold text-emerald-700 dark:text-emerald-400">
-                    26 May 2026 – Present
+                  <span className="text-[11px] font-mono text-slate-500 dark:text-slate-400">
+                    Coordinated under {gov.superadminMinistryShort} National M&amp;E ({gov.superadminVoteLabel}) &amp; {gov.localGovMinistryShort} Local Gov Domain ({gov.localGovVoteLabel})
                   </span>
                 </div>
-                <h3 className="text-sm font-black text-slate-950 dark:text-white leading-snug">
-                  Hon. Balaam Barugahara Ateenyi
-                </h3>
-                <p className="text-[11.5px] text-slate-600 dark:text-slate-300 leading-relaxed">
-                  <strong>Ministerial Oversight &amp; Anti-Corruption:</strong> Policy leadership to end municipal extortion rings, market cartels, and unauthorized boda stage levies.
-                </p>
+                <h2 className="text-base sm:text-lg font-black text-slate-900 dark:text-white flex items-center gap-2">
+                  <span>
+                    National M&amp;E, Local Gov Ministerial Desks &amp; {gov.ombudsman.shortName} Separation
+                  </span>
+                </h2>
               </div>
-              <div className="pt-2 border-t border-emerald-200/60 dark:border-emerald-800/40 space-y-1.5">
+              <div className="flex items-center gap-2 shrink-0 flex-wrap">
                 <button
-                  onClick={() => {
-                    directLoginWithGovCode('UG-MOLG-CABINET-MIN');
-                  }}
-                  className="w-full text-center text-[11px] font-bold px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white transition-colors flex items-center justify-between"
+                  onClick={() => go('ministerial_desk')}
+                  className="inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white transition-colors shadow-sm cursor-pointer"
                 >
-                  <span>Open Cabinet Minister Desk</span>
-                  <ChevronRight className="w-3.5 h-3.5" />
+                  <Scale className="w-3.5 h-3.5" />
+                  <span>Open {gov.localGovMinistryShort} Ministerial Desk &rarr;</span>
                 </button>
-                <div className="text-[10px] font-mono text-emerald-800 dark:text-emerald-300 flex justify-between">
-                  <span>Access Code:</span>
-                  <code className="font-bold">UG-MOLG-CABINET-MIN</code>
-                </div>
-              </div>
-            </div>
-
-            {/* 2. Hon. Justine Nameere */}
-            <div className="p-4 rounded-xl bg-gradient-to-br from-purple-50/70 to-white dark:from-purple-950/20 dark:to-[#12161f] border border-purple-300/80 dark:border-purple-600/40 flex flex-col justify-between space-y-3">
-              <div className="space-y-1.5">
-                <div className="flex items-center justify-between">
-                  <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-purple-600 text-white uppercase tracking-wider">
-                    Minister of State (Art. 117)
-                  </span>
-                  <span className="text-[10px] font-bold text-purple-700 dark:text-purple-400">
-                    26 May 2026 – Present
-                  </span>
-                </div>
-                <h3 className="text-sm font-black text-slate-950 dark:text-white leading-snug">
-                  Hon. Justine Nameere
-                </h3>
-                <p className="text-[11.5px] text-slate-600 dark:text-slate-300 leading-relaxed">
-                  <strong>Grassroots Vigilance &amp; Field Audit:</strong> Unannounced spot-checks on Sub-County Town Agents, Parish Chiefs, and PDM Sacco disbursement books to catch ghost beneficiaries.
-                </p>
-              </div>
-              <div className="pt-2 border-t border-purple-200/60 dark:border-purple-800/40 space-y-1.5">
-                <button
-                  onClick={() => {
-                    directLoginWithGovCode('UG-MOLG-STATE-MIN');
-                  }}
-                  className="w-full text-center text-[11px] font-bold px-2.5 py-1.5 rounded-lg bg-purple-600 hover:bg-purple-700 text-white transition-colors flex items-center justify-between"
-                >
-                  <span>Open State Minister Desk</span>
-                  <ChevronRight className="w-3.5 h-3.5" />
-                </button>
-                <div className="text-[10px] font-mono text-purple-800 dark:text-purple-300 flex justify-between">
-                  <span>Access Code:</span>
-                  <code className="font-bold">UG-MOLG-STATE-MIN</code>
-                </div>
-              </div>
-            </div>
-
-            {/* 3. Beti Kamya Turwomwe (IGG Ombudsman) */}
-            <div className="p-4 rounded-xl bg-gradient-to-br from-rose-50/70 to-white dark:from-rose-950/20 dark:to-[#12161f] border border-rose-300/80 dark:border-rose-600/40 flex flex-col justify-between space-y-3">
-              <div className="space-y-1.5">
-                <div className="flex items-center justify-between">
-                  <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-rose-600 text-white uppercase tracking-wider">
-                    IGG Ombudsman
-                  </span>
-                  <span className="text-[10px] font-bold text-rose-700 dark:text-rose-400">
-                    Chapter 13 Constitution
-                  </span>
-                </div>
-                <h3 className="text-sm font-black text-slate-950 dark:text-white leading-snug">
-                  Hon. Beti Kamya Turwomwe (IGG)
-                </h3>
-                <p className="text-[11.5px] text-slate-600 dark:text-slate-300 leading-relaxed">
-                  <strong>Ombudsman &amp; Enforcement:</strong> Section 19 IGG Act powers to freeze accounts, order arrests, and suspend corrupt CAOs who miss service targets.
-                </p>
-              </div>
-              <div className="pt-2 border-t border-rose-200/60 dark:border-rose-800/40 space-y-1.5">
                 <button
                   onClick={() => go('gov_audit')}
-                  className="w-full text-center text-[11px] font-bold px-2.5 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white transition-colors flex items-center justify-between"
+                  className="inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-xl bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300 border border-rose-300 dark:border-rose-800/60 hover:bg-rose-100 dark:hover:bg-rose-900/40 transition-colors shadow-2xs cursor-pointer"
                 >
-                  <span>Open IGG Ombudsman Portal</span>
-                  <ChevronRight className="w-3.5 h-3.5" />
+                  <ShieldAlert className="w-3.5 h-3.5 text-rose-600" />
+                  <span>{gov.ombudsman.shortName} Desk</span>
                 </button>
-                <div className="text-[10px] font-mono text-rose-800 dark:text-rose-300 flex justify-between">
-                  <span>Access Code:</span>
-                  <code className="font-bold">UG-IGG-9999</code>
-                </div>
               </div>
             </div>
-          </div>
 
-          {/* Incoming Ministerial Directives & Official Queries (PFMA Section 45 Execution Queue) */}
-          <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 space-y-3">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <Scale className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-                <h3 className="text-xs font-black uppercase tracking-wider text-slate-900 dark:text-white">
-                  Incoming Ministerial Directives · {gov.superadminMinistryShort} National Escalation Queue ({ministerialDirectives.length})
-                </h3>
-              </div>
-              <span className="text-[10px] font-mono text-slate-500">
-                National Coordination: {gov.superadminHolder} ({gov.superadminMinistryShort} {gov.superadminVoteLabel})
-              </span>
-            </div>
-
-            <div className="space-y-2.5">
-              {ministerialDirectives.map((d) => (
-                <div
-                  key={d.id}
-                  className="p-3 rounded-lg bg-white dark:bg-[#161a22] border border-slate-200 dark:border-slate-800 flex flex-col md:flex-row md:items-center justify-between gap-3 text-xs"
-                >
-                  <div className="space-y-1 max-w-2xl">
-                    <div className="flex items-center gap-2 flex-wrap">
-                      <span className="font-mono font-bold text-emerald-700 dark:text-emerald-400">
-                        {d.directiveRef}
-                      </span>
-                      <span className="font-semibold text-slate-700 dark:text-slate-300">
-                        {d.ministerName} ({d.ministerTitle.includes('Cabinet') ? 'Cabinet Minister' : 'State Minister'})
-                      </span>
-                      <span className="px-2 py-0.5 rounded text-[9.5px] bg-slate-100 dark:bg-slate-800 font-mono">
-                        {d.targetJurisdiction}
-                      </span>
-                    </div>
-                    <div className="font-bold text-slate-900 dark:text-white">
-                      {d.subject}
-                    </div>
-                    <p className="text-[11px] text-slate-600 dark:text-slate-300 leading-snug break-words">
-                      <strong>PS Action Required:</strong> {d.psActionRequired}
-                    </p>
-                  </div>
-
-                  <div className="flex items-center gap-2 shrink-0 flex-wrap">
-                    <span
-                      className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider ${
-                        d.status === 'in_execution'
-                          ? 'bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300'
-                          : d.status === 'ps_acknowledged'
-                          ? 'bg-blue-100 dark:bg-blue-950/60 text-blue-800 dark:text-blue-300'
-                          : 'bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300'
-                      }`}
-                    >
-                      {d.status.replace(/_/g, ' ')}
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5">
+              {/* 1. Cabinet Minister */}
+              <div className="p-4 rounded-xl bg-gradient-to-br from-emerald-50/70 to-white dark:from-emerald-950/20 dark:to-[#12161f] border border-emerald-300/80 dark:border-emerald-600/40 flex flex-col justify-between space-y-3">
+                <div className="space-y-1.5">
+                  <div className="flex items-center justify-between">
+                    <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-emerald-600 text-white uppercase tracking-wider">
+                      {isUg ? 'Cabinet Minister (Art. 111)' : 'Cabinet Minister (Oversight)'}
                     </span>
-
-                    {d.status !== 'in_execution' && (
-                      <button
-                        onClick={() => {
-                          acknowledgeMinisterialDirectiveByPs(d.id, `${gov.superadminHolder} (${gov.superadminMinistryShort}) flagged funding compliance hold and escalated inspection across MDAs/CAOs.`, true);
-                        }}
-                        className="px-2.5 py-1 rounded bg-amber-600 hover:bg-amber-700 text-white text-[10.5px] font-bold transition-colors"
-                        title="Place an administrative hold notification on the defaulting accounting unit under PFMA"
-                      >
-                        Issue Funding Hold (PFMA S.45)
-                      </button>
-                    )}
-
-                    {d.status === 'active' && (
-                      <button
-                        onClick={() => {
-                          acknowledgeMinisterialDirectiveByPs(d.id, `${gov.superadminHolder} (${gov.superadminMinistryShort}) routed inter-agency directive to responsible Accounting Officer.`, false);
-                        }}
-                        className="px-2.5 py-1 rounded bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 text-[10.5px] font-bold transition-colors"
-                      >
-                        Acknowledge &amp; Route Action
-                      </button>
-                    )}
+                    <span className="text-[10px] font-bold text-emerald-700 dark:text-emerald-400">
+                      {isUg ? '26 May 2026 – Present' : `${gov.localGovMinistryShort} Mandate`}
+                    </span>
+                  </div>
+                  <h3 className="text-sm font-black text-slate-950 dark:text-white leading-snug">
+                    {isUg ? 'Hon. Balaam Barugahara Ateenyi' : gov.cabinetMinisterName}
+                  </h3>
+                  <p className="text-[11.5px] text-slate-600 dark:text-slate-300 leading-relaxed">
+                    <strong>Ministerial Oversight &amp; Anti-Corruption:</strong>{' '}
+                    {isUg
+                      ? 'Policy leadership to end municipal extortion rings, market cartels, and unauthorized boda stage levies.'
+                      : `Policy leadership to eliminate ${gov.tier3UnitLabel.toLowerCase()} service backlogs, extortion rings, and public tender delays.`}
+                  </p>
+                </div>
+                <div className="pt-2 border-t border-emerald-200/60 dark:border-emerald-800/40 space-y-1.5">
+                  <button
+                    onClick={() => {
+                      directLoginWithGovCode(cabMinCode);
+                    }}
+                    className="w-full text-center text-[11px] font-bold px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white transition-colors flex items-center justify-between cursor-pointer"
+                  >
+                    <span>Open Cabinet Minister Desk</span>
+                    <ChevronRight className="w-3.5 h-3.5" />
+                  </button>
+                  <div className="text-[10px] font-mono text-emerald-800 dark:text-emerald-300 flex justify-between">
+                    <span>Access Code:</span>
+                    <code className="font-bold">{cabMinCode}</code>
                   </div>
                 </div>
-              ))}
-            </div>
-          </div>
+              </div>
 
-          {/* Historical Reference Note (MoLG Cap. 243) */}
-          <div className="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between text-xs text-slate-600 dark:text-slate-400 gap-2">
-            <div className="flex items-center gap-2">
-              <span className="px-2 py-0.5 rounded bg-slate-200 dark:bg-slate-800 text-[10px] font-mono font-bold uppercase text-slate-700 dark:text-slate-300">
-                MoLG Political Leadership
-              </span>
-              <span>
-                <strong>Local Government Ministerial Desks:</strong> <code className="font-mono text-emerald-600 dark:text-emerald-400 font-bold">MIN-MOLG-UG-2026</code> (Hon. Balaam Barugahara) &amp; <code className="font-mono text-purple-600 dark:text-purple-400 font-bold">STM-MOLG-UG-2026</code> (Hon. Justine Nameere). Sister ministry enrollments are managed under OPM / each Ministry&apos;s own PS.
-              </span>
+              {/* 2. State / Deputy Minister */}
+              <div className="p-4 rounded-xl bg-gradient-to-br from-purple-50/70 to-white dark:from-purple-950/20 dark:to-[#12161f] border border-purple-300/80 dark:border-purple-600/40 flex flex-col justify-between space-y-3">
+                <div className="space-y-1.5">
+                  <div className="flex items-center justify-between">
+                    <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-purple-600 text-white uppercase tracking-wider">
+                      {isUg ? 'Minister of State (Art. 117)' : 'Deputy / State Minister'}
+                    </span>
+                    <span className="text-[10px] font-bold text-purple-700 dark:text-purple-400">
+                      {isUg ? '26 May 2026 – Present' : `${gov.tier1Short} Field Audit`}
+                    </span>
+                  </div>
+                  <h3 className="text-sm font-black text-slate-950 dark:text-white leading-snug">
+                    {isUg ? 'Hon. Justine Nameere' : gov.stateMinisterName}
+                  </h3>
+                  <p className="text-[11.5px] text-slate-600 dark:text-slate-300 leading-relaxed">
+                    <strong>Grassroots Vigilance &amp; Field Audit:</strong>{' '}
+                    {isUg
+                      ? 'Unannounced spot-checks on Sub-County Town Agents, Parish Chiefs, and PDM Sacco disbursement books to catch ghost beneficiaries.'
+                      : `Unannounced spot-checks on ${gov.tier2Plural}, ${gov.tier1Plural}, and ${gov.fiscalProgramName} disbursement ledgers.`}
+                  </p>
+                </div>
+                <div className="pt-2 border-t border-purple-200/60 dark:border-purple-800/40 space-y-1.5">
+                  <button
+                    onClick={() => {
+                      directLoginWithGovCode(stateMinCode);
+                    }}
+                    className="w-full text-center text-[11px] font-bold px-2.5 py-1.5 rounded-lg bg-purple-600 hover:bg-purple-700 text-white transition-colors flex items-center justify-between cursor-pointer"
+                  >
+                    <span>Open State Minister Desk</span>
+                    <ChevronRight className="w-3.5 h-3.5" />
+                  </button>
+                  <div className="text-[10px] font-mono text-purple-800 dark:text-purple-300 flex justify-between">
+                    <span>Access Code:</span>
+                    <code className="font-bold">{stateMinCode}</code>
+                  </div>
+                </div>
+              </div>
+
+              {/* 3. Independent Constitutional Ombudsman / Watchdog */}
+              <div className="p-4 rounded-xl bg-gradient-to-br from-rose-50/70 to-white dark:from-rose-950/20 dark:to-[#12161f] border border-rose-300/80 dark:border-rose-600/40 flex flex-col justify-between space-y-3">
+                <div className="space-y-1.5">
+                  <div className="flex items-center justify-between">
+                    <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-rose-600 text-white uppercase tracking-wider">
+                      {gov.ombudsman.shortName} Watchdog
+                    </span>
+                    <span className="text-[10px] font-bold text-rose-700 dark:text-rose-400">
+                      {gov.ombudsman.constitutionalBasis}
+                    </span>
+                  </div>
+                  <h3 className="text-sm font-black text-slate-950 dark:text-white leading-snug">
+                    {gov.ombudsman.headName}
+                  </h3>
+                  <p className="text-[11.5px] text-slate-600 dark:text-slate-300 leading-relaxed">
+                    <strong>Ombudsman &amp; Enforcement:</strong>{' '}
+                    {isUg
+                      ? 'Section 19 IGG Act powers to freeze accounts, order arrests, and suspend corrupt CAOs who miss service targets.'
+                      : gov.ombudsman.mandateSummary}
+                  </p>
+                </div>
+                <div className="pt-2 border-t border-rose-200/60 dark:border-rose-800/40 space-y-1.5">
+                  <button
+                    onClick={() => go('gov_audit')}
+                    className="w-full text-center text-[11px] font-bold px-2.5 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white transition-colors flex items-center justify-between cursor-pointer"
+                  >
+                    <span>Open {gov.ombudsman.shortName} Ombudsman Portal</span>
+                    <ChevronRight className="w-3.5 h-3.5" />
+                  </button>
+                  <div className="text-[10px] font-mono text-rose-800 dark:text-rose-300 flex justify-between">
+                    <span>Access Code:</span>
+                    <code className="font-bold">{watchdogCode}</code>
+                  </div>
+                </div>
+              </div>
             </div>
-            <div className="text-[11px] font-mono shrink-0">
-              Domain Admin: <strong>Ben Kumumanya (PS MoLG · Vote 011)</strong>
+
+            {/* Incoming Ministerial Directives & Official Queries */}
+            <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 space-y-3">
+              <div className="flex items-center justify-between flex-wrap gap-2">
+                <div className="flex items-center gap-2">
+                  <Scale className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+                  <h3 className="text-xs font-black uppercase tracking-wider text-slate-900 dark:text-white">
+                    Incoming Ministerial Directives · {gov.superadminMinistryShort} National Escalation Queue ({ministerialDirectives.length})
+                  </h3>
+                </div>
+                <span className="text-[10px] font-mono text-slate-500">
+                  National Coordination: {gov.superadminHolder} ({gov.superadminMinistryShort} {gov.superadminVoteLabel})
+                </span>
+              </div>
+
+              <div className="space-y-2.5">
+                {ministerialDirectives.map((d) => (
+                  <div
+                    key={d.id}
+                    className="p-3 rounded-lg bg-white dark:bg-[#161a22] border border-slate-200 dark:border-slate-800 flex flex-col md:flex-row md:items-center justify-between gap-3 text-xs"
+                  >
+                    <div className="space-y-1 max-w-2xl">
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <span className="font-mono font-bold text-emerald-700 dark:text-emerald-400">
+                          {d.directiveRef}
+                        </span>
+                        <span className="font-semibold text-slate-700 dark:text-slate-300">
+                          {d.ministerName} ({d.ministerTitle.includes('Cabinet') ? 'Cabinet Minister' : 'State Minister'})
+                        </span>
+                        <span className="px-2 py-0.5 rounded text-[9.5px] bg-slate-100 dark:bg-slate-800 font-mono">
+                          {d.targetJurisdiction}
+                        </span>
+                      </div>
+                      <div className="font-bold text-slate-900 dark:text-white">
+                        {d.subject}
+                      </div>
+                      <p className="text-[11px] text-slate-600 dark:text-slate-300 leading-snug break-words">
+                        <strong>PS Action Required:</strong> {d.psActionRequired}
+                      </p>
+                    </div>
+
+                    <div className="flex items-center gap-2 shrink-0 flex-wrap">
+                      <span
+                        className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider ${
+                          d.status === 'in_execution'
+                            ? 'bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300'
+                            : d.status === 'ps_acknowledged'
+                            ? 'bg-blue-100 dark:bg-blue-950/60 text-blue-800 dark:text-blue-300'
+                            : 'bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300'
+                        }`}
+                      >
+                        {d.status.replace(/_/g, ' ')}
+                      </span>
+
+                      {d.status !== 'in_execution' && (
+                        <button
+                          onClick={() => {
+                            acknowledgeMinisterialDirectiveByPs(
+                              d.id,
+                              `${gov.superadminHolder} (${gov.superadminMinistryShort}) flagged funding compliance hold and escalated inspection across MDAs/${gov.tier3Short}s.`,
+                              true
+                            );
+                          }}
+                          className="px-2.5 py-1 rounded bg-amber-600 hover:bg-amber-700 text-white text-[10.5px] font-bold transition-colors cursor-pointer"
+                          title={`Place an administrative hold notification on the defaulting accounting unit under ${gov.fiscalAct}`}
+                        >
+                          Issue Funding Hold ({gov.fiscalAct})
+                        </button>
+                      )}
+
+                      {d.status === 'active' && (
+                        <button
+                          onClick={() => {
+                            acknowledgeMinisterialDirectiveByPs(
+                              d.id,
+                              `${gov.superadminHolder} (${gov.superadminMinistryShort}) routed inter-agency directive to responsible Accounting Officer.`,
+                              false
+                            );
+                          }}
+                          className="px-2.5 py-1 rounded bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 text-[10.5px] font-bold transition-colors cursor-pointer"
+                        >
+                          Acknowledge &amp; Route Action
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Historical Reference Note */}
+            <div className="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between text-xs text-slate-600 dark:text-slate-400 gap-2">
+              <div className="flex items-center gap-2">
+                <span className="px-2 py-0.5 rounded bg-slate-200 dark:bg-slate-800 text-[10px] font-mono font-bold uppercase text-slate-700 dark:text-slate-300">
+                  {gov.localGovMinistryShort} Political Leadership
+                </span>
+                <span>
+                  <strong>Local Government Ministerial Desks:</strong>{' '}
+                  <code className="font-mono text-emerald-600 dark:text-emerald-400 font-bold">{cabMinCode}</code> (
+                  {isUg ? 'Hon. Balaam Barugahara' : gov.cabinetMinisterName}) &amp;{' '}
+                  <code className="font-mono text-purple-600 dark:text-purple-400 font-bold">{stateMinCode}</code> (
+                  {isUg ? 'Hon. Justine Nameere' : gov.stateMinisterName}). Sister ministry enrollments are managed under{' '}
+                  {gov.superadminMinistryShort} / each Ministry&apos;s own Permanent Secretary.
+                </span>
+              </div>
+              <div className="text-[11px] font-mono shrink-0">
+                Domain Admin: <strong>{gov.localGovHolder} ({gov.localGovTitle} · {gov.localGovVoteLabel})</strong>
+              </div>
             </div>
           </div>
-        </div>
-      )}
+        );
+      })()}
 
       {/* Local Gov Admin Tab Controls */}
       <div className="flex border-b border-slate-300 dark:border-slate-800 gap-2 overflow-x-auto pb-1 text-xs font-black">
@@ -750,7 +832,7 @@ export const PsMolgRolloutView: React.FC = () => {
           }`}
         >
           <ShieldAlert className="w-4 h-4 text-emerald-600" />
-          Local Gov Supervision &amp; CAOs
+          Local Gov Supervision &amp; {isUg ? 'CAOs' : `${gov.tier3Short}s`}
         </button>
 
         <button
@@ -786,7 +868,7 @@ export const PsMolgRolloutView: React.FC = () => {
           }`}
         >
           <ArrowLeft className="w-4 h-4 rotate-180 text-amber-600" />
-          OPM Cross-MDA Escalations ({opmEscalations.length})
+          {gov.superadminMinistryShort} Cross-MDA Escalations ({opmEscalations.length})
         </button>
 
         <button
@@ -810,7 +892,7 @@ export const PsMolgRolloutView: React.FC = () => {
           }`}
         >
           <Layers className="w-4 h-4" />
-          {rolloutArrangement.lowestOfficerTitle} &amp; PDM Staff ({rolloutArrangement.targets.l4Target.toLocaleString()})
+          {rolloutArrangement.lowestOfficerTitle} &amp; {isUg ? 'PDM' : gov.fiscalProgramName} Staff ({rolloutArrangement.targets.l4Target.toLocaleString()})
         </button>
       </div>
 
@@ -945,7 +1027,7 @@ export const PsMolgRolloutView: React.FC = () => {
                 toast('Describe the central MDA dependency blocking local delivery', 'amber');
                 return;
               }
-              const ref = `MOLG-OPM-ESC-${Math.floor(100 + Math.random() * 899)}`;
+              const ref = `${ministryCodeSlug}-ESC-${Math.floor(100 + Math.random() * 899)}`;
               setOpmEscalations((prev) => [
                 {
                   id: `esc-${Date.now()}`,
@@ -953,7 +1035,7 @@ export const PsMolgRolloutView: React.FC = () => {
                   localGovUnit: opmEscalationUnit,
                   targetCentralMda: opmEscalationTargetMda,
                   summary: opmEscalationSummary.trim(),
-                  status: 'Escalated to PS OPM (Vote 003)',
+                  status: `Escalated to ${gov.superadminTitle} (${gov.superadminVoteLabel})`,
                   timestamp: 'Just now',
                 },
                 ...prev,
@@ -961,23 +1043,23 @@ export const PsMolgRolloutView: React.FC = () => {
               logAudit(
                 'molg_to_opm_escalation',
                 ref,
-                `PS MoLG (${user?.officer_name || 'Ben Kumumanya'}) escalated ${opmEscalationTargetMda} bottleneck in ${opmEscalationUnit} to PS OPM (Vote 003): ${opmEscalationSummary.trim()}`,
+                `${gov.localGovTitle} (${user?.officer_name || gov.localGovHolder}) escalated ${opmEscalationTargetMda} bottleneck in ${opmEscalationUnit} to ${gov.superadminTitle} (${gov.superadminVoteLabel}): ${opmEscalationSummary.trim()}`,
                 currentCountry
               );
               setOpmEscalationSummary('');
-              toast(`Cross-MDA escalation ${ref} dispatched to PS OPM (Vote 003)!`, 'emerald');
+              toast(`Cross-MDA escalation ${ref} dispatched to ${gov.superadminTitle} (${gov.superadminVoteLabel})!`, 'emerald');
             }}
             className="bg-white dark:bg-slate-900 p-4 sm:p-5 rounded-3xl border border-slate-300 dark:border-slate-800 space-y-3"
           >
             <div className="text-xs font-black uppercase tracking-wider text-slate-900 dark:text-white">
-              Log Upward Escalation to PS OPM (Vote 003)
+              Log Upward Escalation to {gov.superadminTitle} ({gov.superadminVoteLabel})
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
               <div>
                 <label className="font-bold text-slate-700 dark:text-slate-300 block mb-1">Affected Local Government</label>
                 <SearchableSelect
                   ariaLabel="Affected Local Government"
-                  searchPlaceholder="Search district or city..."
+                  searchPlaceholder={`Search ${gov.tier3UnitLabel.toLowerCase()} or city...`}
                   value={opmEscalationUnit}
                   onChange={setOpmEscalationUnit}
                   triggerClassName="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border-slate-300 dark:border-slate-700 font-bold"
@@ -993,23 +1075,35 @@ export const PsMolgRolloutView: React.FC = () => {
                   value={opmEscalationTargetMda}
                   onChange={setOpmEscalationTargetMda}
                   triggerClassName="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border-slate-300 dark:border-slate-700 font-bold"
-                  options={[
-                    { value: 'NWSC (National Water & Sewerage Corp)', label: 'NWSC — Water Mains & Sewerage' },
-                    { value: 'UEDCL / Umeme Distribution Grid', label: 'UEDCL — Power Grid & Transformers' },
-                    { value: 'UNRA / Ministry of Works (Trunk Roads)', label: 'UNRA / MoWT — National Trunk Roads' },
-                    { value: 'NMS / Ministry of Health (Medicines)', label: 'NMS / MoH — Central Medical Supplies' },
-                    { value: 'MoFPED (PFMA S.45 / DDEG Exchequer Release)', label: 'MoFPED — Treasury / DDEG Grant Hold' },
-                  ]}
+                  options={
+                    isUg
+                      ? [
+                          { value: 'NWSC (National Water & Sewerage Corp)', label: 'NWSC — Water Mains & Sewerage' },
+                          { value: 'UEDCL / Umeme Distribution Grid', label: 'UEDCL — Power Grid & Transformers' },
+                          { value: 'UNRA / Ministry of Works (Trunk Roads)', label: 'UNRA / MoWT — National Trunk Roads' },
+                          { value: 'NMS / Ministry of Health (Medicines)', label: 'NMS / MoH — Central Medical Supplies' },
+                          { value: 'MoFPED (PFMA S.45 / DDEG Exchequer Release)', label: 'MoFPED — Treasury / DDEG Grant Hold' },
+                        ]
+                      : [
+                          { value: gov.utilityAgency.waterName, label: `${gov.utilityAgency.waterName} — Water Mains & Sanitation` },
+                          { value: gov.utilityAgency.powerName, label: `${gov.utilityAgency.powerName} — Power Grid & Substations` },
+                          { value: gov.utilityAgency.roadsName, label: `${gov.utilityAgency.roadsName} — National Trunk Roads` },
+                          { value: 'Ministry of Health (Central Medical Supply)', label: 'Ministry of Health — Central Medical Supplies' },
+                          { value: `${gov.treasuryMinistryShort} (${gov.fiscalAct} / ${gov.fiscalGrantName})`, label: `${gov.treasuryMinistryShort} — Treasury / Grant Release` },
+                        ]
+                  }
                 />
               </div>
             </div>
             <div>
-              <label className="font-bold text-slate-700 dark:text-slate-300 text-xs block mb-1">Escalation Memo for PS OPM</label>
+              <label className="font-bold text-slate-700 dark:text-slate-300 text-xs block mb-1">
+                Escalation Memo for {gov.superadminTitle}
+              </label>
               <textarea
                 rows={2}
                 value={opmEscalationSummary}
                 onChange={(e) => setOpmEscalationSummary(e.target.value)}
-                placeholder="Explain how the central utility/agency backlog impacts district or parish service delivery..."
+                placeholder={`Explain how the central utility/agency backlog impacts ${gov.tier3UnitLabel.toLowerCase()} or ${gov.tier1UnitLabel.toLowerCase()} service delivery...`}
                 className="w-full p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-xs"
               />
             </div>
@@ -1019,7 +1113,7 @@ export const PsMolgRolloutView: React.FC = () => {
                 className="px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-black flex items-center gap-1.5 cursor-pointer"
               >
                 <Send className="w-3.5 h-3.5" />
-                <span>Escalate to PS OPM (Vote 003)</span>
+                <span>Escalate to {gov.superadminTitle} ({gov.superadminVoteLabel})</span>
               </button>
             </div>
           </form>
@@ -1589,7 +1683,9 @@ export const PsMolgRolloutView: React.FC = () => {
 
             {/* Footer / Export */}
             <div className="pt-3 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between">
-              <span className="text-[10px] mono text-slate-500">Official {isUg ? 'MoLG (Vote 011)' : gov.superadminMinistryShort} Local Gov Oversight Desk</span>
+              <span className="text-[10px] mono text-slate-500">
+                Official {gov.localGovMinistryShort} ({gov.localGovVoteLabel}) Local Gov Oversight Desk
+              </span>
               <button
                 onClick={() => handleExportDossier(auditingDistrict)}
                 className="px-4 py-2 bg-slate-900 hover:bg-slate-800 dark:bg-slate-100 dark:hover:bg-white text-white dark:text-slate-900 text-xs font-black rounded-xl transition-colors flex items-center gap-1.5 shadow-xs"

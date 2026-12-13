@@ -149,13 +149,17 @@ export const OpmNationalDashboardView: React.FC = () => {
     return {
       totalUnits: rolloutArrangement.targets.l2l3Target || nodes.length,
       activeSample: activeCount,
-      parishesTarget: rolloutArrangement.targets.l4Target || 10595,
+      parishesTarget: rolloutArrangement.targets.l4Target || (isUg ? 10595 : 1000),
       avgSla: '91.8%',
       molgMinistry: centralMinistries.find(
-        (m) => m.id === 'PS-MOLG' || m.shortTitle.toLowerCase().includes('molg') || m.sector === 'GOVERNANCE'
+        (m) =>
+          m.id === gov.localGovMinistryId ||
+          m.id === 'PS-MOLG' ||
+          m.shortTitle.toLowerCase() === gov.localGovMinistryShort.toLowerCase() ||
+          m.sector === 'GOVERNANCE'
       ),
     };
-  }, [currentCountry, rolloutArrangement, centralMinistries]);
+  }, [currentCountry, isUg, rolloutArrangement, centralMinistries, gov.localGovMinistryId, gov.localGovMinistryShort]);
 
   const statutoryAgencies = useMemo(() => {
     const depts = allDepts(currentCountry);
@@ -301,7 +305,11 @@ export const OpmNationalDashboardView: React.FC = () => {
   const [barazaRegion, setBarazaRegion] = useState(gov.regions[0] || 'Central Region');
   const [barazaVenue, setBarazaVenue] = useState('');
   const [barazaTopic, setBarazaTopic] = useState('');
-  const [barazaMdas, setBarazaMdas] = useState('OPM M&E, MoH, MoWT, NWSC, MoLG');
+  const [barazaMdas, setBarazaMdas] = useState(
+    isUg
+      ? 'OPM M&E, MoH, MoWT, NWSC, MoLG'
+      : `${gov.superadminMinistryShort}, Health, Works, ${gov.localGovMinistryShort}`
+  );
 
   const pendingSuperadminReviews = (govFeedbackMessages || []).filter(
     (m) => m.countryCode === currentCountry && m.clearanceStage === 'pending_national_superadmin'
@@ -315,7 +323,7 @@ export const OpmNationalDashboardView: React.FC = () => {
   const handleScheduleBaraza = (e: React.FormEvent) => {
     e.preventDefault();
     if (!barazaVenue.trim() || !barazaTopic.trim()) {
-      toast('Enter the Baraza venue and citizen accountability topic.', 'amber');
+      toast(`Enter the ${gov.civicForumName} venue and citizen accountability topic.`, 'amber');
       return;
     }
     const newSession: BarazaSession = {
@@ -324,7 +332,7 @@ export const OpmNationalDashboardView: React.FC = () => {
       venue: barazaVenue.trim(),
       dateLabel: 'Scheduled · Notice Sent',
       focusTopic: barazaTopic.trim(),
-      participatingMdas: barazaMdas.trim() || 'OPM M&E + Sector MDAs',
+      participatingMdas: barazaMdas.trim() || `${gov.superadminMinistryShort} M&E + Sector MDAs`,
       citizenAttendance: 0,
       commitmentsLogged: 0,
       status: 'Scheduled',
@@ -333,18 +341,18 @@ export const OpmNationalDashboardView: React.FC = () => {
     logAudit(
       'opm_baraza_scheduled',
       newSession.id,
-      `OPM National Baraza Forum scheduled in ${barazaRegion} (${barazaVenue.trim()}) on "${barazaTopic.trim()}" with ${barazaMdas}.`,
+      `${gov.superadminMinistryShort} ${gov.civicForumName} scheduled in ${barazaRegion} (${barazaVenue.trim()}) on "${barazaTopic.trim()}" with ${barazaMdas}.`,
       currentCountry
     );
     setBarazaVenue('');
     setBarazaTopic('');
-    toast(`Baraza forum scheduled and MDA summons dispatched to ${barazaMdas}.`, 'emerald');
+    toast(`${gov.civicForumName} scheduled and MDA summons dispatched to ${barazaMdas}.`, 'emerald');
   };
 
   const handleConveneTaskforce = (e: React.FormEvent) => {
     e.preventDefault();
     const created: CrossMdaEscalation = {
-      id: `OPM-TF-${Date.now().toString().slice(-4)}`,
+      id: `${isUg ? 'OPM' : gov.superadminMinistryShort.replace(/[^A-Za-z0-9]/g, '')}-TF-${Date.now().toString().slice(-4)}`,
       title: taskforceTopic,
       location: `${countryMeta.name} Cross-Jurisdictional`,
       involvedMdas: taskforceMdas.length > 0 ? taskforceMdas : ['Central MDAs'],
@@ -358,7 +366,7 @@ export const OpmNationalDashboardView: React.FC = () => {
     logAudit(
       'opm_joint_taskforce_convened',
       created.id,
-      `OPM convened Joint 48h Cross-MDA Taskforce (${created.involvedMdas.join(', ')}): ${taskforceTopic}.`,
+      `${gov.superadminMinistryShort} convened Joint 48h Cross-MDA Taskforce (${created.involvedMdas.join(', ')}): ${taskforceTopic}.`,
       currentCountry
     );
     setIsTaskforceModalOpen(false);
@@ -457,7 +465,11 @@ export const OpmNationalDashboardView: React.FC = () => {
             <div className="text-xl font-black font-mono text-emerald-400 mt-0.5">
               {centralMinistries.length} Supervised
             </div>
-            <div className="text-[10px] text-slate-400">Includes MoLG, MoFPED, MoH, MoWT</div>
+            <div className="text-[10px] text-slate-400">
+              {isUg
+                ? 'Includes MoLG, MoFPED, MoH, MoWT'
+                : `Includes ${gov.localGovMinistryShort}, ${gov.treasuryMinistryShort}, Health, Works`}
+            </div>
           </div>
 
           <div className="p-3 rounded-xl bg-slate-950/60 border border-slate-800">
@@ -465,7 +477,11 @@ export const OpmNationalDashboardView: React.FC = () => {
             <div className="text-xl font-black font-mono text-teal-400 mt-0.5">
               {statutoryAgencies.length} Live Bodies
             </div>
-            <div className="text-[10px] text-slate-400">NWSC · UEDCL · UNRA · NMS · URA</div>
+            <div className="text-[10px] text-slate-400">
+              {isUg
+                ? 'NWSC · UEDCL · UNRA · NMS · URA'
+                : `${gov.utilityAgency.waterName.split('(')[0].trim()} · ${gov.utilityAgency.powerName.split('(')[0].trim()} · ${gov.utilityAgency.roadsName.split('(')[0].trim()} · ${gov.utilityAgency.revenueName.split('(')[0].trim()}`}
+            </div>
           </div>
 
           <div className="p-3 rounded-xl bg-slate-950/60 border border-slate-800">
@@ -477,11 +493,13 @@ export const OpmNationalDashboardView: React.FC = () => {
           </div>
 
           <div className="p-3 rounded-xl bg-slate-950/60 border border-slate-800">
-            <div className="text-[10.5px] font-mono uppercase text-slate-400">National Baraza &amp; Reports</div>
+            <div className="text-[10.5px] font-mono uppercase text-slate-400">
+              {isUg ? 'National Baraza & Reports' : `${gov.civicForumName} & Reports`}
+            </div>
             <div className="text-xl font-black font-mono text-white mt-0.5">
               {barazaSessions.length} Forums · {countryPostsCount} Cases
             </div>
-            <div className="text-[10px] text-slate-400">Citizen truth immutable under IGG</div>
+            <div className="text-[10px] text-slate-400">Citizen truth immutable under {gov.ombudsman.shortName}</div>
           </div>
         </div>
       </div>
@@ -490,41 +508,45 @@ export const OpmNationalDashboardView: React.FC = () => {
       <div className="bg-white dark:bg-[#161a22] border border-[#e3e6ea] dark:border-[#262b36] rounded-xl p-4 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
         <div className="p-3 rounded-lg bg-[#f8f9fa] dark:bg-[#0e1116] border border-[#e3e6ea] dark:border-[#262b36] space-y-1">
           <div className="text-[10px] font-mono font-bold uppercase text-emerald-700 dark:text-emerald-400">
-            OPM · Vote 003 (National M&amp;E)
+            {gov.superadminMinistryShort} · {gov.superadminVoteLabel} (National M&amp;E)
           </div>
           <div className="font-bold text-slate-900 dark:text-white">{gov.superadminHolder}</div>
           <p className="text-[11px] text-slate-600 dark:text-slate-400 leading-snug">
-            Coordinates all Central MDAs &amp; Utilities, convenes Joint Taskforces &amp; Barazas, and oversees MoLG at national M&amp;E level.
+            {isUg
+              ? 'Coordinates all Central MDAs & Utilities, convenes Joint Taskforces & Barazas, and oversees MoLG at national M&E level.'
+              : `Coordinates all Central MDAs & Utilities, convenes Joint Taskforces & ${gov.civicForumName}s, and oversees ${gov.localGovMinistryShort} at national M&E level.`}
           </p>
         </div>
 
         <div className="p-3 rounded-lg bg-[#f8f9fa] dark:bg-[#0e1116] border border-[#e3e6ea] dark:border-[#262b36] space-y-1">
           <div className="text-[10px] font-mono font-bold uppercase text-teal-700 dark:text-teal-400">
-            MoLG · Vote 011 (Local Gov Domain)
+            {gov.localGovMinistryShort} · {gov.localGovVoteLabel} (Local Gov Domain)
           </div>
           <div className="font-bold text-slate-900 dark:text-white">
-            {isUg ? 'Ben Kumumanya (Cap. 243)' : `${gov.tier3Short} Ministry`}
+            {isUg ? 'Ben Kumumanya (Cap. 243)' : `${gov.localGovHolder} (${gov.localGovLawCitation})`}
           </div>
           <p className="text-[11px] text-slate-600 dark:text-slate-400 leading-snug">
-            Handles 146 District CAOs, City Clerks, Sub-Counties &amp; 10,595 Parish Chiefs directly; reports summary Local Gov M&amp;E up to OPM.
+            {isUg
+              ? 'Handles 146 District CAOs, City Clerks, Sub-Counties & 10,595 Parish Chiefs directly; reports summary Local Gov M&E up to OPM.'
+              : `Handles ${gov.tier3Plural}, ${gov.tier2Plural} & ${gov.tier1Plural} directly; reports summary Local Gov M&E up to ${gov.superadminMinistryShort}.`}
           </p>
         </div>
 
         <div className="p-3 rounded-lg bg-[#f8f9fa] dark:bg-[#0e1116] border border-[#e3e6ea] dark:border-[#262b36] space-y-1">
           <div className="text-[10px] font-mono font-bold uppercase text-amber-700 dark:text-amber-400">
-            MoFPED · Vote 008 (PFMA Sec. 11)
+            {gov.treasuryMinistryShort} · {gov.treasuryVoteLabel} ({gov.fiscalAct})
           </div>
           <div className="font-bold text-slate-900 dark:text-white">
-            {isUg ? 'Ramathan Ggoobi (PS/ST)' : 'PS Treasury'}
+            {gov.treasuryHolder}
           </div>
           <p className="text-[11px] text-slate-600 dark:text-slate-400 leading-snug">
-            Designates all MDA &amp; LG Accounting Officers and executes statutory Treasury/TSA budget holds flagged by OPM M&amp;E.
+            Designates all MDA &amp; LG Accounting Officers and executes statutory Treasury/TSA budget holds flagged by {gov.superadminMinistryShort} M&amp;E.
           </p>
         </div>
 
         <div className="p-3 rounded-lg bg-[#f8f9fa] dark:bg-[#0e1116] border border-[#e3e6ea] dark:border-[#262b36] space-y-1">
           <div className="text-[10px] font-mono font-bold uppercase text-rose-700 dark:text-rose-400">
-            {gov.ombudsman.shortName} · Ch. 13 Watchdog
+            {gov.ombudsman.shortName} · {gov.ombudsman.constitutionalBasis}
           </div>
           <div className="font-bold text-slate-900 dark:text-white">{gov.ombudsman.headName}</div>
           <p className="text-[11px] text-slate-600 dark:text-slate-400 leading-snug">
@@ -539,7 +561,7 @@ export const OpmNationalDashboardView: React.FC = () => {
           <div className="flex items-center justify-between gap-2 flex-wrap">
             <div>
               <span className="px-2 py-0.5 rounded bg-amber-500/15 text-amber-700 dark:text-amber-400 border border-amber-500/30 text-[10px] font-mono font-bold uppercase">
-                OPM National Review Queue ({pendingSuperadminReviews.length})
+                {gov.superadminMinistryShort} National Review Queue ({pendingSuperadminReviews.length})
               </span>
               <h3 className="text-sm font-bold text-slate-900 dark:text-white mt-1">
                 MDA &amp; Local Office Change Requests Awaiting National Approval
@@ -572,7 +594,7 @@ export const OpmNationalDashboardView: React.FC = () => {
                       rejectModificationBySuperadmin(
                         req.id,
                         gov.superadminTitle,
-                        'Declined by OPM M&E — already covered by standard MDA configuration.'
+                        `Declined by ${gov.superadminMinistryShort} M&E — already covered by standard MDA configuration.`
                       )
                     }
                     className="px-3 py-1.5 rounded-lg border border-rose-500/30 bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 dark:text-rose-400 text-xs font-mono font-semibold cursor-pointer"
@@ -585,7 +607,7 @@ export const OpmNationalDashboardView: React.FC = () => {
                       endorseModificationForCdOps(
                         req.id,
                         gov.superadminTitle,
-                        'Approved by OPM National Superadmin for CivicDuty Operations rollout.'
+                        `Approved by ${gov.superadminMinistryShort} National Superadmin for CivicDuty Operations rollout.`
                       )
                     }
                     className="px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-mono font-semibold cursor-pointer"
@@ -614,7 +636,7 @@ export const OpmNationalDashboardView: React.FC = () => {
           },
           {
             id: 'baraza' as const,
-            label: `National Baraza Forums (${barazaSessions.length})`,
+            label: isUg ? `National Baraza Forums (${barazaSessions.length})` : `National ${gov.civicForumName}s (${barazaSessions.length})`,
             icon: Users,
           },
           {
@@ -651,15 +673,15 @@ export const OpmNationalDashboardView: React.FC = () => {
       {/* TAB 1: ALL-MDA & PARASTATAL M&E MATRIX */}
       {activeTab === 'mda_matrix' && (
         <div className="space-y-5">
-          {/* Aggregated Local Government Rollup fed from PS MoLG (No district/parish micromanagement) */}
+          {/* Aggregated Local Government Rollup fed from PS MoLG / Local Gov Domain Admin */}
           <div className="p-4 sm:p-5 rounded-xl bg-white dark:bg-[#161a22] border border-teal-500/40 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
             <div className="space-y-1 max-w-3xl">
               <div className="flex items-center gap-2 flex-wrap">
                 <span className="px-2 py-0.5 rounded bg-teal-500/15 text-teal-700 dark:text-teal-300 border border-teal-500/30 text-[10px] font-mono font-bold uppercase">
-                  Aggregated Local Gov M&amp;E Feed (From MoLG Vote 011)
+                  Aggregated Local Gov M&amp;E Feed (From {gov.localGovMinistryShort} {gov.localGovVoteLabel})
                 </span>
                 <span className="text-[10.5px] font-mono text-slate-500">
-                  Supervised Summary Only · District HR Delegated to PS MoLG
+                  Supervised Summary Only · {gov.tier3Label} HR Delegated to {gov.localGovTitle}
                 </span>
               </div>
               <h3 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white">
@@ -668,9 +690,9 @@ export const OpmNationalDashboardView: React.FC = () => {
                   : `${gov.tier3Plural} Macro M&E Rollup (${countryMeta.name})`}
               </h3>
               <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-                OPM monitors macro Local Government SLA compliance ({localGovSummary.avgSla} 48h average across{' '}
+                {gov.superadminMinistryShort} monitors macro Local Government SLA compliance ({localGovSummary.avgSla} 48h average across{' '}
                 {localGovSummary.totalUnits} {gov.tier3Plural.toLowerCase()} &amp; {localGovSummary.parishesTarget.toLocaleString()}{' '}
-                {gov.tier1Plural.toLowerCase()}) and resolves central utility bottlenecks escalated by PS MoLG.
+                {gov.tier1Plural.toLowerCase()}) and resolves central utility bottlenecks escalated by {gov.localGovTitle}.
               </p>
             </div>
 
@@ -686,15 +708,15 @@ export const OpmNationalDashboardView: React.FC = () => {
                 onClick={() => {
                   logAudit(
                     'opm_molg_me_note',
-                    'PS-MOLG',
-                    `OPM M&E requested quarterly LGMSD / Baraza compliance update from PS MoLG (${localGovSummary.molgMinistry?.permSecretary || 'Ben Kumumanya'}).`,
+                    gov.localGovMinistryId,
+                    `${gov.superadminMinistryShort} M&E requested quarterly Local Gov compliance update from ${gov.localGovTitle} (${localGovSummary.molgMinistry?.permSecretary || gov.localGovHolder}).`,
                     currentCountry
                   );
-                  toast('M&E alignment note dispatched to PS MoLG (Vote 011).', 'emerald');
+                  toast(`M&E alignment note dispatched to ${gov.localGovTitle} (${gov.localGovVoteLabel}).`, 'emerald');
                 }}
                 className="px-3.5 py-2 rounded-lg bg-teal-700 hover:bg-teal-600 text-white text-xs font-mono font-semibold cursor-pointer"
               >
-                Send M&amp;E Note to PS MoLG →
+                Send M&amp;E Note to {gov.localGovTitle} →
               </button>
             </div>
           </div>
@@ -739,7 +761,7 @@ export const OpmNationalDashboardView: React.FC = () => {
                 Central Ministries &amp; Permanent Secretaries ({filteredMinistries.length})
               </h3>
               <span className="text-[11px] font-mono text-slate-500">
-                Supervised by OPM Directorate of Monitoring &amp; Evaluation
+                Supervised by {gov.superadminMinistryShort} Directorate of Monitoring &amp; Evaluation
               </span>
             </div>
 
@@ -809,10 +831,10 @@ export const OpmNationalDashboardView: React.FC = () => {
                           logAudit(
                             'opm_sla_bottleneck_flagged',
                             m.id,
-                            `OPM flagged SLA turnaround review for ${m.title} (${m.permSecretary}).`,
+                            `${gov.superadminMinistryShort} flagged SLA turnaround review for ${m.title} (${m.permSecretary}).`,
                             currentCountry
                           );
-                          toast(`OPM M&E SLA review notice sent to ${m.shortTitle}.`, 'amber');
+                          toast(`${gov.superadminMinistryShort} M&E SLA review notice sent to ${m.shortTitle}.`, 'amber');
                         }}
                         className="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-mono font-semibold cursor-pointer"
                       >
@@ -833,7 +855,7 @@ export const OpmNationalDashboardView: React.FC = () => {
                   Statutory Authorities, Utilities &amp; National Agencies ({statutoryAgencies.length})
                 </h3>
                 <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                  Direct OPM M&amp;E visibility over central parastatals (water, grid power, highways, medical stores, revenue &amp; policing).
+                  Direct {gov.superadminMinistryShort} M&amp;E visibility over central parastatals (water, grid power, highways, medical stores, revenue &amp; policing).
                 </p>
               </div>
               <span className="text-[10.5px] font-mono font-semibold text-emerald-600 dark:text-emerald-400">
@@ -849,7 +871,7 @@ export const OpmNationalDashboardView: React.FC = () => {
                     <th className="py-3 px-4">Parent Ministry</th>
                     <th className="py-3 px-4">SLA Target</th>
                     <th className="py-3 px-4">Status</th>
-                    <th className="py-3 px-4 text-right">OPM M&amp;E Action</th>
+                    <th className="py-3 px-4 text-right">{gov.superadminMinistryShort} M&amp;E Action</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[#e3e6ea] dark:divide-[#262b36]">
@@ -890,7 +912,7 @@ export const OpmNationalDashboardView: React.FC = () => {
                               logAudit(
                                 'opm_agency_sla_audit',
                                 ag.id,
-                                `OPM M&E issued SLA audit check to ${ag.full} (${ag.name}).`,
+                                `${gov.superadminMinistryShort} M&E issued SLA audit check to ${ag.full} (${ag.name}).`,
                                 currentCountry
                               );
                               toast(`Cross-MDA SLA audit notice dispatched to ${ag.name}.`, 'amber');
@@ -919,7 +941,7 @@ export const OpmNationalDashboardView: React.FC = () => {
                 Multi-Jurisdiction Citizen Escalations &amp; Joint Inter-MDA Taskforces
               </h3>
               <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                Only OPM holds constitutional authority to compel Central Utilities, Line Ministries, and Local Governments into one joint 48h resolution track.
+                Only {gov.superadminMinistryShort} holds national authority to compel Central Utilities, Line Ministries, and Local Governments into one joint 48h resolution track.
               </p>
             </div>
             <button
@@ -999,7 +1021,7 @@ export const OpmNationalDashboardView: React.FC = () => {
                       logAudit(
                         'opm_escalation_taskforce_ordered',
                         esc.id,
-                        `OPM issued joint 48h execution order to ${esc.involvedMdas.join(', ')} on ${esc.id}.`,
+                        `${gov.superadminMinistryShort} issued joint 48h execution order to ${esc.involvedMdas.join(', ')} on ${esc.id}.`,
                         currentCountry
                       );
                       toast(`Joint execution order dispatched for ${esc.id}.`, 'emerald');
@@ -1019,14 +1041,14 @@ export const OpmNationalDashboardView: React.FC = () => {
                       logAudit(
                         'opm_fiscal_flag_psst',
                         esc.id,
-                        `OPM referred ${esc.id} (${esc.leadMda}) to PS/ST (MoFPED) for PFMA compliance review.`,
+                        `${gov.superadminMinistryShort} referred ${esc.id} (${esc.leadMda}) to ${gov.treasuryHolder} (${gov.treasuryMinistryShort}) for ${gov.fiscalAct} compliance review.`,
                         currentCountry
                       );
-                      toast(`Referred ${esc.id} to PS/ST (MoFPED) for fiscal compliance check.`, 'amber');
+                      toast(`Referred ${esc.id} to ${gov.treasuryHolder} (${gov.treasuryMinistryShort}) for fiscal compliance check.`, 'amber');
                     }}
                     className="px-3 py-1.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 text-amber-800 dark:text-amber-300 border border-amber-500/30 text-[11px] font-mono font-semibold cursor-pointer"
                   >
-                    Flag PS/ST (MoFPED)
+                    Flag {isUg ? 'PS/ST (MoFPED)' : gov.treasuryMinistryShort}
                   </button>
                   <button
                     type="button"
@@ -1036,7 +1058,7 @@ export const OpmNationalDashboardView: React.FC = () => {
                           item.id === esc.id ? { ...item, status: 'Resolved', slaRemainingHours: 0 } : item
                         )
                       );
-                      logAudit('opm_escalation_closed', esc.id, `OPM verified cross-MDA closure for ${esc.id}.`, currentCountry);
+                      logAudit('opm_escalation_closed', esc.id, `${gov.superadminMinistryShort} verified cross-MDA closure for ${esc.id}.`, currentCountry);
                       toast(`${esc.id} marked resolved after joint verification.`, 'emerald');
                     }}
                     className="px-3 py-1.5 rounded-lg bg-[#f8f9fa] dark:bg-[#0e1116] border border-[#e3e6ea] dark:border-[#262b36] text-[11px] font-mono font-semibold cursor-pointer"
@@ -1050,7 +1072,7 @@ export const OpmNationalDashboardView: React.FC = () => {
         </div>
       )}
 
-      {/* TAB 3: NATIONAL BARAZA CITIZEN ACCOUNTABILITY FORUMS */}
+      {/* TAB 3: NATIONAL BARAZA / ACCOUNTABILITY FORUMS */}
       {activeTab === 'baraza' && (
         <div className="space-y-4">
           <form
@@ -1059,13 +1081,13 @@ export const OpmNationalDashboardView: React.FC = () => {
           >
             <div>
               <div className="text-[10px] font-mono font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
-                OPM Citizen Accountability Program
+                {gov.superadminMinistryShort} Citizen Accountability Program
               </div>
               <h3 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white mt-0.5">
-                Schedule &amp; Publish National Baraza Forum
+                Schedule &amp; Publish {isUg ? 'National Baraza Forum' : `National ${gov.civicForumName}`}
               </h3>
               <p className="text-xs text-slate-500 dark:text-slate-400">
-                Convene public Baraza hearings uniting Citizens, Central Ministries, Utility MDs, and Local Government CAOs around verified service commitments.
+                Convene public {gov.civicForumName} hearings uniting Citizens, Central Ministries, Utility Leaders, and {gov.tier3Plural} around verified service commitments.
               </p>
             </div>
 
@@ -1177,8 +1199,8 @@ export const OpmNationalDashboardView: React.FC = () => {
                           item.id === b.id ? { ...item, status: 'Communiqué Published' } : item
                         )
                       );
-                      logAudit('opm_baraza_communique_published', b.id, `OPM published Baraza communiqué for ${b.region}.`, currentCountry);
-                      toast(`Baraza communiqué published for ${b.region}.`, 'emerald');
+                      logAudit('opm_baraza_communique_published', b.id, `${gov.superadminMinistryShort} published ${gov.civicForumName} communiqué for ${b.region}.`, currentCountry);
+                      toast(`${gov.civicForumName} communiqué published for ${b.region}.`, 'emerald');
                     }}
                     className="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[10.5px] font-mono font-semibold cursor-pointer"
                   >
@@ -1208,13 +1230,13 @@ export const OpmNationalDashboardView: React.FC = () => {
                   National Inter-Ministerial Delivery League Table ({countryMeta.name})
                 </h3>
                 <p className="text-xs text-slate-500 dark:text-slate-400">
-                  OPM comparative M&amp;E rankings across all Central Ministries. Only OPM may summon joint cabinet delivery reviews.
+                  {gov.superadminMinistryShort} comparative M&amp;E rankings across all Central Ministries. Only {gov.superadminMinistryShort} may summon joint cabinet delivery reviews.
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => {
-                  logAudit('opm_cabinet_brief_exported', currentCountry, `OPM exported National MDA Delivery Brief for Cabinet.`, currentCountry);
+                  logAudit('opm_cabinet_brief_exported', currentCountry, `${gov.superadminMinistryShort} exported National MDA Delivery Brief for Cabinet.`, currentCountry);
                   toast('Cabinet M&E Performance Brief exported.', 'emerald');
                 }}
                 className="px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-mono font-semibold flex items-center gap-1.5 cursor-pointer"
@@ -1234,7 +1256,7 @@ export const OpmNationalDashboardView: React.FC = () => {
                     <th className="py-3 px-4">On-Time Rate</th>
                     <th className="py-3 px-4">Speed</th>
                     <th className="py-3 px-4">Inter-Agency Sync</th>
-                    <th className="py-3 px-4 text-right">OPM Oversight</th>
+                    <th className="py-3 px-4 text-right">{gov.superadminMinistryShort} Oversight</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[#e3e6ea] dark:divide-[#262b36]">
@@ -1257,7 +1279,7 @@ export const OpmNationalDashboardView: React.FC = () => {
                         <button
                           type="button"
                           onClick={() => {
-                            logAudit('opm_cabinet_review_summoned', m.id, `OPM summoned ${m.title} (${m.permSecretary}) for Cabinet Delivery Review.`, currentCountry);
+                            logAudit('opm_cabinet_review_summoned', m.id, `${gov.superadminMinistryShort} summoned ${m.title} (${m.permSecretary}) for Cabinet Delivery Review.`, currentCountry);
                             toast(`Cabinet Delivery Review summoned for ${m.shortTitle}.`, 'emerald');
                           }}
                           className="px-2.5 py-1 rounded-lg bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-[10.5px] font-mono font-semibold cursor-pointer"
@@ -1394,7 +1416,7 @@ export const OpmNationalDashboardView: React.FC = () => {
                   logAudit(
                     'opm_joint_order_sent',
                     inspectingMinistry.id,
-                    `OPM issued Joint M&E Resolution Directive to ${inspectingMinistry.permSecretary} (${inspectingMinistry.title}).`,
+                    `${gov.superadminMinistryShort} issued Joint M&E Resolution Directive to ${inspectingMinistry.permSecretary} (${inspectingMinistry.title}).`,
                     currentCountry
                   );
                   toast(`Joint M&E Directive sent to ${inspectingMinistry.permSecretary}.`, 'emerald');
@@ -1402,7 +1424,7 @@ export const OpmNationalDashboardView: React.FC = () => {
                 }}
                 className="px-3.5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-mono font-semibold cursor-pointer"
               >
-                Send OPM M&amp;E Directive
+                Send {gov.superadminMinistryShort} M&amp;E Directive
               </button>
             </div>
           </div>
@@ -1419,7 +1441,7 @@ export const OpmNationalDashboardView: React.FC = () => {
             <div className="flex items-start justify-between border-b border-[#e3e6ea] dark:border-[#262b36] pb-3 gap-2">
               <div>
                 <span className="text-[10px] font-mono font-bold uppercase text-emerald-600 dark:text-emerald-400">
-                  OPM Article 108A Coordination
+                  {gov.superadminMinistryShort} · {gov.constitutionalAuthority} Coordination
                 </span>
                 <h3 className="text-base font-bold text-slate-900 dark:text-white">
                   Convene Joint Inter-MDA Taskforce
