@@ -308,9 +308,57 @@
         "raised_at": { "type": "string", "maxLength": 64 }
       },
       "required": ["id", "townHallId", "userId", "userName", "status", "raised_at"]
+    },
+    "PerkVoucher": {
+      "title": "PerkVoucher",
+      "description": "Pre-funded digital utility perk or merchant loyalty voucher held in escrow.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "voucherCode": { "type": "string", "maxLength": 64 },
+        "brand": { "type": "string", "maxLength": 128 },
+        "title": { "type": "string", "maxLength": 256 },
+        "faceValue": { "type": "number" },
+        "currency": { "type": "string", "maxLength": 12 },
+        "country": { "type": "string", "maxLength": 8 },
+        "status": { "type": "string", "enum": ["escrow_unassigned", "dispatched", "redeemed", "expired"] }
+      },
+      "required": ["id", "voucherCode", "brand", "title", "faceValue", "currency", "country", "status"]
+    },
+    "VisitorAnalyticsDoc": {
+      "title": "VisitorAnalyticsDoc",
+      "description": "Aggregate interaction counters, country launch/sector registries, and tester feedback.",
+      "type": "object",
+      "properties": {
+        "docType": {
+          "type": "string",
+          "enum": ["global_summary", "country_metrics", "visitor_event", "tester_feedback", "launch_registry", "sector_mode_registry"]
+        },
+        "countryCode": { "type": "string", "maxLength": 8 },
+        "message": { "type": "string", "maxLength": 1500 },
+        "contact": { "type": "string", "maxLength": 120 }
+      }
+    },
+    "Admin": {
+      "title": "Admin",
+      "description": "Server-provisioned CD-Ops platform administrator record keyed by Firebase Auth UID.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128 },
+        "email": { "type": "string", "maxLength": 128 }
+      },
+      "required": ["uid", "email"]
     }
   },
   "firestore": {
+    "/admins/{uid}": {
+      "schema": "Admin",
+      "description": "Admin role allowlist documents readable only by the owning user."
+    },
+    "/visitor_analytics/{docId}": {
+      "schema": "VisitorAnalyticsDoc",
+      "description": "Bounded interaction telemetry, launch/sector registries, and tester feedback."
+    },
     "/posts/{postId}": {
       "schema": "Post",
       "description": "Citizen tickets, complaints, service breakdowns, and praises."
@@ -346,6 +394,10 @@
     "/gateway_transactions/{txId}": {
       "schema": "GatewayTransaction",
       "description": "Phase 5 mobile money and card payment receipts."
+    },
+    "/perk_vouchers/{voucherId}": {
+      "schema": "PerkVoucher",
+      "description": "Phase 6 digital utility perk and merchant loyalty vouchers in escrow."
     },
     "/official_queries/{queryId}": {
       "schema": "OfficialQuery",

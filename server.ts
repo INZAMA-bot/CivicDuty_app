@@ -12,6 +12,94 @@ async function startServer() {
   app.use(express.json({ limit: '15mb' }));
   app.use(express.urlencoded({ extended: true, limit: '15mb' }));
 
+  // Baseline HTTP security headers (iframe-compatible: omit X-Frame-Options)
+  app.use((_req, res, next) => {
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+    res.setHeader('Permissions-Policy', 'geolocation=(self), microphone=(self), camera=(self)');
+    next();
+  });
+
+  // Shared sanitization & bounding utilities
+  const escapeHtml = (raw: unknown): string =>
+    String(raw ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+
+  const isFinitePositiveAmount = (val: unknown, max = 1e12): number | null => {
+    const n = Number(val);
+    if (!Number.isFinite(n) || n <= 0 || n > max) return null;
+    return n;
+  };
+
+  // Sliding-window rate limiter with bounded map pruning
+  const rateLimitBuckets = new Map<string, number[]>();
+  const checkRateLimit = (bucket: string, key: string, limit: number, windowMs: number): boolean => {
+    const now = Date.now();
+    const compositeKey = `${bucket}:${key}`;
+    const existing = rateLimitBuckets.get(compositeKey) || [];
+    const recent = existing.filter((ts) => now - ts < windowMs);
+    if (recent.length >= limit) {
+      rateLimitBuckets.set(compositeKey, recent);
+      return false;
+    }
+    recent.push(now);
+    rateLimitBuckets.set(compositeKey, recent);
+    if (rateLimitBuckets.size > 2000) {
+      for (const [k, stamps] of rateLimitBuckets.entries()) {
+        if (!stamps.length || now - stamps[stamps.length - 1] >= windowMs) {
+          rateLimitBuckets.delete(k);
+        }
+      }
+    }
+    return true;
+  };
+
+  const getClientIp = (req: express.Request): string =>
+    (req.ip || req.socket?.remoteAddress || 'unknown').slice(0, 64);
+
+  // CD-Ops Session Signing & Verification (hoisted for route guards)
+  const FIREBASE_PROJECT_ID = 'tokyo-scene-67c1c';
+  const CDOPS_SESSION_SECRET =
+    (process.env.CDOPS_SESSION_SECRET || '').trim() || crypto.randomBytes(32).toString('hex');
+
+  const verifyCdOpsSessionToken = (token: string | undefined) => {
+    if (!token || !token.includes('.')) return null;
+    const [body, sig] = token.split('.');
+    if (!body || !sig) return null;
+    const expectedSig = crypto
+      .createHmac('sha256', CDOPS_SESSION_SECRET)
+      .update(body)
+      .digest('base64url');
+    const sigBuf = Buffer.from(sig);
+    const expBuf = Buffer.from(expectedSig);
+    if (sigBuf.length !== expBuf.length || !crypto.timingSafeEqual(sigBuf, expBuf)) {
+      return null;
+    }
+    try {
+      const parsed = JSON.parse(Buffer.from(body, 'base64url').toString('utf-8'));
+      if (!parsed?.exp || Date.now() > Number(parsed.exp)) return null;
+      return parsed as {
+        sub: string;
+        email: string;
+        name: string;
+        authMethod: string;
+        exp: number;
+      };
+    } catch {
+      return null;
+    }
+  };
+
+  const getCdOpsSessionFromReq = (req: express.Request) => {
+    const authHeader = req.headers.authorization || '';
+    const token = authHeader.startsWith('Bearer ') ? authHeader.slice(7).trim() : '';
+    return verifyCdOpsSessionToken(token);
+  };
+
   // In-Memory / File backed database store
   const dbFilePath = path.join(process.cwd(), 'src', 'data', 'database.json');
 
@@ -58,8 +146,13 @@ async function startServer() {
     res.json({ apiKey });
   });
 
-  // Full database JSON dump
+  // Full database JSON dump (restricted to CD-Ops Bearer session in live production)
   app.get('/api/db', (req, res) => {
+    const isStrictProduction =
+      process.env.NODE_ENV === 'production' && process.env.VITE_SANDBOX_MODE === 'false';
+    if (isStrictProduction && !getCdOpsSessionFromReq(req)) {
+      return res.status(401).json({ error: 'Authorized CD-Ops session required in live mode.' });
+    }
     try {
       if (fs.existsSync(dbFilePath)) {
         const data = JSON.parse(fs.readFileSync(dbFilePath, 'utf-8'));
@@ -161,9 +254,9 @@ async function startServer() {
       { name: 'Cherotich Faith', district: 'Kapchorwa', parish: 'Tebeson Parish', phone: '+256756800808' },
     ];
 
-    const targetList = Array.isArray(targetAudience) && targetAudience.length > 0 ? targetAudience : sampleChiefs;
+    const targetList = (Array.isArray(targetAudience) && targetAudience.length > 0 ? targetAudience : sampleChiefs).slice(0, 500);
     const dispatchedRecords: any[] = [];
-    const chosenChannels = Array.isArray(channels) && channels.length > 0 ? channels : ['sms', 'whatsapp'];
+    const chosenChannels = (Array.isArray(channels) && channels.length > 0 ? channels : ['sms', 'whatsapp']).slice(0, 5);
 
     for (const chief of targetList) {
       for (const ch of chosenChannels) {
@@ -341,7 +434,10 @@ Session ended.`;
       return res.status(400).json({ error: 'Missing required voucher parameters: projectId, milestoneId, grossAmount' });
     }
 
-    const gross = Number(grossAmount);
+    const gross = isFinitePositiveAmount(grossAmount, 1e12);
+    if (gross === null) {
+      return res.status(400).json({ error: 'grossAmount must be a finite positive number.' });
+    }
     const whtTaxRate = 0.06; // 6% Withholding Tax standard for Gov procurement
     const whtTaxDeduction = Math.round(gross * whtTaxRate);
     const vatRate = 0.18; // 18% Value Added Tax
@@ -404,7 +500,10 @@ Session ended.`;
 
   app.post('/api/disbursements/release-retention', (req, res) => {
     const { projectId, projectTitle, contractor, country, retentionAmount, currency, awarderSigner } = req.body || {};
-    const amount = Number(retentionAmount || 46000000);
+    const amount = retentionAmount === undefined ? 46000000 : isFinitePositiveAmount(retentionAmount, 1e12);
+    if (amount === null) {
+      return res.status(400).json({ error: 'retentionAmount must be a finite positive number.' });
+    }
     const warrantNumber = 'RET-WNT-' + (country || 'UG') + '-' + Math.floor(100000 + Math.random() * 900000);
     const sha256Seal = 'FIDIC-CLEAR-' + Buffer.from(warrantNumber + (projectId || 'PRJ') + amount).toString('hex').slice(0, 32).toUpperCase();
 
@@ -456,23 +555,28 @@ Session ended.`;
       entityName,
     } = req.body || {};
 
-    const contact = payerPhoneOrEmail || payerPhone || payerEmail || '+256778277900';
-    const selectedProvider = provider || paymentMethod || 'mtn_momo';
+    const parsedAmount = amount === undefined ? 18000 : isFinitePositiveAmount(amount, 1e12);
+    if (parsedAmount === null) {
+      return res.status(400).json({ error: 'Payment amount must be a finite positive number.' });
+    }
+
+    const contact = String(payerPhoneOrEmail || payerPhone || payerEmail || '+256778277900').slice(0, 128);
+    const selectedProvider = String(provider || paymentMethod || 'mtn_momo').slice(0, 64);
     const reference = 'CD-PAY-' + Math.floor(10000000 + Math.random() * 90000000);
 
     const transaction = {
       id: 'tx_' + Math.random().toString(36).substring(2, 9),
       provider: selectedProvider,
       paymentMethod: selectedProvider,
-      entityName: entityName || 'CivicDesk Entity',
-      invoiceId: invoiceId || 'INV-DIRECT',
-      amount: Number(amount || 18000),
-      currency: currency || 'USD',
+      entityName: String(entityName || 'CivicDesk Entity').slice(0, 128),
+      invoiceId: String(invoiceId || 'INV-DIRECT').slice(0, 64),
+      amount: parsedAmount,
+      currency: String(currency || 'USD').slice(0, 12),
       payerPhoneOrEmail: contact,
       reference,
       transactionReference: reference,
       status: 'pending',
-      channel: channel || (selectedProvider.includes('momo') || selectedProvider.includes('airtel') || selectedProvider.includes('paypack') ? 'mobile_money' : 'card'),
+      channel: String(channel || (selectedProvider.includes('momo') || selectedProvider.includes('airtel') || selectedProvider.includes('paypack') ? 'mobile_money' : 'card')).slice(0, 32),
       timestamp: new Date().toISOString(),
       instructions: selectedProvider.includes('paypack')
         ? `STK Push dispatched via Paypack Rwanda to ${contact}. Dial *182# or confirm prompt.`
@@ -522,11 +626,23 @@ Session ended.`;
       return res.status(404).send('Receipt not found');
     }
 
+    res.setHeader('Content-Security-Policy', "default-src 'none'; style-src 'unsafe-inline'");
+    res.setHeader('Content-Type', 'text/html; charset=utf-8');
+
+    const safeRef = escapeHtml(tx.reference);
+    const safeTimestamp = escapeHtml(tx.timestamp);
+    const safeChannel = escapeHtml(String(tx.channel || '').toUpperCase());
+    const safeProvider = escapeHtml(tx.provider);
+    const safePayer = escapeHtml(tx.payerPhoneOrEmail);
+    const safeInvoice = escapeHtml(tx.invoiceId);
+    const safeCurrency = escapeHtml(tx.currency);
+    const safeAmount = escapeHtml(Number(tx.amount || 0).toLocaleString());
+
     res.send(`
       <!DOCTYPE html>
       <html>
       <head>
-        <title>CivicDuty Payment Receipt #${tx.reference}</title>
+        <title>CivicDuty Payment Receipt #${safeRef}</title>
         <style>
           body { font-family: monospace; padding: 40px; background: #0f172a; color: #f8fafc; }
           .receipt-box { max-width: 500px; margin: 0 auto; background: #1e293b; padding: 24px; border-radius: 12px; border: 1px solid #334155; }
@@ -540,16 +656,16 @@ Session ended.`;
         <div class="receipt-box">
           <div class="header">
             <div class="title">CIVICDUTY SOVEREIGN RECEIPT</div>
-            <div>Ref: ${tx.reference}</div>
-            <div>Date: ${tx.timestamp}</div>
+            <div>Ref: ${safeRef}</div>
+            <div>Date: ${safeTimestamp}</div>
           </div>
-          <div class="row"><span>Channel:</span><strong>${tx.channel.toUpperCase()} (${tx.provider})</strong></div>
-          <div class="row"><span>Payer:</span><strong>${tx.payerPhoneOrEmail}</strong></div>
-          <div class="row"><span>Invoice:</span><strong>${tx.invoiceId}</strong></div>
-          <div class="row" style="font-size: 16px; color: #38bdf8;"><span>Amount Settled:</span><strong>${tx.currency} ${tx.amount.toLocaleString()}</strong></div>
+          <div class="row"><span>Channel:</span><strong>${safeChannel} (${safeProvider})</strong></div>
+          <div class="row"><span>Payer:</span><strong>${safePayer}</strong></div>
+          <div class="row"><span>Invoice:</span><strong>${safeInvoice}</strong></div>
+          <div class="row" style="font-size: 16px; color: #38bdf8;"><span>Amount Settled:</span><strong>${safeCurrency} ${safeAmount}</strong></div>
           <div class="row" style="color: #4ade80;"><span>Status:</span><strong>SETTLED ✓</strong></div>
           <div class="footer">
-            Sovereign Municipal & Commercial Billing Engine<br/>
+            Sovereign Municipal &amp; Commercial Billing Engine<br/>
             Cryptographically sealed and audited.
           </div>
         </div>
@@ -595,8 +711,13 @@ Session ended.`;
 
   app.post('/api/integrations/africastalking/sms', (req, res) => {
     const { recipients, message, from } = req.body || {};
-    const numbers = Array.isArray(recipients) ? recipients : [recipients || '+256770000000'];
-    const sender = from || 'CIVICDUTY';
+    const rawNumbers = Array.isArray(recipients) ? recipients : [recipients || '+256770000000'];
+    if (rawNumbers.length > 200) {
+      return res.status(400).json({ error: 'Cannot dispatch more than 200 SMS recipients per batch.' });
+    }
+    const numbers = rawNumbers.slice(0, 200).map((n: unknown) => String(n || '').slice(0, 32));
+    const safeMessage = typeof message === 'string' && message.trim() ? message.trim().slice(0, 1600) : 'CivicDuty Broadcast Notification';
+    const sender = typeof from === 'string' ? from.slice(0, 32) : 'CIVICDUTY';
 
     const deliveryResults = numbers.map((num: string) => {
       const msgId = 'AT-MSG-' + Math.floor(100000 + Math.random() * 900000);
@@ -606,7 +727,7 @@ Session ended.`;
       const logEntry = {
         id: 'log_at_' + Date.now(),
         recipient: num,
-        message: message || 'CivicDuty Broadcast Notification',
+        message: safeMessage,
         status: 'Delivered',
         carrier,
         cost: 'UGX 35.00',
@@ -1112,6 +1233,9 @@ Session ended.`;
     if (!vouchers || !Array.isArray(vouchers) || vouchers.length === 0) {
       return res.status(400).json({ error: 'vouchers array is required and must not be empty' });
     }
+    if (vouchers.length > 500) {
+      return res.status(400).json({ error: 'Batch upload exceeds maximum of 500 vouchers per request.' });
+    }
 
     const batchId = 'BATCH-' + Math.random().toString(36).substring(2, 9).toUpperCase();
     const createdDate = new Date().toISOString();
@@ -1123,9 +1247,9 @@ Session ended.`;
     const uploadedRecords: any[] = [];
 
     for (let i = 0; i < vouchers.length; i++) {
-      const v = vouchers[i];
-      const code = v.voucherCode || v.code || `VOUCH-${Math.floor(100000 + Math.random() * 900000)}`;
-      const brand = v.brand || 'Utility Partner';
+      const v = vouchers[i] || {};
+      const code = String(v.voucherCode || v.code || `VOUCH-${Math.floor(100000 + Math.random() * 900000)}`).slice(0, 64);
+      const brand = String(v.brand || 'Utility Partner').slice(0, 128);
       const category =
         v.category ||
         (brand.toLowerCase().includes('supermarket') ||
@@ -1137,7 +1261,10 @@ Session ended.`;
           : brand.toLowerCase().includes('data') || brand.toLowerCase().includes('mtn') || brand.toLowerCase().includes('airtel')
           ? 'telco_data'
           : 'water_utility');
-      const fv = Number(v.faceValue) || 10000;
+      const fv = v.faceValue === undefined ? 10000 : isFinitePositiveAmount(v.faceValue, 1e9);
+      if (fv === null) {
+        return res.status(400).json({ error: `Invalid faceValue on voucher index ${i}.` });
+      }
 
       const SERVER_COUNTRY_CURRENCY: Record<string, string> = {
         UG: 'UGX', KE: 'KES', RW: 'RWF', TZ: 'TZS', NG: 'NGN', GH: 'GHS', ZA: 'ZAR',
@@ -1325,7 +1452,16 @@ Session ended.`;
       return res.status(400).json({ error: 'merchantName, title, and voucherCost are required' });
     }
 
-    const cost = Number(voucherCost) || 10000;
+    const cost = isFinitePositiveAmount(voucherCost, 1e9);
+    if (cost === null) {
+      return res.status(400).json({ error: 'voucherCost must be a finite positive number.' });
+    }
+    if (discountPercent !== undefined) {
+      const pct = Number(discountPercent);
+      if (!Number.isFinite(pct) || pct < 0 || pct > 100) {
+        return res.status(400).json({ error: 'discountPercent must be between 0 and 100.' });
+      }
+    }
     // Strictly cap commission at 2%
     const commissionPct = 0.02;
     const commissionAmount = Math.round(cost * commissionPct);
@@ -1462,7 +1598,11 @@ Session ended.`;
       return res.status(400).json({ error: 'recipientName is required' });
     }
 
-    const fv = Number(faceValue) || (country === 'KE' ? 250 : 5000);
+    const defaultFv = country === 'KE' ? 250 : 5000;
+    const fv = faceValue === undefined ? defaultFv : isFinitePositiveAmount(faceValue, 1e9);
+    if (fv === null) {
+      return res.status(400).json({ error: 'faceValue must be a finite positive number.' });
+    }
     const curr = currency || (country === 'KE' ? 'KES' : country === 'NG' ? 'NGN' : 'UGX');
     const bName = brand || 'CivicDuty Provider Desk';
     const codeSuffix = Math.floor(1000 + Math.random() * 9000);
@@ -1573,6 +1713,13 @@ Session ended.`;
   // CD-OPS AI ARCHITECTURAL & PROMPT RECOMMENDATION ENGINE (GEMINI API)
   // ============================================================================
   app.post('/api/cd-ops/ai-recommendations', async (req, res) => {
+    const cdOpsSession = getCdOpsSessionFromReq(req);
+    if (!cdOpsSession) {
+      return res.status(401).json({ error: 'Authorized CD-Ops session required.' });
+    }
+    if (!checkRateLimit('cdops_ai', cdOpsSession.email || getClientIp(req), 30, 5 * 60 * 1000)) {
+      return res.status(429).json({ error: 'AI recommendation rate limit reached. Wait a moment before retrying.' });
+    }
     const {
       id,
       countryCode = 'UG',
@@ -1785,6 +1932,9 @@ For each option, provide:
 
   // Upload recorded citizen audio persistently on server disk
   app.post('/api/audio/upload', (req, res) => {
+    if (!checkRateLimit('audio_upload', getClientIp(req), 40, 5 * 60 * 1000)) {
+      return res.status(429).json({ error: 'Upload rate limit exceeded. Wait a few minutes before uploading more audio.' });
+    }
     const { base64Data, mimeType } = req.body || {};
     if (typeof base64Data !== 'string' || !base64Data.trim()) {
       return res.status(400).json({ error: 'base64Data is required.' });
@@ -1836,6 +1986,9 @@ For each option, provide:
 
   // Real Multimodal Speech-to-Text Audio Transcription + Language Detection
   app.post('/api/audio/transcribe', async (req, res) => {
+    if (!checkRateLimit('audio_transcribe', getClientIp(req), 40, 5 * 60 * 1000)) {
+      return res.status(429).json({ error: 'Transcription rate limit exceeded. Wait a moment and retry.' });
+    }
     const { base64Data, audioUrl, mimeType } = req.body || {};
 
     let resolvedMime = (typeof mimeType === 'string' ? mimeType : 'audio/webm').split(';')[0].trim().toLowerCase();
@@ -1995,6 +2148,9 @@ For each option, provide:
   let translationCacheMisses = 0;
 
   app.post('/api/translate', async (req, res) => {
+    if (!checkRateLimit('translate', getClientIp(req), 60, 5 * 60 * 1000)) {
+      return res.status(429).json({ error: 'Translation rate limit exceeded. Please wait briefly.' });
+    }
     const { text, targetLang, sourceLang } = req.body || {};
     if (typeof text !== 'string' || !text.trim()) {
       return res.status(400).json({ error: 'Text parameter is required.' });
@@ -2123,6 +2279,9 @@ Return a JSON object with:
 
   // Spoken Audio Readback (Text-to-Speech via Gemini TTS) for Accessibility
   app.post('/api/audio/tts', async (req, res) => {
+    if (!checkRateLimit('audio_tts', getClientIp(req), 40, 5 * 60 * 1000)) {
+      return res.status(429).json({ error: 'Voice playback rate limit exceeded. Please wait briefly.' });
+    }
     const { text, targetLang } = req.body || {};
     if (typeof text !== 'string' || !text.trim()) {
       return res.status(400).json({ error: 'Text is required for speech playback.' });
@@ -2207,6 +2366,10 @@ Return a JSON object with:
   >();
 
   app.post('/api/entity/claim/request-otp', async (req, res) => {
+    const clientIp = getClientIp(req);
+    if (!checkRateLimit('otp_req_ip', clientIp, 8, 10 * 60 * 1000)) {
+      return res.status(429).json({ error: 'Too many verification code requests from this network. Wait 10 minutes.' });
+    }
     const { deptId, country, email, phone, businessName } = req.body || {};
     const cleanDept = typeof deptId === 'string' ? deptId.trim().slice(0, 128) : '';
     const cleanCountry = typeof country === 'string' ? country.trim().toUpperCase().slice(0, 8) : 'UG';
@@ -2219,6 +2382,9 @@ Return a JSON object with:
     }
     if (!cleanEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
       return res.status(400).json({ error: 'Please enter a valid official work email address.' });
+    }
+    if (!checkRateLimit('otp_req_email', cleanEmail, 3, 10 * 60 * 1000)) {
+      return res.status(429).json({ error: 'A verification code was recently sent to this email. Check your inbox or wait 10 minutes.' });
     }
     const phoneDigits = cleanPhone.replace(/\D/g, '');
     if (phoneDigits.length < 7 || phoneDigits.length > 16) {
@@ -2268,8 +2434,6 @@ Return a JSON object with:
 
     if (resendApiKey) {
       try {
-        const escapeHtml = (s: string) =>
-          s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
         const safeBiz = escapeHtml(cleanBiz);
         const emailResp = await fetch('https://api.resend.com/emails', {
           method: 'POST',
@@ -2336,6 +2500,9 @@ Return a JSON object with:
   });
 
   app.post('/api/entity/claim/verify-otp', (req, res) => {
+    if (!checkRateLimit('otp_verify_ip', getClientIp(req), 15, 10 * 60 * 1000)) {
+      return res.status(429).json({ error: 'Too many verification attempts. Wait 10 minutes before retrying.' });
+    }
     const { challengeId, code } = req.body || {};
     const cleanChallengeId = typeof challengeId === 'string' ? challengeId.trim() : '';
     const cleanCode = typeof code === 'string' ? code.trim() : '';
@@ -2469,9 +2636,6 @@ Return a JSON object with:
   // =========================================================================
   // SERVER-VERIFIED CD-OPS AUTHENTICATION (FIREBASE ID TOKEN + SCRYPT PASSKEY)
   // =========================================================================
-  const FIREBASE_PROJECT_ID = 'tokyo-scene-67c1c';
-  const CDOPS_SESSION_SECRET =
-    (process.env.CDOPS_SESSION_SECRET || '').trim() || crypto.randomBytes(32).toString('hex');
   const cdOpsAuthDir = path.resolve(process.cwd(), 'data');
   const cdOpsAuthFile = path.resolve(cdOpsAuthDir, 'cdops-auth.json');
 
@@ -2514,34 +2678,6 @@ Return a JSON object with:
     const body = Buffer.from(JSON.stringify({ ...payload, exp })).toString('base64url');
     const sig = crypto.createHmac('sha256', CDOPS_SESSION_SECRET).update(body).digest('base64url');
     return { token: `${body}.${sig}`, expiresAt: new Date(exp).toISOString() };
-  };
-
-  const verifyCdOpsSessionToken = (token: string | undefined) => {
-    if (!token || !token.includes('.')) return null;
-    const [body, sig] = token.split('.');
-    if (!body || !sig) return null;
-    const expectedSig = crypto
-      .createHmac('sha256', CDOPS_SESSION_SECRET)
-      .update(body)
-      .digest('base64url');
-    const sigBuf = Buffer.from(sig);
-    const expBuf = Buffer.from(expectedSig);
-    if (sigBuf.length !== expBuf.length || !crypto.timingSafeEqual(sigBuf, expBuf)) {
-      return null;
-    }
-    try {
-      const parsed = JSON.parse(Buffer.from(body, 'base64url').toString('utf-8'));
-      if (!parsed?.exp || Date.now() > Number(parsed.exp)) return null;
-      return parsed as {
-        sub: string;
-        email: string;
-        name: string;
-        authMethod: string;
-        exp: number;
-      };
-    } catch {
-      return null;
-    }
   };
 
   // Cache Google Firebase public x509 signing certs cleanly
@@ -2621,6 +2757,9 @@ Return a JSON object with:
   });
 
   app.post('/api/cdops/auth/bootstrap', (req, res) => {
+    if (!checkRateLimit('cdops_bootstrap', getClientIp(req), 10, 10 * 60 * 1000)) {
+      return res.status(429).json({ error: 'Too many setup attempts. Wait 10 minutes before retrying.' });
+    }
     const envKey = (process.env.CDOPS_MASTER_KEY || '').trim();
     if (envKey) {
       return res.status(409).json({
@@ -2843,6 +2982,9 @@ Return a JSON object with:
   };
 
   app.post('/api/telemetry/error', (req, res) => {
+    if (!checkRateLimit('telemetry_err', getClientIp(req), 30, 60 * 1000)) {
+      return res.status(429).json({ error: 'Telemetry rate limit exceeded.' });
+    }
     const { message, source, view, stack } = req.body || {};
     if (typeof message !== 'string' || !message.trim()) {
       return res.status(400).json({ error: 'Error message is required.' });

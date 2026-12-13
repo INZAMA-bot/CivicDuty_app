@@ -23,6 +23,7 @@ import {
 import { GovFeedbackMessage } from '../../data/partnerships';
 import { COUNTRIES } from '../../data/countries';
 import { useApp } from '../../context/AppContext';
+import { getCdOpsBearerToken } from '../../constants/masterAuth';
 
 interface AiRecommendationOption {
   id: string;
@@ -70,9 +71,13 @@ export const CdOpsOfficialDirectiveCard: React.FC<CdOpsOfficialDirectiveCardProp
 
     setAiLoading(true);
     try {
+      const bearer = getCdOpsBearerToken();
       const res = await fetch('/api/cd-ops/ai-recommendations', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          ...(bearer ? { Authorization: `Bearer ${bearer}` } : {}),
+        },
         body: JSON.stringify({
           id: message.id,
           countryCode: message.countryCode,
@@ -109,9 +114,13 @@ export const CdOpsOfficialDirectiveCard: React.FC<CdOpsOfficialDirectiveCardProp
   const handleRefreshAiRecommendations = async () => {
     setAiLoading(true);
     try {
+      const bearer = getCdOpsBearerToken();
       const res = await fetch('/api/cd-ops/ai-recommendations', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          ...(bearer ? { Authorization: `Bearer ${bearer}` } : {}),
+        },
         body: JSON.stringify({
           id: message.id,
           countryCode: message.countryCode,

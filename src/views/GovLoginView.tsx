@@ -76,8 +76,10 @@ export const GovLoginView: React.FC = () => {
   useEffect(() => {
     if (!govEnabled && ['hierarchy', 'team_roster', 'ministries'].includes(activeTab)) {
       setActiveTab('providers');
+    } else if (!showDemos && activeTab === 'team_roster') {
+      setActiveTab(govEnabled ? 'hierarchy' : 'providers');
     }
-  }, [govEnabled, selectedCountry]);
+  }, [govEnabled, selectedCountry, showDemos, activeTab]);
 
   const profile = useMemo(() => getCountryDesksProfile(selectedCountry), [selectedCountry]);
   const gov = useMemo(() => getCountryGovernanceSchema(selectedCountry), [selectedCountry]);
@@ -636,7 +638,7 @@ export const GovLoginView: React.FC = () => {
                 ...(govEnabled
                   ? [
                       { id: 'hierarchy', label: 'Government Tiers (5 Levels)', icon: Layers },
-                      { id: 'team_roster', label: 'Sample Role Roster (12 Desks)', icon: Users },
+                      ...(showDemos ? [{ id: 'team_roster', label: 'Sample Role Roster (12 Desks)', icon: Users }] : []),
                       {
                         id: 'ministries',
                         label: `Ministries & Senior Offices (${profile.accountingDesks.length})`,
@@ -873,8 +875,8 @@ export const GovLoginView: React.FC = () => {
               </div>
             )}
 
-            {/* TAB 1B: Complete Statutory Team Simulation Roster (12 Active Roles) */}
-            {activeTab === 'team_roster' && (
+            {/* TAB 1B: Complete Statutory Team Simulation Roster (12 Active Roles — Demo Mode Only) */}
+            {activeTab === 'team_roster' && showDemos && (
               <div className="space-y-3 animate-fade-in">
                 <div className="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-800 dark:text-emerald-300 text-xs font-mono space-y-1">
                   <div className="font-bold flex items-center gap-1.5">
@@ -1429,9 +1431,11 @@ export const GovLoginView: React.FC = () => {
                           <div className="p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                             <div className="min-w-0 space-y-1">
                               <div className="flex items-center gap-2 flex-wrap">
-                                <span className="font-mono text-xs font-bold text-emerald-700 dark:text-emerald-400">
-                                  {item.code}
-                                </span>
+                                {showDemos && (
+                                  <span className="font-mono text-xs font-bold text-emerald-700 dark:text-emerald-400">
+                                    {item.code}
+                                  </span>
+                                )}
                                 <span className="text-[9.5px] font-mono px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-semibold">
                                   {item.categoryLabel || item.category}
                                 </span>
@@ -1450,15 +1454,26 @@ export const GovLoginView: React.FC = () => {
                             </div>
 
                             <div className="flex items-center gap-2 shrink-0">
-                              <button
-                                type="button"
-                                onClick={() => authenticateWithCode(item.code, item.code, item.orgName)}
-                                className="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-mono font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
-                                title={`Auto-fill code and mount ${item.orgName} desk`}
-                              >
-                                <span>Open Desk</span>
-                                <ArrowRight size={12} />
-                              </button>
+                              {showDemos ? (
+                                <button
+                                  type="button"
+                                  onClick={() => authenticateWithCode(item.code, item.code, item.orgName)}
+                                  className="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-mono font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
+                                  title={`Auto-fill code and mount ${item.orgName} desk`}
+                                >
+                                  <span>Open Desk</span>
+                                  <ArrowRight size={12} />
+                                </button>
+                              ) : (
+                                <button
+                                  type="button"
+                                  onClick={() => setSelectedDeskKey(isExpanded ? '' : deskKey)}
+                                  className="px-3 py-1.5 rounded-lg bg-slate-900 dark:bg-white text-white dark:text-slate-950 text-[11px] font-mono font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
+                                >
+                                  <KeyRound size={12} />
+                                  <span>Enter Code</span>
+                                </button>
+                              )}
                               <button
                                 type="button"
                                 onClick={() => setSelectedDeskKey(isExpanded ? '' : deskKey)}
@@ -1476,8 +1491,10 @@ export const GovLoginView: React.FC = () => {
                           {isExpanded && (
                             <div className="px-3.5 pb-3.5 pt-2 border-t border-[#e3e6ea] dark:border-[#262b36] bg-[#f8f9fa] dark:bg-[#0e1116] space-y-2">
                               <div className="flex items-center justify-between gap-2 text-[10px] font-mono text-slate-500 dark:text-slate-400">
-                                <span>Official Access Code for {item.orgName}:</span>
-                                <span className="font-bold text-emerald-700 dark:text-emerald-400">{item.code}</span>
+                                <span>Official Access Code for {item.orgName}</span>
+                                {showDemos && (
+                                  <span className="font-bold text-emerald-700 dark:text-emerald-400">{item.code}</span>
+                                )}
                               </div>
                               <div className="flex gap-2">
                                 <input
@@ -1487,17 +1504,17 @@ export const GovLoginView: React.FC = () => {
                                     setDeskCodes((prev) => ({ ...prev, [deskKey]: e.target.value }));
                                     setError('');
                                   }}
-                                  placeholder={`Enter ${item.code}`}
+                                  placeholder={showDemos ? `Enter ${item.code}` : 'Enter official desk access code...'}
                                   className="flex-1 px-3 py-1.5 rounded-lg bg-white dark:bg-[#161a22] border border-[#e3e6ea] dark:border-[#262b36] text-xs font-mono font-bold uppercase tracking-wider text-slate-900 dark:text-white focus:outline-none focus:border-emerald-500"
                                   onKeyDown={(e) => {
                                     if (e.key === 'Enter') {
-                                      authenticateWithCode(codeVal || item.code, item.code, item.orgName);
+                                      authenticateWithCode(codeVal || (showDemos ? item.code : ''), item.code, item.orgName);
                                     }
                                   }}
                                 />
                                 <button
                                   type="button"
-                                  onClick={() => authenticateWithCode(codeVal || item.code, item.code, item.orgName)}
+                                  onClick={() => authenticateWithCode(codeVal || (showDemos ? item.code : ''), item.code, item.orgName)}
                                   className="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold cursor-pointer shrink-0"
                                 >
                                   Sign In
@@ -1531,7 +1548,7 @@ export const GovLoginView: React.FC = () => {
                         authenticateWithCode(manualCode);
                       }
                     }}
-                    placeholder={profile.samplePlaceholder || 'e.g. UG-CAO-KAMPALA'}
+                    placeholder={showDemos ? (profile.samplePlaceholder || 'e.g. UG-CAO-KAMPALA') : 'Enter official officer or desk access code...'}
                     className="flex-1 px-3.5 py-2.5 rounded-lg bg-white dark:bg-[#161a22] border border-[#e3e6ea] dark:border-[#262b36] text-xs font-mono font-bold uppercase tracking-wider text-slate-900 dark:text-white focus:outline-none focus:border-emerald-500"
                   />
                   <button

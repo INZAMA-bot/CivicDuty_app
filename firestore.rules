@@ -1,7 +1,7 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    
+
     // Global Default Deny Safety Net
     match /{document=**} {
       allow read, write: if false;
@@ -26,9 +26,18 @@ service cloud.firestore {
 
     function isAdmin() {
       return isSignedIn() && (
-        request.auth.token.email == 'inzamarobin279@gmail.com' ||
+        (
+          request.auth.token.email == 'inzamarobin279@gmail.com' &&
+          request.auth.token.email_verified == true
+        ) ||
         exists(/databases/$(database)/documents/admins/$(request.auth.uid))
       );
+    }
+
+    // Admin allowlist (read own entry only; server-provisioned)
+    match /admins/{uid} {
+      allow get: if isSignedIn() && request.auth.uid == uid;
+      allow list, write: if false;
     }
 
     // Diagnostic connection test document
@@ -38,9 +47,28 @@ service cloud.firestore {
     }
 
     // --- VISITOR ANALYTICS & INTERACTION TELEMETRY ---
+    function isValidVisitorAnalytics(data) {
+      return data.keys().size() <= 64
+        && (!('docType' in data) || (data.docType is string && data.docType in [
+          'global_summary',
+          'country_metrics',
+          'visitor_event',
+          'tester_feedback',
+          'launch_registry',
+          'sector_mode_registry'
+        ]))
+        && (!('countryCode' in data) || (data.countryCode is string && data.countryCode.size() <= 8))
+        && (!('message' in data) || (data.message is string && data.message.size() <= 1500))
+        && (!('contact' in data) || (data.contact is string && data.contact.size() <= 120))
+        && (!('label' in data) || (data.label is string && data.label.size() <= 256))
+        && (!('path' in data) || (data.path is string && data.path.size() <= 512))
+        && (!('totalInteractions' in data) || (data.totalInteractions is number && data.totalInteractions >= 0))
+        && (!('totalPageViews' in data) || (data.totalPageViews is number && data.totalPageViews >= 0));
+    }
+
     match /visitor_analytics/{docId} {
       allow get, list: if true;
-      allow create, update: if isValidId(docId);
+      allow create, update: if isValidId(docId) && isValidVisitorAnalytics(incoming());
       allow delete: if isAdmin();
     }
 
@@ -54,31 +82,70 @@ service cloud.firestore {
         && data.body is string && data.body.size() <= 4000
         && data.source is string && (data.source == 'web' || data.source == 'sms' || data.source == 'ussd')
         && data.status is string && data.status.size() <= 64
-        && data.created_at is string && data.created_at.size() <= 64;
+        && data.created_at is string && data.created_at.size() <= 64
+        && (!('location' in data) || (data.location is string && data.location.size() <= 256))
+        && (!('citizen_id' in data) || (data.citizen_id is string && data.citizen_id.size() <= 128))
+        && (!('citizen_name' in data) || (data.citizen_name is string && data.citizen_name.size() <= 128))
+        && (!('crypto_seal_hash' in data) || (data.crypto_seal_hash is string && data.crypto_seal_hash.size() <= 128))
+        && (!('upvotes' in data) || (data.upvotes is number && data.upvotes >= 0))
+        && (!('downvotes' in data) || (data.downvotes is number && data.downvotes >= 0))
+        && (!('compiled_count' in data) || (data.compiled_count is number && data.compiled_count >= 0))
+        && (!('lead_likes' in data) || (data.lead_likes is number && data.lead_likes >= 0))
+        && data.keys().size() <= 40;
+    }
+
+    function postCoreImmutable() {
+      return incoming().id == existing().id
+        && incoming().country == existing().country
+        && incoming().created_at == existing().created_at
+        && (
+          !('crypto_seal_hash' in existing()) ||
+          !(existing().crypto_seal_hash is string) ||
+          existing().crypto_seal_hash.size() == 0 ||
+          incoming().crypto_seal_hash == existing().crypto_seal_hash
+        );
     }
 
     match /posts/{postId} {
       allow get: if isValidId(postId);
       allow list: if true;
-      allow create: if isValidId(postId) && isValidPost(incoming());
+      allow create: if isValidId(postId) && isValidPost(incoming()) && incoming().id == postId;
       allow update: if isValidId(postId) && (
         isAdmin() ||
-        isValidPost(incoming()) ||
-        (resource != null && (
-          // Action: Upvote or Downvote
-          incoming().diff(existing()).affectedKeys().hasOnly(['upvotes']) ||
-          incoming().diff(existing()).affectedKeys().hasOnly(['downvotes']) ||
+        (resource != null && postCoreImmutable() && (
+          isValidPost(incoming()) ||
+          // Action: Upvote or Downvote (non-negative bounds)
+          (
+            incoming().diff(existing()).affectedKeys().hasOnly(['upvotes']) &&
+            incoming().upvotes is number && incoming().upvotes >= 0
+          ) ||
+          (
+            incoming().diff(existing()).affectedKeys().hasOnly(['downvotes']) &&
+            incoming().downvotes is number && incoming().downvotes >= 0
+          ) ||
           // Action: Compile witness reports, co-sign, & engage with Master Dossier submissions
           (
             incoming().diff(existing()).affectedKeys().hasOnly(['compiled_reports', 'compiled_count', 'upvotes', 'escalated', 'is_master_dossier', 'merged_from_ids', 'lead_likes', 'featured_submission_id']) &&
+            (!('upvotes' in incoming()) || (incoming().upvotes is number && incoming().upvotes >= 0)) &&
+            (!('compiled_count' in incoming()) || (incoming().compiled_count is number && incoming().compiled_count >= 0)) &&
             (!('lead_likes' in incoming()) || (incoming().lead_likes is number && incoming().lead_likes >= 0)) &&
             (!('featured_submission_id' in incoming()) || (incoming().featured_submission_id is string && incoming().featured_submission_id.size() <= 128))
           ) ||
           // Action: Status update by official or citizen resolution feedback
-          incoming().diff(existing()).affectedKeys().hasOnly(['status', 'gov_status', 'comments', 'citizen_satisfied'])
+          (
+            incoming().diff(existing()).affectedKeys().hasOnly(['status', 'gov_status', 'comments', 'citizen_satisfied']) &&
+            incoming().status is string && incoming().status.size() <= 64
+          )
         ))
       );
-      allow delete: if isValidId(postId);
+      allow delete: if isAdmin() || (
+        isValidId(postId) &&
+        resource != null &&
+        (
+          existing().is_test_post == true ||
+          (existing().status != 'resolved' && existing().is_master_dossier != true)
+        )
+      );
     }
 
     // --- DEPARTMENTS (Ministries, Desks, Commercial Entities) ---
@@ -86,17 +153,28 @@ service cloud.firestore {
       return data.id is string && data.id.size() <= 128
         && data.name is string && data.name.size() <= 128
         && data.country is string && data.country.size() <= 8
-        && data.sla is number;
+        && data.sla is number && data.sla >= 0 && data.sla <= 720
+        && (!('full' in data) || (data.full is string && data.full.size() <= 256))
+        && (!('trustScore' in data) || (data.trustScore is number && data.trustScore >= 0 && data.trustScore <= 100))
+        && data.keys().size() <= 32;
     }
 
     match /departments/{deptId} {
       allow get: if isValidId(deptId);
       allow list: if true;
-      allow create: if isAdmin() || (isValidId(deptId) && isValidDepartment(incoming()));
+      allow create: if isAdmin() || (isValidId(deptId) && isValidDepartment(incoming()) && incoming().id == deptId);
       allow update: if isValidId(deptId) && (
         isAdmin() ||
-        isValidDepartment(incoming()) ||
-        (resource != null && incoming().diff(existing()).affectedKeys().hasOnly(['isClaimed', 'claimedPlan', 'claimedBy', 'trustScore', 'name', 'full']))
+        (
+          resource != null &&
+          incoming().id == existing().id &&
+          incoming().country == existing().country &&
+          (!('lane' in existing()) || !('lane' in incoming()) || incoming().lane == existing().lane) &&
+          (
+            isValidDepartment(incoming()) ||
+            incoming().diff(existing()).affectedKeys().hasOnly(['isClaimed', 'claimedPlan', 'claimedBy', 'trustScore', 'name', 'full'])
+          )
+        )
       );
       allow delete: if isAdmin();
     }
@@ -108,14 +186,26 @@ service cloud.firestore {
         && data.businessName is string && data.businessName.size() <= 128
         && data.phone is string && data.phone.size() <= 32
         && data.plan is string && data.plan.size() <= 64
-        && data.claimedAt is string && data.claimedAt.size() <= 64;
+        && data.claimedAt is string && data.claimedAt.size() <= 64
+        && (!('representativeName' in data) || (data.representativeName is string && data.representativeName.size() <= 128))
+        && (!('officialEmail' in data) || (data.officialEmail is string && data.officialEmail.size() <= 128))
+        && (!('monthlyFee' in data) || (data.monthlyFee is number && data.monthlyFee >= 0))
+        && data.keys().size() <= 24;
     }
 
     match /claims/{claimId} {
       allow get: if isValidId(claimId);
       allow list: if true;
       allow create: if isValidId(claimId) && isValidClaim(incoming());
-      allow update: if isValidId(claimId) && (isAdmin() || isValidClaim(incoming()));
+      allow update: if isValidId(claimId) && (
+        isAdmin() ||
+        (
+          resource != null &&
+          isValidClaim(incoming()) &&
+          incoming().deptId == existing().deptId &&
+          incoming().country == existing().country
+        )
+      );
       allow delete: if isAdmin();
     }
 
@@ -124,18 +214,29 @@ service cloud.firestore {
       return data.id is string && data.id.size() <= 128
         && data.country is string && data.country.size() <= 8
         && data.display_name is string && data.display_name.size() <= 64
-        && data.civic_score is number;
+        && data.civic_score is number && data.civic_score >= 0 && data.civic_score <= 10000000
+        && data.keys().size() <= 32;
     }
 
     match /users/{userId} {
       allow get: if isValidId(userId);
       allow list: if true;
-      allow create: if isValidId(userId) && isValidUser(incoming());
+      allow create: if isValidId(userId) && isValidUser(incoming()) && incoming().id == userId;
       allow update: if isValidId(userId) && (
         isAdmin() ||
-        isValidUser(incoming()) ||
-        (isSignedIn() && request.auth.uid == userId) ||
-        (resource != null && incoming().diff(existing()).affectedKeys().hasOnly(['civic_score', 'posts', 'resolved', 'rank']))
+        (isSignedIn() && request.auth.uid == userId && isValidUser(incoming())) ||
+        (
+          resource != null &&
+          incoming().id == existing().id &&
+          incoming().country == existing().country &&
+          (
+            isValidUser(incoming()) ||
+            (
+              incoming().diff(existing()).affectedKeys().hasOnly(['civic_score', 'posts', 'resolved', 'rank']) &&
+              (!('civic_score' in incoming()) || (incoming().civic_score is number && incoming().civic_score >= 0 && incoming().civic_score <= 10000000))
+            )
+          )
+        )
       );
       allow delete: if isAdmin();
     }
@@ -145,7 +246,8 @@ service cloud.firestore {
       return data.ticketId is string && data.ticketId.size() <= 128
         && data.hash is string && data.hash.size() <= 128
         && data.country is string && data.country.size() <= 8
-        && data.timestamp is string && data.timestamp.size() <= 64;
+        && data.timestamp is string && data.timestamp.size() <= 64
+        && data.keys().size() <= 12;
     }
 
     match /audit_ledger/{receiptId} {
@@ -158,38 +260,122 @@ service cloud.firestore {
     }
 
     // --- PHASE 3: FISCAL VOUCHERS & DISBURSEMENTS ---
+    function isValidFiscalVoucher(data) {
+      return data.id is string && data.id.size() <= 128
+        && data.voucherNumber is string && data.voucherNumber.size() <= 64
+        && data.projectId is string && data.projectId.size() <= 128
+        && data.country is string && data.country.size() <= 8
+        && data.grossAmount is number && data.grossAmount >= 0
+        && data.netPayable is number && data.netPayable >= 0
+        && data.disbursementStatus is string && data.disbursementStatus in [
+          'certified_pending_release',
+          'disbursed_to_escrow',
+          'completed_bank_transfer'
+        ]
+        && data.blockchainSeal is string && data.blockchainSeal.size() <= 128
+        && data.keys().size() <= 32;
+    }
+
     match /fiscal_vouchers/{voucherId} {
       allow get: if isValidId(voucherId);
       allow list: if true;
-      allow create: if isValidId(voucherId);
-      allow update: if isValidId(voucherId);
+      allow create: if isValidId(voucherId) && isValidFiscalVoucher(incoming()) && incoming().id == voucherId;
+      allow update: if isValidId(voucherId) && (
+        isAdmin() ||
+        (
+          resource != null &&
+          isValidFiscalVoucher(incoming()) &&
+          incoming().id == existing().id &&
+          incoming().voucherNumber == existing().voucherNumber &&
+          incoming().blockchainSeal == existing().blockchainSeal
+        )
+      );
       allow delete: if isAdmin();
     }
 
     // --- PHASE 4: PARISH CHIEF CIRCULAR NOTIFICATIONS ---
+    function isValidCircularNotification(data) {
+      return data.id is string && data.id.size() <= 128
+        && data.circularRef is string && data.circularRef.size() <= 64
+        && data.subject is string && data.subject.size() <= 256
+        && data.body is string && data.body.size() <= 4000
+        && data.channel is string && data.channel in ['sms', 'whatsapp', 'ussd_push']
+        && data.status is string && data.status in ['queued', 'dispatched', 'delivered', 'read_receipt_confirmed']
+        && data.keys().size() <= 24;
+    }
+
     match /circular_notifications/{notifId} {
       allow get: if isValidId(notifId);
       allow list: if true;
-      allow create: if isValidId(notifId);
-      allow update: if isValidId(notifId);
+      allow create: if isValidId(notifId) && isValidCircularNotification(incoming()) && incoming().id == notifId;
+      allow update: if isValidId(notifId) && (
+        isAdmin() ||
+        (
+          resource != null &&
+          isValidCircularNotification(incoming()) &&
+          incoming().id == existing().id &&
+          incoming().circularRef == existing().circularRef
+        )
+      );
       allow delete: if isAdmin();
     }
 
     // --- PHASE 5: PAYMENT GATEWAY TRANSACTIONS ---
+    function isValidGatewayTransaction(data) {
+      return data.id is string && data.id.size() <= 128
+        && data.provider is string && data.provider.size() <= 64
+        && data.amount is number && data.amount > 0
+        && data.currency is string && data.currency.size() <= 12
+        && data.reference is string && data.reference.size() <= 64
+        && data.status is string && data.status in ['pending', 'success', 'failed']
+        && data.channel is string && data.channel.size() <= 32
+        && data.keys().size() <= 24;
+    }
+
     match /gateway_transactions/{txId} {
       allow get: if isValidId(txId);
       allow list: if true;
-      allow create: if isValidId(txId);
-      allow update: if isValidId(txId);
+      allow create: if isValidId(txId) && isValidGatewayTransaction(incoming()) && incoming().id == txId;
+      allow update: if isValidId(txId) && (
+        isAdmin() ||
+        (
+          resource != null &&
+          isValidGatewayTransaction(incoming()) &&
+          incoming().id == existing().id &&
+          incoming().reference == existing().reference &&
+          incoming().amount == existing().amount
+        )
+      );
       allow delete: if isAdmin();
     }
 
     // --- PHASE 6: DIGITAL UTILITY PERK VOUCHERS (ESCROW VAULT) ---
+    function isValidPerkVoucher(data) {
+      return data.id is string && data.id.size() <= 128
+        && data.voucherCode is string && data.voucherCode.size() <= 64
+        && data.brand is string && data.brand.size() <= 128
+        && data.title is string && data.title.size() <= 256
+        && data.faceValue is number && data.faceValue > 0
+        && data.currency is string && data.currency.size() <= 12
+        && data.country is string && data.country.size() <= 8
+        && data.status is string && data.status in ['escrow_unassigned', 'dispatched', 'redeemed', 'expired']
+        && data.keys().size() <= 40;
+    }
+
     match /perk_vouchers/{voucherId} {
       allow get: if isValidId(voucherId);
       allow list: if true;
-      allow create: if isValidId(voucherId);
-      allow update: if isValidId(voucherId);
+      allow create: if isValidId(voucherId) && isValidPerkVoucher(incoming()) && incoming().id == voucherId;
+      allow update: if isValidId(voucherId) && (
+        isAdmin() ||
+        (
+          resource != null &&
+          isValidPerkVoucher(incoming()) &&
+          incoming().id == existing().id &&
+          incoming().voucherCode == existing().voucherCode &&
+          incoming().faceValue == existing().faceValue
+        )
+      );
       allow delete: if isAdmin();
     }
 
@@ -201,19 +387,40 @@ service cloud.firestore {
         && data.targetUnit is string && data.targetUnit.size() <= 128
         && data.category is string && data.category.size() <= 64
         && data.subject is string && data.subject.size() <= 256
-        && data.status is string;
+        && (!('grounds' in data) || (data.grounds is string && data.grounds.size() <= 4000))
+        && (!('deadlineHours' in data) || (data.deadlineHours is number && data.deadlineHours > 0))
+        && (!('defenseText' in data) || (data.defenseText is string && data.defenseText.size() <= 4000))
+        && (!('determinationNotes' in data) || (data.determinationNotes is string && data.determinationNotes.size() <= 4000))
+        && data.status is string && data.status in [
+          'pending_response',
+          'under_review',
+          'resolved_exonerated',
+          'remedial_directive',
+          'escalated_igg'
+        ]
+        && data.keys().size() <= 32;
     }
 
     match /official_queries/{queryId} {
       allow get: if isValidId(queryId);
       allow list: if true;
-      allow create: if isValidId(queryId) && isValidQuery(incoming());
+      allow create: if isValidId(queryId) && isValidQuery(incoming()) && incoming().id == queryId;
       allow update: if isValidId(queryId) && (
         isAdmin() ||
-        // Officer submitting defense
-        incoming().diff(existing()).affectedKeys().hasOnly(['status', 'defenseText', 'defenseSubmittedAt']) ||
-        // Supervisor determination
-        incoming().diff(existing()).affectedKeys().hasOnly(['status', 'determinationDecision', 'determinationNotes', 'determinedAt', 'auditHash'])
+        (
+          resource != null &&
+          isValidQuery(incoming()) &&
+          incoming().id == existing().id &&
+          incoming().queryRef == existing().queryRef &&
+          incoming().country == existing().country &&
+          incoming().issuedAt == existing().issuedAt &&
+          (
+            // Officer submitting defense
+            incoming().diff(existing()).affectedKeys().hasOnly(['status', 'defenseText', 'defenseSubmittedAt']) ||
+            // Supervisor determination
+            incoming().diff(existing()).affectedKeys().hasOnly(['status', 'determinationDecision', 'determinationNotes', 'determinedAt', 'auditHash'])
+          )
+        )
       );
       allow delete: if isAdmin();
     }
@@ -224,16 +431,27 @@ service cloud.firestore {
         && data.stationId is string && data.stationId.size() <= 128
         && data.country is string && data.country.size() <= 8
         && data.designation is string && data.designation.size() <= 128
-        && data.status is string;
+        && data.status is string && data.status in ['vacant', 'pending', 'operational']
+        && (!('tier' in data) || (data.tier is number && data.tier >= 1 && data.tier <= 6))
+        && (!('officerName' in data) || (data.officerName is string && data.officerName.size() <= 128))
+        && (!('phone' in data) || (data.phone is string && data.phone.size() <= 32))
+        && data.keys().size() <= 24;
     }
 
     match /station_invites/{inviteId} {
       allow get: if isValidId(inviteId);
       allow list: if true;
-      allow create: if isValidId(inviteId) && isValidStationInvite(incoming());
+      allow create: if isValidId(inviteId) && isValidStationInvite(incoming()) && incoming().id == inviteId;
       allow update: if isValidId(inviteId) && (
         isAdmin() ||
-        incoming().diff(existing()).affectedKeys().hasOnly(['status', 'officerName', 'phone', 'acceptedAt', 'designation'])
+        (
+          resource != null &&
+          isValidStationInvite(incoming()) &&
+          incoming().id == existing().id &&
+          incoming().stationId == existing().stationId &&
+          incoming().country == existing().country &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['status', 'officerName', 'phone', 'acceptedAt', 'designation'])
+        )
       );
       allow delete: if isAdmin();
     }
@@ -246,15 +464,21 @@ service cloud.firestore {
         && data.tagline is string && data.tagline.size() <= 256
         && data.summary is string && data.summary.size() <= 2000
         && data.published is bool
-        && data.postedAt is string && data.postedAt.size() <= 64;
+        && data.postedAt is string && data.postedAt.size() <= 64
+        && (!('impressions' in data) || (data.impressions is number && data.impressions >= 0))
+        && (!('clicks' in data) || (data.clicks is number && data.clicks >= 0))
+        && data.keys().size() <= 28;
     }
 
     match /promotional_ads/{adId} {
       allow get: if isValidId(adId);
       allow list: if true;
-      allow create: if isValidId(adId) && isValidPromotionalAd(incoming());
-      allow update: if isValidId(adId);
-      allow delete: if isValidId(adId);
+      allow create: if isValidId(adId) && isValidPromotionalAd(incoming()) && incoming().id == adId;
+      allow update: if isValidId(adId) && (
+        isAdmin() ||
+        (resource != null && isValidPromotionalAd(incoming()) && incoming().id == existing().id)
+      );
+      allow delete: if isAdmin() || isValidId(adId);
     }
 
     // --- LIVE DIGITAL BARAZA & TOWN HALL SESSIONS ---
@@ -266,36 +490,50 @@ service cloud.firestore {
         && data.dept_name is string && data.dept_name.size() <= 128
         && data.topic_tag is string && data.topic_tag.size() <= 64
         && data.is_live is bool
-        && data.created_at is string && data.created_at.size() <= 64;
+        && data.created_at is string && data.created_at.size() <= 64
+        && (!('listeners_count' in data) || (data.listeners_count is number && data.listeners_count >= 0))
+        && data.keys().size() <= 28;
     }
 
     match /townhalls/{townHallId} {
       allow get: if isValidId(townHallId);
       allow list: if true;
-      allow create: if isValidId(townHallId) && isValidTownHall(incoming());
+      allow create: if isValidId(townHallId) && isValidTownHall(incoming()) && incoming().id == townHallId;
       allow update: if isValidId(townHallId) && (
         isAdmin() ||
-        isValidTownHall(incoming()) ||
-        (resource != null && incoming().diff(existing()).affectedKeys().hasOnly([
-          'listeners_count', 'is_live', 'has_video', 'broadcast_mode',
-          'pinned_evidence_title', 'pinned_evidence_badge', 'pinned_evidence_url', 'speakers'
-        ]))
+        (
+          resource != null &&
+          incoming().id == existing().id &&
+          incoming().country == existing().country &&
+          incoming().created_at == existing().created_at &&
+          (
+            isValidTownHall(incoming()) ||
+            (
+              incoming().diff(existing()).affectedKeys().hasOnly([
+                'listeners_count', 'is_live', 'has_video', 'broadcast_mode',
+                'pinned_evidence_title', 'pinned_evidence_badge', 'pinned_evidence_url', 'speakers'
+              ]) &&
+              (!('listeners_count' in incoming()) || (incoming().listeners_count is number && incoming().listeners_count >= 0))
+            )
+          )
+        )
       );
-      allow delete: if isValidId(townHallId);
+      allow delete: if isAdmin() || isValidId(townHallId);
 
       // Floor Chat Subcollection
       function isValidTownHallMessage(data) {
         return data.id is string && data.id.size() <= 128
-          && data.townHallId is string && data.townHallId.size() <= 128
+          && data.townHallId is string && data.townHallId == townHallId && data.townHallId.size() <= 128
           && data.sender is string && data.sender.size() <= 128
           && data.text is string && data.text.size() <= 2000
-          && data.created_at is string && data.created_at.size() <= 64;
+          && data.created_at is string && data.created_at.size() <= 64
+          && data.keys().size() <= 16;
       }
 
       match /messages/{messageId} {
         allow get: if isValidId(messageId);
         allow list: if true;
-        allow create: if isValidId(messageId) && isValidTownHallMessage(incoming());
+        allow create: if isValidId(messageId) && isValidTownHallMessage(incoming()) && incoming().id == messageId;
         allow update: if isAdmin();
         allow delete: if isAdmin();
       }
@@ -303,20 +541,26 @@ service cloud.firestore {
       // Hand-Raise Queue Subcollection
       function isValidTownHallHand(data) {
         return data.id is string && data.id.size() <= 128
-          && data.townHallId is string && data.townHallId.size() <= 128
+          && data.townHallId is string && data.townHallId == townHallId && data.townHallId.size() <= 128
           && data.userId is string && data.userId.size() <= 128
           && data.userName is string && data.userName.size() <= 128
           && data.status is string && (data.status == 'raised' || data.status == 'speaking' || data.status == 'dismissed')
-          && data.raised_at is string && data.raised_at.size() <= 64;
+          && data.raised_at is string && data.raised_at.size() <= 64
+          && data.keys().size() <= 16;
       }
 
       match /hands/{handId} {
         allow get: if isValidId(handId);
         allow list: if true;
-        allow create: if isValidId(handId) && isValidTownHallHand(incoming());
+        allow create: if isValidId(handId) && isValidTownHallHand(incoming()) && incoming().id == handId;
         allow update: if isValidId(handId) && (
           isAdmin() ||
-          incoming().diff(existing()).affectedKeys().hasOnly(['status', 'hasMic', 'hasVideo'])
+          (
+            resource != null &&
+            incoming().id == existing().id &&
+            incoming().townHallId == existing().townHallId &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['status', 'hasMic', 'hasVideo'])
+          )
         );
         allow delete: if isValidId(handId);
       }
@@ -337,17 +581,21 @@ service cloud.firestore {
         && data.scoutCount is number && data.scoutCount >= 0 && data.scoutCount <= 5000
         && data.thresholdRequired is number && data.thresholdRequired == 15
         && data.isCertified is bool
-        && data.patronSponsorPoolUgx is number && data.patronSponsorPoolUgx >= 0;
+        && data.patronSponsorPoolUgx is number && data.patronSponsorPoolUgx >= 0
+        && data.keys().size() <= 32;
     }
 
     match /frontline_stages/{stageId} {
       allow get: if isValidId(stageId);
       allow list: if true;
-      allow create: if isValidId(stageId) && isValidFrontlineStage(incoming());
+      allow create: if isValidId(stageId) && isValidFrontlineStage(incoming()) && incoming().id == stageId;
       allow update: if isValidId(stageId) && (
         isAdmin() ||
         (
+          resource != null &&
           isValidFrontlineStage(incoming()) &&
+          incoming().id == existing().id &&
+          incoming().country == existing().country &&
           incoming().diff(existing()).affectedKeys().hasOnly([
             'scoutCount', 'isCertified', 'officialLabel', 'certifiedAt',
             'patronSponsorPoolUgx', 'patronCount', 'patrons',
